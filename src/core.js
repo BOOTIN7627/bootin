@@ -2,7 +2,7 @@
 /* ===== BOOTIN 試作版 第1弾 : 土台 ===== */
 const VERSION='0.1.0';
 const RED_EMOJI={'私と家族':'👪','健康':'💊','生活管理':'📅','交友・アドレス':'👥','店・利用施設':'🏪','おたのしみ':'🎈','NEWS・知識':'📰','ビジネス':'💼','設定・機能':'⚙️'};
-const BLUE_EMOJI={'カレンダー':'📅','人物帳':'📇','施設帳':'🏢','お店の帳':'🍽️','施設の住所録':'🏢','その他の機能':'🧰','トップ画面の設定':'🔧','マイルームの設定':'🏠','健康管理':'💊','家計管理':'💴','交流の輪':'⭕','ゲーム':'🎲','旅行':'🧳','NEWS':'📰','ぶーちん劇場':'🐷','趣味':'🎨','推しの帳':'📣','日記・ブログ':'📔','写真管理':'🖼️','マイプロフィール':'🙂','家族のプロフィール':'👪','住まい管理':'🏠','日常管理':'🧺'};
+const BLUE_EMOJI={'ゴミ出し':'🗑️','ふるさと・ゆかりの地':'🏞️','大切な書類と期限':'📄','カレンダー':'📅','人物帳':'📇','施設帳':'🏢','お店の帳':'🍽️','施設の住所録':'🏢','その他の機能':'🧰','トップ画面の設定':'🔧','マイルームの設定':'🏠','健康管理':'💊','家計管理':'💴','交流の輪':'⭕','ゲーム':'🎲','旅行':'🧳','NEWS':'📰','ぶーちん劇場':'🐷','趣味':'🎨','推しの帳':'📣','日記・ブログ':'📔','写真管理':'🖼️','マイプロフィール':'🙂','家族のプロフィール':'👪','住まい管理':'🏠','日常管理':'🧺'};
 
 /* 作ってある機能（パワポの枠の名前でつなぐ） */
 const IMPL={
@@ -17,7 +17,7 @@ const IMPL={
   '設定・機能/マイルームの設定/データと見やすさ':'data',
   'NEWS・知識/NEWS/天気の詳細':'weather','生活管理/天気・防災/天気':'weather','生活管理/天気・防災/防災情報':'bosai',
   'おたのしみ/ぶーちん劇場/劇場':'gekijo','設定・機能/写真管理/写真管理':'photos','設定・機能/写真管理/写真':'photos',
-  '私と家族/マイプロフィール/マイプロフィール':'profile','生活管理/日常管理/地域コミュニティ':'chiiki','生活管理/家計管理/家計管理':'kakei','私と家族/家族のプロフィール/子育て':'kids','おたのしみ/推しの帳/推し活の道具':'oshi','おたのしみ/推しの帳/スポーツ':'oshi','おたのしみ/推しの帳/人と作品':'oshi','おたのしみ/旅行/旅行計画':'trips','私と家族/家族のプロフィール/学生の子':'school','おたのしみ/ゲーム/はじめのゲーム':'brain','NEWS・知識/辞書/辞書':'dict','私と家族/マイプロフィール/もしものとき':'me'
+  '私と家族/マイプロフィール/マイプロフィール':'profile','生活管理/日常管理/地域コミュニティ':'chiiki','生活管理/家計管理/家計管理':'kakei','私と家族/家族のプロフィール/子育て':'kids','おたのしみ/推しの帳/推し活の道具':'oshi','おたのしみ/推しの帳/スポーツ':'oshi','おたのしみ/推しの帳/人と作品':'oshi','おたのしみ/旅行/旅行計画':'trips','私と家族/家族のプロフィール/学生の子':'school','おたのしみ/ゲーム/はじめのゲーム':'brain','NEWS・知識/辞書/辞書':'dict','生活管理/日常管理/ゴミ出し':'gomi','私と家族/マイプロフィール/もしものとき':'me'
 };
 /* 外せない土台 */
 const LOCKED=new Set(['設定・機能','設定・機能/トップ画面の設定','設定・機能/トップ画面の設定/出すものと見た目','設定・機能/マイルームの設定','設定・機能/マイルームの設定/データと見やすさ','設定・機能/その他の機能','設定・機能/その他の機能/聞く・探す','設定・機能/その他の機能/さっとメモ（メモの一元管理）','おたのしみ','おたのしみ/ぶーちん劇場','おたのしみ/ぶーちん劇場/劇場']);
@@ -47,6 +47,11 @@ const NODES={}; const ROOTS=[];
 function redOf(id){let n=NODES[id];while(n&&n.parent)n=NODES[n.parent];return n?n.name:'';}
 function emojiOf(id){const n=NODES[id];if(!n)return '❔';return (n.lv!=='r'&&BLUE_EMOJI[n.name])||RED_EMOJI[redOf(id)]||'📁';}
 function implOf(id){return IMPL[id]||null;}
+/* 入口はあるが、中身（アプリの中の辞典など）がまだのもの＝「準備中」と表示する */
+const SOON=new Set(['NEWS・知識/辞書/辞書','NEWS・知識/辞書']);
+function readyOf(id){ if(SOON.has(id)) return false; if(IMPL[id]) return true; const n=NODES[id]; return !!(n&&n.kids.some(readyOf)); }
+/* 健康の入口の絵：シルバー＝お薬、ブラック＝バーベル、ほか＝走る人 */
+Object.defineProperty(RED_EMOJI,'健康',{enumerable:true,get(){ const s=(typeof S!=='undefined'&&S&&S.set)||{}; return s.style==='black'?'🏋️‍♂️':s.mode==='elder'?'💊':'🏃‍♀️'; }});
 function hasImpl(id){ if(IMPL[id])return true; const n=NODES[id]; return !!(n&&n.kids.some(hasImpl)); }
 function isOff(id){ if(S.set.mode==='student'&&String(id).startsWith('ビジネス')) return true; if((S.set.style==='black'||S.set.style==='ladies')&&String(id).startsWith('おたのしみ/ぶーちん劇場')) return true; let n=NODES[id]; while(n){ if(S.set.off[n.id]&&!LOCKED.has(n.id))return true; n=NODES[n.parent]; } return false; }
 
