@@ -149,7 +149,7 @@ let swipeBlock=0;
 document.addEventListener('click',async ev=>{
   if(Date.now()-swipeBlock<400){ ev.preventDefault(); return; }
   const g=ev.target.closest('[data-go],[data-go-r]');
-  if(g&&!ev.target.closest('a')){ ev.preventDefault(); if(g.dataset.goR) go(g.dataset.goR,true); else go(g.dataset.go); return; }
+  if(g&&!ev.target.closest('a')){ ev.preventDefault(); if(g.dataset.go==='home'||g.dataset.goR==='home') UI.editGrid=false; if(g.dataset.goR) go(g.dataset.goR,true); else go(g.dataset.go); return; }
   const el=ev.target.closest('[data-act]'); if(!el) return;
   const A=el.dataset.act; const d=el.dataset;
   if(A==='none') { ev.stopPropagation(); return; }

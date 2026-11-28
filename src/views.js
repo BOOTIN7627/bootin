@@ -67,12 +67,12 @@ function vHome(){
   ${bosaiBar()}
   ${UI.editGrid?'':`<div class="topnav top0 ${elder?'elder':''}"><div class="t0l">${wxMini()}<button class="cell srchb" data-go="search/" aria-label="アプリ内検索"><span class="em">🔍</span><span class="nm">アプリ内<br>検索</span></button>
     <button class="qb q-menu" data-act="menu" aria-label="基本メニュー（赤枠の入口がいつでも出ます）"><span class="em">▦</span><span>基本MENU</span></button></div></div>`}
+  ${UI.editGrid?`<div class="editbar edtop"><span><b>ボタンの並べかえ中</b><br><span class="small">◀ ▶ で並べかえ、✎ で中身を変えます</span></span><button class="ib" data-act="gedit">✓ 完了</button></div>`:''}
   ${UI.editGrid?`<div class="grid">${cells}</div>`:`<div class="topnav ${elder?'elder':''}"><div class="grid compact sq">${stu?stuCells9():cells}</div>
     <div class="quick"><button class="qb q-cal" data-go="cal/${t.slice(0,7)}"><span class="em">📅</span><span>カレンダー</span></button>
     <button class="qb q-day" data-go="day/${t}"><span class="em">🗓️</span><span>1日のカード</span></button>
     <button class="qb q-navi ${elder?'nabi':''}" data-go="navi"><span class="em">🧭</span><span>ナビ</span></button></div></div>`}
   ${quickRows()}
-  ${UI.editGrid?`<div class="editbar"><span class="small muted">◀ ▶ で並べかえ、✎ で中身を変えます</span><button class="ib" data-act="gedit">✓ できあがり</button></div>`:''}
   ${rainNote()}${laundryBar()}
   <div class="mobile-only">${todaySec}</div>${stuTop()}${medTop()}${myBtns()}
   <div class="minirow">${miniCal()}<div class="minibox">${otaMini()}</div></div>
