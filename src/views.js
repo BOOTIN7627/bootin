@@ -49,9 +49,9 @@ function vHome(){
     return `<${tag} class="cell" ${UI.editGrid?'':`data-act="open" data-id="${h(id)}"`}><span class="em">${emojiOf(id)}</span><span class="nm">${h(n.name)}</span>${ctl}</${tag}>`;
   }).join('');
   const star=S.events.filter(e=>e.top&&occurs(e,t));
-  const todaySec=`${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}<div class="sec t-today"><h2>今日の予定 <button class="more" data-go="day/${t}">1日のカード ›</button></h2>${gomiTag(t)}${tobanTag()}
+  const todaySec=`${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}<div class="sec t-today"><h2>今日の予定 <button class="detb" data-go="day/${t}">詳細を見る ›</button></h2>${gomiTag(t)}${tobanTag()}
     ${items.length?`<div class="evs">${items.map(it=>evRow(it,t,true)).join('')}</div>`:`<p class="muted" style="margin:0">今日の予定はまだありません。</p>`}
-    <div class="btns"><button class="btn plain" data-go="evnew/${t}">＋ 予定を入れる</button>${(S.gomi||[]).length?'':'<button class="btn plain" data-go="gomi">🗑️ ゴミの日を登録</button>'}</div></div>`;
+    <div class="btns evaddrow"><button class="btn evadd" data-go="evnew/${t}">＋ 予定を入れる</button></div></div>`;
   const fav=elder?S.people.filter(p=>p.fav&&p.phones&&p.phones[0]&&p.phones[0].num):[];
   const glow=clockGlowOn();
   const head0=elder?`<button class="ib hb moshi" data-go="bosai">🚨 もしものとき</button><button class="ib hb help" data-act="otasuke">🆘 おたすけ</button><button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">聞く</button>`
@@ -76,7 +76,7 @@ function vHome(){
   ${rainNote()}${laundryBar()}
   <div class="mobile-only">${todaySec}</div>${stuTop()}${medTop()}${myBtns()}
   <div class="minirow">${miniCal()}<div class="minibox">${otaMini()}</div></div>
-  ${UI.editGrid?'':`<div class="editbar end"><button class="ib ghost" data-act="gedit">⇄ ボタンの並べかえ</button></div>`}
+  ${UI.editGrid?'':`<div class="editbar end">${myAddBtn()}<button class="ib ghost" data-act="gedit">⇄ MENUボタンの並べかえ</button></div>`}
   </div><div class="hcol2 pc-only">${todaySec}${topCal()}</div>`;
 }
 /* 時計を光らせる：off／night（夜6時〜朝6時）／on */
@@ -92,13 +92,13 @@ function wxMini(){
 function otaKey(){ const o=OTAYORI[0]; return o?o.d+'|'+o.t:''; }
 function otaMini(){ const isNew=S.set.otaSeen!==otaKey();
   return `<button class="mini-ota" data-go="otayori"><img src="${BOO_F}" alt=""><span class="t">ぶーちんより</span>${isNew?'<span class="newb">新着</span>':''}</button>`; }
-/* 日にちだけの小さいカレンダー（押すと大きいカレンダー、日を押すと1日のカード） */
+/* 日にちだけの小さいカレンダー（どこを押しても大きいカレンダーが開く。日にちは大きいカレンダーで選ぶ） */
 function miniCal(){
   const t=today(); const [y,m]=t.split('-').map(Number); const first=new Date(y,m-1,1), days=new Date(y,m,0).getDate();
   let cells=''; for(let i=0;i<first.getDay();i++) cells+='<span></span>';
   for(let d=1;d<=days;d++){ const s=`${y}-${pad(m)}-${pad(d)}`; const wd=(first.getDay()+d-1)%7; const has=itemsOn(s).length>0;
-    cells+=`<button class="${s===t?'td':''} ${wd===0||holJP(s)?'su':wd===6?'sa':''}" data-go="day/${s}" aria-label="${m}月${d}日${has?' 予定あり':''}">${d}${has?'<i></i>':''}</button>`; }
-  return `<div class="minical"><button class="mch" data-go="cal/${t.slice(0,7)}">${y}年${m}月 <span>大きく ›</span></button><div class="mcw">${'日月火水木金土'.split('').map((x,i)=>`<span class="${i===0?'su':i===6?'sa':''}">${x}</span>`).join('')}</div><div class="mcg">${cells}</div></div>`;
+    cells+=`<button class="${s===t?'td':''} ${wd===0||holJP(s)?'su':wd===6?'sa':''}" data-go="cal/${t.slice(0,7)}" aria-label="${m}月${d}日${has?' 予定あり':''}">${d}${has?'<i></i>':''}</button>`; }
+  return `<div class="minical" data-go="cal/${t.slice(0,7)}" role="button"><button class="mch" data-go="cal/${t.slice(0,7)}">${y}年${m}月 <span>大きく ›</span></button><div class="mcw">${'日月火水木金土'.split('').map((x,i)=>`<span class="${i===0?'su':i===6?'sa':''}">${x}</span>`).join('')}</div><div class="mcg">${cells}</div></div>`;
 }
 function evRow(it,s,compact){
   if(it.k==='an'){ const a=it.a; return `<div class="ev" style="border-left-color:${it.color}"><span class="tm">${a.em||(a.me?'🎂':'💐')}</span><span class="bd"><button style="all:unset;cursor:pointer;display:block" data-go="${a.go||(a.em?'kids':'profile')}"><b>${h(a.name)}${it.yrs!=null?`（${it.yrs}${a.me?'歳':'周年'}）`:''}</b>${a.memo&&!compact?`<span>${h(a.memo)}</span>`:''}</button></span></div>`; }
@@ -126,7 +126,7 @@ function vNode(id){
   }
   const kids=n.kids.filter(k=>!isOff(k)).sort((a,b)=>hasImpl(b)-hasImpl(a)); const hidden=n.kids.length-kids.length;
   const rc=redOf(id), mc=S.memos.filter(m=>m.cat===rc).length;
-  return sub(n.name,`${lvBand(n)}<div class="list lvlist lv-${n.lv==='r'?'b':'y'}">${kids.map(k=>{const kn=NODES[k];const ok=hasImpl(k);
+  return sub(n.name,`${lvBand(n)}<div class="list lvlist lv-${n.lv==='r'?'b':'y'}">${kids.map(k=>{const kn=NODES[k];const ok=readyOf(k);
       return `<button class="row" data-act="open" data-id="${h(k)}"><span class="em">${emojiOf(k)}</span><span class="t"><b>${h(kn.name)}</b><span>${kn.kids.length?kn.kids.map(x=>NODES[x].name).join('・'):(kn.items||[]).slice(0,2).map(x=>x[0]).join('・')}</span></span>${ok?'<span class="badge ok">使える</span>':'<span class="badge wait">準備中</span>'}<span class="go">›</span></button>`;}).join('')}</div>
     ${hidden?`<p class="small muted">オフにしている機能が${hidden}個あります。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="features">設定で出す</button></p>`:''}<button class="row memorow" data-act="memoof" data-c="${h(rc)}"><span class="em">📝</span><span class="t"><b>「${h(rc)}」のメモ</b><span>${mc?mc+'件あります':'まだありません。右下の「✏️ メモ」で書けます'}</span></span><span class="go">›</span></button>${id==='設定・機能'?`<button class="row guiderow" data-go="menumap" style="margin-top:10px"><span class="em">🗺️</span><span class="t"><b>メニューの全体図</b><span>どのボタンの中に、どの機能があるかを一覧で見られます</span></span><span class="go">›</span></button><p class="small muted" style="text-align:center">この画面の版：${BUILD}</p>`:''}`,{crumb:crumbOf(id)});
 }
@@ -161,7 +161,7 @@ function calGrid(ym,cat){
 }
 function calFromToday(cat){
   const n=new Date(); const start=new Date(n.getFullYear(),n.getMonth(),n.getDate()-n.getDay()); const t=today();
-  return calCells(start,5,cat,d=>{const s=ymd(d); if(s<t) return 'past'; return d.getMonth()!==n.getMonth()?'nx':'';});
+  return calCells(start,5,cat,d=>{const s=ymd(d); if(s<t) return 'past'; const k=(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth(); return k===1?'nx':k>=2?'nx nx2':'';});
 }
 function topCal(){
   const mode=S.set.topCal||'from'; const t=today(); const ym=UI.topYm||'';
@@ -201,7 +201,7 @@ function vCal(ym){
   <div class="chips">${chips}</div>
   <div class="calview"><span class="seg">${[['m','▦ その月'],['f','▦ 今日から1か月'],['w','☰ 1日ずつ']].map(([k,n])=>`<button aria-pressed="${cv===k}" data-act="calview" data-c="${k}">${n}</button>`).join('')}</span>
    <span class="seg">${[['','文字ふつう'],['big','文字大きく']].map(([k,n])=>`<button aria-pressed="${(S.set.calBig||'')===k}" data-act="calbig" data-c="${k}">${n}</button>`).join('')}</span></div>
-  ${cv==='w'?calWeek(ym):cv==='f'?`<div class="${S.set.calBig?'calbig':''}">${calFromToday(UI.calCat)}</div><p class="small" style="margin:4px 0 0"><span class="nxkey"></span> 色の付いた日は来月です。月の境目で色が変わります。</p>`:`<div data-swipe="big" data-prev="${prev}" data-next="${next}" class="${S.set.calBig?'calbig':''}">${calGrid(ym,UI.calCat)}</div>`}
+  ${cv==='w'?calWeek(ym):cv==='f'&&ym===t.slice(0,7)?`<div class="${S.set.calBig?'calbig':''}">${calFromToday(UI.calCat)}</div><p class="small" style="margin:4px 0 0"><span class="nxkey"></span> 色の付いた日は来月です。月の境目で色が変わります。</p>`:`<div data-swipe="big" data-prev="${prev}" data-next="${next}" class="${S.set.calBig?'calbig':''}">${calGrid(ym,UI.calCat)}</div>`}
   <p class="small muted">左右に指でスライドしても月が変わります。日にちを押すと、その日の「1日のカード」が開きます。<span class="c-hol"><span style="display:inline-block;width:1.1em;height:1.1em;border-radius:50%;background:rgba(229,57,53,.2);vertical-align:-3px;margin-right:2px"></span>祝日</span>　<span class="c-sun">■日曜</span>　<span class="c-sat">■土曜</span></p>
   <div class="btns"><button class="btn" data-go="evnew/${ym===t.slice(0,7)?t:ym+'-01'}">＋ 予定を入れる</button></div>`);
 }
@@ -305,7 +305,7 @@ function vPEdit(id){
   <div class="f"><span class="lb">誕生日（年・月・日を選ぶ）</span>${ymdSel('bday',p.bday&&!noYear?p.bday:p.bday?'2000'+p.bday.slice(4):'',{y0:1910,y1:+today().slice(0,4)})}<label class="ck"><input type="checkbox" name="noyear" ${noYear?'checked':''}> 生まれた年はわからない</label></div>
   <div class="two"><div class="f"><label for="p-line">LINE ID</label><input id="p-line" name="line" value="${h(p.line||'')}"></div><div class="f"><label for="p-wc">WeChat ID</label><input id="p-wc" name="wechat" value="${h(p.wechat||'')}"></div></div>
   <div class="f"><label for="p-fb">Facebook（名前かアドレス）</label><input id="p-fb" name="fb" value="${h(p.fb||'')}"></div>
-  <label class="ck"><input type="checkbox" name="fav" ${p.fav?'checked':''}> よく電話する人（高齢者モードのトップに顔と名前を出す）</label>
+  <label class="ck"><input type="checkbox" name="fav" ${p.fav?'checked':''}> よく電話する人（シルバーモードのトップに顔と名前を出す）</label>
   <div class="btns"><button class="btn" type="submit">登録する</button>${isNew?'':`<button class="btn danger" type="button" data-act="delperson" data-id="${p.id}">${UI.confirm==='p'+p.id?'本当に削除する':'この人を削除'}</button>`}</div></form>`);
 }
 function vPCats(){
@@ -537,7 +537,7 @@ function vWeather(mode){
     <div class="sec"><h3>1週間</h3>${d.daily.time.map((t,i)=>`<div class="wxday"><span class="${dayClass(t)}" style="font-weight:700">${+t.slice(5,7)}/${+t.slice(8)}（${WD[parseD(t).getDay()]}）</span><span style="font-size:1.3rem">${wxt(d.daily.weather_code[i])[0]}</span><span>${h(wxt(d.daily.weather_code[i])[1])} <span class="small muted">☔${d.daily.precipitation_probability_max[i]??'-'}%</span></span><span style="font-variant-numeric:tabular-nums"><b style="color:var(--sun)">${Math.round(d.daily.temperature_2m_max[i])}</b> / <b style="color:var(--sat)">${Math.round(d.daily.temperature_2m_min[i])}</b></span></div>`).join('')}</div>
     ${mode==='h'?'':hourSec}<p class="small muted">天気のデータ：Open-Meteo（無料）</p>`;
   }
-  return sub('天気',`<div class="f"><label for="wx-city">場所：${h(S.set.wx.name)}</label><select id="wx-city">${CITIES.map(([n])=>`<option ${S.set.wx.name===n?'selected':''}>${n}</option>`).join('')}${CITIES.some(c=>c[0]===S.set.wx.name)?'':`<option selected>${h(S.set.wx.name)}</option>`}</select></div>
+  return sub('天気',`<div class="f"><label for="wx-city">地域の選択</label><select id="wx-city">${CITIES.map(([n])=>`<option ${S.set.wx.name===n?'selected':''}>${n}</option>`).join('')}${CITIES.some(c=>c[0]===S.set.wx.name)?'':`<option selected>${h(S.set.wx.name)}</option>`}</select></div>
   <div class="btns"><button class="btn plain" data-act="wxhere">📍 今いる場所にする</button><button class="btn wxrl" data-act="wxreload">最新情報に更新 <span class="rl" aria-hidden="true">🔄</span></button></div>${body}`,{crumb:'NEWS・知識 › NEWS'});
 }
 
@@ -557,7 +557,7 @@ function vSearch(q){
     const evs=S.events.filter(e=>(e.title+' '+(e.memo||'')).includes(q)).slice(0,20);
     const mms=allMemos().filter(m=>m.text.includes(q)).slice(0,20);
     const sec=(t,arr,f)=>arr.length?`<div class="sec"><h3>${t}（${arr.length}）</h3><div class="list">${arr.map(f).join('')}</div></div>`:'';
-    res=sec('機能',nodes,n=>`<button class="row" data-act="open" data-id="${h(n.id)}"><span class="em">${emojiOf(n.id)}</span><span class="t"><b>${h(n.name)}</b><span>${crumbOf(n.id)}</span></span>${hasImpl(n.id)?'<span class="badge ok">使える</span>':'<span class="badge wait">準備中</span>'}</button>`)
+    res=sec('機能',nodes,n=>`<button class="row" data-act="open" data-id="${h(n.id)}"><span class="em">${emojiOf(n.id)}</span><span class="t"><b>${h(n.name)}</b><span>${crumbOf(n.id)}</span></span>${readyOf(n.id)?'<span class="badge ok">使える</span>':'<span class="badge wait">準備中</span>'}</button>`)
       +sec('人',ppl,p=>`<button class="row" data-go="person/${p.id}">${face(p,40)}<span class="t"><b>${h(p.name)}</b></span></button>`)
       +sec('場所',pls,placeRow)
       +sec('予定',evs,e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}</span></span></button>`)
@@ -605,7 +605,7 @@ function vSettings(){
 }
 function vFeatures(){
   const sw=(id,cls)=>{const n=NODES[id];const lock=LOCKED.has(id);const on=!S.set.off[id]||lock;
-    return `<div class="tw ${cls}"><span class="nm">${h(n.name)} ${hasImpl(id)?'<span class="badge ok">使える</span>':'<span class="badge wait">準備中</span>'}</span>${lock?'<span class="lock">🔒いつもオン</span>':''}<span class="sw"><input type="checkbox" data-act="feat" data-id="${h(id)}" ${on?'checked':''} ${lock?'disabled':''} aria-label="${h(n.name)}"><i></i></span></div>`;};
+    return `<div class="tw ${cls}"><span class="nm">${h(n.name)} ${readyOf(id)?'<span class="badge ok">使える</span>':'<span class="badge wait">準備中</span>'}</span>${lock?'<span class="lock">🔒いつもオン</span>':''}<span class="sw"><input type="checkbox" data-act="feat" data-id="${h(id)}" ${on?'checked':''} ${lock?'disabled':''} aria-label="${h(n.name)}"><i></i></span></div>`;};
   return sub('機能のオン・オフ',`<p class="small muted" style="margin:0">オフにした機能は、トップや一覧に表示されなくなるだけで、中のデータは消えません。1日のカード・設定・おたすけ・お便りはいつもオンです。</p>
   <div class="btns"><button class="btn plain" data-act="featall">全部出す</button><button class="btn plain" data-act="featimpl">使える機能だけ出す</button></div>
   ${ROOTS.map(rid=>{const r=NODES[rid];return `<details class="tree" ${UI.openReds.has(rid)?'open':''} data-red="${h(rid)}"><summary><span>${RED_EMOJI[rid]}</span><span style="flex:1">${h(rid)}</span><span class="sw" data-act="none"><input type="checkbox" data-act="feat" data-id="${h(rid)}" ${!S.set.off[rid]||LOCKED.has(rid)?'checked':''} ${LOCKED.has(rid)?'disabled':''} aria-label="${h(rid)}"><i></i></span></summary>
@@ -613,7 +613,7 @@ function vFeatures(){
 }
 function vGridPick(i){
   i=+i; const curId=S.set.grid[i];
-  const btn=(id,cls)=>{const n=NODES[id];return `<div class="tw ${cls}"><span class="nm">${cls==='r'?RED_EMOJI[id]+' ':''}${h(n.name)} ${hasImpl(id)?'':'<span class="badge wait">準備中</span>'}</span><button class="mini" data-act="gset" data-i="${i}" data-id="${h(id)}" ${curId===id?'disabled':''}>${curId===id?'置いてある':'ここに置く'}</button></div>`;};
+  const btn=(id,cls)=>{const n=NODES[id];return `<div class="tw ${cls}"><span class="nm">${cls==='r'?RED_EMOJI[id]+' ':''}${h(n.name)} ${readyOf(id)?'':'<span class="badge wait">準備中</span>'}</span><button class="mini" data-act="gset" data-i="${i}" data-id="${h(id)}" ${curId===id?'disabled':''}>${curId===id?'置いてある':'ここに置く'}</button></div>`;};
   return sub(i>=9?'マイボタンに置くもの':`${i+1}番目のマスに置くもの`,`<p class="small muted" style="margin:0">大きな入口（赤枠）だけでなく、中の枠（青・黄）も直接置けます。</p>
   <div class="btns"><button class="btn plain" data-act="gset" data-i="${i}" data-id="">このマスを空にする</button></div>
   ${ROOTS.filter(r=>!isOff(r)).map(rid=>`<details class="tree"><summary>${RED_EMOJI[rid]} ${h(rid)}</summary>${btn(rid,'b').replace('tw b','tw')}${NODES[rid].kids.filter(b=>!isOff(b)).map(b=>btn(b,'b')+NODES[b].kids.filter(y=>!isOff(y)).map(y=>btn(y,'y')).join('')).join('')}</details>`).join('')}`);

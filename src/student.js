@@ -72,7 +72,7 @@ function vDict(k){
   const w=UI.dictW||'';
   let L=[['国語辞典','https://www.weblio.jp/content/'],['英和・和英','https://ejje.weblio.jp/content/'],['中国語','https://cjjc.weblio.jp/content/'],['漢字（読み・書き順）','https://kanji.jitenon.jp/cat/search?getdata='],['ウィキペディア','https://ja.wikipedia.org/wiki/Special:Search?search=']];
   const FIRST={kokugo:'国語辞典',kanwa:'漢字（読み・書き順）',waei:'英和・和英'}[k]; if(FIRST) L=[...L.filter(x=>x[0]===FIRST),...L.filter(x=>x[0]!==FIRST)];
-  return sub('辞書',`<div class="sec"><div class="f"><input class="search" id="dict-w" type="search" value="${h(w)}" placeholder="🔍 調べたい言葉" aria-label="調べたい言葉"></div>
+  return sub('辞書',`<div class="camnote" style="margin:0 0 8px"><b>【準備中】</b>アプリの中の辞典は、ただいま準備中です。今は下のボタンで、外の無料の辞書サイトを開いて調べられます。</div><div class="sec"><div class="f"><input class="search" id="dict-w" type="search" value="${h(w)}" placeholder="🔍 調べたい言葉" aria-label="調べたい言葉"></div>
     <div class="list">${L.map(([n,u])=>`<a class="row" target="_blank" rel="noopener" data-dict="${u}" href="${w?u+encodeURIComponent(w):'#'}"><span class="em">📖</span><span class="t"><b>${n}で調べる</b><span>${w?h(w):'言葉を入れてから押します'}</span></span><span class="go">↗</span></a>`).join('')}</div>
     <p class="small muted">外の辞書サイト（無料）が開きます。</p></div>`,{crumb:'NEWS・知識 › 辞書'});
 }
@@ -109,7 +109,7 @@ function modeSec(){
   const locked=s.mode==='student'&&s.parentPin&&!UI.pinOk;
   return `<div class="sec"><h3>使う人のモード（ボタンの並び）</h3><p class="small muted" style="margin:0 0 6px">ボタンの並び方が変わります。黒・ピンクなどの見た目は、すぐ下の「デザインのモード」で変えます。</p>
     ${locked?`<p class="small" style="margin:0 0 6px">学生モードを変えるには、親の合言葉（4けた）を入れてください。</p><div class="two"><input id="pin-in" inputmode="numeric" maxlength="4" aria-label="親の合言葉" class="pinin"><button class="btn plain" data-act="pinunlock">開ける</button></div>`
-      :`<div class="choose">${r('normal','通常')}${r('elder','高齢者')}${r('student','学生')}</div>`}
-    <p class="small muted" style="margin:4px 0 0">高齢者モード：トップを大きな6マスにして「よく電話する人」を上に出します。<br>学生モード：トップを「カレンダー・やること・時間割とテスト・脳トレ・辞書・家族に連絡」の6マスにします。ビジネスの入口は出しません。</p>
+      :`<div class="choose">${r('normal','通常')}${r('elder','シルバー')}${r('student','学生')}</div>`}
+    <p class="small muted" style="margin:4px 0 0">シルバーモード：トップを大きな6マスにして「よく電話する人」を上に出します。<br>学生モード：トップを「カレンダー・やること・時間割とテスト・脳トレ・辞書・家族に連絡」の6マスにします。ビジネスの入口は出しません。</p>
     ${s.mode==='student'&&!locked?`<form data-form="pin" class="two" style="margin-top:8px"><div class="f"><label for="pin-set">親の合言葉（4けた・なくてもよい）</label><input id="pin-set" name="pin" inputmode="numeric" maxlength="4" value="${h(s.parentPin||'')}"></div><div class="f" style="align-self:end"><button class="btn plain" type="submit">決める</button></div></form><p class="small muted" style="margin:0">決めておくと、学生モードから戻すときに聞きます。</p>`:''}</div>`;
 }

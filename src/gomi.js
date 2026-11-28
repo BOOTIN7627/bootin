@@ -31,12 +31,12 @@ function vGomi(){
   <form class="sec" data-form="gomi"><h3>ゴミの日を登録する</h3><p class="small" style="margin:0 0 6px">ゴミの出し方は町によって違うので、自分で登録します。①ゴミの種類を入れる → ②毎週か毎月かを選ぶ → ③曜日を選ぶ、の順です。</p>
     <div class="f"><span class="lb">ゴミの種類（押すと入ります）</span><div class="chips">${GOMI_PRESET.map(([e,n])=>`<button type="button" class="chip" data-act="gomipick" data-e="${e}" data-n="${n}">${e} ${n}</button>`).join('')}</div>
       <div style="display:flex;gap:6px;margin-top:6px"><input name="em" id="gm-em" value="🗑️" style="width:3.2em;text-align:center" aria-label="印"><input name="name" id="gm-name" required placeholder="例：燃えるゴミ" style="flex:1;min-width:0"></div></div>
-    <div class="f"><span class="lb">いつ出す？</span><div class="choose" id="gm-mode"><label><input type="radio" name="mode" value="week" checked>毎週（例：火曜と金曜）</label><label><input type="radio" name="mode" value="nth">毎月（例：第2水曜、第1・第3月曜）</label></div></div>
+    <div class="f"><span class="lb">くり返し（いつ出す？）</span><div class="choose" id="gm-mode"><label><input type="radio" name="mode" value="week" checked>毎週（例：火曜と金曜）</label><label><input type="radio" name="mode" value="nth">毎月（例：第2水曜、第1・第3月曜）</label></div></div>
     <div class="f" id="gm-nth" hidden><span class="lb">毎月の第何週？（月1回なら1つだけ選ぶ）</span><div class="choose">${nt}</div></div>
-    <div class="f"><span class="lb">曜日（いくつでも）</span><div class="choose">${wk}</div></div>
+    <div class="f"><span class="lb">曜日（いくつでも選べます。週2回なら2つとも押す）</span><div class="choose">${wk}</div></div>
     <button class="btn" type="submit">登録する</button>
   </form>
-  <p class="small muted">登録したゴミの日は、トップの「今日の予定」と1日のカードに出ます。午後3時を過ぎると、明日のゴミも出ます。</p>`,{crumb:'生活管理 › 地域コミュニティ'});
+  <p class="small muted">登録したゴミの日は、トップの「今日の予定」と1日のカードに出ます。午後3時を過ぎると、明日のゴミも出ます。</p>`,{crumb:'生活管理 › 日常管理'});
 }
 Object.assign(ACTS,{
   gomipick:el=>{ const m=$('#gm-em'); if(!m) return; m.value=el.dataset.e; $('#gm-name').value=el.dataset.n; },
