@@ -16,11 +16,11 @@ function vTopSet(){
   const my=[]; for(let i=9;i<17;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) my.push(i);
   const opt=id=>{ const w=tsWhere(id); return `<select class="tssel" data-act="tsput" data-id="${h(id)}" aria-label="${h(NODES[id].name)}を置く場所"><option value="">―</option>${[...Array(9)].map((_,k)=>`<option value="${k}" ${w===String(k+1)?'selected':''}>${k+1}の枠</option>`).join('')}<option value="my" ${w==='my'?'selected':''}>マイボタン</option></select>`; };
   const row=(id,cls)=>`<div class="tsrow ${cls}"><span class="t">${emojiOf(id)} ${h(NODES[id].name)}${readyOf(id)?'':' <span class="badge wait">準備中</span>'}</span>${opt(id)}</div>`;
-  const list=ROOTS.filter(r=>!isOff(r)).map(rid=>{
+  const list=ROOTS.map(rid=>{
     const inner=NODES[rid].kids.filter(b=>!isOff(b)).map(b=>{
       const ys=NODES[b].kids.filter(y=>!isOff(y)&&NODES[y].name!==NODES[b].name);  /* 青と同じ名前の黄は1回だけ */
       return row(b,'b')+ys.map(y=>row(y,'y')).join(''); }).join('');
-    return `<details class="tree"><summary>${RED_EMOJI[rid]} ${h(rid)}</summary>${row(rid,'r')}${inner}</details>`; }).join('');
+    if(isOff(rid)&&!inner) return ''; return `<details class="tree"><summary>${RED_EMOJI[rid]} ${h(rid)}</summary>${isOff(rid)?'':row(rid,'r')}${inner}</details>`; }).join('');
   const md=S.set.mode;
   const ppl=S.people.filter(p=>(p.phones||[]).some(x=>x.num));
   const pls=(S.places||[]).filter(p=>p.tel);

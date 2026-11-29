@@ -53,7 +53,10 @@ function readyOf(id){ if(SOON.has(id)) return false; if(IMPL[id]) return true; c
 /* 健康の入口の絵：シルバー＝お薬、ブラック＝バーベル、ほか＝走る人 */
 Object.defineProperty(RED_EMOJI,'健康',{enumerable:true,get(){ const s=(typeof S!=='undefined'&&S&&S.set)||{}; return s.style==='black'?'🏋️‍♂️':s.mode==='elder'?'💊':'🏃‍♀️'; }});
 function hasImpl(id){ if(IMPL[id])return true; const n=NODES[id]; return !!(n&&n.kids.some(hasImpl)); }
-function isOff(id){ if(S.set.mode==='student'&&String(id).startsWith('ビジネス')) return true; if((S.set.style==='black'||S.set.style==='ladies')&&String(id).startsWith('おたのしみ/ぶーちん劇場')) return true; let n=NODES[id]; while(n){ if(S.set.off[n.id]&&!LOCKED.has(n.id))return true; n=NODES[n.parent]; } return false; }
+function isOff(id){ if(S.set.mode==='student'&&String(id).startsWith('ビジネス')) return true; if((S.set.style==='black'||S.set.style==='ladies')&&String(id).startsWith('おたのしみ/ぶーちん劇場')) return true; return !!(S.set.off[id]&&!LOCKED.has(id)); }
+/* 前は親をオフにすると中も全部オフ扱いだった。今は枠ごとにオン・オフ。前の設定は、中の枠にもオフを写して引きつぐ（1回だけ） */
+function offMigrate(){ if(S.set.offV===2) return; const off=S.set.off||{}; for(const id in NODES){ let n=NODES[NODES[id].parent]; while(n){ if(off[n.id]&&!LOCKED.has(n.id)){ off[id]=true; break; } n=NODES[n.parent]; } } S.set.off=off; S.set.offV=2; }
+function descOf(id){ const out=[]; const w=x=>NODES[x].kids.forEach(k=>{out.push(k);w(k);}); w(id); return out; }
 
 /* ---- 保存 ---- */
 const KEY='bootin.v1';
@@ -104,6 +107,7 @@ function load(){
   S=j&&j.v?j:fresh();
   const f=fresh(); for(const k in f) if(S[k]===undefined) S[k]=f[k];
   for(const k in f.set) if(S.set[k]===undefined) S.set[k]=f.set[k];
+  offMigrate();
 }
 let saveWarned=false;
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ if(!saveWarned){saveWarned=true;toast('保存できませんでした。写真が多いと入りきらないことがあります');} } }

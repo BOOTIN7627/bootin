@@ -538,6 +538,7 @@ function vWeather(mode){
     ${mode==='h'?'':hourSec}<p class="small muted">天気のデータ：Open-Meteo（無料）</p>`;
   }
   return sub('天気',`<div class="f"><label for="wx-city">地域の選択</label><select id="wx-city">${CITIES.map(([n])=>`<option ${S.set.wx.name===n?'selected':''}>${n}</option>`).join('')}${CITIES.some(c=>c[0]===S.set.wx.name)?'':`<option selected>${h(S.set.wx.name)}</option>`}</select></div>
+  <a class="row radar" target="_blank" rel="noopener" href="https://www.jma.go.jp/bosai/nowc/#lat:${(+S.set.wx.lat).toFixed(4)}/lon:${(+S.set.wx.lon).toFixed(4)}/zoom:10/colordepth:normal/elements:hrpns&slmcs"><span class="em">🌧️</span><span class="t"><b>雨雲レーダー（気象庁）</b><span>今の雨雲と、1時間先までの動きを地図で見られます</span></span><span class="go">›</span></a>
   <div class="btns"><button class="btn plain" data-act="wxhere">📍 今いる場所にする</button><button class="btn wxrl" data-act="wxreload">最新情報に更新 <span class="rl" aria-hidden="true">🔄</span></button></div>${body}`,{crumb:'NEWS・知識 › NEWS'});
 }
 
@@ -605,10 +606,10 @@ function vSettings(){
 }
 function vFeatures(){
   const sw=(id,cls)=>{const n=NODES[id];const lock=LOCKED.has(id);const on=!S.set.off[id]||lock;
-    return `<div class="tw ${cls}"><span class="nm">${h(n.name)} ${readyOf(id)?'<span class="badge ok">使える</span>':'<span class="badge wait">準備中</span>'}</span>${lock?'<span class="lock">🔒いつもオン</span>':''}<span class="sw"><input type="checkbox" data-act="feat" data-id="${h(id)}" ${on?'checked':''} ${lock?'disabled':''} aria-label="${h(n.name)}"><i></i></span></div>`;};
-  return sub('機能のオン・オフ',`<p class="small muted" style="margin:0">オフにした機能は、トップや一覧に表示されなくなるだけで、中のデータは消えません。1日のカード・設定・おたすけ・お便りはいつもオンです。</p>
+    return `<div class="tw ${cls} ${on?'lit':'off'}"><span class="nm">${on?'':'<span class="stop">停止中</span>'}${h(n.name)} ${readyOf(id)?'<span class="badge ok">使える</span>':'<span class="badge wait">準備中</span>'}</span>${lock?'<span class="lock">🔒いつもオン</span>':''}<span class="sw"><input type="checkbox" data-act="feat" data-id="${h(id)}" ${on?'checked':''} ${lock?'disabled':''} aria-label="${h(n.name)}"><i></i></span></div>`;};
+  return sub('機能のオン・オフ',`<p class="small muted" style="margin:0">赤・青・黄のどの枠も、1つずつオン・オフできます。オフにした枠は灰色になり、トップや一覧に出なくなります（中のデータは消えません）。赤枠をオフにしても、中の青枠・黄枠をオンにすれば、「トップに出すもの」で9マスやマイボタンに置いて使えます。1日のカード・設定・おたすけ・お便りはいつもオンです。</p>
   <div class="btns"><button class="btn plain" data-act="featall">全部出す</button><button class="btn plain" data-act="featimpl">使える機能だけ出す</button></div>
-  ${ROOTS.map(rid=>{const r=NODES[rid];return `<details class="tree" ${UI.openReds.has(rid)?'open':''} data-red="${h(rid)}"><summary><span>${RED_EMOJI[rid]}</span><span style="flex:1">${h(rid)}</span><span class="sw" data-act="none"><input type="checkbox" data-act="feat" data-id="${h(rid)}" ${!S.set.off[rid]||LOCKED.has(rid)?'checked':''} ${LOCKED.has(rid)?'disabled':''} aria-label="${h(rid)}"><i></i></span></summary>
+  ${ROOTS.map(rid=>{const r=NODES[rid];return `<details class="tree ftree ${!S.set.off[rid]||LOCKED.has(rid)?'lit':'off'}" ${UI.openReds.has(rid)?'open':''} data-red="${h(rid)}"><summary><span>${RED_EMOJI[rid]}</span><span style="flex:1">${h(rid)}</span><span class="sw" data-act="none"><input type="checkbox" data-act="feat" data-id="${h(rid)}" ${!S.set.off[rid]||LOCKED.has(rid)?'checked':''} ${LOCKED.has(rid)?'disabled':''} aria-label="${h(rid)}"><i></i></span></summary>
     ${r.kids.map(b=>sw(b,'b')+NODES[b].kids.map(y=>sw(y,'y')).join('')).join('')}</details>`;}).join('')}`,{crumb:'設定・機能'});
 }
 function vGridPick(i){
