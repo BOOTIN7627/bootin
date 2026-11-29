@@ -219,6 +219,12 @@ const ACTS={
     navigator.geolocation.getCurrentPosition(pos=>{ $('[name=lat]').value=pos.coords.latitude.toFixed(6); $('[name=lon]').value=pos.coords.longitude.toFixed(6); $('#pl-pos').textContent='📍 今いる場所を位置にしました（登録すると保存）'; },()=>toast('今いる場所を使えませんでした'),{timeout:10000}); },
   qmemo:()=>quickMemo(),
   otasuke:()=>otasuke(),
+  /* 119・110は間違い防止で2回たずねてからつなぐ */
+  emcall:(el,d)=>{ const n=d.n, what=n==='119'?'救急・火事':'事件・事故'; const box=$('.sheet .list'); if(!box) return;
+    box.innerHTML=`<div class="emconf"><p class="emq">${n}番（${what}）に<br>電話しますか？</p><div class="btns"><button class="btn big red" data-act="emcall2" data-n="${n}">はい</button><button class="btn plain big" data-act="emno">やめる</button></div></div>`; },
+  emcall2:(el,d)=>{ const n=d.n; const box=$('.sheet .list'); if(!box) return;
+    box.innerHTML=`<div class="emconf"><p class="emq">本当に ${n}番に<br>電話しますか？</p><div class="btns"><a class="btn big red" href="tel:${n}">📞 ${n}番に電話する</a><button class="btn plain big" data-act="emno">やめる</button></div></div>`; },
+  emno:()=>{ $('.sheet-bg')?.remove(); otasuke(); },
   tmadd:(el,d)=>{ if(T.timerRun) T.timerEnd+=(+d.s)*1000; else T.timerLeft+=(+d.s)*1000; render(); },
   tmgo:()=>{ if(T.timerRun){T.timerLeft=T.timerEnd-Date.now();T.timerRun=false;} else if(T.timerLeft>0){T.timerEnd=Date.now()+T.timerLeft;T.timerRun=true;} else toast('先に時間を足してください'); render(); },
   tmreset:()=>{T.timerRun=false;T.timerLeft=0;render();},
@@ -328,6 +334,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
 function otasuke(){
   const hm=S.set.home; const fam=S.people.filter(p=>(p.cats||[]).includes('c1')&&p.phones&&p.phones.find(x=>x.num));
   sheet('🆘 おたすけ',`<div class="list">
+    <div class="emrow"><button class="bigbtn red" data-act="emcall" data-n="119"><span class="em">🚑</span><span>119番<small>救急・火事</small></span></button><button class="bigbtn red" data-act="emcall" data-n="110"><span class="em">🚓</span><span>110番<small>事件・事故</small></span></button></div>
     <a class="bigbtn" href="https://www.google.com/maps/@?api=1&map_action=map" target="_blank" rel="noopener"><span class="em">📍</span><span>ここはどこ？<small>地図で今いる場所を見る</small></span></a>
     ${hm.addr?`<a class="bigbtn" href="${naviUrl(hm.addr)}" target="_blank" rel="noopener"><span class="em">🏠</span><span>自宅へ道案内<small>${h(hm.addr)}</small></span></a>`:`<button class="bigbtn" data-go="otasukeset"><span class="em">🏠</span><span>自宅へ道案内<small>まだ自宅の住所がありません。押して入れてください</small></span></button>`}
     ${hm.tel?`<a class="bigbtn" href="${telHref(hm.tel)}"><span class="em">📞</span><span>${h(hm.telName||'家族')}へ電話<small>${h(hm.tel)}</small></span></a>`:''}
