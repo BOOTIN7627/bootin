@@ -25,9 +25,10 @@ function vKuro(q){
         <a class="row" target="_blank" rel="noopener" href="https://ja.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}"><span class="em">📚</span><span class="t"><b>ウィキペディアで調べる</b><span>${h(q)}</span></span><span class="go">›</span></a>
         <button class="row" data-go="search/${h(q)}"><span class="em">🔍</span><span class="t"><b>アプリ内検索で探す</b><span>人・場所・予定・メモの中から</span></span><span class="go">›</span></button></div></div>`;
   }
-  return sub('クロにゃんに聞く',`<div class="kuro-hero"><img src="${charaImg('kuro')}" alt="クロにゃん"><div class="b">${q?`「${h(q)}」だにゃ。わかることを並べたにゃ。`:'何でも聞いてにゃ。アプリの使い方も、調べものの入口も教えるにゃ。'}</div></div>
+  const cool=!!S.set.style;
+  return sub(cool?'AIに聞く':'クロにゃんに聞く',`${cool?`<p class="kuro-cool">${q?`「${h(q)}」について、わかることを並べました。`:'何でも聞いてください。アプリの使い方も、調べものの入口もご案内します。'}</p>`:`<div class="kuro-hero"><img src="${charaImg('kuro')}" alt="クロにゃん"><div class="b">${q?`「${h(q)}」だにゃ。わかることを並べたにゃ。`:'何でも聞いてにゃ。アプリの使い方も、調べものの入口も教えるにゃ。'}</div></div>`}
    <form data-form="kuro" class="kuro-f"><input class="search" id="kq" name="q" type="search" value="${h(q)}" placeholder="例：薬の飲み忘れ、ゴミの日、静岡の天気"><button type="button" class="btn mic" data-act="kmic" aria-label="話して聞く">🎤</button><button class="btn">聞く</button></form>
-   ${res}<p class="small muted">いまのクロにゃんは、アプリの説明書と中身から答えます。会話して答えるクロにゃんは、もう少し先にできる予定です。</p>`,{crumb:'トップ'});
+   ${res}<p class="small muted">${cool?'いまは、アプリの説明書と中身から答えます。会話して答える機能は、もう少し先にできる予定です。':'いまのクロにゃんは、アプリの説明書と中身から答えます。会話して答えるクロにゃんは、もう少し先にできる予定です。'}</p>`,{crumb:'トップ'});
 }
 /* --- ナビ：話して行き先→地図アプリで道案内、今いる場所を送る、近くのトイレ・喫煙所 --- */
 const NAVIMODE={car:['🚗','車','driving'],walk:['🚶','歩き','walking'],train:['🚃','電車','transit']};
