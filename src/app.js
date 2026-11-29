@@ -2,7 +2,7 @@
 function routeView(r){
   const [a,...rest]=r.split('/'); const arg=decodeURIComponent(rest.join('/'));
   switch(a){
-    case 'home': return vHome();
+    case 'home': return (!S.set.reg&&!IN_FRAME)?vReg():vHome();
     case 'day': return vDay(arg);
     case 'cal': return vCal(arg);
     case 'ev': return vEvent(arg);
@@ -36,6 +36,8 @@ function routeView(r){
     case 'settings': return vSettings();
     case 'features': return vFeatures();
     case 'gridpick': return vGridPick(arg);
+    case 'topset': return vTopSet();
+    case 'reg': return vReg();
     case 'otasukeset': return vOtasukeSet();
     case 'me': return vMe();
     case 'profile': return vProfile();
@@ -177,7 +179,7 @@ const ACTS={
   gedit:()=>{UI.editGrid=!UI.editGrid; render();},
   gotoedit:()=>{UI.editGrid=true; go('home');},
   gmove:(el,d)=>{const i=+d.i,j=i+(+d.d); const g=S.set.grid; while(g.length<9) g.push(''); if(j<0||j>8) return; [g[i],g[j]]=[g[j],g[i]]; save(); render();},
-  gpick:(el,d)=>go('gridpick/'+d.i),
+  gpick:(el,d)=>{UI.tsSel=null; UI.editGrid=false; go('topset');},
   gset:(el,d)=>{const g=S.set.grid; while(g.length<9) g.push(''); g[+d.i]=d.id; save(); toast(d.id?'置きました':'空にしました'); UI.editGrid=true; stack=['home']; go('home',true);},
   daycat:(el,d)=>{UI.dayCat=d.c; render();},
   calcat:(el,d)=>{UI.calCat=d.c; render();},
