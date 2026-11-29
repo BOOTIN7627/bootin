@@ -6,9 +6,13 @@ function listen(cb){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!R){ toast('このスマホでは、キーボードのマイクのボタンで話してください'); return; }
   try{ const r=new R(); r.lang='ja-JP'; r.interimResults=false; r.maxAlternatives=1;
-    r.onresult=e=>{ const t=(e.results[0]&&e.results[0][0].transcript||'').trim(); if(t) cb(t); };
-    r.onerror=e=>toast(e.error==='not-allowed'?'マイクを使う許可が必要です':'うまく聞き取れませんでした');
-    r.start(); toast('🎤 どうぞ、話してください'); }catch(e){ toast('マイクが使えませんでした'); }
+    const ov=document.createElement('div'); ov.className='micov'; ov.setAttribute('role','status');
+    ov.innerHTML='<div class="micb"><span class="micdot">🎤</span><b>聞いています</b><span>どうぞ、話してください</span><button class="btn plain" type="button">やめる</button></div>';
+    const off=()=>ov.remove(); ov.querySelector('button').onclick=()=>{ try{r.abort();}catch(e){} off(); };
+    r.onresult=e=>{ const t=(e.results[0]&&e.results[0][0].transcript||'').trim(); off(); if(t) cb(t); };
+    r.onerror=e=>{ off(); toast(e.error==='not-allowed'?'マイクを使う許可が必要です':'うまく聞き取れませんでした。もう一度押してください'); };
+    r.onend=off; document.body.appendChild(ov);
+    r.start(); }catch(e){ toast('マイクが使えませんでした'); }
 }
 /* --- クロにゃんに聞く：アプリの使い方と、アプリの中を探す。外の調べものはリンクで --- */
 function vKuro(q){
@@ -42,10 +46,10 @@ function vNavi(){
     <form data-form="navi" class="kuro-f"><input class="search" name="dest" type="search" placeholder="行き先（例：静岡駅、○○病院）" aria-label="行き先"><button class="btn">案内</button></form>
     <div class="chips cwrap">${Object.entries(NAVIMODE).map(([k,[em,n]])=>`<button class="chip" aria-pressed="${md===k}" data-act="navimode" data-c="${k}">${em} ${n}</button>`).join('')}</div>
     ${pls.length?`<h3 style="margin:10px 0 4px">よく行く場所</h3><div class="list">${pls.map(p=>`<button class="row" data-act="navito" data-d="${h(p.addr)}"><span class="em">📍</span><span class="t"><b>${h(p.name)}</b><span>${h(p.addr)}</span></span><span class="go">🧭</span></button>`).join('')}</div>`:''}</div>
-   <div class="sec"><h3>📍 今いる場所を送る</h3><p class="small" style="margin:0 0 8px">待ち合わせで「今ここにいるよ」と知らせたいときに。押すと、今いる場所の地図のリンクを、LINEやメールで送れます。相手が開くと、その場所が拡大された地図で見られます。</p>
-    <div class="btns"><button class="btn" data-act="hereshare">📤 今いる場所を送る</button><button class="btn plain" data-act="heremap">🗺️ 地図で見る</button></div></div>
    <div class="sec"><h3>近くをすぐ探す</h3><div class="qgrid">${[['🚻','トイレ','トイレ'],['🚬','喫煙所','喫煙所'],['🏧','ATM','ATM'],['🏪','コンビニ','コンビニ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場']].map(([em,n,q])=>`<a class="qgb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('近くの'+q)}"><span class="em">${em}</span>${n}</a>`).join('')}</div>
-    <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。</p></div>`,{crumb:'トップ'});
+    <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。</p></div>
+   <div class="sec"><h3>📍 今いる場所を送る</h3><p class="small" style="margin:0 0 8px">待ち合わせで「今ここにいるよ」と知らせたいときに。押すと、今いる場所の地図のリンクを、LINEやメールで送れます。相手が開くと、その場所が拡大された地図で見られます。</p>
+    <div class="btns"><button class="btn" data-act="hereshare">📤 今いる場所を送る</button><button class="btn plain" data-act="heremap">🗺️ 地図で見る</button></div></div>`,{crumb:'トップ'});
 }
 function hereGet(cb){
   if(!navigator.geolocation){ toast('このスマホでは場所がわかりません'); return; }
