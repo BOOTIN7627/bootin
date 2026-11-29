@@ -912,7 +912,8 @@ html:root[data-style="ladies"]{
 
 .cal .dy.nx{background:#E3EEFF}
 .nxkey{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;background:#E3EEFF;border:1px solid #9DB8E8;vertical-align:-3px}
-[data-style="black"] .cal .dy.nx,[data-style="black"] .nxkey{background:#16233A}
+[data-style="black"] .cal .dy{background:#33373E;border-color:#4A4F57}
+[data-style="black"] .cal .dy.nx,[data-style="black"] .nxkey{background:#1A3566;border-color:#2C4C86}
 [data-style="ladies"] .cal .dy.nx,[data-style="ladies"] .nxkey{background:#FDE3E8}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cal .dy.nx{background:#1D2A3A}}
 :root[data-theme="dark"] .cal .dy.nx{background:#1D2A3A}
@@ -1050,3 +1051,4 @@ html.f3 .top0 .qb.q-menu span:last-child,.topnav.elder.top0 .qb.q-menu span:last
 .minical{cursor:pointer}
 .editbar.end{flex-wrap:nowrap;justify-content:center}
 .editbar.end .ib{flex:1 1 0;max-width:260px;font-size:.84rem;padding:8px 6px;white-space:normal;line-height:1.3;min-height:48px}
+.kuro-cool{margin:4px 0 10px;font-weight:700}
