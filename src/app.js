@@ -221,6 +221,7 @@ const ACTS={
     navigator.geolocation.getCurrentPosition(pos=>{ $('[name=lat]').value=pos.coords.latitude.toFixed(6); $('[name=lon]').value=pos.coords.longitude.toFixed(6); $('#pl-pos').textContent='📍 今いる場所を位置にしました（登録すると保存）'; },()=>toast('今いる場所を使えませんでした'),{timeout:10000}); },
   qmemo:()=>quickMemo(),
   otasuke:()=>otasuke(),
+  det:(el,d)=>{ UI.det=UI.det||{}; UI.det[d.c]=!UI.det[d.c]; render(); },
   /* 119・110は間違い防止で2回たずねてからつなぐ */
   emcall:(el,d)=>{ const n=d.n, what=n==='119'?'救急・火事':'事件・事故'; const box=$('.sheet .list'); if(!box) return;
     box.innerHTML=`<div class="emconf"><p class="emq">${n}番（${what}）に<br>電話しますか？</p><div class="btns"><button class="btn big red" data-act="emcall2" data-n="${n}">はい</button><button class="btn plain big" data-act="emno">やめる</button></div></div>`; },
