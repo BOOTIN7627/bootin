@@ -19,7 +19,7 @@ function stuTop(){
     ${wd>=1&&wd<=6&&per?`<h3 class="stuh">🏫 今日の時間割</h3><div class="ttday">${per}</div>`:''}</div>`;
 }
 function todoRow(x){ const t=today(); const late=x.due&&x.due<t&&!x.done;
-  return `<div class="todo ${x.done?'done':''}"><button class="ck" data-act="todock" data-id="${x.id}" aria-label="${x.done?'やっていないに戻す':'できた'}">${x.done?'✓':''}</button><span class="tdt">${h(x.t)}${x.due?`<small class="${late?'late':''}">${x.due===t?'今日まで':late?'期限すぎ '+(+x.due.slice(5,7))+'/'+(+x.due.slice(8)):'〜'+(+x.due.slice(5,7))+'/'+(+x.due.slice(8))}</small>`:''}</span></div>`; }
+  return `<div class="todo ${x.done?'done':''}"><button class="ck" data-act="todock" data-id="${x.id}" aria-label="${x.done?'やっていないに戻す':'できた'}">${x.done?'✓':''}</button><span class="tdt">${h(x.t)}${x.due?`<small class="${late?'late':''}">${x.due===t?'今日まで':late?'期限すぎ '+(+x.due.slice(5,7))+'/'+(+x.due.slice(8)):'〜'+(+x.due.slice(5,7))+'/'+(+x.due.slice(8))}</small>`:''}</span><button class="mini edit" data-act="todoedit" data-id="${x.id}">✏️ 直す</button></div>`; }
 function vTodo(){
   const L=(S.todos||[]).slice().sort((a,b)=>(a.done-b.done)||(a.due||'9').localeCompare(b.due||'9'));
   const done=L.filter(x=>x.done).length;
@@ -35,11 +35,11 @@ function vSchool(){
   const tests=(S.tests||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
   const groups={}; for(const x of tests){ const k=x.date+'|'+x.name; (groups[k]=groups[k]||[]).push(x); }
   return sub('時間割・テスト',`
-  <form class="sec" data-form="tt"><h3>🏫 時間割 ${ed?'':'<button type="button" class="more" data-act="ttedit">直す ›</button>'}</h3>
+  <form class="sec" data-form="tt"><h3>🏫 時間割 ${ed?'':'<button type="button" class="more" data-act="ttedit">✏️ 直す</button>'}</h3>
     <div class="tt">${head}${body}</div>${ed?'<div class="btns"><button class="btn" type="submit">保存する</button></div>':''}</form>
   <div class="sec"><h3>📝 テストの点</h3>
     ${Object.entries(groups).map(([k,xs])=>{const [d,n]=k.split('|');const sum=xs.reduce((a,x)=>a+(+x.score||0),0);return `<div class="tgrp"><b>${h(n||'テスト')}</b> <span class="small muted">${jpDate(d,false)}　合計 ${sum}点</span>
-      <div class="tsc">${xs.map(x=>`<span>${h(x.subj)} <b>${h(x.score)}</b>${x.max&&+x.max!==100?`/${h(x.max)}`:''}${x.rank?` <span class="small muted">${h(x.rank)}位${x.of?'/'+h(x.of)+'人':''}</span>`:''}<button class="x" data-act="testdel" data-id="${x.id}" aria-label="消す">×</button></span>`).join('')}</div></div>`;}).join('')||'<p class="small muted" style="margin:0 0 6px">まだありません。</p>'}
+      <div class="tsc">${xs.map(x=>`<span>${h(x.subj)} <b>${h(x.score)}</b>${x.max&&+x.max!==100?`/${h(x.max)}`:''}${x.rank?` <span class="small muted">${h(x.rank)}位${x.of?'/'+h(x.of)+'人':''}</span>`:''}<button class="mini edit" data-act="testedit" data-id="${x.id}">✏️ 直す</button><button class="x" data-act="testdel" data-id="${x.id}" aria-label="消す">×</button></span>`).join('')}</div></div>`;}).join('')||'<p class="small muted" style="margin:0 0 6px">まだありません。</p>'}
     <details class="hadd"><summary>＋ 点数を入れる</summary><form data-form="test">
       <div class="two"><div class="f"><label for="ts-d">日にち</label><input id="ts-d" type="date" name="date" required value="${today()}"></div><div class="f"><label for="ts-n">テストの名前</label><input id="ts-n" name="name" placeholder="例：2学期期末" value="${h(UI.lastTest||'')}"></div></div>
       <div class="two"><div class="f"><label for="ts-s">科目</label><input id="ts-s" name="subj" required placeholder="例：数学"></div><div class="f"><label for="ts-p">点数</label><input id="ts-p" name="score" inputmode="numeric" required></div></div>

@@ -93,7 +93,7 @@ function vTrips(id){
       ${i>0?`<button class="mini" data-act="stopmv" data-id="${tr.id}" data-s="${s.id}" data-c="-1" aria-label="上へ">▲</button>`:''}${i<st.length-1?`<button class="mini" data-act="stopmv" data-id="${tr.id}" data-s="${s.id}" data-c="1" aria-label="下へ">▼</button>`:''}
       <button class="mini" data-act="stopedit" data-id="${tr.id}" data-s="${s.id}">✏️ 直す</button><button class="mini" data-act="stopdel" data-id="${tr.id}" data-s="${s.id}">削除</button></span></span></div>`; }).join('')||'<p class="small muted" style="margin:0">まだありません。</p>'; }
   const sf=ed||{name:'',day:1,time:'',move:'',mv:'',stay:60,addr:'',tel:'',hp:'',memo:''};
-  return sub(tr.name,`<div class="sec"><h3>🧳 ${h(tr.name)} <button class="more" data-act="tripedit" data-id="${tr.id}">直す ›</button></h3>
+  return sub(tr.name,`<div class="sec"><h3>🧳 ${h(tr.name)} <button class="more" data-act="tripedit" data-id="${tr.id}">✏️ 直す</button></h3>
     <p style="margin:0">${tripDateTxt(tr)}</p><p class="small muted" style="margin:4px 0 0">出発：${h(tr.start||'（未入力）')} ${h(tr.startTime||'08:00')}・主な交通：${h(tr.mode||'未選択')}${tripPeople(tr)?'・'+h(tripPeople(tr)):''}${tr.members?'（'+h(tr.members)+'）':''}</p>${tr.memo?`<p class="small" style="white-space:pre-wrap;margin:6px 0 0">${h(tr.memo)}</p>`:''}</div>
   <div class="btns"><button class="btn w" data-act="tripbuild" data-id="${tr.id}">🧭 時間の目安を出して行程を組み立てる</button></div>
   <div class="btns"><button class="btn plain w" data-go="trippaste/${tr.id}">📋 ジェミニなどで作った計画を貼り付ける</button></div>
