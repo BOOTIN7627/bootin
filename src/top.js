@@ -168,7 +168,7 @@ function vZip(){
   return sub('郵便番号を調べる',`<div class="sec"><h3>〒から住所</h3><form data-form="zip1" class="kuro-f"><input class="search" name="z" inputmode="numeric" placeholder="例：420-0853" aria-label="郵便番号"><button class="btn">調べる</button></form><div id="zip1r"></div></div>
    <div class="sec"><h3>住所から〒</h3><form data-form="zip2" class="kuro-f"><input class="search" name="a" placeholder="例：静岡県静岡市葵区追手町" aria-label="住所"><button class="btn">調べる</button></form><div id="zip2r"></div>
    <p class="small muted" style="margin:6px 0 0">都道府県から町の名前まで入れると見つかります。人物帳やプロフィールで住所を入れると、郵便番号は自動で入ります。</p></div>
-   <p class="small muted">無料の郵便番号の案内サービスを使っています。</p>`,{crumb:'設定・機能'});
+   <p class="small muted">無料の郵便番号の案内サービスを使っています。</p>`,{crumb:'便利道具'});
 }
 FORMS.zip1=async(f,fd)=>{ const o=$('#zip1r'); o.innerHTML='<p class="muted">調べています…</p>'; try{ const r=await zipToAddr(fd.get('z')); o.innerHTML=r.length?r.map(x=>`<div class="row"><span class="t"><b>${h(x)}</b></span></div>`).join(''):'<p class="muted">見つかりませんでした。7けたで入れてください。</p>'; }catch(e){ o.innerHTML='<p class="muted">つながりませんでした。電波のよいところでもう一度。</p>'; } };
 FORMS.zip2=async(f,fd)=>{ const o=$('#zip2r'); o.innerHTML='<p class="muted">調べています…</p>'; try{ const r=await addrToZip(fd.get('a')); o.innerHTML=r.length?r.map(x=>`<div class="row"><span class="t"><b>〒${h(x.zip)}</b><span>${h(x.addr)}</span></span></div>`).join(''):'<p class="muted">見つかりませんでした。都道府県から町の名前まで入れてください。</p>'; }catch(e){ o.innerHTML='<p class="muted">つながりませんでした。電波のよいところでもう一度。</p>'; } };

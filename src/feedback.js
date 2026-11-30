@@ -34,7 +34,7 @@ function vRoom(){
    :`<p class="small muted">届いたご意見 ${FB.room.length}件（新しい順）</p>${FB.room.slice().reverse().map(m=>`<div class="sec ikrow"><div class="small muted">${h(fmtTs(m.time))}　<b>${h(m.name||'名前なし')}</b></div><div style="white-space:pre-wrap">${h(m.text)}</div>
      <form data-form="rreply" data-id="${h(m.id)}"><textarea name="text" rows="2" placeholder="返事を書く" aria-label="返事">${h(m.reply||'')}</textarea><div class="btns"><button class="btn plain" type="submit">${m.reply?'返事を直す':'返事を送る'}</button></div></form></div>`).join('')}
      <div class="btns"><button class="btn plain" data-act="roomreload">新しく読み直す 🔄</button><button class="btn plain" data-act="roomout">部屋を出る</button></div>`;
-  return sub('ぶーちんの部屋',`${sayBoo('ここは作っている人だけが入れる部屋だよ。')}${body}`,{crumb:'設定・機能'});
+  return sub('管理者専用室',`<p class="small muted" style="margin:0 0 8px">（管理者以外はご遠慮ください）</p>${body}`,{crumb:'設定・機能'});
 }
 function roomLoad(){ return fbCall({a:'list',pass:FB.pass}).then(d=>{FB.room=d.rows||[];FB.err='';}).catch(e=>{FB.room=null;FB.err=e.message==='pass'?'合言葉がちがいます':'読み込めませんでした';}).finally(()=>render()); }
 Object.assign(ACTS,{
