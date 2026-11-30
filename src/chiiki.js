@@ -28,7 +28,7 @@ function tobanTag(){
 function vToban(){
   const L=S.tobans||[]; const ed=UI.tbEdit?L.find(x=>x.id===UI.tbEdit):null; const t=ed||{name:'',members:[],me:'',unit:'w',every:1,start:today()};
   return sub('当番の順番表',`
-  ${L.map(x=>{const n=tobanNow(x);return `<div class="sec"><h3>${h(x.name)} <button class="more" data-act="tbedit" data-id="${x.id}">直す ›</button></h3>
+  ${L.map(x=>{const n=tobanNow(x);return `<div class="sec"><h3>${h(x.name)} <button class="more" data-act="tbedit" data-id="${x.id}">✏️ 直す</button></h3>
     <p style="margin:0 0 6px">今の当番：<b class="tbnow">${h(n.who)||'―'}</b>さん　<span class="small muted">次：${h(n.next)}さん（${x.every>1?x.every:''}${x.unit==='m'?'か月':'週'}ごとに交代）</span></p>
     <div class="tblist">${x.members.map((m,i)=>`<span class="${i===n.i?'on':''}">${i+1}. ${h(m)}${m===x.me?'（自分）':''}</span>`).join('')}</div></div>`;}).join('')}
   <form class="sec" data-form="toban" data-id="${ed?ed.id:''}"><h3>${ed?'直す':'＋ 順番表を作る'}</h3>
@@ -48,7 +48,7 @@ function vKairan(){
     <div class="two"><div class="f"><label for="kr-d">日にち</label><input id="kr-d" type="date" name="date" value="${today()}"></div><div class="f"><label for="kr-a">金額（会費のとき）</label><input id="kr-a" name="amount" inputmode="numeric" placeholder="例：3000"></div></div>
     <div class="f"><input name="text" required placeholder="例：回覧板が来た（次は佐藤さんへ）" aria-label="内容"></div>
     <div class="btns"><button class="btn" type="submit">＋ 書いておく</button></div></form>
-  <div class="sec">${L.length?L.map(x=>`<div class="todo ${x.done?'done':''}"><button class="ck" data-act="krck" data-id="${x.id}" aria-label="${x.done?'済んでいないに戻す':'済んだ'}">${x.done?'✓':''}</button><span class="tdt">${x.kind==='会費'?'💴':x.kind==='回覧板'?'📋':'📝'} ${h(x.text)}${x.amount?`　<b>${(+x.amount).toLocaleString()}円</b>`:''}<small>${jpDate(x.date,false)}</small></span><button class="mini" data-act="krdel" data-id="${x.id}">削除</button></div>`).join(''):'<p class="muted" style="margin:0">まだありません。</p>'}
+  <div class="sec">${L.length?L.map(x=>`<div class="todo ${x.done?'done':''}"><button class="ck" data-act="krck" data-id="${x.id}" aria-label="${x.done?'済んでいないに戻す':'済んだ'}">${x.done?'✓':''}</button><span class="tdt">${x.kind==='会費'?'💴':x.kind==='回覧板'?'📋':'📝'} ${h(x.text)}${x.amount?`　<b>${(+x.amount).toLocaleString()}円</b>`:''}<small>${jpDate(x.date,false)}</small></span><button class="mini edit" data-act="kredit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="krdel" data-id="${x.id}">削除</button></div>`).join(''):'<p class="muted" style="margin:0">まだありません。</p>'}
   <p class="small muted" style="margin:6px 0 0">回した・払ったら、左の四角を押して印を付けます。</p></div>`,{crumb:'生活管理 › 地域コミュニティ'});
 }
 Object.assign(ACTS,{

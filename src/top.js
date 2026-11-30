@@ -109,7 +109,7 @@ function quickRows(){
 function vGames(){
   const gs=S.set.games||[];
   return sub('よく使うゲーム',`${sayBoo('よく遊ぶゲームのページを4つまで、トップに並べられるよ。ゲームのページを開いて、上のアドレスを写して貼り付けてね。')}
-   <div class="list">${gs.map((g,i)=>`<div class="row"><span class="em">🎮</span><span class="t"><b>${h(g.name)}</b><span>${h(g.url)}</span></span><button class="mini" data-act="gamedel" data-i="${i}">消す</button></div>`).join('')||'<p class="muted">まだありません。</p>'}</div>
+   <div class="list">${gs.map((g,i)=>`<div class="row"><span class="em">🎮</span><span class="t"><b>${h(g.name)}</b><span>${h(g.url)}</span></span><button class="mini edit" data-act="gameedit" data-i="${i}">✏️ 直す</button><button class="mini del" data-act="gamedel" data-i="${i}">消す</button></div>`).join('')||'<p class="muted">まだありません。</p>'}</div>
    ${gs.length<4?`<form data-form="game" class="sec"><div class="f"><label>名前</label><input name="name" placeholder="例：パズル" required></div><div class="f"><label>アドレス（https://〜）</label><input name="url" type="url" placeholder="https://" required></div><button class="btn">入れる</button></form>`:''}`,{crumb:'トップ'});
 }
 FORMS.game=(f,fd)=>{ const url=String(fd.get('url')||'').trim(); if(!/^https?:\/\//.test(url)){ toast('https:// で始まるアドレスを入れてください'); return; }

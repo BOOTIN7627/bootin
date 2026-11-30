@@ -29,7 +29,7 @@ function vProfile(){
     ${mails.map((t,i)=>`<dt>メール${mails.length>1?i+1:''}</dt><dd><a href="mailto:${h(t)}">${h(t)}</a></dd>`).join('')}
     ${m.honseki?`<dt>本籍地</dt><dd>${h(m.honseki)}</dd>`:''}
   </dl></div>`:sayBoo('あなたのことを書いておくページだよ。名前や生年月日は「私のこと」カードと同じものを使うよ。')}
-  ${has&&!UI.pfEdit?`<div class="btns" style="margin-top:0"><button class="btn" data-act="pfedit" data-c="1">✏️ 書き直す</button></div>`:`  <form class="sec" data-form="profile"><h3>${has?'✏️ 書き直す':'書いておくこと'}</h3>
+  ${has&&!UI.pfEdit?`<div class="btns" style="margin-top:0"><button class="btn" data-act="pfedit" data-c="1">✏️ 直す</button></div>`:`  <form class="sec" data-form="profile"><h3>${has?'✏️ 直す':'書いておくこと'}</h3>
     <div class="f"><label for="pf-name">名前</label><input id="pf-name" name="name" value="${h(m.name||'')}"></div>
     <div class="f"><label for="pf-kana">ふりがな</label><input id="pf-kana" name="kana" value="${h(m.kana||'')}"></div>
     <div class="f"><span class="lb">生年月日（年・月・日を選ぶ）</span>${isD||!m.bday?ymdSel('bday',m.bday||'',{y0:1900}):`<input id="pf-bday" name="bday" value="${h(m.bday)}">`}<span class="small muted">星座と和暦は自動で出ます</span></div>
@@ -43,7 +43,7 @@ function vProfile(){
     <div class="btns"><button class="btn" type="submit">登録する</button>${has?'<button class="btn plain" type="button" data-act="pfedit" data-c="">やめる</button>':''}<button class="btn plain" type="button" data-go="me">「私のこと」カードを見る</button></div>
   </form>`}
   <div class="sec"><h3>記念日</h3>
-    ${an.length?`<div class="list">${an.map(a=>{const nx=nextAnniv(a);return `<div class="row anrow"><span class="em">💐</span><span class="t"><b>${h(a.name)}</b><span>${+a.date.slice(5,7)}月${+a.date.slice(8)}日${a.date.slice(0,4)!=='0000'?`（${jpDate(a.date,false)}から）`:''}${nx.days===0?'　<b class="today">今日です</b>':`　あと${nx.days}日`}</span>${a.memo?`<span>${h(a.memo)}</span>`:''}</span><button class="mini" data-act="anndel" data-id="${a.id}">削除</button></div>`;}).join('')}</div>`:'<p class="muted small" style="margin:0 0 6px">まだありません。結婚記念日や、家族の大事な日などを入れておけます。</p>'}
+    ${an.length?`<div class="list">${an.map(a=>{const nx=nextAnniv(a);return `<div class="row anrow"><span class="em">💐</span><span class="t"><b>${h(a.name)}</b><span>${+a.date.slice(5,7)}月${+a.date.slice(8)}日${a.date.slice(0,4)!=='0000'?`（${jpDate(a.date,false)}から）`:''}${nx.days===0?'　<b class="today">今日です</b>':`　あと${nx.days}日`}</span>${a.memo?`<span>${h(a.memo)}</span>`:''}</span><button class="mini edit" data-act="annedit" data-id="${a.id}">✏️ 直す</button><button class="mini del" data-act="anndel" data-id="${a.id}">削除</button></div>`;}).join('')}</div>`:'<p class="muted small" style="margin:0 0 6px">まだありません。結婚記念日や、家族の大事な日などを入れておけます。</p>'}
     <form data-form="anniv" class="anform"><div class="f2"><input type="date" name="date" required aria-label="記念日の日付"><input name="name" required placeholder="例：結婚記念日" aria-label="記念日の名前"></div>
       <input name="memo" placeholder="ひとこと（なくてもよい）" aria-label="メモ"><button class="btn plain" type="submit">＋ 記念日を足す</button></form>
     <p class="small muted" style="margin:6px 0 0">記念日はカレンダーと1日のカードに毎年出ます。</p></div>

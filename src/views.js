@@ -283,14 +283,14 @@ function vPerson(id){
   </dl></div>
   ${evs.length?`<div class="sec"><h3>いっしょの予定</h3><div class="evs">${evs.map(e=>evRow({k:'ev',e,color:evCat(e.cat).color},e.date,true).replace('<span class="tm">',`<span class="tm"><span class="small">${+e.date.slice(5,7)}/${+e.date.slice(8)}</span><br>`)).join('')}</div></div>`:''}
   ${logBox('person',p)}
-  <div class="btns"><button class="btn plain" data-go="pedit/${p.id}">✎ 登録内容を直す</button><button class="btn plain" data-act="evwith" data-id="${p.id}">＋ この人と予定</button></div>`,{crumb:'交友・アドレス › 人物帳'});
+  <div class="btns"><button class="btn plain" data-go="pedit/${p.id}">✏️ 直す</button><button class="btn plain" data-act="evwith" data-id="${p.id}">＋ この人と予定</button></div>`,{crumb:'交友・アドレス › 人物帳'});
 }
 function logBox(kind,obj){
   const log=(obj.log||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
   return `<div class="sec"><h3>📒 ${kind==='person'?'この人':'この場所'}の記録（日付つき）</h3>
   <form data-form="log" data-kind="${kind}" data-id="${obj.id}"><textarea class="search" id="logtext" name="text" style="min-height:90px" placeholder="${kind==='person'?'好きなもの、話したこと、会った記録など':'感想、頼んだもの、担当の人など'}"></textarea>
   <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px">${kind==='person'?'<label class="ck"><input type="checkbox" name="met"> 会った記録にする</label>':'<label class="ck"><input type="checkbox" name="met"> 行った記録にする</label>'}<button class="btn" type="submit">書き足す</button></div></form>
-  ${log.length?`<ul class="log" style="margin-top:10px">${log.map(x=>`<li><time>${jpDate(x.d.slice(0,10))}${x.met?(kind==='person'?'　🤝会った':'　👣行った'):''}</time>${h(x.text)}</li>`).join('')}</ul>`:''}</div>`;
+  ${log.length?`<ul class="log" style="margin-top:10px">${log.map(x=>`<li><span class="minis" style="float:right"><button class="mini edit" data-act="logedit" data-kind="${kind}" data-id="${obj.id}" data-i="${obj.log.indexOf(x)}">✏️ 直す</button></span><time>${jpDate(x.d.slice(0,10))}${x.met?(kind==='person'?'　🤝会った':'　👣行った'):''}</time>${h(x.text)}</li>`).join('')}</ul>`:''}</div>`;
 }
 function vPEdit(id){
   const isNew=id==='new'; const p=isNew?{name:'',kana:'',cats:[],phones:[],emails:[],zip:'',addr:'',bday:'',blood:'',line:'',fb:'',wechat:'',photo:'',fav:false}:S.people.find(x=>x.id===id);
@@ -386,7 +386,7 @@ function vPlace(id){
   ${!p.addr&&!p.tel&&!p.hours&&!p.hp?'<p class="small muted" style="margin:0">住所や電話はまだ入っていません。</p>':''}</div>
   ${evs.length?`<div class="sec"><h3>ここでの予定</h3><div class="list">${evs.map(e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}${e.time?' '+e.time:''}${e.rep?'・'+REP_LABEL[e.rep]:''}</span></span><span class="go">›</span></button>`).join('')}</div></div>`:''}
   ${logBox('place',p)}
-  <div class="btns"><button class="btn plain" data-go="pledit/${p.id}">✎ 登録内容を直す</button><button class="btn plain" data-act="evat" data-id="${p.id}">＋ ここで予定</button></div>`,{crumb:'店・利用施設 › 施設帳'});
+  <div class="btns"><button class="btn plain" data-go="pledit/${p.id}">✏️ 直す</button><button class="btn plain" data-act="evat" data-id="${p.id}">＋ ここで予定</button></div>`,{crumb:'店・利用施設 › 施設帳'});
 }
 function genreChips(bigs,sel,q){
   q=(q||'').trim(); const seen=new Set();
@@ -644,7 +644,7 @@ function vMe(){
     ${m.allergy?L('アレルギー','过敏','Allergy')+`<dd>${h(m.allergy)}</dd>`:''}
     ${m.contact||m.contactTel?L('緊急連絡先','紧急联系人','Emergency')+`<dd>${h(m.contact)}<br><a href="${telHref(m.contactTel)}">${h(m.contactTel)}</a></dd>`:''}
     ${m.note?L('ひとこと','备注','Note')+`<dd>${h(m.note)}</dd>`:''}</dl></div>`:sayBoo('もしものときに、まわりの人に見せるカードだよ。下に書いておくと、おたすけボタンからすぐ出せるよ。')}
-  ${has&&!UI.meEdit?`<div class="btns"><button class="btn" data-act="meedit" data-c="1">✏️ 書き直す</button></div>`:`<form data-form="me"><h3 style="margin-top:18px">${has?'✏️ 書き直す':'カードに書くこと'}</h3>
+  ${has&&!UI.meEdit?`<div class="btns"><button class="btn" data-act="meedit" data-c="1">✏️ 直す</button></div>`:`<form data-form="me"><h3 style="margin-top:18px">${has?'✏️ 書き直す':'カードに書くこと'}</h3>
   ${[['name','名前'],['kana','ふりがな・ローマ字'],['bday','生年月日'],['blood','血液型'],['addr','住所'],['sick','持病'],['med','飲んでいる薬'],['allergy','アレルギー'],['contact','緊急連絡先（名前・続き柄）'],['contactTel','緊急連絡先の電話'],['note','ひとこと（例：耳が遠いです）']].map(([k,t])=>`<div class="f"><label for="me-${k}">${t}</label><input id="me-${k}" name="${k}" value="${h(m[k]||'')}"></div>`).join('')}
   <p class="small muted">暗証番号・カード番号・マイナンバーは書かないでください。</p>
   <div class="btns"><button class="btn" type="submit">登録する</button>${has?'<button class="btn plain" type="button" data-act="meedit" data-c="">やめる</button>':''}</div></form>`}`,{crumb:'私と家族 › もしものとき'});

@@ -46,7 +46,7 @@ function memoList(){
   return `<div class="list">${list.map(m=>`<div class="sec mcard ${m.kept?'kept':''}"><div class="mhead"><b>${h(m.title||'無題')}</b>${m.cat?`<span class="mcat">${emojiOf(m.cat)} ${h(m.cat)}</span>`:''}<span class="mstate">${m.kept?'整理済み':'未整理'}</span></div>
     <div class="small muted">${jpDate(m.t.slice(0,10),false)} ${m.t.slice(11,16)}${m.from?'　'+h(m.from)+'で':''}</div>
     <div class="mprev">${memoBody(m)}</div>${m.photo?`<img class="memoimg" src="${m.photo}" alt="メモの写真">`:''}
-    <div class="minis"><button class="mini" data-go="memoedit/${m.id}">✏️ 開いて直す・整理</button><button class="mini" data-act="delmemo" data-id="${m.id}">${UI.confirm==='m'+m.id?'本当に削除する':'削除'}</button></div></div>`).join('')}</div>`;
+    <div class="minis"><button class="mini" data-go="memoedit/${m.id}">✏️ 直す・整理</button><button class="mini" data-act="delmemo" data-id="${m.id}">${UI.confirm==='m'+m.id?'本当に削除する':'削除'}</button></div></div>`).join('')}</div>`;
 }
 /* 大きい画面で書く・直す（太字・色・大きい字・見出し・箇条書き） */
 function vMemoEdit(id){
@@ -113,7 +113,7 @@ function memoCards(list,where){
     <div class="mhead"><b>${h(m.title||'無題')}</b><span class="mcat">${m.cat?emojiOf(m.cat)+' ':''}${h(catName(m.cat))}</span><span class="mstate">${m.kept?'記録帳':'保管庫'}</span></div>
     <div class="small muted">${jpDate(m.t.slice(0,10),false)} ${m.t.slice(11,16)}${m.from?'　'+h(m.from)+'で':''}</div>
     <div class="mprev">${memoBody(m)}</div>${m.photo?`<img class="memoimg" src="${m.photo}" alt="メモの写真">`:''}
-    <div class="minis"><button class="mini edit" data-go="memoedit/${m.id}">✏️ 開いて直す</button>
+    <div class="minis"><button class="mini edit" data-go="memoedit/${m.id}">✏️ 直す</button>
       ${m.kept?`<button class="mini move" data-act="mtobox" data-id="${m.id}">🗃️ 保管庫へ戻す</button>`:`<button class="mini move" data-act="mtokiroku" data-id="${m.id}">📒 記録帳へ移す</button>`}
       <button class="mini del" data-act="delmemo" data-id="${m.id}">🗑️ 削除</button></div></div>`).join('')}</div>`;
 }

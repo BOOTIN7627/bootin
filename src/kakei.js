@@ -17,7 +17,7 @@ function vKakei(ym){
   const io=UI.kkIo||'out'; const CL=io==='in'?KK_IN:KK_OUT; const sel=UI.kkCat&&CL.some(c=>c[1]===UI.kkCat)?UI.kkCat:CL[0][1];
   let days=''; let cur='';
   for(const x of L){ if(x.date!==cur){ cur=x.date; days+=`<div class="kkday">${+x.date.slice(5,7)}/${+x.date.slice(8)}（${WD[parseD(x.date).getDay()]}）</div>`; }
-    days+=`<div class="kkrow"><span class="em">${kkEm(x.cat)}</span><span class="t"><b>${h(x.cat)}</b>${x.memo?`<span>${h(x.memo)}</span>`:''}</span><span class="amt ${x.io}">${x.io==='in'?'+':''}${yen(x.amount)}</span><button class="mini" data-act="kkdel" data-id="${x.id}">削除</button></div>`; }
+    days+=`<div class="kkrow"><span class="em">${kkEm(x.cat)}</span><span class="t"><b>${h(x.cat)}</b>${x.memo?`<span>${h(x.memo)}</span>`:''}</span><span class="amt ${x.io}">${x.io==='in'?'+':''}${yen(x.amount)}</span><button class="mini edit" data-act="kkedit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="kkdel" data-id="${x.id}">削除</button></div>`; }
   return sub('家計簿',`
   ${calNav(`${y}年${m}月`,`data-go-r="kakei/${prev}"`,`data-go-r="kakei/${next}"`,ym!==today().slice(0,7)?`data-go-r="kakei/${today().slice(0,7)}"`:'')}
   <div class="sec kksum"><div><span>出たお金</span><b class="out">${yen(out)}</b></div><div><span>入ったお金</span><b class="in">${yen(inn)}</b></div><div><span>差し引き</span><b>${inn-out<0?'−':''}${yen(Math.abs(inn-out))}</b></div>
