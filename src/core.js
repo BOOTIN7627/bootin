@@ -62,7 +62,7 @@ function readyOf(id){ if(SOON.has(id)) return false; if(IMPL[id]) return true; c
 Object.defineProperty(RED_EMOJI,'健康',{enumerable:true,get(){ const s=(typeof S!=='undefined'&&S&&S.set)||{}; return s.style==='black'?'🏋️‍♂️':s.mode==='elder'?'💊':'🏃‍♀️'; }});
 function hasImpl(id){ if(IMPL[id])return true; const n=NODES[id]; return !!(n&&n.kids.some(hasImpl)); }
 const STU_OFF=['ビジネス','私と家族/家族のプロフィール/子育て','私と家族/家族のプロフィール/学生の子','生活管理/日常管理','生活管理/家計管理','生活管理/住まい管理'];
-function isOff(id){ if(S.set.mode==='student'&&STU_OFF.some(p=>String(id)===p||String(id).startsWith(p+'/'))) return true; if((S.set.style==='black'||S.set.style==='ladies')&&String(id).startsWith('おたのしみ/ぶーちん劇場')) return true; return !!(S.set.off[id]&&!LOCKED.has(id)); }
+function isOff(id){ if(S.set.mode==='student'&&STU_OFF.some(p=>String(id)===p||String(id).startsWith(p+'/'))) return true; if(['black','ladies','white'].includes(S.set.style)&&String(id).startsWith('おたのしみ/ぶーちん劇場')) return true; return !!(S.set.off[id]&&!LOCKED.has(id)); }
 /* 前は親をオフにすると中も全部オフ扱いだった。今は枠ごとにオン・オフ。前の設定は、中の枠にもオフを写して引きつぐ（1回だけ） */
 function offMigrate(){ if(S.set.offV===2) return; const off=S.set.off||{}; for(const id in NODES){ let n=NODES[NODES[id].parent]; while(n){ if(off[n.id]&&!LOCKED.has(n.id)){ off[id]=true; break; } n=NODES[n.parent]; } } S.set.off=off; S.set.offV=2; }
 function descOf(id){ const out=[]; const w=x=>NODES[x].kids.forEach(k=>{out.push(k);w(k);}); w(id); return out; }
