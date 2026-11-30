@@ -113,3 +113,41 @@ function modeSec(){
       :`<div class="choose">${r('normal','通常')}${r('elder','シルバー')}${r('student','学生')}</div>`}
     ${s.mode==='student'&&!locked?`<form data-form="pin" class="two" style="margin-top:8px"><div class="f"><label for="pin-set">親の合言葉（4けた・なくてもよい）</label><input id="pin-set" name="pin" inputmode="numeric" maxlength="4" value="${h(s.parentPin||'')}"></div><div class="f" style="align-self:end"><button class="btn plain" type="submit">決める</button></div></form><p class="small muted" style="margin:0">決めておくと、学生モードから戻すときに聞きます。</p>`:''}</div>`;
 }
+
+/* ===== はじめのゲーム（12/1）：脳トレ（計算）・数字タッチ・絵合わせ。外の素材なし、スマホの中だけ ===== */
+function vHajime(){ const g=S.g1||{};
+  const r=(go,em,n,s,b)=>`<button class="row" data-go="${go}"><span class="em">${em}</span><span class="t"><b>${n}</b><span>${s}${b?`　<b>一番：${b}</b>`:''}</span></span><span class="go">›</span></button>`;
+  return sub('はじめのゲーム',`<div class="list">${r('brain','🧮','脳トレ（計算）','かんたんな計算を10問',S.brain&&S.brain.best?(S.brain.best/1000).toFixed(1)+'秒':'')}
+  ${r('ntouch','🔢','数字タッチ','1から16まで、順番に早く押す',g.nt?(g.nt/1000).toFixed(1)+'秒':'')}
+  ${r('pairs','🃏','絵合わせ','同じ絵のカードを2枚ずつ見つける',g.pr?g.pr+'回':'')}</div>
+  <p class="small muted">どれも1回1〜2分で遊べます。記録はこのスマホの中だけです。</p>`,{crumb:'おたのしみ › ゲーム'}); }
+let NT=null, PR=null;
+function vNTouch(){
+  const best=(S.g1||{}).nt;
+  if(!NT) return sub('数字タッチ',`<p style="text-align:center">バラバラに並んだ 1〜16 を、<b>1から順番に</b>押してください。</p>${best?`<p style="text-align:center">これまでの一番：<b>${(best/1000).toFixed(1)}秒</b></p>`:''}<div class="btns" style="justify-content:center"><button class="btn" data-act="ntstart">はじめる</button></div>`,{crumb:'おたのしみ › はじめのゲーム'});
+  if(NT.end){ const s=(NT.end-NT.start)/1000;
+    return sub('数字タッチ',`<div class="sec" style="text-align:center"><h3>おわり！</h3><p style="font-size:1.6rem;margin:6px 0"><b>${s.toFixed(1)}秒</b></p>${NT.newBest?'<p><b>新記録です！</b></p>':''}<div class="btns" style="justify-content:center"><button class="btn" data-act="ntstart">もう一度</button><button class="btn plain" data-go="hajime">ゲームの一覧へ</button></div></div>`,{crumb:'おたのしみ › はじめのゲーム'}); }
+  return sub('数字タッチ',`<p style="text-align:center;margin:0 0 8px">次は <b style="font-size:1.6rem">${NT.next}</b></p><div class="ntgrid">${NT.nums.map(n=>`<button class="ntb" data-act="ntap" data-n="${n}" ${n<NT.next?'disabled':''}>${n}</button>`).join('')}</div>`,{crumb:'おたのしみ › はじめのゲーム'});
+}
+const PR_E=['🍎','🍊','🍇','🍓','🍑','🍒'];
+function vPairs(){
+  const best=(S.g1||{}).pr;
+  if(!PR) return sub('絵合わせ',`<p style="text-align:center">12枚のカードの中から、<b>同じ絵を2枚ずつ</b>見つけてください。少ない回数でそろえるほど上手です。</p>${best?`<p style="text-align:center">これまでの一番：<b>${best}回</b></p>`:''}<div class="btns" style="justify-content:center"><button class="btn" data-act="prstart">はじめる</button></div>`,{crumb:'おたのしみ › はじめのゲーム'});
+  const done=PR.cards.every(c=>c.done);
+  return sub('絵合わせ',`<p style="text-align:center;margin:0 0 8px">めくった回数 <b>${PR.moves}</b>　そろった組 <b>${PR.cards.filter(c=>c.done).length/2}</b> / 6</p>
+  <div class="prgrid">${PR.cards.map((c,i)=>`<button class="prc ${c.open||c.done?'open':''} ${c.done?'done':''}" data-act="prtap" data-i="${i}" aria-label="${c.open||c.done?c.e:'カード'}">${c.open||c.done?c.e:''}</button>`).join('')}</div>
+  ${done?`<div class="sec" style="text-align:center"><h3>全部そろいました！</h3><p><b>${PR.moves}回</b>でそろえました。${PR.newBest?'<b>新記録です！</b>':''}</p><div class="btns" style="justify-content:center"><button class="btn" data-act="prstart">もう一度</button><button class="btn plain" data-go="hajime">ゲームの一覧へ</button></div></div>`:''}`,{crumb:'おたのしみ › はじめのゲーム'});
+}
+const shuf=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+Object.assign(ACTS,{
+  ntstart:()=>{ NT={nums:shuf([...Array(16)].map((_,i)=>i+1)),next:1,start:Date.now()}; render(); },
+  ntap:(el,d)=>{ if(!NT||NT.end) return; const n=+d.n; if(n!==NT.next){ el.classList.add('ng'); setTimeout(()=>el.classList.remove('ng'),300); return; }
+    NT.next++; if(NT.next>16){ NT.end=Date.now(); const t=NT.end-NT.start; S.g1=S.g1||{}; if(!S.g1.nt||t<S.g1.nt){ S.g1.nt=t; NT.newBest=true; save(); } } render(); },
+  prstart:()=>{ PR={cards:shuf(PR_E.concat(PR_E)).map(e=>({e,open:false,done:false})),moves:0,lock:false}; render(); },
+  prtap:(el,d)=>{ if(!PR||PR.lock) return; const c=PR.cards[+d.i]; if(c.open||c.done) return; c.open=true;
+    const op=PR.cards.filter(x=>x.open&&!x.done);
+    if(op.length===2){ PR.moves++;
+      if(op[0].e===op[1].e){ op.forEach(x=>{x.done=true;x.open=false;}); if(PR.cards.every(x=>x.done)){ S.g1=S.g1||{}; if(!S.g1.pr||PR.moves<S.g1.pr){ S.g1.pr=PR.moves; PR.newBest=true; save(); } } }
+      else { PR.lock=true; setTimeout(()=>{ op.forEach(x=>x.open=false); PR.lock=false; if(cur()==='pairs') render(); },900); } }
+    render(); }
+});

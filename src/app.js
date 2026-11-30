@@ -60,6 +60,9 @@ function routeView(r){
     case 'room': return vRoom();
     case 'school': return vSchool();
     case 'brain': return vBrain();
+    case 'hajime': return vHajime();
+    case 'ntouch': return vNTouch();
+    case 'pairs': return vPairs();
     case 'dict': return vDict(arg);
     case 'famcall': return vFamCall();
     case 'hlist': return vHList();
