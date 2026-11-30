@@ -61,6 +61,7 @@ function routeView(r){
     case 'school': return vSchool();
     case 'brain': return vBrain();
     case 'hajime': return vHajime();
+    case 'addrimp': return vAddrImp();
     case 'ntouch': return vNTouch();
     case 'pairs': return vPairs();
     case 'dict': return vDict(arg);
