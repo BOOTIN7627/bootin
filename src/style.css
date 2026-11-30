@@ -1119,3 +1119,10 @@ html.f3 .top0 .qb.q-menu span:last-child,.topnav.elder.top0 .qb.q-menu span:last
 .row.adminrow{margin-top:18px;background:#2B2540;color:#fff;border-color:#2B2540}.row.adminrow .t span{color:#D8D0F0}
 [data-style="ladies"] .row.adminrow{background:#8E3B46;border-color:#8E3B46}[data-style="ladies"] .row.adminrow .t span{color:#F3D6DA}
 [data-style="ladies"] .row.ikenrow{background:#FCE4EC;border-color:#F4A7BE}
+
+/* どの欄にも同じ🎤（12/1） */
+.micwrap{display:flex;gap:6px;align-items:center;width:100%;flex:1 1 auto;min-width:0}
+.micwrap>input,.micwrap>textarea{flex:1;min-width:0}
+.micwrap.ta{align-items:flex-start}
+.micbtn{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line,#ccc);background:#fff;font-size:20px;line-height:1;padding:0;cursor:pointer}
+.micbtn:active{background:#eef}
