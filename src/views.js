@@ -271,7 +271,7 @@ function vPerson(id){
     ${act('💬','LINE',p.line&&'https://line.me/R/ti/p/~'+encodeURIComponent(p.line),p.line)}${act('📘','Facebook',p.fb&&(p.fb.startsWith('http')?p.fb:'https://www.facebook.com/'+encodeURIComponent(p.fb)))}${act('🟢','WeChat',p.wechat&&'weixin://',p.wechat)}</div>
   <div class="sec"><dl class="kv">
     ${tel.map(x=>`<dt>📞 ${h(x.label||'電話')}</dt><dd><a href="${telHref(x.num)}">${h(x.num)}</a></dd>`).join('')}
-    ${mail.map(m=>`<dt>✉️ メール</dt><dd><a href="mailto:${h(m)}">${h(m)}</a></dd>`).join('')}
+    ${mail.map(m=>`<dt>✉️ メール</dt><dd><a href="mailto:${h(m)}">${h(m)}</a><div class="minis"><label class="mini edit">📷 写真を付けて送る<input type="file" accept="image/*" multiple hidden class="psend" data-mail="${h(m)}" data-name="${h(p.name)}"></label></div></dd>`).join('')}
     ${p.addr?`<dt>🏠 住所</dt><dd>${p.zip?'〒'+h(p.zip)+'<br>':''}${h(p.addr)}<div class="minis">${mapBtns(p.addr)}</div></dd>`:''}
     ${p.bday?`<dt>🎂 誕生日</dt><dd>${p.bday.startsWith('0000')?`${+md.slice(0,2)}月${+md.slice(3)}日`:`${jpDate(p.bday,false)}（${wareki(p.bday)}）`}${a!=null?`　${a}歳`:''}<br><span class="small muted">${seiza(md)}</span></dd>`:''}
     ${p.blood?`<dt>🩸 血液型</dt><dd>${h(p.blood)}型</dd>`:''}

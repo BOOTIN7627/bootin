@@ -63,3 +63,13 @@ Object.assign(ACTS,{
   phshare:async(el,d)=>{ const p=await phGet(d.id); if(!p) return; try{ const b=await (await fetch(p.img)).blob(); const f=new File([b],'bootin-'+p.t.slice(0,10)+'.jpg',{type:'image/jpeg'});
     if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],title:'写真',text:p.memo||''}); else toast('このスマホでは写真を送れませんでした'); }catch(e){} }
 });
+/* 人物帳の連絡：スマホの写真を選んで、メールやLINEで送る（11/30）。宛先はコピーしておき、メールの「To」に貼ってもらう */
+document.addEventListener('change',async ev=>{ const el=ev.target; if(!el.classList||!el.classList.contains('psend')) return;
+  const files=[...(el.files||[])]; el.value=''; if(!files.length) return;
+  const mail=el.dataset.mail, name=el.dataset.name;
+  try{ await navigator.clipboard.writeText(mail); }catch(e){}
+  if(navigator.canShare&&navigator.canShare({files})){
+    toast('宛先（'+mail+'）をコピーしました。メールを選んで、宛先に貼ってください');
+    try{ await navigator.share({files,title:name+'さんへ',text:name+'さんへ'}); }catch(e){}
+  } else toast('このスマホでは写真を付けて送れません。メールのアプリで写真を付けてください');
+});
