@@ -1208,3 +1208,12 @@ html:root[data-style="white"]{
 [data-style="white"] .clock .d{color:#3E5548!important;opacity:1}
 [data-style="white"] .lvlist.lv-b .row{background:linear-gradient(90deg,#EEF1F6,var(--card) 40%)}
 [data-style="white"] .lvlist.lv-b .row{border-left-color:#6F8FB8!important}
+
+/* はじめのゲーム（12/1） */
+.ntgrid,.prgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:0 auto}
+.ntb{aspect-ratio:1;font-size:1.7rem;font-weight:900;border:2px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink)}
+.ntb:disabled{opacity:.25;border-style:dashed}
+.ntb.ng{background:#FDE2E2}
+.prc{aspect-ratio:3/4;font-size:2.2rem;border:2px solid var(--ink);border-radius:12px;background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 6px,var(--card) 6px,var(--card) 12px)}
+.prc.open{background:var(--card)}
+.prc.done{opacity:.55;border-style:dashed}
