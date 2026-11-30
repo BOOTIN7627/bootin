@@ -120,7 +120,7 @@ function memoCards(list,where){
 function vMemoBox(){
   const list=S.memos.filter(m=>!m.kept); const n=UI.mpick?UI.mpick.size:0;
   return sub('メモ保管庫',`<p class="small muted" style="margin:0">まだ整理していないメモです。大事なものは「記録帳へ移す」、おぼえ書きや分けられないメモはこのまま置いておけます。</p>
-  <div class="btns"><button class="btn" data-act="qmemo">✏️ さらっとメモを書く</button>${list.length?`<button class="btn plain" data-act="mpickall">${n===list.length?'選ぶのをやめる':'全部選ぶ'}</button><button class="btn danger" data-act="mdelpicked" ${n?'':'disabled'}>選んだメモを削除（${n}件）</button>`:''}</div>
+  ${list.length?`<div class="btns">`:''}${list.length?`<button class="btn plain" data-act="mpickall">${n===list.length?'選ぶのをやめる':'全部選ぶ'}</button><button class="btn danger" data-act="mdelpicked" ${n?'':'disabled'}>選んだメモを削除（${n}件）</button></div>`:''}
   <div id="mlist">${memoCards(list,'box')}</div>`,{crumb:'メモ'});
 }
 function vKiroku(c){
