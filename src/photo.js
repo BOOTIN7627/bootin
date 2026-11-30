@@ -28,6 +28,7 @@ function vPhotos(cat){
   return sub('カメラ・写真帳',`<div class="phbtns"><label class="btn phcam">📷 写真を撮る<input type="file" accept="image/*" capture="environment" class="cam-in" hidden></label>
     <label class="btn plain" for="ph-pick">🖼️ スマホの写真から選ぶ</label><input id="ph-pick" type="file" accept="image/*" multiple hidden></div>
   <div class="f" style="margin:6px 0 0"><label for="ph-cat" class="small">「スマホの写真から選ぶ」で入れる場所</label><select id="ph-cat">${phCats().map(c=>`<option ${c===(UI.phPut||cat||phCats()[0])?'selected':''}>${h(c)}</option>`).join('')}</select></div>
+  <p class="small phnote">📷 BOOTINで撮った写真や選んだ写真は、ここ（写真帳）に入ります。写真を押すと大きく見られて、<b>「編集する」</b>で色を変えたり切り取ったりできます。写真帳は トップの「カメラ」か、「設定・機能」→「写真管理」から開けます。</p>
   <div class="chips">${['',...phCats()].map(c=>`<button class="chip" aria-pressed="${cat===c}" data-act="phcat" data-c="${h(c)}">${c?h(c):'すべて'}</button>`).join('')}</div>
   <div id="phgrid" class="phgrid"><p class="muted">読み込んでいます…</p></div>
   <p class="small muted">⚠️ 写真帳の写真は、容量をとらないよう小さくして残します（印刷や拡大には向きません）。きれいに残したい写真は、撮ったあとの「スマホに保存」も使ってください。写真はこのスマホの中だけに残ります（どこにも送りません）。スマホを替えるときやアプリを消すときは、残したい写真を「共有」でスマホのアルバムなどに移してください。</p>`,{crumb:'設定・機能 › 写真管理'});
@@ -51,12 +52,14 @@ async function photoAfter(){
    <div class="small muted" style="margin:6px 0">${jpDate(p.t.slice(0,10),false)} ${p.t.slice(11,16)}</div>
    <div class="f"><label for="ph1-cat">入れる場所</label><select id="ph1-cat">${phCats().map(c=>`<option ${c===p.cat?'selected':''}>${h(c)}</option>`).join('')}</select></div>
    <div class="f"><label for="ph1-memo">ひとこと</label><textarea id="ph1-memo" placeholder="例：〇〇スーパーのレシート、駐車場の場所">${h(p.memo||'')}</textarea></div>
+   <div class="btns"><button class="btn plain w" data-act="phedit" data-id="${p.id}">🎨 編集する（色・切り取り・回す・日付）</button></div>
    <div class="btns"><button class="btn" data-act="phsave" data-id="${p.id}">保存</button>${navigator.share?`<button class="btn plain" data-act="phshare" data-id="${p.id}">📤 共有・送る</button>`:''}<button class="btn danger" data-act="phdel" data-id="${p.id}">削除</button></div>`;
 }
 Object.assign(ACTS,{
   phcat:(el,d)=>{ UI.phCat=d.c; render(); },
+  phedit:async(el,d)=>{ const p=await phGet(d.id); if(!p) return; try{ const b=await (await fetch(p.img)).blob(); UI.phPut=p.cat; UI.camEditNext=true; camStart(new File([b],'photo.jpg',{type:b.type||'image/jpeg'})); }catch(e){ toast('開けませんでした'); } },
   phsave:async(el,d)=>{ const p=await phGet(d.id); if(!p) return; p.cat=$('#ph1-cat').value; p.memo=$('#ph1-memo').value.trim(); await phPut(p); toast('保存しました'); back(); },
-  phdel:async(el,d)=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } await phDel(d.id); toast('削除しました'); back(); },
+  phdel:(el,d)=>askDel('この写真を<br>削除しますか？',async()=>{ await phDel(d.id); toast('削除しました'); back(); }),
   phshare:async(el,d)=>{ const p=await phGet(d.id); if(!p) return; try{ const b=await (await fetch(p.img)).blob(); const f=new File([b],'bootin-'+p.t.slice(0,10)+'.jpg',{type:'image/jpeg'});
     if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],title:'写真',text:p.memo||''}); else toast('このスマホでは写真を送れませんでした'); }catch(e){} }
 });

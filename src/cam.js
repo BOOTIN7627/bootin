@@ -13,7 +13,7 @@ function camStart(file){
   const fr=new FileReader();
   fr.onerror=()=>toast('写真を読み込めませんでした');
   fr.onload=()=>{ const img=new Image(); img.onerror=()=>toast('写真を読み込めませんでした');
-    img.onload=()=>{ UI.cam={img,file,fx:'none',light:0,crop:'',box:null,rot:0,frame:'',out:''}; UI.camCut=false; UI.camEdit=false; UI.camSaved=''; UI.camPhoneOk=''; UI.camThumbs=null; if(cur()==='cam') render(); else go('cam'); };
+    img.onload=()=>{ UI.cam={img,file,fx:'none',light:0,crop:'',box:null,rot:0,frame:'',out:''}; UI.camCut=false; UI.camEdit=!!UI.camEditNext; UI.camEditNext=false; UI.camSaved=''; UI.camPhoneOk=''; UI.camThumbs=null; if(cur()==='cam') render(); else go('cam'); };
     img.src=fr.result; };
   fr.readAsDataURL(file);
 }
