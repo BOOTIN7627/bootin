@@ -32,7 +32,7 @@ function vKuro(q){
   const cool=!!S.set.style;
   return sub(cool?'AIに聞く':'クロにゃんに聞く',`${cool?`<p class="kuro-cool">${q?`「${h(q)}」について、わかることを並べました。`:'何でも聞いてください。アプリの使い方も、調べものの入口もご案内します。'}</p>`:`<div class="kuro-hero"><img src="${charaImg('kuro')}" alt="クロにゃん"><div class="b">${q?`「${h(q)}」だにゃ。わかることを並べたにゃ。`:'何でも聞いてにゃ。アプリの使い方も、調べものの入口も教えるにゃ。'}</div></div>`}
    <button class="btn navimic" data-act="kmic"><span class="em">🎤</span><span><b>話して聞く</b><small>押してから質問を話してください。話し終わると答えが出ます</small></span></button>
-   <form data-form="kuro" class="kuro-f"><input class="search" id="kq" name="q" type="search" value="${h(q)}" placeholder="例：薬の飲み忘れ、ゴミの日、静岡の天気"><button type="button" class="btn mic" data-act="kmic" aria-label="話して聞く">🎤</button><button class="btn">聞く</button></form>
+   <form data-form="kuro" class="kuro-f"><input class="search" id="kq" data-nomic name="q" type="search" value="${h(q)}" placeholder="例：薬の飲み忘れ、ゴミの日、静岡の天気"><button type="button" class="btn mic" data-act="kmic" aria-label="話して聞く">🎤</button><button class="btn">聞く</button></form>
    ${res}<p class="small muted">${cool?'いまは、アプリの説明書と中身から答えます。会話して答える機能は、もう少し先にできる予定です。':'いまのクロにゃんは、アプリの説明書と中身から答えます。会話して答えるクロにゃんは、もう少し先にできる予定です。'}</p>`,{crumb:'トップ'});
 }
 /* --- ナビ：話して行き先→地図アプリで道案内、今いる場所を送る、近くのトイレ・喫煙所 --- */
@@ -210,3 +210,17 @@ function evAlarmCheck(now){
     try{ if('Notification' in window&&Notification.permission==='granted') new Notification('BOOTIN 予定のお知らせ',{body:`${e.time} ${e.title}`,icon:'icon4-192.png'}); }catch(x){} }
 }
 function pipi(){ try{ const A=window.AudioContext||window.webkitAudioContext; const a=new A(); [0,.16].forEach(s=>{ const o=a.createOscillator(),g=a.createGain(); o.frequency.value=1320; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.25,a.currentTime+s); o.start(a.currentTime+s); o.stop(a.currentTime+s+.1); }); }catch(e){} try{navigator.vibrate&&navigator.vibrate(150);}catch(e){} }
+
+/* 文字を書く欄には、どこでも同じ🎤ボタンを付ける（12/1 本人「アプリ内のマイクにそろえる」）。
+   声の入力が使えない機種では付けない。付けたくない欄は data-nomic */
+function addMics(root){ if(!speechOK()) return;
+  root.querySelectorAll('textarea,input:not([type]),input[type=text],input[type=search]').forEach(el=>{
+    if(el.dataset.mic||el.hasAttribute('data-nomic')||/numeric|decimal|tel/.test(el.inputMode||'')||el.readOnly||el.disabled||el.closest('.micwrap,.kuro-f')) return;
+    el.dataset.mic='1';
+    const w=document.createElement('span'); w.className='micwrap'+(el.tagName==='TEXTAREA'?' ta':'');
+    el.parentNode.insertBefore(w,el); w.appendChild(el);
+    const b=document.createElement('button'); b.type='button'; b.className='micbtn'; b.textContent='🎤'; b.setAttribute('aria-label','声で入れる');
+    b.addEventListener('click',()=>listen(t=>{ const sep=el.tagName==='TEXTAREA'?'\n':' '; el.value+=(el.value?sep:'')+t; el.dispatchEvent(new Event('input',{bubbles:true})); el.focus(); }));
+    w.appendChild(b); }); }
+new MutationObserver(()=>addMics(document.body)).observe(document.body,{childList:true,subtree:true});
+setTimeout(()=>addMics(document.body),0);
