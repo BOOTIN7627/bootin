@@ -138,7 +138,7 @@ function vCam(){
     <p class="small muted" style="margin:0 0 6px">入れる場所を選んで、「保存」を押してください。</p>
     <div class="chips cwrap" style="padding:2px 0">${cats.map(c=>`<button class="chip" aria-pressed="${c===pc}" data-act="camput" data-c="${h(c)}">${h(c)}</button>`).join('')}</div>
     <div class="btns"><button class="btn plain w" data-act="camalbum2" data-c="${h(pc)}">🗂️ 写真帳の「${h(pc)}」に保存</button></div>
-    <div class="btns"><button class="btn plain" data-act="camapp">📝 メモに貼る（さらに小さくなります）</button></div>
+    <div class="btns"><button class="btn plain" data-act="camapp">🗃️ メモ保管庫に入れる（さらに小さくなります）</button></div>
     <div id="cam-out" class="camout">${o.out?camOutHtml(o.out):''}</div></div>
   <div class="btns"><label class="btn plain"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden>📷 撮りなおす</label><button class="btn danger" data-act="camdiscard">🗑️ この写真を捨てる</button></div>
   <p class="small muted">保存した写真を消すときは、写真帳で写真を押して「削除」を押します。</p>`}`);
@@ -189,7 +189,7 @@ function camMake(max){ const c=document.createElement('canvas'); camDraw(c,UI.ca
 function camToMemo(){
   const ph=PhotoIO.toApp(camMake(CAM_APP_MAX)); const now=new Date(); const fxn=(CAM_FX.find(x=>x[0]===UI.cam.fx)||['',''])[1];
   S.memos.push({id:uid(),t:ymd(now)+'T'+pad(now.getHours())+':'+pad(now.getMinutes()),text:'カメラで撮った写真'+(UI.cam.fx!=='none'?'（'+fxn+'）':''),photo:ph,from:'カメラ',title:'',cat:''});
-  save(); $('.sheet-bg')?.remove(); toast('アプリの中（メモ）に保存しました');
+  save(); $('.sheet-bg')?.remove(); toast('メモ保管庫に入れました');
 }
 const camEdited=o=>o.fx!=='none'||o.light||o.box||o.rot%360||o.frame;
 /* スマホに保存：編集していなければ撮ったままの写真、編集したら元の大きさのまま作る */

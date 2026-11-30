@@ -124,7 +124,7 @@ function vNode(id){
     const items=n.items||[];
     return sub(n.name,`${lvBand(n)}<div class="junbi">${BOO_IMG}<div><span class="stamp">【準備中】</span></div><p>「${h(n.name)}」はただいま準備中です。<br>できたら、ぶーちんのお便りでお知らせします。</p></div>
       ${items.length?`<div class="sec"><h3>この中に入る予定のもの</h3><ul class="plan">${items.map(([t,c,w])=>`<li>${WHEN[w]?`<span class="when ${WHEN[w][0]}">${WHEN[w][1]}</span>`:''}<span>${h(t)}</span></li>`).join('')}</ul></div>`:''}
-      <div class="btns"><button class="btn plain" data-act="qmemo">✏️ ここに欲しいことをメモ</button></div>`,{crumb:crumbOf(id)});
+      <div class="btns"><button class="btn plain" data-act="qmemo">✏️ ここに欲しいことをさらっとメモ</button></div>`,{crumb:crumbOf(id)});
   }
   const kids=n.kids.filter(k=>!isOff(k)&&!NODES[k].tool).sort((a,b)=>hasImpl(b)-hasImpl(a)); const hidden=n.kids.length-kids.length;
   const rc=redOf(id), mc=S.memos.filter(m=>m.kept&&m.cat===rc).length;
@@ -151,7 +151,7 @@ function vDay(s){
   ${items.length?`<div class="evs">${items.map(it=>evRow(it,s,false)).join('')}</div>`:`<div class="empty">この日の予定はありません。</div>`}
   ${medDay(s)}
   <div class="btns"><button class="btn" data-go="evnew/${s}">＋ 予定を入れる</button><button class="btn plain" data-go="cal/${s.slice(0,7)}">📅 月のカレンダー</button></div>
-  <div class="sec"><h3>📝 大きなメモ欄</h3><textarea id="daymemo" class="search" style="min-height:140px" placeholder="この日のメモ。キーボードのマイクを押すと、声でも入れられます">${h(S.daymemo[s]||'')}</textarea><p class="small muted" style="margin:4px 0 0">書いたものは自動で保存され、「さっとメモ」の一覧にも出ます。</p></div>
+  <div class="sec"><div class="sh"><h3>📝 この日のメモ</h3><button class="btn plain" data-act="memopick" style="flex:none">✏️ メモを書く</button></div>${dayMemos(s)}</div>
   ${NEXT.length?`<div class="sec"><h3>つぎへ</h3><div class="btns">${NEXT.map(([t,id])=>`<button class="btn plain" data-act="open" data-id="${h(id)}">${t}</button>`).join('')}</div></div>`:''}`);
 }
 
@@ -234,7 +234,7 @@ function vEvent(id,date){
   <div class="f"><label for="ev-pid">場所（施設帳から選ぶ）</label><select id="ev-pid" name="placeId"><option value="">― 選ばない ―</option>${pls.map(p=>`<option value="${p.id}" ${e.placeId===p.id?'selected':''}>${h(p.name)}</option>`).join('')}</select></div>
   <div class="f"><label for="ev-place">場所（自由に書く）</label><input id="ev-place" name="place" value="${h(e.place||'')}" placeholder="例：静岡駅北口、〇〇公民館"></div>
   ${ppl.length?`<div class="f"><span class="lb">いっしょの人（人物帳から）</span><div class="choose">${ppl.map(p=>`<label><input type="checkbox" name="people" value="${p.id}" ${(e.people||[]).includes(p.id)?'checked':''}>${h(p.name)}</label>`).join('')}</div></div>`:''}
-  <div class="f"><label for="ev-memo">メモ</label><textarea id="ev-memo" name="memo" placeholder="持ち物、話すことなど">${h(e.memo||'')}</textarea></div>
+  <div class="f"><label for="ev-memo">ひとこと</label><textarea id="ev-memo" name="memo" placeholder="持ち物、話すことなど">${h(e.memo||'')}</textarea></div>
   <div class="f"><label class="ck"><input type="checkbox" name="top" ${e.top?'checked':''}> ⭐ 大事な予定（その日、トップにいちばん目立つように出す）</label></div>
   <div class="f"><label for="ev-al">🔔 お知らせ（時刻がある予定だけ。ピピッと1回鳴ります）</label><select id="ev-al" name="alarm">${[['','鳴らさない'],['0','その時刻に'],['5','5分前'],['10','10分前'],['15','15分前'],['30','30分前'],['60','1時間前'],['120','2時間前']].map(([v,n])=>`<option value="${v}" ${String(e.alarm??'')===v?'selected':''}>${n}</option>`).join('')}</select></div>
   <div class="btns"><button class="btn" type="submit">登録する</button>${isNew?'':`<button class="btn danger" type="button" data-act="delev" data-id="${id}">${UI.confirm==='ev'+id?'本当に削除する':'この予定を削除'}</button>`}</div>
@@ -285,7 +285,7 @@ function vPerson(id){
 }
 function logBox(kind,obj){
   const log=(obj.log||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
-  return `<div class="sec"><h3>📝 大きなメモ欄（日付つき）</h3>
+  return `<div class="sec"><h3>📒 ${kind==='person'?'この人':'この場所'}の記録（日付つき）</h3>
   <form data-form="log" data-kind="${kind}" data-id="${obj.id}"><textarea class="search" id="logtext" name="text" style="min-height:90px" placeholder="${kind==='person'?'好きなもの、話したこと、会った記録など':'感想、頼んだもの、担当の人など'}"></textarea>
   <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px">${kind==='person'?'<label class="ck"><input type="checkbox" name="met"> 会った記録にする</label>':'<label class="ck"><input type="checkbox" name="met"> 行った記録にする</label>'}<button class="btn" type="submit">書き足す</button></div></form>
   ${log.length?`<ul class="log" style="margin-top:10px">${log.map(x=>`<li><time>${jpDate(x.d.slice(0,10))}${x.met?(kind==='person'?'　🤝会った':'　👣行った'):''}</time>${h(x.text)}</li>`).join('')}</ul>`:''}</div>`;
@@ -424,7 +424,7 @@ function vPlEdit(id){
 function allMemos(){
   const out=[];
   for(const m of S.memos) out.push({src:'さっとメモ',sub:m.from||'',t:m.t,text:m.text,photo:m.photo,id:m.id,go:''});
-  for(const [d,txt] of Object.entries(S.daymemo)) if(txt&&txt.trim()) out.push({src:'1日のカード',sub:jpDate(d),t:d+'T00:00',text:txt,go:'day/'+d});
+
   for(const p of S.people) for(const x of p.log||[]) out.push({src:'人物帳',sub:p.name,t:x.d,text:x.text,go:'person/'+p.id});
   for(const p of S.places) for(const x of p.log||[]) out.push({src:'施設帳',sub:p.name,t:x.d,text:x.text,go:'place/'+p.id});
   return out.sort((a,b)=>b.t.localeCompare(a.t));
@@ -650,7 +650,7 @@ function vMe(){
 function vData(){
   let size=0; try{size=(localStorage.getItem(KEY)||'').length;}catch(e){}
   const hasSample=S.people.some(p=>p.sample)||S.places.some(p=>p.sample);
-  return sub('データ',`<div class="sec"><h3>保存しているデータ</h3><dl class="kv"><dt>人物帳</dt><dd>${S.people.length}人</dd><dt>施設帳</dt><dd>${S.places.length}か所</dd><dt>予定</dt><dd>${S.events.length}件</dd><dt>さっとメモ</dt><dd>${S.memos.length}件</dd><dt>使っている量</dt><dd>約${Math.ceil(size*2/1024)}KB（目安の上限 約5,000KB）</dd></dl>
+  return sub('データ',`<div class="sec"><h3>保存しているデータ</h3><dl class="kv"><dt>人物帳</dt><dd>${S.people.length}人</dd><dt>施設帳</dt><dd>${S.places.length}か所</dd><dt>予定</dt><dd>${S.events.length}件</dd><dt>メモ</dt><dd>${S.memos.length}件</dd><dt>使っている量</dt><dd>約${Math.ceil(size*2/1024)}KB（目安の上限 約5,000KB）</dd></dl>
   <p class="small muted" style="margin:6px 0 0">データはこのスマホのこの画面の中にだけ保存しています。機種変更やもしものときのために、ときどき書き出してください。</p></div>
   <div class="sec"><h3>書き出し（バックアップ）</h3><div class="btns"><button class="btn" data-act="export">💾 ファイルに書き出す</button><button class="btn plain" data-act="exportcopy">📋 文字でコピー</button></div></div>
   <div class="sec"><h3>読み込み（元に戻す）</h3><p class="small muted" style="margin:0">書き出したファイルを選ぶと、今のデータと入れかわります。</p><div class="f"><input type="file" id="imp-file" accept=".json,application/json,text/plain" aria-label="読み込むファイル"></div>

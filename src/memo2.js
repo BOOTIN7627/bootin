@@ -151,3 +151,11 @@ Object.assign(ACTS,{
   delmemo:(el,d)=>{ const m=S.memos.find(x=>x.id===d.id); askDel(`メモ「${h(m&&m.title||'無題')}」を<br>削除しますか？`,()=>{ S.memos=S.memos.filter(x=>x.id!==d.id); save(); toast('削除しました'); if(cur().startsWith('memoedit')) go('memo',true); else render(); }); }
 });
 document.addEventListener('change',ev=>{ const el=ev.target; if(el.dataset.act==='mpick'){ UI.mpick=UI.mpick||new Set(); if(el.checked) UI.mpick.add(el.dataset.id); else UI.mpick.delete(el.dataset.id); render(); } });
+
+/* 1日のカード：前の「大きなメモ欄」はやめて、その日に書いたメモ（選択制のメモ）を並べる。
+   前に書いてあった文は、メモ保管庫へ1回だけ移す（12/1） */
+function dayMemos(s){ const list=S.memos.filter(m=>(m.t||'').slice(0,10)===s);
+  return list.length?memoCards(list,'day'):'<p class="small muted" style="margin:0">この日に書いたメモはありません。</p>'; }
+function dayMemoMigrate(){ const dm=S.daymemo||{}; let n=0;
+  for(const [d,txt] of Object.entries(dm)){ if(txt&&txt.trim()){ S.memos.push({id:uid(),t:d+'T00:00',text:txt,from:'1日のカード',title:(+d.slice(5,7))+'/'+(+d.slice(8,10))+' の1日のカードのメモ',cat:''}); n++; } }
+  if(n||Object.keys(dm).length){ S.daymemo={}; save(); } }

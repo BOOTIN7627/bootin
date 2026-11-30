@@ -46,11 +46,11 @@ function vSchool(){
       <div class="f"><label for="ts-m">満点（100点でなければ）</label><input id="ts-m" name="max" inputmode="numeric" placeholder="100" style="max-width:8em"></div>
       <div class="two"><div class="f"><label for="ts-r">順位（わかれば）</label><input id="ts-r" name="rank" inputmode="numeric" placeholder="例：12"></div><div class="f"><label for="ts-n">何人中</label><input id="ts-n" name="of" inputmode="numeric" placeholder="例：160"></div></div>
       <div class="btns"><button class="btn" type="submit">入れる</button></div></form></details></div>
-  <form class="sec" data-form="schoolmemo"><h3>⚽ 部活・塾・進路のメモ</h3>
+  <form class="sec" data-form="schoolmemo"><h3>⚽ 部活・塾・進路の記録</h3>
     <div class="f"><label for="sc-c">部活</label><textarea id="sc-c" name="club" rows="2" placeholder="例：練習は火・木・土、試合の日程">${h(sc.club||'')}</textarea></div>
     <div class="f"><label for="sc-j">塾・習い事</label><textarea id="sc-j" name="juku" rows="2" placeholder="例：月・水 19時〜">${h(sc.juku||'')}</textarea></div>
-    <div class="f"><label for="sc-s">進路メモ</label><textarea id="sc-s" name="shinro" rows="3" placeholder="例：行きたい学校、説明会の日">${h(sc.shinro||'')}</textarea></div>
-    <div class="btns"><button class="btn plain" type="submit">メモを保存</button></div></form>`,{crumb:'私と家族 › 学生の子'});
+    <div class="f"><label for="sc-s">進路のこと</label><textarea id="sc-s" name="shinro" rows="3" placeholder="例：行きたい学校、説明会の日">${h(sc.shinro||'')}</textarea></div>
+    <div class="btns"><button class="btn plain" type="submit">保存</button></div></form>`,{crumb:'私と家族 › 学生の子'});
 }
 /* 脳トレ：かんたん計算10問 */
 let BR=null;

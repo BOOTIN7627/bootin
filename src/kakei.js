@@ -27,7 +27,7 @@ function vKakei(ym){
     <div class="chips kkcats">${CL.map(([e,n])=>`<button type="button" class="chip" aria-pressed="${n===sel}" data-act="kkcat" data-v="${n}">${e} ${n}</button>`).join('')}</div>
     <input type="hidden" name="cat" value="${h(sel)}"><input type="hidden" name="io" value="${io}">
     <div class="two"><div class="f"><label for="kk-a">金額（円）</label><input id="kk-a" name="amount" inputmode="numeric" required placeholder="例：1280"></div><div class="f"><label for="kk-d">日にち</label><input id="kk-d" type="date" name="date" value="${ym===today().slice(0,7)?today():ym+'-01'}"></div></div>
-    <div class="f"><input name="memo" placeholder="メモ（例：スーパー、薬局）" aria-label="メモ"></div>
+    <div class="f"><input name="memo" placeholder="ひとこと（例：スーパー、薬局）" aria-label="ひとこと"></div>
     <div class="btns"><button class="btn" type="submit">書く</button></div></form>
   ${cats.length?`<div class="sec"><h3>項目ごと（出たお金）</h3>${cats.map(([c,v])=>`<div class="kkbar"><span>${kkEm(c)} ${h(c)}</span><i style="width:${Math.max(4,v/mx*100)}%"></i><b>${yen(v)}</b></div>`).join('')}</div>`:''}
   <div class="sec"><h3>この月の記録</h3>${days||'<p class="muted" style="margin:0">まだありません。</p>'}</div>
