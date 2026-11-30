@@ -644,10 +644,10 @@ function vMe(){
     ${m.allergy?L('アレルギー','过敏','Allergy')+`<dd>${h(m.allergy)}</dd>`:''}
     ${m.contact||m.contactTel?L('緊急連絡先','紧急联系人','Emergency')+`<dd>${h(m.contact)}<br><a href="${telHref(m.contactTel)}">${h(m.contactTel)}</a></dd>`:''}
     ${m.note?L('ひとこと','备注','Note')+`<dd>${h(m.note)}</dd>`:''}</dl></div>`:sayBoo('もしものときに、まわりの人に見せるカードだよ。下に書いておくと、おたすけボタンからすぐ出せるよ。')}
-  <form data-form="me"><h3 style="margin-top:18px">カードに書くこと</h3>
+  ${has&&!UI.meEdit?`<div class="btns"><button class="btn" data-act="meedit" data-c="1">✏️ 書き直す</button></div>`:`<form data-form="me"><h3 style="margin-top:18px">${has?'✏️ 書き直す':'カードに書くこと'}</h3>
   ${[['name','名前'],['kana','ふりがな・ローマ字'],['bday','生年月日'],['blood','血液型'],['addr','住所'],['sick','持病'],['med','飲んでいる薬'],['allergy','アレルギー'],['contact','緊急連絡先（名前・続き柄）'],['contactTel','緊急連絡先の電話'],['note','ひとこと（例：耳が遠いです）']].map(([k,t])=>`<div class="f"><label for="me-${k}">${t}</label><input id="me-${k}" name="${k}" value="${h(m[k]||'')}"></div>`).join('')}
   <p class="small muted">暗証番号・カード番号・マイナンバーは書かないでください。</p>
-  <div class="btns"><button class="btn" type="submit">登録する</button></div></form>`,{crumb:'私と家族 › もしものとき'});
+  <div class="btns"><button class="btn" type="submit">登録する</button>${has?'<button class="btn plain" type="button" data-act="meedit" data-c="">やめる</button>':''}</div></form>`}`,{crumb:'私と家族 › もしものとき'});
 }
 function vData(){
   let size=0; try{size=(localStorage.getItem(KEY)||'').length;}catch(e){}
