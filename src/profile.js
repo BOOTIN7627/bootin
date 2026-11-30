@@ -62,6 +62,7 @@ FORMS.profile=(f,fd)=>{
   UI.pfEdit=false; save(); toast('登録しました'); render(); window.scrollTo(0,0);
 };
 ACTS.pfedit=(el,d)=>{ UI.pfEdit=!!d.c; render(); };
+ACTS.meedit=(el,d)=>{ UI.meEdit=!!d.c; render(); };
 FORMS.anniv=(f,fd)=>{
   const date=fd.get('date'), name=String(fd.get('name')||'').trim(); if(!date||!name){ toast('日付と名前を入れてください'); return; }
   S.annivs=S.annivs||[]; S.annivs.push({id:'a'+Date.now().toString(36),date,name,memo:String(fd.get('memo')||'').trim()});
