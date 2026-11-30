@@ -41,7 +41,7 @@ function vHealth(){
     <span class="lb">夜の血圧</span><span>${inp('s2','上',3.6)} / ${inp('d2','下',3.6)} 脈 ${inp('p2','脈拍',3.4)}</span>
     <span class="lb">体重</span><span>${inp('w','例：62.5',5.6,'decimal')} kg</span>
     <span class="lb">睡眠</span><span>${inp('sl','例：7',4.6,'decimal')} 時間</span></div>
-    <div class="f" style="margin-top:6px"><input name="memo" value="${h(r.memo||'')}" placeholder="体調メモ（例：少し頭が重い）" aria-label="体調メモ"></div>
+    <div class="f" style="margin-top:6px"><input name="memo" value="${h(r.memo||'')}" placeholder="体調のひとこと（例：少し頭が重い）" aria-label="体調のひとこと"></div>
     <div class="btns"><button class="btn" type="submit">記録する</button><button class="btn plain" type="button" data-go="hlist">これまでの記録とグラフ</button></div></form>
   ${last7.length?`<div class="sec"><h3>この1週間</h3>${last7.map(s=>{const x=hlOf(s);return `<div class="hrow"><span class="${dayClass(s)}">${s===t?'今日':`${+s.slice(5,7)}/${+s.slice(8)}`}（${WD[parseD(s).getDay()]}）</span><span>${[bpText(x.s1,x.d1,x.p1)?'朝 '+bpText(x.s1,x.d1,x.p1):'',bpText(x.s2,x.d2,x.p2)?'夜 '+bpText(x.s2,x.d2,x.p2):'',x.w?x.w+'kg':'',x.sl?'睡眠'+x.sl+'時間':''].filter(Boolean).join('<br>')}${x.memo?`<br><span class="small muted">${h(x.memo)}</span>`:''}</span></div>`;}).join('')}</div>`:''}
   <div class="sec"><h3>💊 お薬 <button class="more" data-go="meds">お薬の一覧 ›</button></h3>${meds.length?meds.map(m=>`<div class="small">・${h(m.name)}　<span class="muted">${h(medSchedText(m))}</span></div>`).join(''):'<p class="small muted" style="margin:0">まだ登録していません。</p>'}</div>
@@ -51,7 +51,7 @@ function vHealth(){
       <div class="two"><div class="f"><label for="ap-d">日にち</label><input id="ap-d" type="date" name="date" required min="${t}"></div><div class="f"><label for="ap-t">時刻</label><input id="ap-t" type="time" name="time"></div></div>
       <div class="f"><label for="ap-p">病院（施設帳から）</label><select id="ap-p" name="placeId"><option value="">― 選ばない ―</option>${pls.map(p=>`<option value="${p.id}">${h(p.name)}</option>`).join('')}</select></div>
       <div class="f"><label for="ap-n">名前（病院を選ばないとき）</label><input id="ap-n" name="name" placeholder="例：○○内科"></div>
-      <div class="f"><label for="ap-m">メモ</label><input id="ap-m" name="memo" placeholder="例：血液検査、朝ごはん抜き"></div>
+      <div class="f"><label for="ap-m">ひとこと</label><input id="ap-m" name="memo" placeholder="例：血液検査、朝ごはん抜き"></div>
       <div class="btns"><button class="btn" type="submit">予約を入れる</button></div>
       <p class="small muted" style="margin:0">カレンダーにも「健康」の色で出ます。</p></form></details></div>
   <div class="sec"><h3>🏥 通っている病院</h3>

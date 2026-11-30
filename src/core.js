@@ -112,7 +112,7 @@ function load(){
   S=j&&j.v?j:fresh();
   const f=fresh(); for(const k in f) if(S[k]===undefined) S[k]=f[k];
   for(const k in f.set) if(S.set[k]===undefined) S.set[k]=f.set[k];
-  offMigrate();
+  offMigrate(); if(typeof dayMemoMigrate==="function") setTimeout(dayMemoMigrate,0);
 }
 let saveWarned=false;
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ if(!saveWarned){saveWarned=true;toast('保存できませんでした。写真が多いと入りきらないことがあります');} } }

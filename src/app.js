@@ -94,7 +94,6 @@ function after(r){
   tick();
   if((r==='home'||r.startsWith('weather')||r==='bosai')&&!bosaiLoading){ const b=S.cache.bosai; if(!(b&&b.lat===S.set.wx.lat&&b.lon===S.set.wx.lon&&Date.now()-b.at<10*60e3)&&!(S.cache.bosaiErr&&Date.now()-S.cache.bosaiErr<60e3)){ loadBosai().then(d=>{ if(!d) S.cache.bosaiErr=Date.now(); if(cur()===r) render(); }).catch(()=>{ S.cache.bosaiErr=Date.now(); if(cur()===r) render(); }); } }
   if(r==='home'||r.startsWith('weather')){ const c=S.cache.wx; if(!(c&&c.lat===S.set.wx.lat&&c.lon===S.set.wx.lon&&Date.now()-c.at<30*60e3)&&!(S.cache.wxErr&&Date.now()-S.cache.wxErr<60e3)){ if(!wxLoading) loadWx().then(d=>{ if((d||S.cache.wxErr)&&cur()===r) render(); }); } }
-  const dm=$('#daymemo'); if(dm){ let tm; dm.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{const s=cur().split('/')[1]; S.daymemo[s]=dm.value; if(!dm.value.trim()) delete S.daymemo[s]; save();},400);}); }
   const pq=$('#pq'); if(pq) pq.addEventListener('input',()=>{UI.pQ=pq.value;$('#plist').innerHTML=peopleList();});
   const plq=$('#plq'); if(plq) plq.addEventListener('input',()=>{UI.plQ=plq.value;$('#pllist').innerHTML=placeList();});
   const tmo=$('#ev-tmode'); if(tmo) tmo.addEventListener('change',()=>{ const v=$('#ev-tmode input:checked').value; $('#ev-times').hidden=v!=='set'; });
@@ -334,7 +333,7 @@ function quickMemo(){
   const bg=sheet('✏️ さらっとメモ',`<form data-form="qmemo" data-from="${h(from)}">
     <div class="qmrow"><input name="title" placeholder="題名（なくてもよい）" aria-label="題名"><select name="cat" aria-label="カテゴリー"><option value="">未分類</option>${memoCats().map(c=>`<option ${c===cc?'selected':''}>${h(c)}</option>`).join('')}</select></div>
     <textarea class="search" name="text" id="qm-text" style="min-height:150px" placeholder="思いついたことを、なんでも"></textarea>
-    <div class="photo-pick" style="margin-top:8px"><label class="btn plain" for="qm-file" style="flex:none">📷 写真</label><input type="file" id="qm-file" accept="image/*" hidden><input type="hidden" name="photo" id="qm-photo"><span id="qm-prev" class="small muted">${SR?'🎤 は声で入れるボタンです':'キーボードのマイクで声でも入れられます'}</span>${SR?'<button type="button" class="btn plain" id="qm-mic" style="flex:none">🎤 声</button>':''}</div>
+    <div class="photo-pick" style="margin-top:8px"><label class="btn plain" for="qm-file" style="flex:none">📷 写真</label><input type="file" id="qm-file" accept="image/*" hidden><input type="hidden" name="photo" id="qm-photo"><span id="qm-prev" class="small muted">${SR?'🎤 を押すと、話した言葉が入ります':''}</span>${SR?'<button type="button" class="btn plain" id="qm-mic" style="flex:none">🎤 声</button>':''}</div>
     <p class="small muted" style="margin:6px 0 0">「${h(from)}」で書いた印が付きます。急ぐときは題名もカテゴリーもなしで大丈夫。メモは「メモ保管庫」に入ります。あとで記録帳に整理できます。</p>
     <div class="btns"><button class="btn" type="submit">登録する</button></div></form>`);
   const fi=$('#qm-file',bg); fi.addEventListener('change',async()=>{ const f=fi.files[0]; if(!f) return; try{ const d=await readPhoto(f,900); $('#qm-photo',bg).value=d; $('#qm-prev',bg).innerHTML=`<img src="${d}" alt="" style="height:60px;border-radius:8px">`; }catch(e){ toast('写真を読み込めませんでした'); } });

@@ -4,7 +4,7 @@ function speechOK(){ return !!(window.SpeechRecognition||window.webkitSpeechReco
 /* マイクで話した言葉を入れる（Chromeの音声入力。使えないときはキーボードのマイクを案内） */
 function listen(cb){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!R){ toast('このスマホでは、キーボードのマイクのボタンで話してください'); return; }
+  if(!R){ toast('このスマホでは声で入れられません。文字で書いてください'); return; }
   try{ const r=new R(); r.lang='ja-JP'; r.interimResults=false; r.maxAlternatives=1;
     const ov=document.createElement('div'); ov.className='micov'; ov.setAttribute('role','status');
     ov.innerHTML='<div class="micb"><span class="micdot">🎤</span><b>聞いています</b><span>どうぞ、話してください</span><button class="btn plain" type="button">やめる</button></div>';

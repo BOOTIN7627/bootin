@@ -75,7 +75,7 @@ function vTrips(id){
       <div class="two"><div class="f"><label for="tp-ad">大人の人数</label><input id="tp-ad" name="adults" type="number" min="0" value="${h(x.adults||'')}" placeholder="例：2"></div><div class="f"><label for="tp-ch">子どもの人数</label><input id="tp-ch" name="children" type="number" min="0" value="${h(x.children||'')}" placeholder="例：1"></div></div>
       <div class="f"><label for="tp-kd">小さい子ども</label><select id="tp-kd" name="kids">${KIDS.map(([k,n])=>`<option value="${k}" ${k===(x.kids||'')?'selected':''}>${n}</option>`).join('')}</select><span class="small muted">子ども連れだと、休憩を多めに・見学の時間を長めにして組み立て、持ち物の例も変わります。</span></div>
       <div class="f"><label for="tp-mb">行く人（しおりに載ります）</label><input id="tp-mb" name="members" value="${h(x.members||'')}" placeholder="例：父・母・ゆうた"></div>
-      <div class="f"><label for="tp-m">メモ・持ち物（しおりに載ります）</label><textarea id="tp-m" name="memo" rows="3" placeholder="例：保険証、充電器、雨具">${h(x.memo||'')}</textarea></div>
+      <div class="f"><label for="tp-m">持ち物・ひとこと（しおりに載ります）</label><textarea id="tp-m" name="memo" rows="3" placeholder="例：保険証、充電器、雨具">${h(x.memo||'')}</textarea></div>
       <div class="btns"><button class="btn" type="submit">保存する</button>${tr?`<button class="btn danger" type="button" data-act="tripdel" data-id="${tr.id}">削除</button>`:''}</div></form>`,{crumb:'おたのしみ › 旅行'}); }
   if(!tr) return sub('旅行計画',`${L.length?'':sayBoo('行きたい場所と交通手段を入れると、時間の目安を組み立てて「旅のしおり」にするよ。車なら運行計画表も作るよ。A4で印刷やPDFにもできるよ。')}
     <div class="list">${L.slice().sort((a,b)=>(b.from||'').localeCompare(a.from||'')).map(x=>`<button class="row" data-go="trips/${x.id}"><span class="em">🧳</span><span class="t"><b>${h(x.name)}</b><span>${x.from?jpDate(x.from,false)+(x.to&&x.to!==x.from?'〜'+(+x.to.slice(5,7))+'/'+(+x.to.slice(8)):''):'日にち未定'}・行き先${(x.stops||[]).length}か所</span></span><span class="go">›</span></button>`).join('')}</div>
@@ -110,13 +110,13 @@ function vTrips(id){
     <div class="f"><label for="sp-t">着く時間を決める（決まっているときだけ）</label><input id="sp-t" type="time" name="time" value="${h(sf.time||'')}"></div>
     <div class="two"><div class="f"><label for="sp-tel">電話</label><input id="sp-tel" name="tel" type="tel" value="${h(sf.tel||'')}"></div><div class="f"><label for="sp-hp">HP</label><input id="sp-hp" name="hp" type="url" placeholder="https://" value="${h(sf.hp||'')}"></div></div>
     <div class="f"><label for="sp-tr">乗り換え・乗る電車やバス（電車・バスのとき）</label><textarea id="sp-tr" name="transit" rows="2" placeholder="例：静岡 8:05 ひかり → 京都 9:50（2号車）／京都 10:02 JR奈良線 → 稲荷">${h(sf.transit||'')}</textarea><span class="small muted">行程の「🚃 乗換案内」で調べて、ここに書いておくとしおりに載ります。</span></div>
-    <div class="f"><label for="sp-m">メモ（しおりに載ります）</label><input id="sp-m" name="memo" value="${h(sf.memo||'')}" placeholder="例：拝観料 400円、駐車場あり"></div>
+    <div class="f"><label for="sp-m">ひとこと（しおりに載ります）</label><input id="sp-m" name="memo" value="${h(sf.memo||'')}" placeholder="例：拝観料 400円、駐車場あり"></div>
     <div class="btns"><button class="btn" type="submit">${ed?'直す':'足す'}</button>${ed?'<button class="btn plain" type="button" data-act="stopeditno">やめる</button>':''}</div></form>`,{crumb:'おたのしみ › 旅行'});
 }
 /* ===== 旅のしおり・運行計画表（A4縦） ===== */
 function tripSheet(tr){
   const plan=tripPlan(tr); const car=tripHasCar(tr);
-  const days=plan.map(D=>`<h3 class="a4h">${plan.length>1?`${D.d}日目　`:''}${D.date?jpDate(D.date):''}</h3><table class="a4t"><tr><th style="width:5.5em">時間</th><th>行き先・すること</th><th style="width:30%">メモ</th></tr>
+  const days=plan.map(D=>`<h3 class="a4h">${plan.length>1?`${D.d}日目　`:''}${D.date?jpDate(D.date):''}</h3><table class="a4t"><tr><th style="width:5.5em">時間</th><th>行き先・すること</th><th style="width:30%">ひとこと</th></tr>
     ${D.rows.map(r=>r.kind==='start'?`<tr><td>${m2t(r.dep)} 発</td><td>${r.name.startsWith("🏨")?"":"🏠 "}${h(r.name)}</td><td></td></tr>`:`${r.mv?`<tr class="mv"><td></td><td colspan="2">${h(r.mode||'')} 約${mnTxt(r.mv)}${r.km?`・約${Math.round(r.km)}km`:''}${r.rest?`　☕ 途中で休憩15分×${r.rest}回`:''}${r.s.transit?`<br>🚃 ${h(r.s.transit)}`:''}</td></tr>`:''}<tr><td><b>${m2t(r.arr)}</b>${r.s.inn?' 着':'〜'+m2t(r.dep)}</td><td><b>${h(r.s.name)}</b>${r.s.addr?`<br><small>〒 ${h(r.s.addr)}</small>`:r.s.inn?'':'<br><small class="a4miss">住所：</small>'}${r.s.tel?`<br><small>☎ ${h(r.s.tel)}</small>`:''}</td><td><small>${h(r.s.memo||'')}</small></td></tr>`).join('')}</table>`).join('');
   const unko=car?`<div class="a4brk"></div><h2 class="a4title">🚗 運行計画表</h2><p class="a4sub">${h(tr.name)}　${tripDateTxt(tr)}</p>
     ${plan.map(D=>{ let n=0; const rs=D.rows.filter(r=>r.kind!=='start'); let from=(D.rows.find(r=>r.kind==='start')||{}).name||'出発地';
@@ -131,7 +131,7 @@ function tripSheet(tr){
     <table class="a4t a4info"><tr><th>出発</th><td>${h(tr.start||'')} ${h(tr.startTime||'')}</td></tr>${tripPeople(tr)||tr.members?`<tr><th>行く人</th><td>${h(tripPeople(tr))} ${h(tr.members||'')}</td></tr>`:''}${tr.inn?`<tr><th>泊まる所</th><td>${h(tr.inn)}</td></tr>`:''}<tr><th>主な交通</th><td>${h(tr.mode||'')}</td></tr></table>
     ${days}
     <h3 class="a4h">🎒 持ち物チェック</h3><div class="a4bring">${tripBring(tr).map(x=>`<span>□ ${h(x)}</span>`).join('')}</div>
-    ${tr.memo?`<h3 class="a4h">📝 メモ</h3><p class="a4memo">${h(tr.memo)}</p>`:''}
+    ${tr.memo?`<h3 class="a4h">📝 持ち物・ひとこと</h3><p class="a4memo">${h(tr.memo)}</p>`:''}
     ${unko}
     <p class="a4foot">BOOTIN で作成</p></div>`;
 }

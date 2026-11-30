@@ -1,5 +1,5 @@
 
-/* ===== 地域コミュニティ（★43 ゴミ出しの日・★44 当番の順番表・★45 回覧板・会費のメモ・★46 地域カレンダー）=====
+/* ===== 地域コミュニティ（★43 ゴミ出しの日・★44 当番の順番表・★45 回覧板・会費の記録・★46 地域カレンダー）=====
    S.tobans=[{id,name,members:[名前],me:自分の名前,unit:'w'|'m',every:数,start:'YYYY-MM-DD'}]
    S.kairan=[{id,date,kind,text,amount,done}] */
 function vChiiki(){
@@ -9,7 +9,7 @@ function vChiiki(){
   return sub('地域コミュニティ',`<div class="list">
     ${row('🗑️','ゴミ出しの日',g?`${g}種類を登録`:'曜日を登録すると、今日の予定に出ます','gomi')}
     ${row('🔁','当番の順番表',tb?(S.tobans.map(t=>`${h(t.name)}：今は${h(tobanNow(t).who)}さん`).join('、')):'次は誰かを自動で回します','toban')}
-    ${row('📋','回覧板・会費のメモ',kr?`済んでいないもの ${kr}件`:'回覧板を回した日、会費を払った記録','kairan')}
+    ${row('📋','回覧板・会費の記録',kr?`済んでいないもの ${kr}件`:'回覧板を回した日、会費を払った記録','kairan')}
     ${row('🏘️','地域カレンダー',ev?`次は ${+ev.date.slice(5,7)}/${+ev.date.slice(8)} ${h(ev.title)}`:'溝掃除・防災訓練・運動会など（「地域」の色）','','localcal')}
   </div>`,{crumb:'生活管理 › 日常管理'});
 }
@@ -43,8 +43,8 @@ function vToban(){
 }
 function vKairan(){
   const L=(S.kairan||[]).slice().sort((a,b)=>(a.done-b.done)||b.date.localeCompare(a.date));
-  return sub('回覧板・会費のメモ',`<form class="sec" data-form="kairan">
-    <div class="f"><div class="choose"><label><input type="radio" name="kind" value="回覧板" checked>📋 回覧板</label><label><input type="radio" name="kind" value="会費">💴 会費</label><label><input type="radio" name="kind" value="メモ">📝 メモ</label></div></div>
+  return sub('回覧板・会費の記録',`<form class="sec" data-form="kairan">
+    <div class="f"><div class="choose"><label><input type="radio" name="kind" value="回覧板" checked>📋 回覧板</label><label><input type="radio" name="kind" value="会費">💴 会費</label><label><input type="radio" name="kind" value="メモ">📝 そのほか</label></div></div>
     <div class="two"><div class="f"><label for="kr-d">日にち</label><input id="kr-d" type="date" name="date" value="${today()}"></div><div class="f"><label for="kr-a">金額（会費のとき）</label><input id="kr-a" name="amount" inputmode="numeric" placeholder="例：3000"></div></div>
     <div class="f"><input name="text" required placeholder="例：回覧板が来た（次は佐藤さんへ）" aria-label="内容"></div>
     <div class="btns"><button class="btn" type="submit">＋ 書いておく</button></div></form>
