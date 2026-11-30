@@ -18,10 +18,12 @@ function routeView(r){
     case 'pledit': return vPlEdit(arg);
     case 'cam': return vCam();
     case 'memo': return vMemo();
+    case 'memobox': return vMemoBox();
+    case 'kiroku': return vKiroku(arg);
     case 'memoedit': return vMemoEdit(arg);
     case 'photos': return vPhotos(arg);
     case 'photo': return vPhoto(arg);
-    case 'tools': return vTools();
+    case 'tools': return vTools(arg);
     case 'kuro': return vKuro(arg);
     case 'navi': return vNavi();
     case 'games': return vGames();
@@ -75,7 +77,7 @@ function sideNav(){
   return `<aside class="side"><button class="brand" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt="">BOOTIN</button>
   ${r==='home'?it('home','🏠','トップ',true):`<button class="sn topsn" data-go="home"><span class="topbtn">TOPへ</span></button>`}${it('cal/'+today().slice(0,7),'📅','カレンダー',r.startsWith('cal'))}${it('day/'+today(),'🗓️','今日の1日カード',r.startsWith('day'))}
   <div class="sn-h">入口</div>${reds.map(id=>`<button class="sn ${r==='node/'+id?'on':''}" data-act="open" data-id="${h(id)}"><span>${RED_EMOJI[id]}</span>${h(id)}</button>`).join('')}
-  <div class="sn-h">いつでも</div>${it('memo','✏️','さっとメモ',r==='memo')}${it('search/','🔍','探す',r.startsWith('search'))}${it('tools','🧰','便利道具',r==='tools')}${it('@otasuke','🆘','おたすけ')}</aside>`;
+  <div class="sn-h">いつでも</div>${it('memo','✏️','メモ',r==='memo')}${it('search/','🔍','探す',r.startsWith('search'))}${it('tools','🧰','便利道具',r==='tools')}${it('@otasuke','🆘','おたすけ')}</aside>`;
 }
 function render(){
   const root=document.documentElement;
@@ -85,7 +87,7 @@ function render(){
   root.setAttribute('data-gline',S.set.gline||'r'); root.setAttribute('data-kise',(S.set.kise==='kisetsu')?['yuki','yuki','haru','haru','haru','natsu','natsu','natsu','momiji','momiji','momiji','yuki'][new Date().getMonth()]:(S.set.kise||'bee'));
   const r=cur();
   if(r==='home'&&!IN_FRAME) {}
-  $('#app').innerHTML=`<div class="shell">${sideNav()}<main class="wrap ${r==='home'?'home':''}">${routeView(r)}</main></div><nav class="tabbar" aria-label="移動">${r==='home'?'':`<button data-act="back"><span>←</span>もどる</button>`}${[['home','','TOPへ'],['@menu','','MENU'],['day/'+today(),'🗓️','1日カード'],['cal/'+today().slice(0,7),'📅','カレンダー'],['memo','✏️','メモ一覧']].map(([g,e,t])=>(g==='@menu'?`<button class="tb-menu" data-act="menu" aria-label="MENU（9つの入口）"><span class="mn">▦</span>MENU</button>`:g==='home'?`<button class="tb-top" data-go="home" aria-label="トップ画面へ" ${r==='home'?'aria-current="page"':''}><span class="topbtn">TOPへ</span></button>`:`<button data-go="${g}" ${r.split('/')[0]===g.split('/')[0]?'aria-current="page"':''}><span>${e}</span>${t}</button>`)).join('')}</nav><button class="fab" data-act="qmemo" aria-label="さっとメモ">✏️ メモ</button>`;
+  $('#app').innerHTML=`<div class="shell">${sideNav()}<main class="wrap ${r==='home'?'home':''}">${routeView(r)}</main></div><nav class="tabbar" aria-label="移動">${r==='home'?'':`<button data-act="back"><span>←</span>もどる</button>`}${[['home','','TOPへ'],['@menu','','MENU'],['day/'+today(),'🗓️','1日カード'],['cal/'+today().slice(0,7),'📅','カレンダー'],['memo','✏️','メモ']].map(([g,e,t])=>(g==='@menu'?`<button class="tb-menu" data-act="menu" aria-label="MENU（9つの入口）"><span class="mn">▦</span>MENU</button>`:g==='home'?`<button class="tb-top" data-go="home" aria-label="トップ画面へ" ${r==='home'?'aria-current="page"':''}><span class="topbtn">TOPへ</span></button>`:`<button data-go="${g}" ${r.split('/')[0]===g.split('/')[0]?'aria-current="page"':''}><span>${e}</span>${t}</button>`)).join('')}</nav><button class="fab" data-act="qmemo" aria-label="さっとメモ">✏️ メモ</button>`;
   after(r);
 }
 function after(r){
@@ -190,9 +192,9 @@ const ACTS={
   memosrc:(el,d)=>{UI.memoSrc=d.c; render();},
   tooltab:(el,d)=>{UI.toolTab=d.c; render();},
   explain:(el,d)=>{const t=(d.k==='jp'?HOL_EXPLAIN:CN_EXPLAIN)[d.n]||''; sheet(`${d.k==='jp'?'🎌':'🇨🇳'} ${h(d.n)}`,`<p style="font-size:1.1rem">${h(t||'説明はまだありません。')}</p>`);},
-  delev:(el,d)=>{ if(UI.confirm!=='ev'+d.id){UI.confirm='ev'+d.id; render(); return;} S.events=S.events.filter(e=>e.id!==d.id); save(); toast('予定を削除しました'); UI.confirm=''; back(); },
-  delperson:(el,d)=>{ if(UI.confirm!=='p'+d.id){UI.confirm='p'+d.id; render(); return;} S.people=S.people.filter(p=>p.id!==d.id); S.events.forEach(e=>{if(e.people)e.people=e.people.filter(x=>x!==d.id);}); save(); toast('削除しました'); stack=['home']; go('people',false); },
-  delplace:(el,d)=>{ if(UI.confirm!=='pl'+d.id){UI.confirm='pl'+d.id; render(); return;} S.places=S.places.filter(p=>p.id!==d.id); S.events.forEach(e=>{if(e.placeId===d.id){e.place=e.place||'';e.placeId='';}}); save(); toast('削除しました'); stack=['home']; go('places',false); },
+  delev:(el,d)=>askDel('この予定を<br>削除しますか？',()=>{ S.events=S.events.filter(e=>e.id!==d.id); save(); toast('予定を削除しました'); UI.confirm=''; back(); }),
+  delperson:(el,d)=>askDel('この人を<br>削除しますか？',()=>{ S.people=S.people.filter(p=>p.id!==d.id); S.events.forEach(e=>{if(e.people)e.people=e.people.filter(x=>x!==d.id);}); save(); toast('削除しました'); stack=['home']; go('people',false); }),
+  delplace:(el,d)=>askDel('この場所を<br>削除しますか？',()=>{ S.places=S.places.filter(p=>p.id!==d.id); S.events.forEach(e=>{if(e.placeId===d.id){e.place=e.place||'';e.placeId='';}}); save(); toast('削除しました'); stack=['home']; go('places',false); }),
   delmemo:(el,d)=>{ if(UI.confirm!=='m'+d.id){UI.confirm='m'+d.id; $('#mlist').innerHTML=memoList(); return;} S.memos=S.memos.filter(m=>m.id!==d.id); save(); UI.confirm=''; $('#mlist').innerHTML=memoList(); },
   delpcat:(el,d)=>{ const c=S.set.pcats[+d.i]; if(!c||c.id==='other') return; S.set.pcats.splice(+d.i,1); S.people.forEach(p=>{p.cats=(p.cats||[]).filter(x=>x!==c.id);}); save(); render(); },
   evwith:(el,d)=>{ go('evnew/'+today()); setTimeout(()=>{const c=$(`input[name=people][value="${d.id}"]`); if(c) c.checked=true;},0); },
@@ -303,7 +305,7 @@ const FORMS={
   qmemo:(f,fd)=>{
     const txt=(fd.get('text')||'').trim(); const ph=fd.get('photo')||''; if(!txt&&!ph){toast('なにか書いてください');return;}
     const now=new Date(); S.memos.push({id:uid(),t:ymd(now)+'T'+pad(now.getHours())+':'+pad(now.getMinutes()),text:txt,photo:ph,from:f.dataset.from||'',title:String(fd.get('title')||'').trim(),cat:fd.get('cat')||''}); save();
-    $('.sheet-bg')?.remove(); toast('メモを登録しました'); if(cur()==='memo') render();
+    $('.sheet-bg')?.remove(); toast('メモ保管庫に入れました'); if(['memo','memobox'].includes(cur())) render();
   }
 };
 
@@ -320,11 +322,11 @@ function pageTitle(){ const h1=$('main h1'); return h1?h1.textContent:'トップ
 function quickMemo(){
   const from=pageTitle();
   const cc=curCat();
-  const bg=sheet('✏️ さっとメモ',`<form data-form="qmemo" data-from="${h(from)}">
-    <div class="qmrow"><input name="title" placeholder="題名（なくてもよい）" aria-label="題名"><select name="cat" aria-label="カテゴリー"><option value="">カテゴリー</option>${memoCats().map(c=>`<option ${c===cc?'selected':''}>${h(c)}</option>`).join('')}</select></div>
+  const bg=sheet('✏️ さらっとメモ',`<form data-form="qmemo" data-from="${h(from)}">
+    <div class="qmrow"><input name="title" placeholder="題名（なくてもよい）" aria-label="題名"><select name="cat" aria-label="カテゴリー"><option value="">未分類</option>${memoCats().map(c=>`<option ${c===cc?'selected':''}>${h(c)}</option>`).join('')}</select></div>
     <textarea class="search" name="text" id="qm-text" style="min-height:150px" placeholder="思いついたことを、なんでも"></textarea>
     <div class="photo-pick" style="margin-top:8px"><label class="btn plain" for="qm-file" style="flex:none">📷 写真</label><input type="file" id="qm-file" accept="image/*" hidden><input type="hidden" name="photo" id="qm-photo"><span id="qm-prev" class="small muted">${SR?'🎤 は声で入れるボタンです':'キーボードのマイクで声でも入れられます'}</span>${SR?'<button type="button" class="btn plain" id="qm-mic" style="flex:none">🎤 声</button>':''}</div>
-    <p class="small muted" style="margin:6px 0 0">「${h(from)}」で書いた印が付きます。急ぐときは題名もカテゴリーもなしで大丈夫。あとで「メモ帳」で整理できます。</p>
+    <p class="small muted" style="margin:6px 0 0">「${h(from)}」で書いた印が付きます。急ぐときは題名もカテゴリーもなしで大丈夫。メモは「メモ保管庫」に入ります。あとで記録帳に整理できます。</p>
     <div class="btns"><button class="btn" type="submit">登録する</button></div></form>`);
   const fi=$('#qm-file',bg); fi.addEventListener('change',async()=>{ const f=fi.files[0]; if(!f) return; try{ const d=await readPhoto(f,900); $('#qm-photo',bg).value=d; $('#qm-prev',bg).innerHTML=`<img src="${d}" alt="" style="height:60px;border-radius:8px">`; }catch(e){ toast('写真を読み込めませんでした'); } });
   const mic=$('#qm-mic',bg); if(mic) mic.addEventListener('click',()=>{ try{ const r=new SR(); r.lang='ja-JP'; r.interimResults=false; mic.textContent='🎤 聞いています…'; r.onresult=e=>{ const t=$('#qm-text',bg); t.value+=(t.value?'\n':'')+e.results[0][0].transcript; }; r.onend=()=>{mic.textContent='🎤 声';}; r.onerror=()=>{mic.textContent='🎤 声'; toast('声を聞き取れませんでした');}; r.start(); }catch(e){ toast('この画面では声の入力が使えません'); } });
@@ -369,3 +371,8 @@ function addSample(){
   save();
 }
 
+/* 削除の確かめ：大きな字で聞く（11/30 本人の指示） */
+let DELFN=null;
+function askDel(msg,fn){ DELFN=fn;
+  sheet('🗑️ 削除の確認',`<div class="emconf"><p class="emq">${msg}</p><p class="small muted" style="margin:-6px 0 14px">削除すると元に戻せません。</p><div class="btns" style="justify-content:center"><button class="btn big red" data-act="delyes">削除する</button><button class="btn plain big" data-act="closesheet">やめる</button></div></div>`); }
+Object.assign(ACTS,{ delyes:()=>{ $('.sheet-bg')?.remove(); const f=DELFN; DELFN=null; if(f) f(); } });

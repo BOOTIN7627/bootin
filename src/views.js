@@ -60,7 +60,7 @@ function vHome(){
   return `
   <div class="hcol1"><div class="hd hhd"><button class="brand grow" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt=""><span>BOOTIN</span></button>
     ${elder||stu?'':head0}${elder||stu?'<button class="ib hb gear gtxt" data-go="settings" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':'<button class="ib hb ghost icon gear" data-go="settings" aria-label="設定">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
-  <div class="clockrow"><div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
+  <div class="clockrow"><div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
     <span class="k">${wareki(t)}${l?`・旧暦${l.leap?'閏':''}${l.m}月${l.d}日・${rokuyo(t)}`:''}${sekki(t)?`・${sekki(t)}`:''}${holJP(t)?`・${holJP(t)}`:''}</span></button>
     <button class="cglow" data-act="cglow" aria-label="時計の光り方を変える（今：${['光らない','夜だけ光る','いつも光る'][['off','night','on'].indexOf(S.set.clockGlow||'off')]}）">${{off:'✨',night:'🌙',on:'💡'}[S.set.clockGlow||'off']}</button></div>
     <label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>押すとすぐ撮れます</small></label></div>
@@ -125,10 +125,10 @@ function vNode(id){
       <div class="btns"><button class="btn plain" data-act="qmemo">✏️ ここに欲しいことをメモ</button></div>`,{crumb:crumbOf(id)});
   }
   const kids=n.kids.filter(k=>!isOff(k)).sort((a,b)=>hasImpl(b)-hasImpl(a)); const hidden=n.kids.length-kids.length;
-  const rc=redOf(id), mc=S.memos.filter(m=>m.cat===rc).length;
+  const rc=redOf(id), mc=S.memos.filter(m=>m.kept&&m.cat===rc).length;
   return sub(n.name,`${lvBand(n)}<div class="list lvlist lv-${n.lv==='r'?'b':'y'}">${kids.map(k=>{const kn=NODES[k];const ok=readyOf(k);
       return `<button class="row" data-act="open" data-id="${h(k)}"><span class="em">${emojiOf(k)}</span><span class="t"><b>${h(kn.name)}</b><span>${kn.kids.length?kn.kids.map(x=>NODES[x].name).join('・'):(kn.items||[]).slice(0,2).map(x=>x[0]).join('・')}</span></span>${ok?'<span class="badge ok">使える</span>':'<span class="badge wait">準備中</span>'}<span class="go">›</span></button>`;}).join('')}</div>
-    ${hidden?`<p class="small muted">オフにしている機能が${hidden}個あります。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="features">設定で出す</button></p>`:''}<button class="row memorow" data-act="memoof" data-c="${h(rc)}"><span class="em">📝</span><span class="t"><b>「${h(rc)}」のメモ</b><span>${mc?mc+'件あります':'まだありません。右下の「✏️ メモ」で書けます'}</span></span><span class="go">›</span></button>${id==='設定・機能'?`<button class="row guiderow" data-go="menumap" style="margin-top:10px"><span class="em">🗺️</span><span class="t"><b>メニューの全体図</b><span>どのボタンの中に、どの機能があるかを一覧で見られます</span></span><span class="go">›</span></button><p class="small muted" style="text-align:center">この画面の版：${BUILD}</p>`:''}`,{crumb:crumbOf(id)});
+    ${hidden?`<p class="small muted">オフにしている機能が${hidden}個あります。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="features">設定で出す</button></p>`:''}<button class="row memorow" data-go="kiroku/${encodeURIComponent(rc)}"><span class="em">📒</span><span class="t"><b>${h(rc)}記録帳</b><span>${mc?mc+'件あります':'まだありません。押すと直接書けます'}</span></span><span class="go">›</span></button>${id==='設定・機能'?`<button class="row guiderow" data-go="menumap" style="margin-top:10px"><span class="em">🗺️</span><span class="t"><b>メニューの全体図</b><span>どのボタンの中に、どの機能があるかを一覧で見られます</span></span><span class="go">›</span></button><p class="small muted" style="text-align:center">この画面の版：${BUILD}</p>`:''}`,{crumb:crumbOf(id)});
 }
 
 /* ---------- 1日のカード ---------- */
@@ -444,7 +444,7 @@ function memoList(){
 
 /* ---------- 便利道具 ---------- */
 const T={timerEnd:0,timerLeft:0,timerRun:false,swStart:0,swAcc:0,swRun:false,laps:[],calc:'',calcPeople:2};
-function vTools(){
+function vToolsBase(){
   const tabs=[['clock','🕐 時計'],['world','🌏 世界の時計'],['timer','⏲️ タイマー'],['sw','⏱️ ストップウォッチ'],['calc','🧮 計算機']];
   let body='';
   if(UI.toolTab==='clock') body=`<div class="sec"><div class="tool-t" id="bigT">--:--:--</div><p style="text-align:center;margin:4px 0 0;font-weight:700">${jpDate(today())}　${wareki(today())}</p></div>`;
