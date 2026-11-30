@@ -1126,3 +1126,9 @@ html.f3 .top0 .qb.q-menu span:last-child,.topnav.elder.top0 .qb.q-menu span:last
 .micwrap.ta{align-items:flex-start}
 .micbtn{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line,#ccc);background:#fff;font-size:20px;line-height:1;padding:0;cursor:pointer}
 .micbtn:active{background:#eef}
+
+/* 予定のオプション（⭐大事な予定・🔔音）を同じ並びに */
+.evopt .ck{display:block;margin:6px 0;font-weight:normal}
+.evopt .ck .small{display:block;margin-left:28px}
+.evalw{margin:2px 0 4px 28px}
+.evalw label{font-weight:normal;font-size:.95em}
