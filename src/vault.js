@@ -1,0 +1,31 @@
+/* ===== パスワード金庫（12/1 先行版）：IDとパスワードの一覧。コピーして貼り付けるだけ。
+   暗証番号の鍵は3月までに付ける（それまでは鍵なし）。データはこのスマホの中だけ。S.vault=[{id,kind,name,uid,pw,url,note}] */
+const VK=[['site','🌐 サイト'],['app','📱 アプリ'],['card','💳 カード'],['other','🗝️ そのほか']];
+const vkEm=k=>(VK.find(x=>x[0]===k)||VK[3])[1].split(' ')[0];
+function vVault(){
+  const L=(S.vault||[]).slice().sort((a,b)=>(a.kind||'').localeCompare(b.kind||'')||a.name.localeCompare(b.name,'ja'));
+  const q=(UI.vq||'').trim(); const F=q?L.filter(x=>(x.name+x.uid+(x.note||'')).includes(q)):L;
+  return sub('パスワード金庫',`<div class="camnote warn" style="margin:0 0 8px"><b>今はまだ鍵が掛かっていません。</b>暗証番号で開く鍵は3月までに付けます。それまでは、スマホを人に貸すときに気をつけてください。データはこのスマホの中だけにあり、どこにも送りません。</div>
+  ${L.length>5?`<input class="search" id="vq" type="search" placeholder="名前で探す" value="${h(q)}">`:''}
+  <div class="list">${F.map(x=>`<div class="sec vrow">
+    <div class="vhd"><span class="em">${vkEm(x.kind)}</span><b>${h(x.name)}</b>${edBtn('vaultedit','data-id="'+x.id+'"')}</div>
+    ${x.uid?`<div class="vline"><span class="lb">ID</span><span class="vv">${h(x.uid)}</span><button class="mini move" data-act="vcopy" data-id="${x.id}" data-f="uid">📋 IDをコピー</button></div>`:''}
+    ${x.pw?`<div class="vline"><span class="lb">パスワード</span><span class="vv">${UI.vshow===x.id?h(x.pw):'●●●●●●'}</span><button class="mini" data-act="vshow" data-id="${x.id}">${UI.vshow===x.id?'隠す':'見る'}</button><button class="mini move" data-act="vcopy" data-id="${x.id}" data-f="pw">📋 パスワードをコピー</button></div>`:''}
+    ${x.url?`<div class="vline"><a class="mini edit" href="${h(/^https?:/.test(x.url)?x.url:'https://'+x.url)}" target="_blank" rel="noopener">🔗 サイトを開く</a></div>`:''}
+    ${x.note?`<div class="small muted">${h(x.note)}</div>`:''}</div>`).join('')||`<div class="empty">まだありません。下の「＋ 登録する」から入れてください。</div>`}</div>
+  <div class="btns"><button class="btn" data-act="vaultedit" data-id="">＋ 登録する</button></div>
+  <p class="small muted">使い方：「サイトを開く」でログインの画面を出し、BOOTINに戻って「パスワードをコピー」を押して、ログインの欄に貼り付けます。<br>ふだんのログインは、スマホの「Googleパスワードマネージャー」に保存しておくと自動で入って便利です。<br><b>銀行の暗証番号・カード番号・マイナンバーは入れないでください。</b>カードは、カードの名前とネットで使うIDやパスワードだけにしてください。</p>`,{crumb:'私と家族 › マイプロフィール'});
+}
+function copyText(t){ const ok=()=>toast('コピーしました。貼り付けたい所で長押しして「貼り付け」'); 
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,()=>fb()); else fb();
+  function fb(){ const a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); ok(); }catch(e){ toast('コピーできませんでした'); } a.remove(); } }
+Object.assign(ACTS,{
+  vcopy:el=>{ const x=(S.vault||[]).find(y=>y.id===el.dataset.id); if(x) copyText(x[el.dataset.f]||''); },
+  vshow:el=>{ UI.vshow=UI.vshow===el.dataset.id?null:el.dataset.id; render(); },
+  vaultedit:el=>{ S.vault=S.vault||[]; const x=el.dataset.id?S.vault.find(y=>y.id===el.dataset.id):null;
+    recEdit({title:x?x.name:'新しいID・パスワード',val:x||{kind:'site'},fields:[{k:'kind',label:'種類',type:'radio',opts:VK},{k:'name',label:'名前（サイト・アプリ・カードの名前）',req:1},{k:'uid',label:'ID・アカウント（メールアドレスなど）'},{k:'pw',label:'パスワード'},{k:'url',label:'サイトのアドレス（なくてもよい）'},{k:'note',label:'ひとこと（秘密の質問の答えのヒントなど）'}],
+      save:v=>{ if(/\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{2,4}/.test(v.uid+v.pw+v.note)){ toast('カード番号のような数字は入れないでください'); return false; }
+        if(x) Object.assign(x,v); else S.vault.push({id:uid(),...v}); },
+      del:x?()=>{ S.vault=S.vault.filter(y=>y!==x); }:null, delMsg:'「'+(x?x.name:'')+'」を金庫から削除しますか？'}); }
+});
+document.addEventListener('input',ev=>{ if(ev.target.id==='vq'){ UI.vq=ev.target.value; const pos=ev.target.selectionStart; render(); const e=$('#vq'); if(e){ e.focus(); try{e.setSelectionRange(pos,pos);}catch(_){} } } });
