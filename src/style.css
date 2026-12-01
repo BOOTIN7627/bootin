@@ -1223,3 +1223,8 @@ html:root[data-style="white"]{
 .vhd{display:flex;align-items:center;gap:8px}.vhd b{flex:1;font-size:1.1rem}
 .vline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
 .vline .lb{font-size:.8rem;color:var(--sub);min-width:5.5em}.vline .vv{flex:1;min-width:6em;font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+
+/* ごあいさつ文：段落の頭を1字下げ（12/1） */
+.aisatsu p{text-align:left;line-height:1.9}
+.aisatsu .al{display:block}
+.aisatsu .sign{text-align:right}
