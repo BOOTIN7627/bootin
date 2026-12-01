@@ -5,7 +5,9 @@ const vkEm=k=>(VK.find(x=>x[0]===k)||VK[3])[1].split(' ')[0];
 function vVault(){
   const L=(S.vault||[]).slice().sort((a,b)=>(a.kind||'').localeCompare(b.kind||'')||a.name.localeCompare(b.name,'ja'));
   const q=(UI.vq||'').trim(); const F=q?L.filter(x=>(x.name+x.uid+(x.note||'')).includes(q)):L;
-  return sub('パスワード金庫',`<div class="camnote warn" style="margin:0 0 8px"><b>今はまだ鍵が掛かっていません。</b>暗証番号で開く鍵は3月までに付けます。それまでは、スマホを人に貸すときに気をつけてください。データはこのスマホの中だけにあり、どこにも送りません。</div>
+  const ask=coolStyle()?`<button class="row vask" data-go="kuro"><span class="em">🤖</span><span class="t"><b>AIに聞く</b><span>パスワード変更などの手続き等に関する質問があればこちらから</span></span><span class="go">›</span></button>`
+    :`<button class="kuro-hero vask" data-go="kuro" style="width:100%;text-align:left;border:0"><img src="${charaImg('kuro')}" alt="クロにゃん"><span class="b">パスワード変更などの手続き等に関する質問があれば聞いてね。<br><span class="small" style="opacity:.85">ここを押すと、クロにゃんに聞けるにゃ ›</span></span></button>`;
+  return sub('パスワード金庫',`${ask}<div class="camnote warn" style="margin:0 0 8px"><b>今はまだ鍵が掛かっていません。</b>暗証番号で開く鍵は3月までに付けます。それまでは、スマホを人に貸すときに気をつけてください。データはこのスマホの中だけにあり、どこにも送りません。</div>
   ${L.length>5?`<input class="search" id="vq" type="search" placeholder="名前で探す" value="${h(q)}">`:''}
   <div class="list">${F.map(x=>`<div class="sec vrow">
     <div class="vhd"><span class="em">${vkEm(x.kind)}</span><b>${h(x.name)}</b>${edBtn('vaultedit','data-id="'+x.id+'"')}</div>
@@ -32,3 +34,11 @@ Object.assign(ACTS,{
       del:x?()=>{ S.vault=S.vault.filter(y=>y!==x); }:null, delMsg:'「'+(x?x.name:'')+'」を金庫から削除しますか？'}); }
 });
 document.addEventListener('input',ev=>{ if(ev.target.id==='vq'){ UI.vq=ev.target.value; const pos=ev.target.selectionStart; render(); const e=$('#vq'); if(e){ e.focus(); try{e.setSelectionRange(pos,pos);}catch(_){} } } });
+
+/* クロにゃん（AIに聞く）が答えられるように、パスワードの手続きの説明を使い方に足す */
+GUIDE.push(['🔐','パスワードの手続き',[
+  ['パスワードを変えるには','たいていのサイトやアプリは、ログインしてから「設定」→「アカウント」や「セキュリティ」→「パスワードの変更」で変えられます。今のパスワードを入れてから、新しいパスワードを2回入れます。変えたら、金庫の「✏️ 直す」で新しいパスワードに直しておきましょう。'],
+  ['パスワードを忘れたとき','ログインの画面の「パスワードをお忘れの方」を押すと、登録したメールアドレスや電話番号に、作り直すための案内が届きます。届いた案内から新しいパスワードを決めます。'],
+  ['LINEのパスワード','LINEは「ホーム」→ 右上の歯車（設定）→「アカウント」→「パスワード」で変えられます。機種変更の前に、メールアドレスとパスワードを登録しておくと安心です。'],
+  ['よいパスワードの作り方','8文字以上で、英字・数字・記号をまぜます。誕生日や電話番号は避け、サイトごとに違うものにします。覚えきれない分は、この金庫に書いておきます。'],
+  ['カードをなくしたとき','すぐにカード会社の「紛失・盗難」の窓口に電話して止めてもらいます。金庫に電話する先を入れておけば「📞 電話する」ですぐかけられます。そのあと警察に届けます。']]]);
