@@ -24,6 +24,15 @@ function vTouch(){ clearTimeout(vTimer); vTimer=setTimeout(()=>{ vLock(); if(cur
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&vOpen()){ vLock(); if(cur()==='vault') render(); } });
 const _vRender=render; render=function(){ if(vOpen()&&cur()!=='vault') vLock(); return _vRender.apply(this,arguments); };
 
+/* 金庫のしくみ（本人の依頼 12/1：しくみを説明して、不安な方は登録を控えてもらう一文） */
+function vHow(){
+  return `<div class="sec vhow"><h3>🔐 この金庫のしくみ</h3><ul class="small" style="margin:0 0 6px;padding-left:1.2em;line-height:1.7">
+  <li>入れたものは、<b>このスマホの中だけ</b>にしまいます。インターネットや、ほかの人・会社に送ることはありません。</li>
+  <li>中身は、決めた<b>暗証番号で暗号</b>（読めない文字の並び）にしてしまっています。暗証番号を入れたときだけ読める形に戻ります。</li>
+  <li>ほかの画面に移ったとき、スマホを閉じたとき、5分さわらなかったときは、<b>自動で鍵</b>が掛かります。</li>
+  <li>暗証番号を5回まちがえると、しばらく入れられなくなります。</li></ul>
+  <p class="small" style="margin:0;font-weight:700">安全だとは思いますが、不安な方はパスワードの登録などはお控えください。</p></div>`;
+}
 function vGuide(){
   return `<div class="sec vguide"><h3>🛡️ 大事なパスワードは、スマホの守りの固い置き場所へ</h3>
   <p class="small" style="margin:0 0 6px">銀行・メール・カード会社など大事なパスワードは、${IS_IOS?'iPhoneの<b>「パスワード」アプリ</b>':'<b>Googleパスワードマネージャー</b>'}に保存するのがいちばん安全です（無料・暗号で守られ、ログインのときに自動で入ります）。この金庫には、<b>パスワードそのものではなく「ヒント」</b>を書いておきます。</p>
@@ -37,13 +46,13 @@ function vVault(){
     <div class="f"><label for="vp1">暗証番号（数字4〜8けた）</label><input id="vp1" name="p1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required></div>
     <div class="f"><label for="vp2">もう一度</label><input id="vp2" name="p2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required></div>
     <div class="camnote warn" style="margin:0 0 8px"><b>暗証番号を忘れると、中身は誰にも開けません</b>（作った私たちにも開けません）。紙に書いて、スマホとは別の所にしまっておいてください。銀行の暗証番号と同じ番号は使わないでください。</div>
-    <button class="btn" type="submit">この暗証番号で鍵を掛ける</button></form>${vGuide()}`,{crumb:'私と家族 › プライベート'});
+    <button class="btn" type="submit">この暗証番号で鍵を掛ける</button></form>${vHow()}${vGuide()}`,{crumb:'私と家族 › プライベート'});
   if(!vOpen()){ const wait=UI.vWait&&UI.vWait>Date.now();
     return sub('パスワード金庫',`<form class="sec vlockf" data-form="vpin"><h3>🔒 金庫には鍵が掛かっています</h3>
     <div class="f"><label for="vpin">暗証番号</label><input id="vpin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" required ${wait?'disabled':''} autofocus></div>
     ${wait?`<p class="small" style="color:#C62828">何度もまちがえたので、30秒たってからもう一度入れてください。</p>`:''}
     <button class="btn" type="submit" ${wait?'disabled':''}>開ける</button>
-    <p class="small muted" style="margin:8px 0 0">開いたあと、ほかの画面に移ったり、スマホを閉じたり、5分さわらなかったりすると、自動で鍵が掛かります。</p></form>
+    <p class="small muted" style="margin:8px 0 0">開いたあと、ほかの画面に移ったり、スマホを閉じたり、5分さわらなかったりすると、自動で鍵が掛かります。</p></form>${vHow()}
     <details class="sec"><summary><b>暗証番号を忘れたとき</b></summary><p class="small">暗証番号がないと、中身は開けません。金庫の中身を<b>全部消して</b>、暗証番号を決め直すことはできます。</p>
     <button class="btn danger" data-act="vreset">${UI.vResetAsk?'もう一度押すと、金庫の中身を全部消します':'金庫の中身を全部消して、やり直す'}</button></details>`,{crumb:'私と家族 › プライベート'}); }
   vTouch();
@@ -62,7 +71,7 @@ function vVault(){
     ${x.url?`<div class="vline"><a class="mini edit" href="${h(/^https?:/.test(x.url)?x.url:'https://'+x.url)}" target="_blank" rel="noopener">🔗 サイトを開く</a></div>`:''}
     ${x.note?`<div class="small muted">${h(x.note)}</div>`:''}</div>`).join('')||`<div class="empty">まだありません。下の「＋ 登録する」から入れてください。</div>`}</div>
   <div class="btns"><button class="btn" data-act="vaultedit" data-id="">＋ 登録する</button></div>
-  ${vGuide()}
+  ${vHow()}${vGuide()}
   <p class="small muted">「パスワードのヒント」には、本人にだけわかる手がかり（例：「いつものに猫の名前」「Googleに保存済み」）を書きます。前にパスワードそのものを入れた所は、「✏️ 直す」でヒントに書きかえてください。<br><b>銀行の暗証番号・カード番号・マイナンバーは入れないでください。</b>カードは、カードの名前・番号の下4けた・なくしたときの電話番号を入れておけます。<br><button class="linkb" data-act="vpinchange">暗証番号を変える</button></p>`,{crumb:'私と家族 › プライベート'});
 }
 function copyText(t){ const ok=()=>toast('コピーしました。貼り付けたい所で長押しして「貼り付け」');
