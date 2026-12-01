@@ -63,6 +63,7 @@ function routeView(r){
     case 'hajime': return vHajime();
     case 'addrimp': return vAddrImp();
     case 'vault': return vVault();
+    case 'aisatsu': return sub('ぶーちんからのごあいさつ',`<div class="sec aisatsu">${aisatsuHtml()}</div>`,{crumb:'設定・機能'});
     case 'ntouch': return vNTouch();
     case 'pairs': return vPairs();
     case 'dict': return vDict(arg);
