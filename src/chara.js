@@ -23,7 +23,7 @@ const CHARA=[
  /* ▲ 追加ここまで */
 ];
 /* 4コマ（新しいものを先頭に）。who＝出てくるキャラ（キャラ紹介からつなぐ） */
-const KOMA=[{id:'iden',t:'遺伝',who:['teru','en','boo','mei'],d:'2026-12-01'},{id:'dame',t:'ダメとは言われてない',who:['mina','koji','boo','en'],d:'2026-12-01'},{id:'phrase',t:'あのフレーズ',who:['kane','masi','take','boo'],d:'2026-12-01'},{id:'chi',t:'血は争えん',who:['ton'],d:'2026-11-27'},{id:'kan',t:'オレの勘',who:['boo','en','ton'],d:'2026-11-27'}];
+const KOMA=[{id:'iden',t:'遺伝',who:['teru','en','boo','mei'],d:'2026-12-01'},{id:'marathon',t:'マラソン大会',who:['ton','boo','en','aya','eri','masi'],d:'2026-12-01'},{id:'dame',t:'ダメとは言われてない',who:['mina','koji','boo','en'],d:'2026-12-01'},{id:'phrase',t:'あのフレーズ',who:['kane','masi','take','boo'],d:'2026-12-01'},{id:'chi',t:'血は争えん',who:['ton'],d:'2026-11-27'},{id:'kan',t:'オレの勘',who:['boo','en','ton'],d:'2026-11-27'}];
 const EXPR=[['n','ふだん'],['joy','喜'],['ang','怒'],['sad','哀'],['fun','楽']];
 const CIMG={};
 function charaImg(k,e){ e=e||'n'; const key=k+'_'+e; if(CIMG[key]) return CIMG[key];
