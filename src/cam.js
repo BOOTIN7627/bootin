@@ -267,4 +267,4 @@ function styleAfter(){
   $$('#app .say').forEach(x=>{ x.classList.add('nochara'); });
 }
 /* オープニングは、クールのモード専用のものを後で作る。それまでは出さない */
-ACTS.opening=()=>{ if(S.set.style==='black'){ playOpeningCB(); return; } if(coolStyle()){ toast('このモードのオープニングは準備中です'); return; } playOpening(); };
+ACTS.opening=()=>{ if(coolStyle()){ playOpeningStyle(S.set.style); return; } playOpening(); };
