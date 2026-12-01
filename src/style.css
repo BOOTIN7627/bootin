@@ -1228,3 +1228,9 @@ html:root[data-style="white"]{
 .aisatsu p{text-align:left;line-height:1.9}
 .aisatsu .al{display:block}
 .aisatsu .sign{text-align:right}
+
+/* 金庫の鍵（12/1） */
+.vbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;padding:6px 10px;border-radius:12px;background:#E8F5E9;color:#1B5E20;font-weight:700}
+[data-style="black"] .vbar{background:#14261A;color:#9FE0B0}
+.vlockf input[type=password]{font-size:1.6rem;letter-spacing:.4em;text-align:center}
+.vguide h3{font-size:1rem}
