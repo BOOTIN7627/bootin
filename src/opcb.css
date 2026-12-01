@@ -1,0 +1,40 @@
+/* ===== クールブラック専用オープニング（12/1 本人OK）。見本: gekijo/op-coolblack/op-coolblack.html ===== */
+/* ===== クールブラック用オープニング（約6秒）=====
+ 0.0s 夜景の写真がふわっと出る / 0.8s 中央にぶーちんのシルエット
+ 1.6s 右下・左下からサーチライト（ぶーちんを外して夜空へ）/ 2.8s 2本がぶーちんへ向く
+ 3.5s 光の中にマントを羽織ったサングラスのぶーちん（ほぼモノトーン） / 4.0s 「LIFE SUPPORT APP」がサッ / 4.35s 「BOOTIN」がバーン（縁が光る） */
+.op-bg.cb-bg{position:fixed;inset:0;z-index:100;background:#000;overflow:hidden;--sz:min(60vw,46vh,320px)}
+.cb-photo{position:absolute;inset:0;background:50% 40%/cover no-repeat;opacity:0;animation:cbFade 1s ease-out forwards}
+.cb-dim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.55),rgba(0,0,0,.25) 60%,rgba(0,0,0,.6));}
+.cb-beam{position:absolute;bottom:-4vh;width:24vmin;height:130vh;margin-left:-12vmin;transform-origin:50% 100%;opacity:0;mix-blend-mode:screen;filter:blur(3px);
+  background:linear-gradient(to top,rgba(255,255,255,.95),rgba(255,255,255,.55) 45%,rgba(255,255,255,0));clip-path:polygon(46% 100%,54% 100%,100% 0,0 0)}
+.cb-beamL{left:18%;animation:cbOn .4s 1.6s forwards,cbAimL 2s 1.6s ease-in-out forwards}
+.cb-beamR{left:82%;animation:cbOn .4s 1.6s forwards,cbAimR 2s 1.6s ease-in-out forwards}
+.cb-spot{position:absolute;left:50%;top:40%;width:150vmin;height:150vmin;margin:-75vmin 0 0 -75vmin;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,.18) 22%,rgba(255,255,255,0) 40%);opacity:0;animation:cbOn .5s 3.4s forwards}
+.cb-boo{position:absolute;left:50%;top:40%;width:var(--sz);margin:calc(var(--sz) * -0.5) 0 0 calc(var(--sz) / -2);aspect-ratio:218/210;z-index:2;
+  opacity:0;transform:scale(.92);animation:cbRise 1.2s .8s ease-out forwards}
+.cb-boo .lay{position:absolute;inset:0}
+.cb-boo img,.cb-boo .arms{position:absolute;inset:0;width:100%;height:100%}
+.cb-sil{filter:brightness(0) drop-shadow(0 0 5px rgba(255,255,255,.55));animation:cbOff .5s 3.5s forwards}
+.cb-col{opacity:0;filter:drop-shadow(0 0 4px rgba(255,255,255,.35));animation:cbOn .6s 3.5s forwards}
+.cb-boo img.face{border-radius:0;background:none;border:0;overflow:visible;object-fit:contain}
+.cb-col .face{filter:grayscale(.9) brightness(.52) contrast(1.25)}
+.cb-shades{position:absolute;left:26%;top:33%;width:46%}
+.cb-txt{position:absolute;left:5%;right:5%;z-index:3;font-family:"Arial Black","Helvetica Neue",Impact,sans-serif;font-weight:900;white-space:nowrap}
+.cb-sub{top:76%;font-size:min(7.2vw,38px);letter-spacing:.06em;color:#B3201E;-webkit-text-stroke:.6px #3A0606;text-shadow:0 0 3px #000,0 0 10px rgba(255,70,50,.75);
+  opacity:0;transform:translateX(70vw);animation:cbSlide .35s 4s cubic-bezier(.2,.9,.3,1) forwards}
+.cb-logo{top:63%;font-size:min(19vw,104px);line-height:1;letter-spacing:.02em;color:#A3121C;-webkit-text-stroke:2px #FFD6D0;
+  text-shadow:0 0 4px #fff,0 0 12px #FF4A3A,0 0 26px #FF2A1A,0 0 44px rgba(255,40,20,.7);
+  opacity:0;transform:translate(-12vw,34vh) rotate(-10deg) scale(.35);animation:cbBang .5s 4.35s cubic-bezier(.2,1.4,.4,1) forwards,cbGlow 1.6s 4.9s ease-in-out infinite}
+.cb-flash{position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none;animation:cbFlash .3s 4.6s ease-out}
+@keyframes cbFade{to{opacity:1}}
+@keyframes cbOn{to{opacity:1}}
+@keyframes cbOff{to{opacity:0}}
+@keyframes cbRise{to{opacity:1;transform:scale(1)}}
+@keyframes cbAimL{0%{transform:rotate(-30deg)}40%{transform:rotate(-20deg)}60%{transform:rotate(-20deg)}100%{transform:rotate(13deg)}}
+@keyframes cbAimR{0%{transform:rotate(30deg)}40%{transform:rotate(20deg)}60%{transform:rotate(20deg)}100%{transform:rotate(-13deg)}}
+@keyframes cbSlide{to{opacity:1;transform:none}}
+@keyframes cbBang{to{opacity:1;transform:none}}
+@keyframes cbGlow{50%{text-shadow:0 0 6px #fff,0 0 18px #FF5A4A,0 0 36px #FF2A1A,0 0 60px rgba(255,40,20,.8)}}
+@keyframes cbFlash{0%{opacity:.55}100%{opacity:0}}

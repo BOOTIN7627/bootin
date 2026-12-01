@@ -60,3 +60,14 @@ function playOpening(n){
   bg.addEventListener('click',close);
   document.body.appendChild(bg);
 }
+
+/* クールブラックのときのオープニング（CSSの動きだけ・約6秒）。閉じ方はほかのオープニングと同じ */
+function opCoolBlack(){ return `<div class="cb-photo" style="background-image:url(${CB_BG})"></div><div class="cb-dim"></div><div class="cb-beam cb-beamL"></div><div class="cb-beam cb-beamR"></div><div class="cb-spot"></div><div class="cb-boo"><div class="lay cb-sil"><svg class="arms" viewBox="0 0 218 210"><g fill="#18181B" stroke="#5E5E66" stroke-width="2.5" stroke-linejoin="round"><path d="M72 120 L26 58 L34 134 Z"/><path d="M146 120 L192 58 L184 134 Z"/></g></svg><img class="face" src="${OP_BOO}" alt=""><svg class="arms" viewBox="0 0 218 210"><path d="M56 118 Q109 142 162 118 L210 210 L8 210 Z" fill="#141417" stroke="#5E5E66" stroke-width="2.5" stroke-linejoin="round"/><path d="M84 148 L62 210 M134 148 L156 210 M109 140 L109 210" stroke="#2C2C31" stroke-width="3"/><path d="M60 122 Q109 146 158 122" fill="none" stroke="#8A8A92" stroke-width="1.5" opacity=".7"/><circle cx="109" cy="134" r="6" fill="#77777F" stroke="#2C2C31" stroke-width="2"/></svg></div><div class="lay cb-col"><svg class="arms" viewBox="0 0 218 210"><g fill="#18181B" stroke="#5E5E66" stroke-width="2.5" stroke-linejoin="round"><path d="M72 120 L26 58 L34 134 Z"/><path d="M146 120 L192 58 L184 134 Z"/></g></svg><img class="face" src="${OP_BOO}" alt="ぶーちん"><svg class="arms" viewBox="0 0 218 210"><path d="M56 118 Q109 142 162 118 L210 210 L8 210 Z" fill="#141417" stroke="#5E5E66" stroke-width="2.5" stroke-linejoin="round"/><path d="M84 148 L62 210 M134 148 L156 210 M109 140 L109 210" stroke="#2C2C31" stroke-width="3"/><path d="M60 122 Q109 146 158 122" fill="none" stroke="#8A8A92" stroke-width="1.5" opacity=".7"/><circle cx="109" cy="134" r="6" fill="#77777F" stroke="#2C2C31" stroke-width="2"/></svg><svg class="cb-shades" viewBox="0 0 100 30"><path d="M2 4 H46 Q47 26 25 26 Q4 26 2 4 Z M54 4 H98 Q96 26 75 26 Q53 26 54 4 Z" fill="#111"/><path d="M44 7 Q50 2 56 7" fill="none" stroke="#111" stroke-width="4"/><path d="M10 9 H22 M62 9 H74" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/></svg></div></div><div class="cb-txt cb-logo">BOOTIN</div><div class="cb-txt cb-sub">LIFE SUPPORT APP</div><div class="cb-flash"></div>`; }
+function playOpeningCB(){
+  $('.op-bg')?.remove();
+  const bg=document.createElement('div'); bg.className='op-bg cb-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-label','オープニング');
+  bg.innerHTML=opCoolBlack()+`<button class="op-close" aria-label="閉じる">タップで閉じる ✕</button>`;
+  const close=()=>{ bg.classList.add('op-out'); setTimeout(()=>bg.remove(),250); };
+  bg.addEventListener('click',close);
+  document.body.appendChild(bg);
+}
