@@ -23,7 +23,7 @@ const CHARA=[
  /* ▲ 追加ここまで */
 ];
 /* 4コマ（新しいものを先頭に）。who＝出てくるキャラ（キャラ紹介からつなぐ） */
-const KOMA=[{id:'chi',t:'血は争えん',who:['ton'],d:'2026-11-27'}];
+const KOMA=[{id:'phrase',t:'あのフレーズ',who:['kane','masi','take','boo'],d:'2026-12-01'},{id:'chi',t:'血は争えん',who:['ton'],d:'2026-11-27'}];
 const EXPR=[['n','ふだん'],['joy','喜'],['ang','怒'],['sad','哀'],['fun','楽']];
 const CIMG={};
 function charaImg(k,e){ e=e||'n'; const key=k+'_'+e; if(CIMG[key]) return CIMG[key];
