@@ -1,6 +1,6 @@
 /* ===== パスワード金庫（12/1 先行版）：IDとパスワードの一覧。コピーして貼り付けるだけ。
    暗証番号の鍵は3月までに付ける（それまでは鍵なし）。データはこのスマホの中だけ。S.vault=[{id,kind,name,uid,pw,url,note}] */
-const VK=[['site','🌐 サイト'],['app','📱 アプリ'],['card','💳 カード'],['other','🗝️ そのほか']];
+const VK=[['site','🌐 サイト'],['app','📱 アプリ'],['sub','📺 サブスク（動画・音楽など）'],['card','💳 カード'],['other','🗝️ そのほか']];
 const vkEm=k=>(VK.find(x=>x[0]===k)||VK[3])[1].split(' ')[0];
 function vVault(){
   const L=(S.vault||[]).slice().sort((a,b)=>(a.kind||'').localeCompare(b.kind||'')||a.name.localeCompare(b.name,'ja'));
@@ -18,7 +18,7 @@ function vVault(){
     ${x.url?`<div class="vline"><a class="mini edit" href="${h(/^https?:/.test(x.url)?x.url:'https://'+x.url)}" target="_blank" rel="noopener">🔗 サイトを開く</a></div>`:''}
     ${x.note?`<div class="small muted">${h(x.note)}</div>`:''}</div>`).join('')||`<div class="empty">まだありません。下の「＋ 登録する」から入れてください。</div>`}</div>
   <div class="btns"><button class="btn" data-act="vaultedit" data-id="">＋ 登録する</button></div>
-  <p class="small muted">使い方：「サイトを開く」でログインの画面を出し、BOOTINに戻って「パスワードをコピー」を押して、ログインの欄に貼り付けます。<br>ふだんのログインは、スマホの「Googleパスワードマネージャー」に保存しておくと自動で入って便利です。<br><b>銀行の暗証番号・カード番号・マイナンバーは入れないでください。</b>カードは、カードの名前・番号の下4けた・なくしたときの電話番号・ネットで使うIDやパスワードを入れておけます。</p>`,{crumb:'私と家族 › マイプロフィール'});
+  <p class="small muted">使い方：「サイトを開く」でログインの画面を出し、BOOTINに戻って「パスワードをコピー」を押して、ログインの欄に貼り付けます。<br>ふだんのログインは、スマホの「Googleパスワードマネージャー」に保存しておくと自動で入って便利です。<br><b>銀行の暗証番号・カード番号・マイナンバーは入れないでください。</b>カードは、カードの名前・番号の下4けた・なくしたときの電話番号・ネットで使うIDやパスワードを入れておけます。</p>`,{crumb:'私と家族 › プライベート'});
 }
 function copyText(t){ const ok=()=>toast('コピーしました。貼り付けたい所で長押しして「貼り付け」'); 
   if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,()=>fb()); else fb();

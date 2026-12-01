@@ -47,7 +47,7 @@ function vProfile(){
     <form data-form="anniv" class="anform"><div class="f2"><input type="date" name="date" required aria-label="記念日の日付"><input name="name" required placeholder="例：結婚記念日" aria-label="記念日の名前"></div>
       <input name="memo" placeholder="ひとこと（なくてもよい）" aria-label="メモ"><button class="btn plain" type="submit">＋ 記念日を足す</button></form>
     <p class="small muted" style="margin:6px 0 0">記念日はカレンダーと1日のカードに毎年出ます。</p></div>
-`,{crumb:'私と家族 › マイプロフィール'});
+`,{crumb:'私と家族 › プライベート'});
 }
 function nextAnniv(a){ const t=today(); let y=+t.slice(0,4); let s=`${y}-${a.date.slice(5)}`; if(s<t){ y++; s=`${y}-${a.date.slice(5)}`; }
   return {s,days:Math.round((parseD(s)-parseD(t))/864e5)}; }
