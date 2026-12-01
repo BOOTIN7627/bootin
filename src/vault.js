@@ -11,10 +11,12 @@ function vVault(){
     <div class="vhd"><span class="em">${vkEm(x.kind)}</span><b>${h(x.name)}</b>${edBtn('vaultedit','data-id="'+x.id+'"')}</div>
     ${x.uid?`<div class="vline"><span class="lb">ID</span><span class="vv">${h(x.uid)}</span><button class="mini move" data-act="vcopy" data-id="${x.id}" data-f="uid">📋 IDをコピー</button></div>`:''}
     ${x.pw?`<div class="vline"><span class="lb">パスワード</span><span class="vv">${UI.vshow===x.id?h(x.pw):'●●●●●●'}</span><button class="mini" data-act="vshow" data-id="${x.id}">${UI.vshow===x.id?'隠す':'見る'}</button><button class="mini move" data-act="vcopy" data-id="${x.id}" data-f="pw">📋 パスワードをコピー</button></div>`:''}
+    ${x.last4?`<div class="vline"><span class="lb">カード番号</span><span class="vv">＊＊＊＊ ${h(x.last4)}</span></div>`:''}
+    ${[1,2,3].filter(i=>x['c'+i]).map(i=>`<div class="vline"><span class="lb">${h(x['c'+i+'n']||'電話'+i)}</span><span class="vv">${h(x['c'+i])}</span><a class="mini move" href="${telHref(x['c'+i])}">📞 電話する</a></div>`).join('')}
     ${x.url?`<div class="vline"><a class="mini edit" href="${h(/^https?:/.test(x.url)?x.url:'https://'+x.url)}" target="_blank" rel="noopener">🔗 サイトを開く</a></div>`:''}
     ${x.note?`<div class="small muted">${h(x.note)}</div>`:''}</div>`).join('')||`<div class="empty">まだありません。下の「＋ 登録する」から入れてください。</div>`}</div>
   <div class="btns"><button class="btn" data-act="vaultedit" data-id="">＋ 登録する</button></div>
-  <p class="small muted">使い方：「サイトを開く」でログインの画面を出し、BOOTINに戻って「パスワードをコピー」を押して、ログインの欄に貼り付けます。<br>ふだんのログインは、スマホの「Googleパスワードマネージャー」に保存しておくと自動で入って便利です。<br><b>銀行の暗証番号・カード番号・マイナンバーは入れないでください。</b>カードは、カードの名前とネットで使うIDやパスワードだけにしてください。</p>`,{crumb:'私と家族 › マイプロフィール'});
+  <p class="small muted">使い方：「サイトを開く」でログインの画面を出し、BOOTINに戻って「パスワードをコピー」を押して、ログインの欄に貼り付けます。<br>ふだんのログインは、スマホの「Googleパスワードマネージャー」に保存しておくと自動で入って便利です。<br><b>銀行の暗証番号・カード番号・マイナンバーは入れないでください。</b>カードは、カードの名前・番号の下4けた・なくしたときの電話番号・ネットで使うIDやパスワードを入れておけます。</p>`,{crumb:'私と家族 › マイプロフィール'});
 }
 function copyText(t){ const ok=()=>toast('コピーしました。貼り付けたい所で長押しして「貼り付け」'); 
   if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,()=>fb()); else fb();
@@ -23,8 +25,9 @@ Object.assign(ACTS,{
   vcopy:el=>{ const x=(S.vault||[]).find(y=>y.id===el.dataset.id); if(x) copyText(x[el.dataset.f]||''); },
   vshow:el=>{ UI.vshow=UI.vshow===el.dataset.id?null:el.dataset.id; render(); },
   vaultedit:el=>{ S.vault=S.vault||[]; const x=el.dataset.id?S.vault.find(y=>y.id===el.dataset.id):null;
-    recEdit({title:x?x.name:'新しいID・パスワード',val:x||{kind:'site'},fields:[{k:'kind',label:'種類',type:'radio',opts:VK},{k:'name',label:'名前（サイト・アプリ・カードの名前）',req:1},{k:'uid',label:'ID・アカウント（メールアドレスなど）'},{k:'pw',label:'パスワード'},{k:'url',label:'サイトのアドレス（なくてもよい）'},{k:'note',label:'ひとこと（秘密の質問の答えのヒントなど）'}],
-      save:v=>{ if(/\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{2,4}/.test(v.uid+v.pw+v.note)){ toast('カード番号のような数字は入れないでください'); return false; }
+    recEdit({isNew:!x,doneMsg:x?'直しました':'登録しました',title:x?x.name:'登録する',val:x||{kind:'site'},fields:[{k:'kind',label:'種類',type:'radio',opts:VK},{k:'name',label:'名前（サイト・アプリ・カードの名前）',req:1},{k:'uid',label:'ID・アカウント（メールアドレスなど）'},{k:'pw',label:'パスワード'},{k:'last4',label:'カード番号の下4けた',type:'num',only:'kind:card'},{k:'url',label:'サイトのアドレス（なくてもよい）'},{k:'c1n',label:'電話する先1の名前（例：カスタマーセンター）'},{k:'c1',label:'電話する先1の番号',type:'tel'},{k:'c2n',label:'電話する先2の名前（例：紛失・盗難の窓口）'},{k:'c2',label:'電話する先2の番号',type:'tel'},{k:'c3n',label:'電話する先3の名前'},{k:'c3',label:'電話する先3の番号',type:'tel'},{k:'note',label:'ひとこと（秘密の質問の答えのヒントなど）'}],
+      save:v=>{ if(v.kind!=='card') v.last4=''; if(v.last4&&!/^\d{4}$/.test(v.last4)){ toast('下4けたは数字4つで入れてください'); return false; }
+        if(/\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{2,4}/.test(v.uid+v.pw+v.note)){ toast('カード番号のような数字は入れないでください'); return false; }
         if(x) Object.assign(x,v); else S.vault.push({id:uid(),...v}); },
       del:x?()=>{ S.vault=S.vault.filter(y=>y!==x); }:null, delMsg:'「'+(x?x.name:'')+'」を金庫から削除しますか？'}); }
 });

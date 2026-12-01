@@ -13,14 +13,17 @@ function recEdit(o){
     if(f.type==='check') return `<div class="f"><label class="ck"><input type="checkbox" name="${f.k}" ${val?'checked':''}> ${f.label}</label></div>`;
     const t=f.type==='num'?'text" inputmode="decimal':f.type||'text';
     return `<div class="f">${lab}<input id="${id}" name="${f.k}" type="${t}" value="${h(val)}" ${f.req?'required':''}></div>`; };
-  const bg=sheet('✏️ '+h(o.title)+'を直す',`<form class="recform">${o.fields.map(fld).join('')}
+  const fw=f=>f.only?`<div data-only="${f.only}">${fld(f)}</div>`:fld(f);
+  const bg=sheet(o.isNew?'＋ '+h(o.title):'✏️ '+h(o.title)+'を直す',`<form class="recform">${o.fields.map(fw).join('')}
     <div class="btns"><button class="btn" type="submit">登録する</button><button class="btn plain" type="button" data-act="closesheet">やめる</button></div>
     ${o.del?`<div class="btns" style="margin-top:14px"><button class="btn danger" type="button" id="re-del">🗑️ 削除する</button></div>`:''}</form>`);
   const form=bg.querySelector('form');
+  const sync=()=>form.querySelectorAll('[data-only]').forEach(d=>{ const [k,val]=d.dataset.only.split(':'); const c=form.querySelector(`[name="${k}"]:checked`)||form.querySelector(`[name="${k}"]`); d.hidden=!(c&&c.value===val); });
+  form.addEventListener('change',sync); sync();
   form.addEventListener('submit',e=>{ e.preventDefault(); const fd=new FormData(form); const out={};
     for(const f of o.fields) out[f.k]=f.type==='checks'?fd.getAll(f.k):f.type==='check'?!!fd.get(f.k):String(fd.get(f.k)??'').trim();
     for(const f of o.fields) if(f.req&&!out[f.k]){ toast(f.label+'を入れてください'); return; }
-    if(o.save(out)===false) return; save(); bg.remove(); toast('直しました'); render(); });
+    if(o.save(out)===false) return; save(); bg.remove(); toast(o.doneMsg||'直しました'); render(); });
   const db=bg.querySelector('#re-del'); if(db) db.addEventListener('click',()=>{ bg.remove(); askDel(o.delMsg||'削除しますか？',()=>{ o.del(); save(); render(); }); });
 }
 const numOr=x=>x===''?'':x;
