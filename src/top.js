@@ -43,14 +43,16 @@ function vNavi(){
   const md=S.set.naviMode||'car';
   const pls=(S.places||[]).filter(p=>p.addr).slice(0,6);
   return sub('ナビ',`<div class="sec navi-big">
-    <button class="btn navimic" data-act="navimic"><span class="em">🎤</span><span><b>行き先を話す</b><small>話し終わると、すぐ道案内が始まります</small></span></button>
-    <form data-form="navi" class="kuro-f"><input class="search" name="dest" type="search" placeholder="行き先（例：静岡駅、○○病院）" aria-label="行き先"><button class="btn">案内</button></form>
+    <h3 style="margin:0 0 6px">行き先を入れる</h3>
+    <form data-form="navi" class="navi-f"><input class="search" name="dest" type="search" placeholder="行き先（例：静岡駅、○○病院）" aria-label="行き先" data-nomic>
+    <div class="navi2"><button class="btn big" type="submit">⌨️ 書いて案内</button>${speechOK()?'<button class="btn big" type="button" data-act="navimic">🎤 話して案内</button>':''}</div></form>
+    <p class="small muted" style="margin:4px 0 0">行き先を書いて「書いて案内」、または「話して案内」を押して行き先を言うと、道案内が始まります。</p>
     <div class="chips cwrap">${Object.entries(NAVIMODE).map(([k,[em,n]])=>`<button class="chip" aria-pressed="${md===k}" data-act="navimode" data-c="${k}">${em} ${n}</button>`).join('')}</div>
     ${pls.length?`<h3 style="margin:10px 0 4px">よく行く場所</h3><div class="list">${pls.map(p=>`<button class="row" data-act="navito" data-d="${h(p.addr)}"><span class="em">📍</span><span class="t"><b>${h(p.name)}</b><span>${h(p.addr)}</span></span><span class="go">🧭</span></button>`).join('')}</div>`:''}</div>
-   <div class="sec"><h3>近くをすぐ探す</h3><div class="qgrid">${[['🚻','トイレ','トイレ'],['🚬','喫煙所','喫煙所'],['🏧','ATM','ATM'],['🏪','コンビニ','コンビニ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場']].map(([em,n,q])=>`<a class="qgb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('近くの'+q)}"><span class="em">${em}</span>${n}</a>`).join('')}</div>
-    <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。</p></div>
-   <div class="sec"><h3>📍 今いる場所を送る</h3><p class="small" style="margin:0 0 8px">待ち合わせで「今ここにいるよ」と知らせたいときに。押すと、今いる場所の地図のリンクを、LINEやメールで送れます。相手が開くと、その場所が拡大された地図で見られます。</p>
-    <div class="btns"><button class="btn" data-act="hereshare">📤 今いる場所を送る</button><button class="btn plain" data-act="heremap">🗺️ 地図で見る</button></div></div>`,{crumb:'トップ'});
+   <div class="sec"><h3>近くをすぐ探す</h3><div class="qgrid">${[['🚻','トイレ','トイレ'],['🚬','喫煙所','喫煙所 喫煙スペース'],['🏧','ATM','ATM'],['🏪','コンビニ','コンビニ'],['💊','ドラッグストア','ドラッグストア'],['⚕️','調剤薬局','調剤薬局'],['🛍️','100円ショップ','100円ショップ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場']].map(([em,n,q])=>`<a class="qgb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('近くの'+q)}"><span class="em">${em}</span>${n}</a>`).join('')}</div>
+    <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。駅の中や駅前の公共の喫煙所は、Googleマップに載っていないことが多く、出ない場合があります。</p></div>
+   <div class="sec"><h3>📍 今いる場所</h3><p class="small" style="margin:0 0 8px">「地図で見る」で今いる場所を地図で確かめられます。待ち合わせで「今ここにいるよ」と知らせたいときは「送る」を押すと、今いる場所の地図のリンクを、LINEやメールで送れます。相手が開くと、その場所が拡大された地図で見られます。</p>
+    <div class="btns"><button class="btn heremapb" data-act="heremap">🗺️ 地図で見る</button><button class="btn plain" data-act="hereshare">📤 今いる場所を送る</button></div></div>`,{crumb:'トップ'});
 }
 function hereGet(cb){
   if(!navigator.geolocation){ toast('このスマホでは場所がわかりません'); return; }

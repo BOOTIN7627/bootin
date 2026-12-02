@@ -36,14 +36,20 @@ function vHealth(){
   const inp=(k,ph,w,mode)=>`<input name="${k}" inputmode="${mode||'numeric'}" value="${h(r[k]??'')}" placeholder="${ph}" aria-label="${ph}" style="width:${w||4.6}em">`;
   const last7=[...Array(7)].map((_,i)=>addDays(t,-i)).filter(s=>Object.keys(hlOf(s)).length);
   return sub('健康管理',`
-  <form class="sec" data-form="hlog"><h3>📝 毎日の記録 <input type="date" name="date" value="${ds}" max="${t}" id="hl-date" aria-label="記録する日" class="hdate"></h3>
+  <form class="sec" data-form="hlog"><h3>📝 毎日の記録</h3><input type="hidden" name="date" value="${ds}">
+    <div class="hdnav"><button type="button" class="hdb" data-act="hday" data-c="-1">◀<br>前の日</button>
+      <div class="hdcur ${ds===t?'td':''}"><b>${+ds.slice(5,7)}月${+ds.slice(8)}日（${WD[parseD(ds).getDay()]}）</b><small>${ds===t?'今日':ds===addDays(t,-1)?'きのう':'過去の日'}${Object.keys(r).length?'・記録あり ✓':'・まだ記録なし'}</small></div>
+      <button type="button" class="hdb" data-act="hday" data-c="1" ${ds>=t?'disabled':''}>▶<br>次の日</button></div>
+    <div class="hdsub">${ds!==t?'<button type="button" class="btn plain" data-act="hday" data-c="0">今日にもどる</button>':''}<label class="btn plain hdpick">📅 日にちを選ぶ<input type="date" value="${ds}" max="${t}" id="hl-date" aria-label="記録する日"></label></div>
     <div class="hrec"><span class="lb">朝の血圧</span><span>${inp('s1','上',3.6)} / ${inp('d1','下',3.6)} 脈 ${inp('p1','脈拍',3.4)}</span>
     <span class="lb">夜の血圧</span><span>${inp('s2','上',3.6)} / ${inp('d2','下',3.6)} 脈 ${inp('p2','脈拍',3.4)}</span>
     <span class="lb">体重</span><span>${inp('w','例：62.5',5.6,'decimal')} kg</span>
     <span class="lb">睡眠</span><span>${inp('sl','例：7',4.6,'decimal')} 時間</span></div>
     <div class="f" style="margin-top:6px"><input name="memo" value="${h(r.memo||'')}" placeholder="体調のひとこと（例：少し頭が重い）" aria-label="体調のひとこと"></div>
     <div class="btns"><button class="btn" type="submit">記録する</button><button class="btn plain" type="button" data-go="hlist">これまでの記録とグラフ</button></div></form>
-  ${last7.length?`<div class="sec"><h3>この1週間</h3>${last7.map(s=>{const x=hlOf(s);return `<div class="hrow"><span class="${dayClass(s)}">${s===t?'今日':`${+s.slice(5,7)}/${+s.slice(8)}`}（${WD[parseD(s).getDay()]}）</span><span>${[bpText(x.s1,x.d1,x.p1)?'朝 '+bpText(x.s1,x.d1,x.p1):'',bpText(x.s2,x.d2,x.p2)?'夜 '+bpText(x.s2,x.d2,x.p2):'',x.w?x.w+'kg':'',x.sl?'睡眠'+x.sl+'時間':''].filter(Boolean).join('<br>')}${x.memo?`<br><span class="small muted">${h(x.memo)}</span>`:''}</span></div>`;}).join('')}</div>`:''}
+  ${last7.length?`<div class="sec"><h3>この1週間の記録</h3><p class="small muted" style="margin:0 0 6px">押すと、その日の記録を直せます。</p>${last7.map(s=>{const x=hlOf(s);return `<button type="button" class="hcard ${s===ds?'on':''}" data-act="hday" data-d="${s}"><span class="hcd ${dayClass(s)}">${s===t?'今日　':''}${+s.slice(5,7)}月${+s.slice(8)}日（${WD[parseD(s).getDay()]}）</span>
+    ${bpText(x.s1,x.d1,x.p1)?`<span class="hl1 am"><i>朝</i>${bpText(x.s1,x.d1,x.p1)}</span>`:''}${bpText(x.s2,x.d2,x.p2)?`<span class="hl1 pm"><i>夜</i>${bpText(x.s2,x.d2,x.p2)}</span>`:''}
+    ${x.w||x.sl?`<span class="hl1 ot">${x.w?`<i>体重</i>${h(x.w)}kg　`:''}${x.sl?`<i>睡眠</i>${h(x.sl)}時間`:''}</span>`:''}${x.memo?`<span class="hl1 mm">${h(x.memo)}</span>`:''}</button>`;}).join('')}</div>`:''}
   <div class="sec"><h3>💊 お薬 <button class="more" data-go="meds">お薬の一覧 ›</button></h3>${meds.length?meds.map(m=>`<div class="small">・${h(m.name)}　<span class="muted">${h(medSchedText(m))}</span></div>`).join(''):'<p class="small muted" style="margin:0">まだ登録していません。</p>'}</div>
   <div class="sec"><h3>🏥 通院の予約</h3>
     ${appts.length?`<div class="evs">${appts.map(e=>{const pl=placeOf(e);return `<button class="ev" style="border-left-color:#2E8B57" data-go="ev/${e.id}"><span class="tm">${+e.date.slice(5,7)}/${+e.date.slice(8)}<br><span class="small">${e.time||''}</span></span><span class="bd"><b>${h(e.title)}</b><span>${pl?'📍'+h(pl.name):''}${e.memo?'・'+h(e.memo):''}</span></span></button>`;}).join('')}</div>`:'<p class="small muted" style="margin:0 0 6px">これからの予約はありません。</p>'}
@@ -99,10 +105,17 @@ function vHCheck(){
 Object.assign(ACTS,{
   hckdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } hck().recs=hck().recs.filter(r=>r.id!==el.dataset.id); save(); render(); }
 });
+/* 日を変える前に、書きかけの数字があれば、その日の分として先に保存する（記録が消えないように） */
+function hAutoSave(){ const f=$('form[data-form=hlog]'); if(!f) return; const fd=new FormData(f); const d=fd.get('date'); if(!d) return;
+  const r={}; for(const k of ['s1','d1','p1','s2','d2','p2','w','sl','memo']){ const v=String(fd.get(k)||'').trim(); if(v) r[k]=v; }
+  if(!Object.keys(r).length||JSON.stringify(r)===JSON.stringify(hlOf(d))) return;
+  S.hl=S.hl||{}; S.hl[d]=r; save(); toast(`${+d.slice(5,7)}/${+d.slice(8)}の記録を保存しました`); }
+function hGoDate(d){ hAutoSave(); const t=today(); UI.hDate=d&&d<t?d:''; render(); const f=$('form[data-form=hlog]'); if(f) window.scrollTo(0,f.getBoundingClientRect().top+window.scrollY-90); }
+ACTS.hday=(el,d)=>{ if(d.d) return hGoDate(d.d); const c=+d.c; const cur=UI.hDate||today(); hGoDate(c===0?'':addDays(cur,c)); };
 FORMS.hlog=(f,fd)=>{
   const d=fd.get('date')||today(); const r={}; for(const k of ['s1','d1','p1','s2','d2','p2','w','sl','memo']){ const v=String(fd.get(k)||'').trim(); if(v) r[k]=v; }
   S.hl=S.hl||{}; if(Object.keys(r).length) S.hl[d]=r; else delete S.hl[d];
-  UI.hDate=''; save(); toast('記録しました'); render();
+  save(); toast(`${+d.slice(5,7)}/${+d.slice(8)}の分を記録しました`); render();
 };
 FORMS.hbase=(f,fd)=>{ S.hbase={}; for(const k of ['h','w','vr','vl','date']) S.hbase[k]=String(fd.get(k)||'').trim(); if(!S.hbase.date&&(S.hbase.h||S.hbase.w)) S.hbase.date=today(); save(); toast('保存しました'); render(); };
 FORMS.appt=(f,fd)=>{
