@@ -1396,3 +1396,4 @@ html[data-fx="sand"]{--fxa:#4A4743;--fxt:#3E3B37}
 .fxphoto::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(40,35,30,.35),transparent 55%)}
 .fxphoto .fxdd{position:relative;font:400 4.2rem/0.9 "Shippori Mincho B1","Times New Roman",serif;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.3)}
 .fxphoto .fxmm{position:relative;font:600 .78rem/1.5 "Times New Roman",serif;letter-spacing:.22em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);padding-bottom:4px}
+.fxphoto{background-position:center 45%}
