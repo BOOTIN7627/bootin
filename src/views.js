@@ -82,11 +82,12 @@ function vHome(){
 /* 時計を光らせる：off／night（夜6時〜朝6時）／on */
 function clockGlowOn(){ const g=S.set.clockGlow||'off'; if(g==='on') return true; if(g==='night'){ const hr=new Date().getHours(); return hr>=18||hr<6; } return false; }
 /* トップの小さい天気：マークと気温だけ。雨のときだけ「今 雨」 */
+function wxName(){ const n=S.set.wx.name||''; return n==='今いる場所'?'現在地':n; }
 function wxMini(){
   const w=S.cache.wx&&S.cache.wx.data;
-  if(!w) return `<button class="mini-wx" data-go="weather"><span class="big">🌤️</span><span class="t"><em>📍${h(S.set.wx.name)}</em><b>天気</b></span></button>`;
+  if(!w) return `<button class="mini-wx" data-go="weather"><span class="big">🌤️</span><span class="t"><em>📍${h(wxName())}</em><b>天気</b></span></button>`;
   const c=w.current.weather_code, raining=RAINCODES.includes(c);
-  return `<button class="mini-wx ${raining?'rain':''}" data-go="weather" aria-label="${h(S.set.wx.name)}の天気 ${h(wxt(c)[1])} ${Math.round(w.current.temperature_2m)}度"><span class="big">${wxt(c)[0]}</span><span class="t"><em>📍${h(S.set.wx.name)}</em><b>${Math.round(w.current.temperature_2m)}℃</b>${raining?'<i>今 雨</i>':''}</span></button>`;
+  return `<button class="mini-wx ${raining?'rain':''}" data-go="weather" aria-label="${h(S.set.wx.name)}の天気 ${h(wxt(c)[1])} ${Math.round(w.current.temperature_2m)}度"><span class="big">${wxt(c)[0]}</span><span class="t"><em>📍${h(wxName())}</em><b>${Math.round(w.current.temperature_2m)}℃</b>${raining?'<i>今 雨</i>':''}</span></button>`;
 }
 /* ぶーちんのお便り：キャラと「ぶーちんより」、新しいのが来たら「新着」 */
 function otaKey(){ const o=OTAYORI[0]; return o?o.d+'|'+o.t:''; }
@@ -130,6 +131,7 @@ function vNode(id){
   const rc=redOf(id), mc=S.memos.filter(m=>m.kept&&m.cat===rc).length;
   return sub(n.name,`${lvBand(n)}<div class="list lvlist lv-${n.lv==='r'?'b':'y'}">${kids.map(k=>{const kn=NODES[k];const ok=readyOf(k);
       return `<button class="row" data-act="open" data-id="${h(k)}"><span class="em">${emojiOf(k)}</span><span class="t"><b>${h(kn.name)}</b><span>${kn.kids.length?kn.kids.map(x=>NODES[x].name).join('・'):(kn.items||[]).slice(0,2).map(x=>x[0]).join('・')}</span></span>${ok?'<span class="badge ok">使える</span>':'<span class="badge wait">準備中</span>'}<span class="go">›</span></button>`;}).join('')}</div>
+    ${id==='おたのしみ'&&['black','ladies','white'].includes(S.set.style)?`<p class="small" style="margin:6px 0">🎭 ぶーちん劇場（キャラの紹介・4コマ）は、デザインのモードが「BOOTINシアター」のときだけ出ます。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="settings">設定で変える</button></p>`:''}
     ${hidden?`<p class="small muted">オフにしている機能が${hidden}個あります。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="features">設定で出す</button></p>`:''}<button class="row memorow" data-go="kiroku/${encodeURIComponent(rc)}"><span class="em">📒</span><span class="t"><b>${h(rc)}記録帳</b><span>${mc?mc+'件あります':'まだありません。押すと直接書けます'}</span></span><span class="go">›</span></button>${id==='設定・機能'?`<button class="row" data-go="aisatsu"><span class="em">✉️</span><span class="t"><b>ぶーちんからのごあいさつ</b><span>このアプリを作った理由と、お願い</span></span><span class="go">›</span></button>`:''}${id==='設定・機能'?`<button class="row ikenrow" data-go="iken"><span class="em">📮</span><span class="t"><b>ご意見・ご要望</b><span>使いにくいところ、ほしい機能を送れます。返事も届きます</span></span><span class="go">›</span></button>`:''}${id==='設定・機能'?`<button class="row guiderow" data-go="menumap" style="margin-top:10px"><span class="em">🗺️</span><span class="t"><b>メニューの全体図</b><span>どのボタンの中に、どの機能があるかを一覧で見られます</span></span><span class="go">›</span></button><button class="row adminrow" data-go="room"><span class="em">🔑</span><span class="t"><b>管理者専用室</b><span>（管理者以外はご遠慮ください）</span></span><span class="go">›</span></button><p class="small muted" style="text-align:center">この画面の版：${BUILD}</p>`:''}`,{crumb:crumbOf(id)});
 }
 
@@ -151,7 +153,7 @@ function vDay(s){
   ${items.length?`<div class="evs">${items.map(it=>evRow(it,s,false)).join('')}</div>`:`<div class="empty">この日の予定はありません。</div>`}
   ${medDay(s)}
   <div class="btns"><button class="btn" data-go="evnew/${s}">＋ 予定を入れる</button><button class="btn plain" data-go="cal/${s.slice(0,7)}">📅 月のカレンダー</button></div>
-  <div class="sec"><div class="sh"><h3>📝 この日のメモ</h3><button class="btn plain" data-act="memopick" style="flex:none">✏️ メモを書く</button></div>${dayMemos(s)}</div>
+  <div class="sec"><div class="sh"><h3>📝 この日のメモ</h3><span class="mbtns">${speechOK()?'<button class="btn plain" data-act="qmemomic" style="flex:none">🎤 話して書く</button>':''}<button class="btn plain" data-act="memopick" style="flex:none">✏️ メモを書く</button></span></div>${dayMemos(s)}</div>
   ${NEXT.length?`<div class="sec"><h3>つぎへ</h3><div class="btns">${NEXT.map(([t,id])=>`<button class="btn plain" data-act="open" data-id="${h(id)}">${t}</button>`).join('')}</div></div>`:''}`);
 }
 
@@ -230,15 +232,21 @@ function vEvent(id,date){
   <div id="ev-times" ${e.time||isNew?'':'hidden'}><div class="two"><div class="f"><label for="ev-time">始まり</label>${timeSel('time',e.time,'ev-time')}</div>
     <div class="f"><label for="ev-etime">終わり（なくてもよい）</label>${timeSel('etime',e.etime,'ev-etime')}</div></div>
   <p class="small muted" style="margin:2px 0 0">分は${S.set.minStep||15}分きざみ。きざみ方とよく使う時間帯は「設定」で変えられます。</p></div>
+  <div class="f"><button type="button" class="evspbtn" data-act="evsp"><span class="em">⭐🔔</span><span><b>大事な予定・音で知らせる</b><small id="ev-spsum">${[e.top?'⭐ 大事な予定':'',e.alarm!==''&&e.alarm!=null?'🔔 音で知らせる':''].filter(Boolean).join('・')||'押すと、特別な設定ができます'}</small></span><span class="go">›</span></button></div>
+  <div class="evsp" id="ev-sp" hidden><div class="evsp-in"><h2>⭐🔔 特別な設定</h2>
+    <p class="small" style="margin:0 0 10px">この予定だけの特別な設定です。使うものに✓を付けて、下の「決めて戻る」を押してください。</p>
+    <div class="evsp-box"><b>⭐ 大事な予定</b><p class="small" style="margin:2px 0 6px">✓を付けると、その日のトップのいちばん上に、目立つ色で出ます。忘れてはいけない予定に。</p></div>
+    <div class="evsp-box"><b>🔔 音で知らせる</b><p class="small" style="margin:2px 0 6px">時刻がある予定だけ使えます。決めた時間になると、アプリを開いている間ピピッと鳴ります（スマホの設定によっては鳴らないことがあります）。</p></div>
+
+    <label class="ck"><input type="checkbox" name="top" ${e.top?'checked':''}> ⭐ 大事な予定にする<span class="small muted">（その日、トップにいちばん目立つように出ます）</span></label>
+    <label class="ck"><input type="checkbox" name="alon" id="ev-alon" ${e.alarm!==''&&e.alarm!=null?'checked':''}> 🔔 音で知らせる<span class="small muted">（時刻がある予定だけ。アプリを開いている間、ピピッと鳴ります）</span></label>
+    <div id="ev-alw" class="evalw" ${e.alarm!==''&&e.alarm!=null?'':'hidden'}><label for="ev-al">鳴らす時間</label><select id="ev-al" name="alarm">${[['0','その時刻に'],['5','5分前'],['10','10分前'],['15','15分前'],['30','30分前'],['60','1時間前'],['120','2時間前']].map(([v,n])=>`<option value="${v}" ${String(e.alarm??'10')===v?'selected':''}>${n}</option>`).join('')}</select></div>
+    <button type="button" class="btn big" data-act="evspok" style="width:100%;margin-top:14px">✓ 決めて、予定の画面に戻る</button></div></div>
   <div class="f"><span class="lb">カテゴリー（色）</span><div class="choose">${S.set.evcats.map(c=>`<label><input type="radio" name="cat" value="${c.id}" ${e.cat===c.id?'checked':''}><span class="dot" style="background:${c.color}"></span>${h(c.name)}</label>`).join('')}</div></div>
   <div class="f"><label for="ev-pid">場所（施設帳から選ぶ）</label><select id="ev-pid" name="placeId"><option value="">― 選ばない ―</option>${pls.map(p=>`<option value="${p.id}" ${e.placeId===p.id?'selected':''}>${h(p.name)}</option>`).join('')}</select></div>
   <div class="f"><label for="ev-place">場所（自由に書く）</label><input id="ev-place" name="place" value="${h(e.place||'')}" placeholder="例：静岡駅北口、〇〇公民館"></div>
   ${ppl.length?`<div class="f"><span class="lb">いっしょの人（人物帳から）</span><div class="choose">${ppl.map(p=>`<label><input type="checkbox" name="people" value="${p.id}" ${(e.people||[]).includes(p.id)?'checked':''}>${h(p.name)}</label>`).join('')}</div></div>`:''}
   <div class="f"><label for="ev-memo">ひとこと</label><textarea id="ev-memo" name="memo" placeholder="持ち物、話すことなど">${h(e.memo||'')}</textarea></div>
-  <div class="f evopt"><span class="lb">この予定のオプション（どちらも、使うときだけ✓）</span>
-    <label class="ck"><input type="checkbox" name="top" ${e.top?'checked':''}> ⭐ 大事な予定にする<span class="small muted">（その日、トップにいちばん目立つように出ます）</span></label>
-    <label class="ck"><input type="checkbox" name="alon" id="ev-alon" ${e.alarm!==''&&e.alarm!=null?'checked':''}> 🔔 音で知らせる<span class="small muted">（時刻がある予定だけ。アプリを開いている間、ピピッと鳴ります）</span></label>
-    <div id="ev-alw" class="evalw" ${e.alarm!==''&&e.alarm!=null?'':'hidden'}><label for="ev-al">鳴らす時間</label><select id="ev-al" name="alarm">${[['0','その時刻に'],['5','5分前'],['10','10分前'],['15','15分前'],['30','30分前'],['60','1時間前'],['120','2時間前']].map(([v,n])=>`<option value="${v}" ${String(e.alarm??'10')===v?'selected':''}>${n}</option>`).join('')}</select></div></div>
   <div class="btns"><button class="btn" type="submit">登録する</button>${isNew?'':`<button class="btn danger" type="button" data-act="delev" data-id="${id}">${UI.confirm==='ev'+id?'本当に削除する':'この予定を削除'}</button>`}</div>
   </form>`);
 }
@@ -283,7 +291,8 @@ function vPerson(id){
   </dl></div>
   ${evs.length?`<div class="sec"><h3>いっしょの予定</h3><div class="evs">${evs.map(e=>evRow({k:'ev',e,color:evCat(e.cat).color},e.date,true).replace('<span class="tm">',`<span class="tm"><span class="small">${+e.date.slice(5,7)}/${+e.date.slice(8)}</span><br>`)).join('')}</div></div>`:''}
   ${logBox('person',p)}
-  <div class="btns"><button class="btn plain" data-go="pedit/${p.id}">✏️ 直す</button><button class="btn plain" data-act="evwith" data-id="${p.id}">＋ この人と予定</button></div>`,{crumb:'交友・アドレス › 人物帳'});
+  <div class="btns"><button class="btn plain" data-go="pedit/${p.id}">✏️ 直す</button><button class="btn plain" data-act="evwith" data-id="${p.id}">＋ この人と予定</button></div>
+  <div class="btns"><button class="btn danger" data-act="delperson" data-id="${p.id}">🗑️ この人を人物帳から削除</button></div>`,{crumb:'交友・アドレス › 人物帳'});
 }
 function logBox(kind,obj){
   const log=(obj.log||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
@@ -425,7 +434,7 @@ function vPlEdit(id){
 /* ---------- さっとメモ ---------- */
 function allMemos(){
   const out=[];
-  for(const m of S.memos) out.push({src:'さっとメモ',sub:m.from||'',t:m.t,text:m.text,photo:m.photo,id:m.id,go:''});
+  for(const m of S.memos) out.push({src:'さっとメモ',sub:m.from||'',t:m.t,text:m.text,photo:m.photo,photos:m.photos,id:m.id,go:''});
 
   for(const p of S.people) for(const x of p.log||[]) out.push({src:'人物帳',sub:p.name,t:x.d,text:x.text,go:'person/'+p.id});
   for(const p of S.places) for(const x of p.log||[]) out.push({src:'施設帳',sub:p.name,t:x.d,text:x.text,go:'place/'+p.id});
@@ -442,7 +451,7 @@ function memoList(){
   const q=UI.memoQ.trim(); const list=allMemos().filter(m=>(!UI.memoSrc||m.src===UI.memoSrc)&&(!q||(m.text+m.sub).includes(q)));
   if(!list.length) return `<div class="empty">${BOO_IMG}メモはまだありません。右下の「✏️ メモ」から書いてみよう。</div>`;
   return `<div class="list">${list.map(m=>`<div class="sec" style="margin:0"><div class="small"><span class="src">${h(m.src)}</span>${h(m.sub)}　<span class="muted">${m.t.length>10?jpDate(m.t.slice(0,10),false)+' '+m.t.slice(11,16):''}</span></div>
-    <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${h(m.text)}</div>${m.photo?`<img class="memoimg" src="${m.photo}" alt="メモの写真">`:''}
+    <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${h(m.text)}</div>${[m.photo,...(m.photos||[])].filter(Boolean).map(u=>`<img class="memoimg" src="${u}" alt="メモの写真">`).join('')}
     <div class="minis">${m.go?`<button class="mini" data-go="${m.go}">書いた所を開く ›</button>`:''}${m.id?`<button class="mini" data-act="delmemo" data-id="${m.id}">${UI.confirm==='m'+m.id?'本当に削除する':'削除'}</button>`:''}</div></div>`).join('')}</div>`;
 }
 
@@ -542,7 +551,8 @@ function vWeather(mode){
     ${mode==='h'?'':hourSec}<p class="small muted">天気のデータ：Open-Meteo（無料）</p>`;
   }
   return sub('天気',`<div class="f"><label for="wx-city">地域の選択</label><select id="wx-city">${CITIES.map(([n])=>`<option ${S.set.wx.name===n?'selected':''}>${n}</option>`).join('')}${CITIES.some(c=>c[0]===S.set.wx.name)?'':`<option selected>${h(S.set.wx.name)}</option>`}</select></div>
-  <a class="row radar" target="_blank" rel="noopener" href="https://www.jma.go.jp/bosai/nowc/#lat:${(+S.set.wx.lat).toFixed(4)}/lon:${(+S.set.wx.lon).toFixed(4)}/zoom:10/colordepth:normal/elements:hrpns&slmcs"><span class="em">🌧️</span><span class="t"><b>雨雲レーダー（気象庁）</b><span>今の雨雲と、1時間先までの動きを地図で見られます</span></span><span class="go">›</span></a>
+  <a class="row radar" target="_blank" rel="noopener" href="https://www.jma.go.jp/bosai/nowc/#lat:${(+S.set.wx.lat).toFixed(4)}/lon:${(+S.set.wx.lon).toFixed(4)}/zoom:8/colordepth:normal/elements:hrpns&slmcs"><span class="em">🌧️</span><span class="t"><b>雨雲レーダー（気象庁）</b><span>今の雨雲と、1時間先までの動きを地図で見られます</span></span><span class="go">›</span></a>
+  <p class="small muted" style="margin:4px 2px 0">雨が降っていないときは、地図に何も色が付きません（雨雲があると青・黄・赤で出ます）。下の再生ボタン▶で動きが見られます。気象庁のページには広告はありません。もし広告が出たら、スマホやブラウザ側が出しているもので、BOOTINとは関係ありません。</p>
   <div class="btns"><button class="btn plain" data-act="wxhere">📍 今いる場所にする</button><button class="btn wxrl" data-act="wxreload">最新情報に更新 <span class="rl" aria-hidden="true">🔄</span></button></div>${body}`,{crumb:'NEWS・知識 › NEWS'});
 }
 
@@ -585,16 +595,18 @@ function vSettings(){
   </div>
   ${modeSec()}
   <div class="sec"><div class="sh"><h3>デザインのモード</h3>${detBtn('style')}</div>${detOn('style')?`<div class="detbox">見た目だけが変わります。中身や入れたデータはそのままです。BOOTINシアター以外（ブラック・レディース・クラフトホワイト）ではキャラは出ません。</div>`:''}<div class="choose">${[['','🎭 BOOTINシアター（キャラあり）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト']].map(([k,t])=>r('style',k,s.style||'',t)).join('')}</div>${s.style?'<p class="small muted" style="margin:6px 0 0">クールのモードでは、下の「着せかえ」の色は使いません。</p>':''}</div>
+  <div class="sec kisewrap ${s.style?'kiseoff':''}"><h3>🎨 着せかえ（BOOTINシアターのときだけ）</h3><p class="small" style="margin:0 0 4px">ここにある「入口の上のライン」「枠の色」「柄のある着せかえ」は、デザインのモードが<b>「BOOTINシアター」のときだけ</b>使えます。${s.style?'<b style="color:#C62828">今はほかのモードなので、変えても見た目は変わりません。</b>':''}</p>
+  <h3 style="margin-top:12px">トップの入口の上のライン</h3><div class="choose">${[['r','#E0452B','赤'],['bee','var(--bee)','枠と同じ色'],['ink','#1E1B14','黒'],['b','#3B82D6','青'],['g','#2E9B4F','緑'],['rb','linear-gradient(90deg,#E0452B,#F08A00,#D9B300,#2E9B4F,#2D6CDF,#B94FC8)','にじ'],['none','transparent','なし']].map(([k,c,t])=>r('gline',k,s.gline||'r',`<span class="sw" style="background:${c};width:22px;height:8px;border-radius:4px;display:inline-block;border:1px solid var(--line)"></span>${t}`)).join('')}</div>
+  <h3 style="margin-top:12px">着せかえ（枠の色）</h3><p class="small muted" style="margin:0 0 6px">押すとすぐ変わります。気分で変えてください。</p><div class="choose kise">${[['bee','#F6C915','きいろ'],['aka','#D93A2B','あか'],['ao','#2D62C8','あお'],['kuro','#1E1B14','くろ'],['midori','#2E8B4F','みどり'],['orange','#F08A00','オレンジ'],['murasaki','#6B4FC8','むらさき'],['sakura','#F4A7B9','さくら'],['sora','#8CCBF0','そら'],['wakaba','#A8D672','わかば']].map(([k,c,t])=>r('kise',k,s.kise,`<span class="sw" style="background:${c}"></span>${t}`)).join('')}</div>
+  <h3 style="margin-top:12px">柄のある着せかえ</h3><div class="choose kise">${[['kisetsu','🍁🌸','季節で自動'],['haru','🌸','春・さくら'],['natsu','🌊','夏・なみ'],['momiji','🍁','秋・もみじ'],['yuki','❄️','冬・ゆき'],['seigaiha','🌀','和・青海波（藍）'],['ichimatsu','◼️','和・市松（渋い緑）']].map(([k,e,t])=>r('kise',k,s.kise,`${e} ${t}`)).join('')}</div>
+  <p class="small muted" style="margin:6px 0 0">「季節で自動」は、3〜5月は春、6〜8月は夏、9〜11月は秋、12〜2月は冬に自動で変わります。</p>
+  </div>
   <div class="sec"><h3>予定の時刻</h3><div class="choose">${r('minStep',15,+s.minStep,'15分きざみ')}${r('minStep',10,+s.minStep,'10分きざみ')}${r('minStep',5,+s.minStep,'5分きざみ')}${r('minStep',1,+s.minStep,'1分きざみ')}</div>
     <div class="f"><span class="lb">よく使う時間帯（この外は「早朝・深夜」にまとめます）</span><span class="tsel"><select data-act="sethr" data-k="hFrom" aria-label="から">${[...Array(24).keys()].map(i=>`<option value="${i}" ${+s.hFrom===i?'selected':''}>${i}時</option>`).join('')}</select>から<select data-act="sethr" data-k="hTo" aria-label="まで">${[...Array(24).keys()].map(i=>`<option value="${i}" ${+s.hTo===i?'selected':''}>${i}時</option>`).join('')}</select>まで</span></div></div>
   <div class="sec"><h3>文字の大きさ</h3><div class="choose">${r('font',1,s.font,'ふつう')}${r('font',2,s.font,'大きめ')}${r('font',3,s.font,'とても大きい')}</div></div>
   <div class="sec"><h3>ふだんの地域</h3><p class="small muted" style="margin:0 0 6px">施設帳では、ふだんはこの地域の店が先に出ます。空のときは自宅の住所から決めます。</p>
   <div class="two"><select data-act="setarea" data-k="pref" aria-label="都道府県"><option value="">（自宅の住所から）</option>${PREFS.map(x=>`<option ${(s.area||{}).pref===x?'selected':''}>${x}</option>`).join('')}</select><input data-act="setarea" data-k="city" value="${h((s.area||{}).city||'')}" placeholder="市区町村（例：静岡市）" aria-label="市区町村"></div></div>
-  <div class="sec"><h3>トップの入口の上のライン</h3><div class="choose">${[['r','#E0452B','赤'],['bee','var(--bee)','枠と同じ色'],['ink','#1E1B14','黒'],['b','#3B82D6','青'],['g','#2E9B4F','緑'],['rb','linear-gradient(90deg,#E0452B,#F08A00,#D9B300,#2E9B4F,#2D6CDF,#B94FC8)','にじ'],['none','transparent','なし']].map(([k,c,t])=>r('gline',k,s.gline||'r',`<span class="sw" style="background:${c};width:22px;height:8px;border-radius:4px;display:inline-block;border:1px solid var(--line)"></span>${t}`)).join('')}</div></div>
-  <div class="sec"><h3>着せかえ（枠の色）</h3><p class="small muted" style="margin:0 0 6px">押すとすぐ変わります。気分で変えてください。</p><div class="choose kise">${[['bee','#F6C915','きいろ'],['aka','#D93A2B','あか'],['ao','#2D62C8','あお'],['kuro','#1E1B14','くろ'],['midori','#2E8B4F','みどり'],['orange','#F08A00','オレンジ'],['murasaki','#6B4FC8','むらさき'],['sakura','#F4A7B9','さくら'],['sora','#8CCBF0','そら'],['wakaba','#A8D672','わかば']].map(([k,c,t])=>r('kise',k,s.kise,`<span class="sw" style="background:${c}"></span>${t}`)).join('')}</div>
-  <h3 style="margin-top:12px">柄のある着せかえ</h3><div class="choose kise">${[['kisetsu','🍁🌸','季節で自動'],['haru','🌸','春・さくら'],['natsu','🌊','夏・なみ'],['momiji','🍁','秋・もみじ'],['yuki','❄️','冬・ゆき'],['seigaiha','🌀','和・青海波（藍）'],['ichimatsu','◼️','和・市松（渋い緑）']].map(([k,e,t])=>r('kise',k,s.kise,`${e} ${t}`)).join('')}</div>
-  <p class="small muted" style="margin:6px 0 0">「季節で自動」は、3〜5月は春、6〜8月は夏、9〜11月は秋、12〜2月は冬に自動で変わります。</p>
-    <div class="choose" style="margin-top:8px">${r('theme','',s.theme==='light'?'':s.theme,'明るさ：明るい')}${r('theme','dark',s.theme,'暗い')}${r('theme','auto',s.theme,'スマホに合わせる（夜やダークモードで暗く）')}</div></div>
+  <div class="sec"><h3>画面の明るさ</h3><div class="choose">${r('theme','',s.theme==='light'?'':s.theme,'明るさ：明るい')}${r('theme','dark',s.theme,'暗い')}${r('theme','auto',s.theme,'スマホに合わせる（夜やダークモードで暗く）')}</div></div>
   <div class="sec"><div class="sh"><h3>洗濯物のお知らせ</h3>${detBtn('laundry')}</div><label class="ck"><input type="checkbox" data-act="setlaundry" ${s.laundry!==false?'checked':''}> トップに洗濯物のお知らせを出す</label>${detOn('laundry')?`<div class="detbox">・雨が降りそうなとき（朝6時〜夜8時）：赤い「雨危険、洗濯物取り込んで！」。これから3時間の天気（15分ごとの雨の量と、1時間ごとの雨の確率50%以上）で判断します。<br>・日の入りの30分前から1時間半後まで：オレンジの「時間です、洗濯物取り込んで！」。日の入りの時刻は天気の場所に合わせて毎日自動で変わります。<br>アプリを開いたときに出ます。</div>`:''}</div>
   <div class="sec"><h3>暦</h3><label class="ck"><input type="checkbox" data-act="setcn" ${s.cn?'checked':''}> 中国の祝日・行事も出す（春節・中秋節など）</label></div>
   <div class="list">

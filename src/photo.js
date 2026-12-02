@@ -57,7 +57,7 @@ async function photoAfter(){
 }
 Object.assign(ACTS,{
   phcat:(el,d)=>{ UI.phCat=d.c; render(); },
-  phedit:async(el,d)=>{ const p=await phGet(d.id); if(!p) return; try{ const b=await (await fetch(p.img)).blob(); UI.phPut=p.cat; UI.camEditNext=true; camStart(new File([b],'photo.jpg',{type:b.type||'image/jpeg'})); }catch(e){ toast('開けませんでした'); } },
+  phedit:async(el,d)=>{ const p=await phGet(d.id); if(!p) return; try{ const b=await (await fetch(p.img)).blob(); UI.phPut=p.cat; UI.camEditNext=true; UI.camPhIdNext=p.id; camStart(new File([b],'photo.jpg',{type:b.type||'image/jpeg'})); }catch(e){ toast('開けませんでした'); } },
   phsave:async(el,d)=>{ const p=await phGet(d.id); if(!p) return; p.cat=$('#ph1-cat').value; p.memo=$('#ph1-memo').value.trim(); await phPut(p); toast('保存しました'); back(); },
   phdel:(el,d)=>askDel('この写真を<br>削除しますか？',async()=>{ await phDel(d.id); toast('削除しました'); back(); }),
   phshare:async(el,d)=>{ const p=await phGet(d.id); if(!p) return; try{ const b=await (await fetch(p.img)).blob(); const f=new File([b],'bootin-'+p.t.slice(0,10)+'.jpg',{type:'image/jpeg'});
