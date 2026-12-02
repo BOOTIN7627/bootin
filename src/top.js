@@ -191,15 +191,15 @@ document.addEventListener('change',e=>{ const w=e.target.closest&&e.target.close
   const y=w.querySelector('.ymd-y').value, m=w.querySelector('.ymd-m').value, d=w.querySelector('.ymd-d').value;
   w.querySelector('input[type=hidden]').value=y&&m&&d?`${y}-${m}-${d}`:''; });
 
-/* マイボタン：好きな機能（青・黄の枠も）を、トップに8つまで足せる（S.set.grid の10番目から） */
+/* マイボタン：好きな機能（青・黄の枠も）を、トップに9つまで足せる（S.set.grid の10番目から） */
 /* 「よく使う機能をトップに足す」：並べかえボタンの横に置く（マイボタンがまだ無いときだけ） */
-function myAddBtn(){ const g=S.set.grid||[]; const my=[]; for(let i=9;i<17;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) my.push(i);
-  const free=[...Array(8)].map((_,k)=>k+9).find(i=>!g[i]); return !my.length&&free!=null?`<button class="ib ghost" data-act="topset">＋ よく使う機能をトップに足す</button>`:''; }
+function myAddBtn(){ const g=S.set.grid||[]; const my=[]; for(let i=9;i<18;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) my.push(i);
+  const free=[...Array(9)].map((_,k)=>k+9).find(i=>!g[i]); return !my.length&&free!=null?`<button class="ib ghost" data-act="topset">＋ よく使う機能をトップに足す</button>`:''; }
 function myBtns(){
-  const g=S.set.grid||[]; const my=[]; for(let i=9;i<17;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) my.push(i);
-  const free=[...Array(8)].map((_,k)=>k+9).find(i=>!g[i]);
+  const g=S.set.grid||[]; const my=[]; for(let i=9;i<18;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) my.push(i);
+  const free=[...Array(9)].map((_,k)=>k+9).find(i=>!g[i]);
   if(!my.length&&!UI.editGrid) return '';
-  return `<div class="mybtns"><span class="mylab">マイボタン</span>${my.map(i=>`<span class="mybw"><button class="myb" data-act="open" data-id="${h(g[i])}">${emojiOf(g[i])} ${h(shortName(g[i]))}</button>${UI.editGrid?`<button class="myx" data-act="gset" data-i="${i}" data-id="" aria-label="外す">✕</button>`:''}</span>`).join('')}${free!=null?`<button class="myb add" data-go="gridpick/${free}">＋</button>`:''}</div>`;
+  return `<div class="mybtns"><span class="mylab">マイボタン</span>${my.map(i=>`<span class="mybw"><button class="myb" data-act="open" data-id="${h(g[i])}">${emojiOf(g[i])} ${h(shortName(g[i]))}</button>${UI.editGrid?`<button class="myx" data-act="gset" data-i="${i}" data-id="" aria-label="外す">✕</button>`:''}</span>`).join('')}${free!=null?`<button class="myb add" data-go="tspick/${free}">＋</button>`:''}</div>`;
 }
 
 /* 予定のお知らせ：決めた分だけ前に、ピピッと1回（アプリを開いている間。通知を許可していれば通知も） */

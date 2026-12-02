@@ -8,47 +8,80 @@ const SHORT={'ふるさと・ゆかりの地':'ふるさと','大切な書類と
 function shortName(id){ const n=NODES[id]; if(!n) return ''; const s=n.name; if(SHORT[s]) return SHORT[s];
   let t=s.replace(/（.*?）/g,''); if(t.length>7&&t.includes('・')) t=t.split('・')[0]; return t; }
 function tsWhere(id){ const g=S.set.grid||[]; const i=g.indexOf(id); return i<0?'':i<9?String(i+1):'my'; }
+const MYN=9; /* マイボタンは9つまで（grid の 9〜17番） */
+function myIdx(){ const g=S.set.grid||[]; const a=[]; for(let i=9;i<9+MYN;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) a.push(i); return a; }
+function myFree(){ const g=S.set.grid||[]; for(let i=9;i<9+MYN;i++) if(!g[i]||!NODES[g[i]]||isOff(g[i])) return i; return null; }
+function slotName(i){ return i<9?`${i+1}の枠`:'マイボタン'; }
 function vTopSet(){
   const g=S.set.grid=S.set.grid||[]; while(g.length<9) g.push('');
-  const sel=UI.tsSel;
+  const sw=UI.tsSwap;
   const cell=i=>{ const id=g[i]; const ok=id&&NODES[id]&&!isOff(id);
-    return `<button class="tscell ${sel===i?'on':''} ${ok?'':'empty'}" data-act="tsswap" data-i="${i}" aria-label="${i+1}の枠"><span class="no">${i+1}</span><span class="em">${ok?emojiOf(id):'＋'}</span><span class="nm">${ok?h(shortName(id)):'空き'}</span></button>`; };
-  const my=[]; for(let i=9;i<17;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) my.push(i);
-  const opt=id=>{ const w=tsWhere(id); return `<select class="tssel" data-act="tsput" data-id="${h(id)}" aria-label="${h(NODES[id].name)}を置く場所"><option value="">―</option>${[...Array(9)].map((_,k)=>`<option value="${k}" ${w===String(k+1)?'selected':''}>${k+1}の枠</option>`).join('')}<option value="my" ${w==='my'?'selected':''}>マイボタン</option></select>`; };
-  const row=(id,cls)=>`<div class="tsrow ${cls}"><span class="t">${emojiOf(id)} ${h(NODES[id].name)}${readyOf(id)?'':' <span class="badge wait">準備中</span>'}</span>${opt(id)}</div>`;
-  const list=ROOTS.map(rid=>{
-    const inner=NODES[rid].kids.filter(b=>!isOff(b)).map(b=>{
-      const ys=NODES[b].kids.filter(y=>!isOff(y)&&NODES[y].name!==NODES[b].name);  /* 青と同じ名前の黄は1回だけ */
-      return row(b,'b')+ys.map(y=>row(y,'y')).join(''); }).join('');
-    if(isOff(rid)&&!inner) return ''; return `<details class="tree"><summary>${RED_EMOJI[rid]} ${h(rid)}</summary>${isOff(rid)?'':row(rid,'r')}${inner}</details>`; }).join('');
+    return `<button class="tscell ${sw===i?'on':''} ${sw!=null&&sw!==i?'cand':''} ${ok?'':'empty'}" data-act="tstap" data-i="${i}" aria-label="${i+1}の枠"><span class="no">${i+1}</span><span class="em">${ok?emojiOf(id):'＋'}</span><span class="nm">${ok?h(shortName(id)):'空き'}</span></button>`; };
+  const my=myIdx(), free=myFree();
   const md=S.set.mode;
   const ppl=S.people.filter(p=>(p.phones||[]).some(x=>x.num));
   const pls=(S.places||[]).filter(p=>p.tel);
   const ck=(kind,id,on,label)=>`<label class="ck"><input type="checkbox" data-act="tspin" data-k="${kind}" data-id="${h(id)}" ${on?'checked':''}> ${h(label)}</label>`;
-  return sub('トップに出すもの',`<p class="small muted" style="margin:0">トップに出すボタンは、全部このページで決められます。</p>
-  <div class="sec"><h3>9つの枠</h3><p class="small muted" style="margin:0 0 6px">枠を1つ押してから別の枠を押すと、中身が入れかわります。${sel!=null?`<b>いま ${sel+1}の枠を選んでいます。</b>`:''}</p>
-    <div class="tsgrid">${[...Array(9)].map((_,i)=>cell(i)).join('')}</div>
-    ${sel!=null?`<div class="btns"><button class="btn plain" data-act="tsclear" data-i="${sel}">${sel+1}の枠を空にする</button><button class="btn plain" data-act="tsswap" data-i="${sel}">選ぶのをやめる</button></div>`:''}</div>
-  <div class="sec"><h3>マイボタン（8つまで）</h3>${my.length?`<div class="chips cwrap">${my.map(i=>`<button class="chip" data-act="tsclear" data-i="${i}">${emojiOf(g[i])} ${h(shortName(g[i]))} ✕</button>`).join('')}</div>`:'<p class="small muted" style="margin:0">まだありません。下の一覧で「マイボタン」を選ぶと入ります。</p>'}</div>
-  <div class="sec"><h3>機能の一覧</h3><p class="small muted" style="margin:0 0 6px">入口を開いて、置きたい機能の右で「○の枠」か「マイボタン」を選んでください。前にその枠にあったものは外れます。</p>${list}</div>
+  return sub('トップに出すもの',`
+  <div class="sec"><h3>9つの枠</h3><p class="tsguide">${sw!=null?`<b>${sw+1}の枠と場所を取りかえる枠を押してください。</b> <button class="mini" data-act="tsswapoff">やめる</button>`:'変えたい枠を押してください。'}</p>
+    <div class="tsgrid">${[...Array(9)].map((_,i)=>cell(i)).join('')}</div></div>
+  <div class="sec"><h3>マイボタン（${MYN}つまで）</h3><p class="small muted" style="margin:0 0 6px">9つの枠のほかに、よく使う機能をトップの下のほうに足せます。押すと外せます。</p>
+    <div class="chips cwrap">${my.map(i=>`<button class="chip" data-act="tsmy" data-i="${i}">${emojiOf(g[i])} ${h(shortName(g[i]))}</button>`).join('')}${free!=null?`<button class="chip add" data-go="tspick/${free}">＋ 足す</button>`:''}</div></div>
   ${md==='elder'||md==='student'?`<div class="sec"><h3>よく電話する人（4人まで）</h3>${ppl.length?ppl.map(p=>ck('fav',p.id,p.fav,p.name)).join(''):'<p class="small muted" style="margin:0">人物帳で電話番号を入れた人が、ここに並びます。</p>'}</div>`:''}
   ${md==='elder'?`<div class="sec"><h3>よく電話する店・施設（4つまで）</h3>${pls.length?pls.map(p=>ck('often',p.id,p.often,p.name)).join(''):'<p class="small muted" style="margin:0">施設帳で電話番号を入れた場所が、ここに並びます。</p>'}</div>`:''}
   ${md==='student'?`<div class="sec"><h3>よく使うゲーム</h3><button class="row" data-go="games"><span class="em">🎮</span><span class="t"><b>ゲームを登録する</b><span>4つまで</span></span><span class="go">›</span></button></div>`:''}
   `,{crumb:'設定・機能'});
 }
+/* 選ぶ画面：① 入口（赤）を選ぶ → ② 中の機能（大・中・小）から1つ選ぶ */
+function vTsPick(arg){
+  const [si,rid0]=String(arg||'').split('/'); const i=+si; const rid=rid0?decodeURIComponent(rid0):'';
+  const g=S.set.grid||[]; const cur=g[i]&&NODES[g[i]]?g[i]:'';
+  const title=`${slotName(i)}に入れる機能を選ぶ`;
+  const now=cur?`<p class="tsnow">いま：${emojiOf(cur)} <b>${h(NODES[cur].name)}</b></p>`:'';
+  if(!rid||!NODES[rid]){
+    return sub(title,`${now}<p class="tsstep"><span class="sn">1</span> どの入口の中にある機能ですか？　入口を押してください。</p>
+    <div class="tsreds">${ROOTS.filter(r=>!isOff(r)||NODES[r].kids.some(b=>!isOff(b))).map(r=>`<button class="tsred" data-go="tspick/${i}/${encodeURIComponent(r)}"><span class="em">${RED_EMOJI[r]}</span><span>${h(r)}</span></button>`).join('')}</div>`,{crumb:'設定・機能 › トップに出すもの'});
+  }
+  const row=(id,lv)=>{ const here=g.indexOf(id); const isCur=id===cur;
+    return `<button class="tsopt l${lv}" data-act="tsask" data-i="${i}" data-id="${h(id)}" ${isCur?'disabled':''}><span class="lv">${['大','中','小'][lv]}</span><span class="t">${emojiOf(id)} ${h(NODES[id].name)}${readyOf(id)?'':' <span class="badge wait">準備中</span>'}</span><span class="where">${isCur?'いまここ':here>=0?(here<9?`${here+1}の枠にあり`:'マイボタンにあり'):''}</span></button>`; };
+  const body=(isOff(rid)?'':row(rid,0))+NODES[rid].kids.filter(b=>!isOff(b)).map(b=>row(b,1)+NODES[b].kids.filter(y=>!isOff(y)&&NODES[y].name!==NODES[b].name).map(y=>row(y,2)).join('')).join('');
+  return sub(title,`${now}<p class="tsstep"><span class="sn">2</span> 入れたい機能を押してください。</p><p class="small muted" style="margin:-4px 0 8px">大＝入口そのもの、中・小＝その中の機能です。</p>
+  <div class="tsopts">${body}</div>
+  <div class="btns"><button class="btn plain" data-go="tspick/${i}">← ほかの入口を選ぶ</button></div>`,{crumb:'設定・機能 › トップに出すもの'});
+}
+/* 選ぶ画面（tspick）を閉じて「トップに出すもの」へ戻る */
+function tsBack(){ let k=0; while(stack.length>1&&String(stack[stack.length-1]).startsWith('tspick')){ stack.pop(); k++; }
+  if(!k){ go('topset',true); return; } if(!IN_FRAME){ UI.skipPop=true; history.go(-k); } render(); window.scrollTo(0,0); }
 Object.assign(ACTS,{
-  tsswap:(el,d)=>{ const i=+d.i, g=S.set.grid; if(UI.tsSel==null){ UI.tsSel=i; }
-    else if(UI.tsSel===i){ UI.tsSel=null; }
-    else { [g[UI.tsSel],g[i]]=[g[i],g[UI.tsSel]]; UI.tsSel=null; save(); toast('入れかえました'); }
-    render(); },
-  tsclear:(el,d)=>{ S.set.grid[+d.i]=''; UI.tsSel=null; save(); render(); },
-  topset:()=>{ UI.tsSel=null; go('topset'); }
+  tstap:(el,d)=>{ const i=+d.i, g=S.set.grid;
+    if(UI.tsSwap!=null){ const a=UI.tsSwap; UI.tsSwap=null; if(a!==i){ [g[a],g[i]]=[g[i],g[a]]; save(); toast(`${a+1}の枠と${i+1}の枠を取りかえました`); } render(); return; }
+    const id=g[i]&&NODES[g[i]]&&!isOff(g[i])?g[i]:'';
+    UI.tsSel=i; render();
+    sheet(`${i+1}の枠`,`<p class="tsnow" style="margin-top:0">いま：${id?`${emojiOf(id)} <b>${h(NODES[id].name)}</b>`:'<b>空き</b>'}</p>
+    <div class="tsmenu"><button class="btn big" data-act="tsgo" data-i="${i}">🔄 ほかの機能に入れかえる</button>
+    ${id?`<button class="btn plain" data-act="tsswapon" data-i="${i}">↔ ほかの枠と場所を取りかえる</button><button class="btn plain" data-act="tsclear" data-i="${i}">この枠を空にする</button>`:''}
+    <button class="btn plain" data-act="tsclose">このままにする</button></div>`); },
+  tsgo:(el,d)=>{ $('.sheet-bg')?.remove(); UI.tsSel=null; go('tspick/'+d.i); },
+  tsswapon:(el,d)=>{ $('.sheet-bg')?.remove(); UI.tsSel=null; UI.tsSwap=+d.i; render(); },
+  tsswapoff:()=>{ UI.tsSwap=null; render(); },
+  tsclose:()=>{ $('.sheet-bg')?.remove(); UI.tsSel=null; render(); },
+  tsmy:(el,d)=>{ const i=+d.i, id=S.set.grid[i]; sheet('マイボタン',`<p class="tsnow" style="margin-top:0">${emojiOf(id)} <b>${h(NODES[id].name)}</b></p><div class="tsmenu"><button class="btn plain" data-act="tsclear" data-i="${i}">マイボタンから外す</button><button class="btn plain" data-act="tsclose">このままにする</button></div>`); },
+  tsask:(el,d)=>{ const i=+d.i, id=d.id, g=S.set.grid; const cur=g[i]&&NODES[g[i]]?g[i]:''; const here=g.indexOf(id);
+    const note=here>=0?`<p class="small muted" style="margin:-6px 0 12px">「${h(shortName(id))}」は今${slotName(here)}にあります。${cur&&here<9?`そこには「${h(shortName(cur))}」が移ります。`:'そこからは外れます。'}</p>`:'';
+    sheet('入れかえの確認',`<div class="emconf"><p class="emq">${slotName(i)}を<br>${cur?`「${h(shortName(cur))}」から<br>`:''}「${emojiOf(id)} ${h(shortName(id))}」に${cur?'入れかえ':'し'}ますか？</p>${note}
+    <div class="btns" style="justify-content:center"><button class="btn big" data-act="tsdo" data-i="${i}" data-id="${h(id)}">${cur?'入れかえる':'入れる'}</button><button class="btn plain big" data-act="closesheet">やめる</button></div></div>`); },
+  tsdo:(el,d)=>{ $('.sheet-bg')?.remove(); const i=+d.i, id=d.id, g=S.set.grid; while(g.length<9) g.push('');
+    const cur=g[i]&&NODES[g[i]]?g[i]:''; const here=g.indexOf(id);
+    if(here>=0&&here!==i) g[here]=(here<9&&i<9)?cur:'';
+    g[i]=id; save(); toast(`${slotName(i)}に「${shortName(id)}」を入れました`); tsBack(); },
+  tsclear:(el,d)=>{ $('.sheet-bg')?.remove(); S.set.grid[+d.i]=''; UI.tsSel=null; save(); toast('空にしました'); render(); },
+  topset:()=>{ UI.tsSel=null; UI.tsSwap=null; go('topset'); }
 });
 document.addEventListener('change',ev=>{
   const el=ev.target;
   if(el.dataset.act==='tsput'){ const id=el.dataset.id, v=el.value, g=S.set.grid; while(g.length<9) g.push('');
     const old=g.indexOf(id); if(old>=0) g[old]='';
-    if(v==='my'){ let f=-1; for(let i=9;i<17;i++) if(!g[i]||!NODES[g[i]]){ f=i; break; } if(f<0){ toast('マイボタンは8つまでです'); if(old>=0) g[old]=id; render(); return; } g[f]=id; toast('マイボタンに入れました'); }
+    if(v==='my'){ let f=-1; for(let i=9;i<18;i++) if(!g[i]||!NODES[g[i]]){ f=i; break; } if(f<0){ toast('マイボタンは9つまでです'); if(old>=0) g[old]=id; render(); return; } g[f]=id; toast('マイボタンに入れました'); }
     else if(v!==''){ g[+v]=id; toast((+v+1)+'の枠に置きました'); }
     save(); render(); }
   if(el.dataset.act==='tspin'){ const k=el.dataset.k; const arr=k==='fav'?S.people:S.places; const x=arr.find(p=>p.id===el.dataset.id); if(!x) return;
