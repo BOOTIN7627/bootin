@@ -1416,3 +1416,6 @@ html[data-fx="sand"] .tabbar button *,html[data-fx="sand"] .fab,html[data-fx="sa
 .qb .fxen{font-size:.66rem;letter-spacing:.02em}.qb .fxja{font-size:.55rem}
 .cell .fxen{font-size:.76rem;letter-spacing:.05em;white-space:nowrap}
 html[data-fx] .top0 .mini-wx b{font-size:.95rem;font-weight:700;letter-spacing:.04em}html[data-fx] .top0 .mini-wx .big{font-size:1.6rem}html[data-fx] .top0 .mini-wx em{font-size:.7rem;font-weight:700}
+/* いちばん下（スマホの戻るボタンなどの帯の後ろ）も、上の帯と同じ色に（12/2 本人） */
+.tabbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);background:var(--barc,#F6C915);pointer-events:none}
+.tabbar{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
