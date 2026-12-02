@@ -264,7 +264,7 @@ Object.assign(ACTS,{
    見た目は CSS の [data-style] で切り替える。キャラの絵は、劇場の画面以外では出さない */
 const CHARA_SRC=new Set([BOO_F,OP_BOO,OP_SAD,OP_EN,OP_TON,OP_ERI,OP_AYA,CHARA_OZ]);
 const isChara=u=>CHARA_SRC.has(u)||String(u).startsWith('data:image/svg+xml;charset=utf-8,');
-const coolStyle=()=>['black','ladies','white'].includes(S.set.style);
+const coolStyle=()=>['black','ladies','white','fashion'].includes(S.set.style);
 const _styleRender=render; render=function(){
   const root=document.documentElement; if(coolStyle()) root.setAttribute('data-style',S.set.style); else root.removeAttribute('data-style');
   _styleRender.apply(this,arguments); try{ styleAfter(); }catch(e){} };
@@ -279,4 +279,4 @@ function styleAfter(){
   $$('#app .say').forEach(x=>{ x.classList.add('nochara'); });
 }
 /* オープニングは、クールのモード専用のものを後で作る。それまでは出さない */
-ACTS.opening=()=>{ if(coolStyle()){ playOpeningStyle(S.set.style); return; } playOpening(); };
+ACTS.opening=()=>{ if(coolStyle()){ playOpeningStyle(S.set.style==='fashion'?'white':S.set.style); return; } playOpening(); };
