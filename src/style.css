@@ -1385,3 +1385,7 @@ html[data-fx] .mini-wx,html[data-fx] .top0 .srchb,html[data-fx] .top0 .qb.q-menu
 html[data-fx] .mini-wx{border-radius:22px}html[data-fx] .top0 .srchb{border-radius:22px}
 html[data-fx] .hhd .hb.kuro{background:var(--fxa);border-color:var(--fxa)}
 html[data-fx] .hhd .brand::before{background:radial-gradient(circle,#fff 0 30%,var(--fxa) 32% 62%,var(--fxb) 64%)}
+.fxpv .smp{background:rgba(255,255,255,.8);border-radius:6px;padding:1px 6px;color:#555}
+html[data-fx].fxwall .grid.compact .cell,html[data-fx].fxwall .fxw:not(.fxbig),html[data-fx].fxwall .mini-wx,html[data-fx].fxwall .top0 .srchb,html[data-fx].fxwall .top0 .qb.q-menu{background:rgba(255,255,255,.58)!important}
+html[data-fx].fxwall .hhd .brand span{color:var(--fxt)}
+html[data-fx="aqua"].fxwall .sec{background:rgba(255,255,255,.85)}
