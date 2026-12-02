@@ -1303,3 +1303,5 @@ html.f3.f4{--fs:24px} html.f3.f5{--fs:26px}
 .aisbox b{display:block;font-size:1.05rem;margin-bottom:4px}
 .aisbox ul{margin:0;padding-left:1.2em}.aisbox li{margin:4px 0;line-height:1.6}
 .aisend{text-align:center;font-weight:700;margin:12px 0 4px}
+.aisfull{border:2px solid var(--line);border-radius:12px;padding:0 12px;margin:12px 0 4px;background:var(--card)}
+.aisfull summary{cursor:pointer;font-weight:900;padding:12px 0;color:var(--ink)}
