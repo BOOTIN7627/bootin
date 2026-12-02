@@ -1419,3 +1419,4 @@ html[data-fx] .top0 .mini-wx b{font-size:.95rem;font-weight:700;letter-spacing:.
 /* いちばん下（スマホの戻るボタンなどの帯の後ろ）も、上の帯と同じ色に（12/2 本人） */
 .tabbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);background:var(--barc,#F6C915);pointer-events:none}
 .tabbar{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+.fxphoto{background-position:center 15%}
