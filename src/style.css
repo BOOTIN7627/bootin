@@ -1299,3 +1299,7 @@ html:root[data-style="white"]{
 html.f3.f4{--fs:24px} html.f3.f5{--fs:26px}
 .mephotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .meph{display:flex;flex-direction:column;align-items:center;gap:4px}.meph img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.aisbox{border:2px solid var(--bee,#F5C400);background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0}
+.aisbox b{display:block;font-size:1.05rem;margin-bottom:4px}
+.aisbox ul{margin:0;padding-left:1.2em}.aisbox li{margin:4px 0;line-height:1.6}
+.aisend{text-align:center;font-weight:700;margin:12px 0 4px}
