@@ -32,7 +32,7 @@ function vMemo(){
   <div class="chips cwrap">${tabs.map(([k,n])=>`<button class="chip" aria-pressed="${tab===k}" data-act="memotab" data-c="${k}">${n}</button>`).join('')}</div>
   <div class="chips">${['',...cats].map(c=>`<button class="chip" aria-pressed="${(UI.memoCat||'')===c}" data-act="memocat" data-c="${h(c)}">${c?emojiOf(c)+' '+h(c):'カテゴリー：全部'}</button>`).join('')}</div>
   <div id="mlist">${memoList()}</div>
-  <p class="small muted">右下の「✏️ メモ」で、どの画面からでもすぐ書けます。題名とカテゴリーは、あとで「整理」で付けられます。</p>`,{crumb:'設定・機能 › その他の機能'});
+  <p class="small muted">いちばん下の「✏️ メモ」で、どの画面からでもすぐ書けます。題名とカテゴリーは、あとで「整理」で付けられます。</p>`,{crumb:'設定・機能 › その他の機能'});
 }
 function memoList(){
   const q=UI.memoQ.trim(), tab=UI.memoTab||'all', cat=UI.memoCat||'';
@@ -42,7 +42,7 @@ function memoList(){
     return `<div class="list">${list.map(m=>`<div class="sec mcard"><div class="small"><span class="src">${h(m.src)}</span>${h(m.sub)}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${h(m.text)}</div><div class="minis"><button class="mini" data-go="${m.go}">書いた所を開く ›</button></div></div>`).join('')}</div>`;
   }
   const list=S.memos.filter(m=>(tab==='all'||(tab==='kept'?m.kept:!m.kept))&&(!cat||m.cat===cat)&&(!q||(memoPlain(m)+(m.title||'')+(m.from||'')).includes(q))).sort((a,b)=>(b.u||b.t).localeCompare(a.u||a.t));
-  if(!list.length) return `<div class="empty">${BOO_IMG}${q||cat||tab!=='all'?'この条件のメモはありません。':'メモはまだありません。右下の「✏️ メモ」から書いてみよう。'}</div>`;
+  if(!list.length) return `<div class="empty">${BOO_IMG}${q||cat||tab!=='all'?'この条件のメモはありません。':'メモはまだありません。いちばん下の「✏️ メモ」から書いてみよう。'}</div>`;
   return `<div class="list">${list.map(m=>`<div class="sec mcard ${m.kept?'kept':''}"><div class="mhead"><b>${h(m.title||'無題')}</b>${m.cat?`<span class="mcat">${emojiOf(m.cat)} ${h(m.cat)}</span>`:''}<span class="mstate">${m.kept?'整理済み':'未整理'}</span></div>
     <div class="small muted">${jpDate(m.t.slice(0,10),false)} ${m.t.slice(11,16)}${m.from?'　'+h(m.from)+'で':''}</div>
     <div class="mprev">${memoBody(m)}</div>${[m.photo,...(m.photos||[])].filter(Boolean).map(u=>`<img class="memoimg" src="${u}" alt="メモの写真">`).join('')}

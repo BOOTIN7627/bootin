@@ -96,7 +96,7 @@ function render(){
   root.setAttribute('data-gline',S.set.gline||'r'); root.setAttribute('data-kise',(S.set.kise==='kisetsu')?['yuki','yuki','haru','haru','haru','natsu','natsu','natsu','momiji','momiji','momiji','yuki'][new Date().getMonth()]:(S.set.kise||'bee'));
   const r=cur();
   if(r==='home'&&!IN_FRAME) {}
-  $('#app').innerHTML=`<div class="shell">${sideNav()}<main class="wrap ${r==='home'?'home':''}">${routeView(r)}</main></div><nav class="tabbar" aria-label="移動">${r==='home'?'':`<button data-act="back"><span>←</span>もどる</button>`}${[['home','','TOPへ'],r==='home'?['evnew/'+today(),'➕','予定を入れる']:['@menu','','MENU'],['day/'+today(),'🗓️','1日カード'],['cal/'+today().slice(0,7),'📅','カレンダー'],['memo','✏️','メモ']].filter(([g])=>!(g==='home'&&r==='home')).map(([g,e,t])=>(g==='@menu'?`<button class="tb-menu" data-act="menu" aria-label="MENU（9つの入口）"><span class="mn">▦</span>MENU</button>`:g==='home'?`<button class="tb-top" data-go="home" aria-label="トップ画面へ" ${r==='home'?'aria-current="page"':''}><span class="topbtn">TOPへ</span></button>`:`<button data-go="${g}" ${r.split('/')[0]===g.split('/')[0]?'aria-current="page"':''}><span>${e}</span>${t}</button>`)).join('')}</nav><button class="fab" data-act="memopick" aria-label="メモ">✏️ メモ</button>`;
+  $('#app').innerHTML=`<div class="shell">${sideNav()}<main class="wrap ${r==='home'?'home':''}">${routeView(r)}</main></div><nav class="tabbar" aria-label="移動">${r==='home'?'':`<button data-act="back"><span>←</span>もどる</button>`}${[['home','','TOPへ'],r==='home'?['evnew/'+today(),'➕','予定を入れる']:['@menu','','MENU'],['day/'+today(),'🗓️','1日カード'],['cal/'+today().slice(0,7),'📅','カレンダー'],['memo','✏️','メモ']].filter(([g])=>!(g==='home'&&r==='home')).map(([g,e,t])=>(g==='@menu'?`<button class="tb-menu" data-act="menu" aria-label="MENU（9つの入口）"><span class="mn">▦</span>MENU</button>`:g==='home'?`<button class="tb-top" data-go="home" aria-label="トップ画面へ" ${r==='home'?'aria-current="page"':''}><span class="topbtn">TOPへ</span></button>`:(g==='memo'?`<button data-act="memopick" aria-label="メモを書く" ${r==='memo'?'aria-current="page"':''}><span>${e}</span>${t}</button>`:`<button data-go="${g}" ${r.split('/')[0]===g.split('/')[0]?'aria-current="page"':''}><span>${e}</span>${t}</button>`))).join('')}</nav>`;
   after(r);
 }
 function after(r){
@@ -229,7 +229,7 @@ const ACTS={
   plhere:()=>{ if(!navigator.geolocation){ toast('この画面では今いる場所が使えません'); return; }
     navigator.geolocation.getCurrentPosition(pos=>{ $('[name=lat]').value=pos.coords.latitude.toFixed(6); $('[name=lon]').value=pos.coords.longitude.toFixed(6); $('#pl-pos').textContent='📍 今いる場所を位置にしました（登録すると保存）'; },()=>toast('今いる場所を使えませんでした'),{timeout:10000}); },
   qmemo:()=>quickMemo(),
-  /* 右下の「メモ」：どのメモにするか選ぶ（11/30） */
+  /* 下の帯の「メモ」：どのメモにするか選ぶ（11/30、12/3 右下の丸いボタンはやめて下の帯に一本化） */
   memopick:()=>{ const cc=curCat();
     sheet('✏️ メモ',`<div class="memohub">
       <button class="mhb" data-act="qmemo"><span class="em">✏️</span><b>さらっとメモ</b><small>思いついたことを、すぐ書く</small></button>
