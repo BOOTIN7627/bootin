@@ -18,9 +18,9 @@ const _fxRender=render; render=function(){
   fxThemeColor();
 };
 /* スマホのいちばん上と下の帯の色（いつもは黄色）。クールファッションは濃い青／茶色に（12/2 本人） */
-function fxThemeColor(){ const c=S.set.style==='fashion'?'#1F4E66':S.set.style==='sepia'?'#4A3828':'#F6C915';
+function fxThemeColor(){ const c=({fashion:'#1F4E66',sepia:'#4A3828',white:'#4A5638',black:'#3A3A3A',ladies:'#C2185B'})[S.set.style]||'#F6C915';
   let m=document.querySelector('meta[name="theme-color"]'); if(!m){ m=document.createElement('meta'); m.name='theme-color'; document.head.appendChild(m); }
-  if(m.content!==c) m.content=c; document.documentElement.style.backgroundColor=fxOn()?c:''; }
+  if(m.content!==c) m.content=c; document.documentElement.style.backgroundColor=S.set.style?c:''; }
 function fxCal(){
   const t=today(); const [y,m]=t.split('-').map(Number); const first=new Date(y,m-1,1).getDay(), days=new Date(y,m,0).getDate();
   let c=''; for(let i=0;i<first;i++) c+='<span></span>';
