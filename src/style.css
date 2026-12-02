@@ -1295,3 +1295,7 @@ html:root[data-style="white"]{
 .hl1.mm{font-size:.95rem;font-weight:600;color:var(--sub)}
 [data-style="black"] .hl1.am{color:#FF8A80}[data-style="black"] .hl1.pm{color:#82B1FF}
 [data-style="black"] .hdcur.td{background:#14301E}
+
+html.f3.f4{--fs:24px} html.f3.f5{--fs:26px}
+.mephotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.meph{display:flex;flex-direction:column;align-items:center;gap:4px}.meph img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}

@@ -45,7 +45,7 @@ function memoList(){
   if(!list.length) return `<div class="empty">${BOO_IMG}${q||cat||tab!=='all'?'この条件のメモはありません。':'メモはまだありません。右下の「✏️ メモ」から書いてみよう。'}</div>`;
   return `<div class="list">${list.map(m=>`<div class="sec mcard ${m.kept?'kept':''}"><div class="mhead"><b>${h(m.title||'無題')}</b>${m.cat?`<span class="mcat">${emojiOf(m.cat)} ${h(m.cat)}</span>`:''}<span class="mstate">${m.kept?'整理済み':'未整理'}</span></div>
     <div class="small muted">${jpDate(m.t.slice(0,10),false)} ${m.t.slice(11,16)}${m.from?'　'+h(m.from)+'で':''}</div>
-    <div class="mprev">${memoBody(m)}</div>${m.photo?`<img class="memoimg" src="${m.photo}" alt="メモの写真">`:''}
+    <div class="mprev">${memoBody(m)}</div>${[m.photo,...(m.photos||[])].filter(Boolean).map(u=>`<img class="memoimg" src="${u}" alt="メモの写真">`).join('')}
     <div class="minis"><button class="mini" data-go="memoedit/${m.id}">✏️ 直す・整理</button><button class="mini" data-act="delmemo" data-id="${m.id}">${UI.confirm==='m'+m.id?'本当に削除する':'削除'}</button></div></div>`).join('')}</div>`;
 }
 /* 大きい画面で書く・直す（太字・色・大きい字・見出し・箇条書き） */
@@ -57,21 +57,28 @@ function vMemoEdit(id){
    <div class="f"><select id="me-cat" aria-label="カテゴリー"><option value="">カテゴリー（あとで決めてもよい）</option>${memoCats().map(c=>`<option ${m.cat===c?'selected':''}>${h(c)}</option>`).join('')}</select></div>
    <div class="metb">${TB.map(([k,l,a])=>`<button type="button" data-act="mefmt" data-c="${k}" aria-label="${a}">${l}</button>`).join('')}</div>
    <div id="me-body" class="mebody" contenteditable="true" aria-label="メモの中身">${body}</div>
+   <div class="mephotos" id="me-photos">${mePhotosHtml(UI.mePhFor===(m.id||'new')?UI.mePh:(UI.mePhFor=(m.id||'new'),UI.mePh=(m.photos||(m.photo?[m.photo]:[])).slice()))}</div>
+   <label class="btn plain" style="margin-top:6px">📷 写真を貼る（4枚まで）<input type="file" accept="image/*" id="me-file" hidden></label>
    <div class="btns"><button class="btn" data-act="mesave" data-id="${isNew?'':m.id}" data-k="1">📁 整理して保管</button><button class="btn plain" data-act="mesave" data-id="${isNew?'':m.id}" data-k="">とりあえず保管</button></div>
    <p class="small muted">「整理して保管」は手帳のように取っておくメモ、「とりあえず保管」は未整理のメモです。いらなくなったら一覧の「削除」で消せます。ワード10枚分くらいまで書けます。</p>`,{crumb:'メモ帳'});
 }
+function mePhotosHtml(a){ return a.map((u,i)=>`<span class="meph"><img src="${u}" alt="貼った写真${i+1}"><button type="button" class="mini del" data-act="mephdel" data-i="${i}">✕ はずす</button></span>`).join(''); }
+document.addEventListener('change',async ev=>{ const el=ev.target; if(el.id!=='me-file') return; const f=el.files&&el.files[0]; el.value=''; if(!f) return;
+  UI.mePh=UI.mePh||[]; if(UI.mePh.length>=4){ toast('写真は4枚までです'); return; }
+  try{ UI.mePh.push(await readPhoto(f,900)); const w=$('#me-photos'); if(w) w.innerHTML=mePhotosHtml(UI.mePh); }catch(e){ toast('写真を読み込めませんでした'); } });
 function curCatPrev(){ const p=stack[stack.length-2]||''; if(p.startsWith('node/')) return redOf(p.slice(5)); const base=p.split('/')[0]; for(const [id,v] of Object.entries(IMPL)) if(v===base) return redOf(id); return ''; }
 Object.assign(ACTS,{
   memotab:(el,d)=>{ UI.memoTab=d.c; render(); },
   memocat:(el,d)=>{ UI.memoCat=d.c; render(); },
   mefmt:(el,d)=>{ const b=$('#me-body'); if(!b) return; b.focus(); const ex=(c,v)=>{ try{ document.execCommand(c,false,v); }catch(e){} };
     ({bold:()=>ex('bold'),underline:()=>ex('underline'),red:()=>ex('foreColor','#D32F2F'),blue:()=>ex('foreColor','#1565E8'),green:()=>ex('foreColor','#2E7D32'),mark:()=>ex('hiliteColor','#FFF176'),big:()=>ex('fontSize','5'),h3:()=>ex('formatBlock','h3'),ul:()=>ex('insertUnorderedList'),clear:()=>{ ex('removeFormat'); ex('formatBlock','div'); }}[d.c]||(()=>{}))(); },
-  mesave:(el,d)=>{ const b=$('#me-body'); const html=cleanHtml(b.innerHTML); const text=b.innerText.trim(); if(!text){ toast('なにか書いてください'); return; }
+  mephdel:(el,d)=>{ (UI.mePh||[]).splice(+d.i,1); const w=$('#me-photos'); if(w) w.innerHTML=mePhotosHtml(UI.mePh); },
+  mesave:(el,d)=>{ const b=$('#me-body'); const html=cleanHtml(b.innerHTML); const text=b.innerText.trim(); const phs=(UI.mePh||[]).slice(); if(!text&&!phs.length){ toast('なにか書いてください'); return; }
     if(html.length>200000){ toast('長すぎます。2つに分けてください'); return; }
     const now=new Date(), ts=ymd(now)+'T'+pad(now.getHours())+':'+pad(now.getMinutes());
-    let m=d.id?S.memos.find(x=>x.id===d.id):null; if(!m){ m={id:uid(),t:ts,from:'メモ帳'}; S.memos.push(m); }
     const cat=$('#me-cat').value; if(d.k&&!cat){ toast('記録帳に入れるときは、どの入口か選んでください'); return; }
-    Object.assign(m,{title:$('#me-title').value.trim(),cat,html,text,kept:!!d.k,u:ts}); save(); UI.kNew=''; toast(d.k?cat+'記録帳に保管しました':'メモ保管庫に入れました'); go(d.k?'kiroku/'+encodeURIComponent(cat):'memobox',true); }
+    let m=d.id?S.memos.find(x=>x.id===d.id):null; if(!m){ m={id:uid(),t:ts,from:'メモ帳'}; S.memos.push(m); }
+    Object.assign(m,{title:$('#me-title').value.trim(),cat,html,text,kept:!!d.k,u:ts,photos:phs}); delete m.photo; UI.mePhFor=''; save(); UI.kNew=''; toast(d.k?cat+'記録帳に保管しました':'メモ保管庫に入れました'); go(d.k?'kiroku/'+encodeURIComponent(cat):'memobox',true); }
 });
 Object.assign(ACTS,{ memoof:(el,d)=>{ UI.memoCat=d.c; UI.memoTab='all'; go('memo'); } });
 
@@ -112,7 +119,7 @@ function memoCards(list,where){
     ${where==='box'?`<label class="mpick"><input type="checkbox" data-act="mpick" data-id="${m.id}" ${UI.mpick&&UI.mpick.has(m.id)?'checked':''}> 選ぶ</label>`:''}
     <div class="mhead"><b>${h(m.title||'無題')}</b><span class="mcat">${m.cat?emojiOf(m.cat)+' ':''}${h(catName(m.cat))}</span><span class="mstate">${m.kept?'記録帳':'保管庫'}</span></div>
     <div class="small muted">${jpDate(m.t.slice(0,10),false)} ${m.t.slice(11,16)}${m.from?'　'+h(m.from)+'で':''}</div>
-    <div class="mprev">${memoBody(m)}</div>${m.photo?`<img class="memoimg" src="${m.photo}" alt="メモの写真">`:''}
+    <div class="mprev">${memoBody(m)}</div>${[m.photo,...(m.photos||[])].filter(Boolean).map(u=>`<img class="memoimg" src="${u}" alt="メモの写真">`).join('')}
     <div class="minis"><button class="mini edit" data-go="memoedit/${m.id}">✏️ 直す</button>
       ${m.kept?`<button class="mini move" data-act="mtobox" data-id="${m.id}">🗃️ 保管庫へ戻す</button>`:`<button class="mini move" data-act="mtokiroku" data-id="${m.id}">📒 記録帳へ移す</button>`}
       <button class="mini del" data-act="delmemo" data-id="${m.id}">🗑️ 削除</button></div></div>`).join('')}</div>`;

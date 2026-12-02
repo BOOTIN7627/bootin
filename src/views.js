@@ -291,7 +291,8 @@ function vPerson(id){
   </dl></div>
   ${evs.length?`<div class="sec"><h3>いっしょの予定</h3><div class="evs">${evs.map(e=>evRow({k:'ev',e,color:evCat(e.cat).color},e.date,true).replace('<span class="tm">',`<span class="tm"><span class="small">${+e.date.slice(5,7)}/${+e.date.slice(8)}</span><br>`)).join('')}</div></div>`:''}
   ${logBox('person',p)}
-  <div class="btns"><button class="btn plain" data-go="pedit/${p.id}">✏️ 直す</button><button class="btn plain" data-act="evwith" data-id="${p.id}">＋ この人と予定</button></div>`,{crumb:'交友・アドレス › 人物帳'});
+  <div class="btns"><button class="btn plain" data-go="pedit/${p.id}">✏️ 直す</button><button class="btn plain" data-act="evwith" data-id="${p.id}">＋ この人と予定</button></div>
+  <div class="btns"><button class="btn danger" data-act="delperson" data-id="${p.id}">🗑️ この人を人物帳から削除</button></div>`,{crumb:'交友・アドレス › 人物帳'});
 }
 function logBox(kind,obj){
   const log=(obj.log||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
@@ -433,7 +434,7 @@ function vPlEdit(id){
 /* ---------- さっとメモ ---------- */
 function allMemos(){
   const out=[];
-  for(const m of S.memos) out.push({src:'さっとメモ',sub:m.from||'',t:m.t,text:m.text,photo:m.photo,id:m.id,go:''});
+  for(const m of S.memos) out.push({src:'さっとメモ',sub:m.from||'',t:m.t,text:m.text,photo:m.photo,photos:m.photos,id:m.id,go:''});
 
   for(const p of S.people) for(const x of p.log||[]) out.push({src:'人物帳',sub:p.name,t:x.d,text:x.text,go:'person/'+p.id});
   for(const p of S.places) for(const x of p.log||[]) out.push({src:'施設帳',sub:p.name,t:x.d,text:x.text,go:'place/'+p.id});
@@ -450,7 +451,7 @@ function memoList(){
   const q=UI.memoQ.trim(); const list=allMemos().filter(m=>(!UI.memoSrc||m.src===UI.memoSrc)&&(!q||(m.text+m.sub).includes(q)));
   if(!list.length) return `<div class="empty">${BOO_IMG}メモはまだありません。右下の「✏️ メモ」から書いてみよう。</div>`;
   return `<div class="list">${list.map(m=>`<div class="sec" style="margin:0"><div class="small"><span class="src">${h(m.src)}</span>${h(m.sub)}　<span class="muted">${m.t.length>10?jpDate(m.t.slice(0,10),false)+' '+m.t.slice(11,16):''}</span></div>
-    <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${h(m.text)}</div>${m.photo?`<img class="memoimg" src="${m.photo}" alt="メモの写真">`:''}
+    <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${h(m.text)}</div>${[m.photo,...(m.photos||[])].filter(Boolean).map(u=>`<img class="memoimg" src="${u}" alt="メモの写真">`).join('')}
     <div class="minis">${m.go?`<button class="mini" data-go="${m.go}">書いた所を開く ›</button>`:''}${m.id?`<button class="mini" data-act="delmemo" data-id="${m.id}">${UI.confirm==='m'+m.id?'本当に削除する':'削除'}</button>`:''}</div></div>`).join('')}</div>`;
 }
 

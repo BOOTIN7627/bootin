@@ -87,7 +87,8 @@ function sideNav(){
 }
 function render(){
   const root=document.documentElement;
-  root.classList.toggle('f2',S.set.font==2); root.classList.toggle('f3',S.set.font==3||(S.set.mode==='elder'&&S.set.font==1));
+  /* シルバーモードは元が大きい（22px）ので、そこから「大きめ」「とても大きい」と段階を上げる */
+  const eld=S.set.mode==='elder', fl=+S.set.font||1; root.classList.toggle('f2',!eld&&fl===2); root.classList.toggle('f3',eld||fl===3); root.classList.toggle('f4',eld&&fl===2); root.classList.toggle('f5',eld&&fl===3);
   /* いつもは明るい画面。スマホのダークモードに合わせるのは「スマホに合わせる」を選んだときだけ */
   if(S.set.theme==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',S.set.theme||'light');
   root.setAttribute('data-gline',S.set.gline||'r'); root.setAttribute('data-kise',(S.set.kise==='kisetsu')?['yuki','yuki','haru','haru','haru','natsu','natsu','natsu','momiji','momiji','momiji','yuki'][new Date().getMonth()]:(S.set.kise||'bee'));

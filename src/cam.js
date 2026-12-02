@@ -13,7 +13,10 @@ function camStart(file){
   const fr=new FileReader();
   fr.onerror=()=>toast('写真を読み込めませんでした');
   fr.onload=()=>{ const img=new Image(); img.onerror=()=>toast('写真を読み込めませんでした');
-    img.onload=()=>{ UI.cam={img,file,fx:'none',light:0,crop:'',box:null,rot:0,frame:'',out:''}; UI.camCut=false; UI.camEdit=!!UI.camEditNext; UI.camEditNext=false; UI.camSaved=''; UI.camPhoneOk=''; UI.camThumbs=null; if(cur()==='cam') render(); else go('cam'); };
+    img.onload=()=>{ UI.cam={img,file,fx:'none',light:0,crop:'',box:null,rot:0,frame:'',out:''}; UI.camCut=false; UI.camEdit=!!UI.camEditNext; UI.camEditNext=false; UI.camSaved=''; UI.camPhoneOk=''; UI.camThumbs=null;
+      /* 撮ったらすぐ写真帳に入れる（撮る→残る→眺める→編集する、をひと続きに）。写真帳から開いたときは、その写真を上書き */
+      if(UI.camPhIdNext){ UI.cam.phId=UI.camPhIdNext; UI.camSaved=UI.phPut||phCats()[0]; UI.camPhIdNext=''; } else camSaveAlbum(UI.phPut&&phCats().includes(UI.phPut)?UI.phPut:phCats()[0],true);
+      if(cur()==='cam') render(); else go('cam'); };
     img.src=fr.result; };
   fr.readAsDataURL(file);
 }
@@ -125,9 +128,11 @@ function vCam(){
     return sub('撮った写真',`
   <div class="camwrap"><canvas id="cam-cv" aria-label="撮った写真"></canvas></div>
   <button class="btn big camedb" data-act="camedit">🎨 この写真を編集する<small>色を変える・切り取る・回す・日付を入れる</small></button>
-  ${UI.camSaved?`<div class="camnote ok"><b>✅ 写真帳の「${h(UI.camSaved)}」に入れました</b><br>写真帳は、あとで「設定・機能」→「写真管理」からも見られます。</div>
+  ${UI.camSaved?`<div class="camnote ok"><b>✅ 写真帳の「${h(UI.camSaved)}」に入りました</b><br>入れる場所を変えるときは、下から選んでください。編集すると、写真帳の写真も直ります。</div>
+  <div class="chips cwrap" style="padding:2px 0">${cats.map(c=>`<button class="chip" aria-pressed="${c===UI.camSaved}" data-act="camalbum2" data-c="${h(c)}">${h(c)}</button>`).join('')}</div>
+  <div class="btns"><button class="btn" data-go="photos">🗂️ 写真帳で眺める</button><label class="btn plain"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden>📷 もう1枚撮る</label></div>
   <div class="btns"><button class="btn plain w" data-act="camphone">📱 スマホにも元の画質で保存${UI.camPhoneOk?'（保存しました ✓）':''}</button></div>
-  <div class="btns"><button class="btn" data-go="photos">🗂️ 写真帳を見る</button><label class="btn plain"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden>📷 もう1枚撮る</label></div>`:`
+  <div class="btns"><button class="btn danger" data-act="camdiscard">🗑️ この写真を捨てる</button></div>`:`
   
   <div class="sec"><h3>📱 スマホに保存（元の画質のまま）</h3>
     <p class="small muted" style="margin:0 0 6px">ふつうの写真として残すときはこちら。撮ったままのきれいさで残ります。</p>
@@ -154,9 +159,16 @@ function vCam(){
     <div class="camf">${CAM_FX.map(([k,n])=>`<button aria-pressed="${o.fx===k}" data-act="camfx" data-c="${k}"><i style="background-image:url(${T[k]})"></i>${n}</button>`).join('')}</div>
     <div class="camrow" style="margin-top:10px"><span class="lb">☀️ 明るさ</span><input type="range" id="cam-light" min="-40" max="40" step="2" value="${o.light}" aria-label="明るさ"><button class="mini" data-act="camlight0">もとに</button></div></div>
   <div class="sec"><h3>🖼️ ふち・日付</h3>${seg(CAM_FRAME,o.frame,'camframe')}</div>
-  <div class="btns"><button class="btn w" data-act="camedok">✓ 編集を終える（保存の画面へ）</button></div>
+  <div class="btns"><button class="btn w" data-act="camedok">✓ 編集を終える（写真帳にも反映）</button></div>
   <div class="btns"><button class="btn plain" data-act="camedreset">↩ 編集を全部やめて元に戻す</button></div>`);
 }
+/* 写真帳に入れる（同じ写真は上書き。quiet＝撮った直後の自動保存） */
+async function camSaveAlbum(cat,quiet){ const o=UI.cam; if(!o) return;
+  try{ const c=document.createElement('canvas'); camDraw(c,o,1600); const img=c.toDataURL('image/jpeg',.85); camDraw(c,o,320); const thumb=c.toDataURL('image/jpeg',.7);
+    const old=o.phId?await phGet(o.phId).catch(()=>null):null; const now=new Date();
+    o.phId=o.phId||uid(); await phPut({id:o.phId,t:old?old.t:ymd(now)+'T'+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds()),cat,memo:old?old.memo||'':'',img,thumb});
+    UI.phPut=cat; UI.camSaved=cat; if(!quiet) toast(`🗂️ 写真帳の「${cat}」に保存しました`); if(cur()==='cam'&&!UI.camEdit) render(); }
+  catch(e){ if(!quiet) toast('写真帳に入れられませんでした'); } }
 function camOutHtml(u){ return `<div class="camnote"><b>📱 スマホの写真に入れるには</b><br>下の写真を<b>指で長押し</b>して「<b>"写真"に保存</b>」（Androidは「画像をダウンロード」）を選んでください。パソコンは右クリックで保存。</div><img src="${u}" alt="できあがった写真">`; }
 function camPaint(){ const c=$('#cam-cv'); if(c&&UI.cam) camDraw(c,UI.cam,900,UI.camCut); }
 /* 切り取り枠を指で動かす */
@@ -240,12 +252,11 @@ Object.assign(ACTS,{
     <div class="btns" style="flex-direction:column">${phCats().map(c=>`<button class="btn plain" data-act="camalbum2" data-c="${h(c)}">${h(c)}</button>`).join('')}</div></div>`;
     bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); }); document.body.appendChild(bg); },
   camedit:()=>{ UI.camEdit=true; render(); window.scrollTo(0,0); },
-  camedok:()=>{ UI.camEdit=false; UI.cam.out=''; render(); window.scrollTo(0,0); },
+  camedok:async()=>{ UI.camEdit=false; UI.cam.out=''; if(UI.cam.phId) await camSaveAlbum(UI.camSaved||UI.phPut||phCats()[0]); render(); window.scrollTo(0,0); },
   camedreset:()=>{ Object.assign(UI.cam,{fx:'none',light:0,crop:'',box:null,rot:0,frame:'',out:''}); UI.camThumbs=null; UI.camEdit=false; render(); window.scrollTo(0,0); },
   camput:(el,d)=>{ UI.phPut=d.c; render(); },
-  camdiscard:(el)=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと捨てます'; return; } UI.cam=null; toast('写真を捨てました'); back(); },
-  camalbum2:async(el,d)=>{ $('.sheet-bg')?.remove(); try{ const c=document.createElement('canvas'); camDraw(c,UI.cam,1600); const img=c.toDataURL('image/jpeg',.85); camDraw(c,UI.cam,320); const thumb=c.toDataURL('image/jpeg',.7);
-      const now=new Date(); await phPut({id:uid(),t:ymd(now)+'T'+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds()),cat:d.c,memo:'',img,thumb}); UI.phPut=d.c; UI.camSaved=d.c; toast(`🗂️ 写真帳の「${d.c}」に入れました`); if(cur()==='cam') render(); }catch(e){ toast('写真帳に入れられませんでした'); } },
+  camdiscard:async(el)=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと捨てます'; return; } if(UI.cam&&UI.cam.phId) await phDel(UI.cam.phId).catch(()=>{}); UI.cam=null; toast('写真を捨てました（写真帳からも消しました）'); back(); },
+  camalbum2:async(el,d)=>{ $('.sheet-bg')?.remove(); await camSaveAlbum(d.c); },
   camboth:()=>{ camToMemo(); camPhone(); }
 });
 
