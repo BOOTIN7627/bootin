@@ -16,11 +16,11 @@ open('bootin-art.html','w').write('<title>BOOTIN 試作版</title>\n<meta name="
 # pwa
 os.makedirs('pwa',exist_ok=True)
 head=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BOOTIN</title><meta name="theme-color" content="#F6C915"><link rel="manifest" href="manifest.webmanifest?v=5">
+<title>BOOTIN</title><meta name="theme-color" content="#F6C915"><link rel="manifest" href="manifest.webmanifest?v=6">
 <link rel="icon" href="icon4-192.png"><link rel="apple-touch-icon" href="icon4-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BOOTIN">
 {fonts}<style>:root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}[hidden]{{display:none!important}}img{{max-width:100%}}</style></head><body>'''
 open('pwa/index.html','w').write(head+body.replace('<div id="app"></div>','<div id="app"></div>'+SPLASH,1)+'</body></html>')
-json.dump({"name":"BOOTIN","short_name":"BOOTIN","start_url":"./?app=2","scope":"./","display":"standalone","background_color":"#1E1B14","theme_color":"#F6C915","lang":"ja",
+json.dump({"name":"BOOTIN","short_name":"BOOTIN","start_url":"./?app=2","scope":"./","display":"standalone","background_color":"#1E1B14","theme_color":"#000000","lang":"ja",
  "id":"./?app=2","icons":[{"src":"icon4-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon4-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon4-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},open('pwa/manifest.webmanifest','w'),ensure_ascii=False)
 import time
 ver=str(int(time.time()))
