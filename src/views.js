@@ -442,14 +442,14 @@ function allMemos(){
 }
 function vMemo(){
   const srcs=['','さっとメモ','1日のカード','人物帳','施設帳'];
-  return sub('さっとメモ',`<p class="small muted" style="margin:0 0 6px">どこで書いたメモも、ここに全部集まります。右下の「✏️ メモ」でいつでも書けます。</p>
+  return sub('さっとメモ',`<p class="small muted" style="margin:0 0 6px">どこで書いたメモも、ここに全部集まります。いちばん下の「✏️ メモ」でいつでも書けます。</p>
   <input class="search" id="mq" type="search" placeholder="メモを探す" value="${h(UI.memoQ)}">
   <div class="chips">${srcs.map(s=>`<button class="chip" aria-pressed="${UI.memoSrc===s}" data-act="memosrc" data-c="${s}">${s||'すべて'}</button>`).join('')}</div>
   <div id="mlist">${memoList()}</div>`,{crumb:'設定・機能 › その他の機能'});
 }
 function memoList(){
   const q=UI.memoQ.trim(); const list=allMemos().filter(m=>(!UI.memoSrc||m.src===UI.memoSrc)&&(!q||(m.text+m.sub).includes(q)));
-  if(!list.length) return `<div class="empty">${BOO_IMG}メモはまだありません。右下の「✏️ メモ」から書いてみよう。</div>`;
+  if(!list.length) return `<div class="empty">${BOO_IMG}メモはまだありません。いちばん下の「✏️ メモ」から書いてみよう。</div>`;
   return `<div class="list">${list.map(m=>`<div class="sec" style="margin:0"><div class="small"><span class="src">${h(m.src)}</span>${h(m.sub)}　<span class="muted">${m.t.length>10?jpDate(m.t.slice(0,10),false)+' '+m.t.slice(11,16):''}</span></div>
     <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${h(m.text)}</div>${[m.photo,...(m.photos||[])].filter(Boolean).map(u=>`<img class="memoimg" src="${u}" alt="メモの写真">`).join('')}
     <div class="minis">${m.go?`<button class="mini" data-go="${m.go}">書いた所を開く ›</button>`:''}${m.id?`<button class="mini" data-act="delmemo" data-id="${m.id}">${UI.confirm==='m'+m.id?'本当に削除する':'削除'}</button>`:''}</div></div>`).join('')}</div>`;
