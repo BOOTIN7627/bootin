@@ -35,12 +35,15 @@ function fxToday(){
 }
 function fxHero(){
   const f=fxSet(), t=today(), d=new Date(t+'T00:00'), pic=fxImg('pic');
-  return `<div class="fxhero">
-  <div class="fxw fxbig ${pic?'pic':''}" ${pic?`style="background-image:url('${pic}')"`:''}>
+  const lay2=(f.tone==='sand'); /* サンドは写真を真ん中にはさむ配置（12/2 本人） */
+  const mid=lay2&&pic?`<button class="fxw fxphoto" data-go="fxset" style="background-image:url('${pic}')" aria-label="写真を変える"><span class="fxdd">${pad(d.getDate())}</span><span class="fxmm">${['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][d.getMonth()]}<br>${['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][d.getDay()]}</span></button>`:'';
+  const big=lay2?'':pic;
+  return `<div class="fxhero ${lay2?'lay2':''}">
+  <div class="fxw fxbig ${big?'pic':''}" ${big?`style="background-image:url('${big}')"`:''}>
     <button class="fxclock" id="clockBox" data-go="tools/clock"><span class="t" id="clockT">--:--</span><span class="d">${['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${d.getDate()}</span><span class="k">${wareki(t)}・${rokuyo(t)}${holJP(t)?'・'+holJP(t):''}</span></button>
     ${fxCal()}
     <button class="fxpic" data-go="fxset" aria-label="写真と色合いを変える">🖼️</button>
-  </div>
+  </div>${mid}
   <div class="fxrow">${fxAna()}${fxToday()}<label class="fxw fxcam" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>CAMERA</b></label></div>
   </div>`;
 }
