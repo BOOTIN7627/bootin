@@ -119,7 +119,7 @@ function after(r){
     $('#pl-genre').addEventListener('change',e=>{ const t=e.target; if(t.checked&&t.dataset.big){ const b=$(`#pl-big input[value="${t.dataset.big}"]`); if(b&&!b.checked) b.checked=true; } });
   }
   const imf=$('#imp-file'); if(imf) imf.addEventListener('change',()=>{const f=imf.files[0]; if(!f) return; const fr=new FileReader(); fr.onload=()=>doImport(fr.result); fr.readAsText(f);});
-  const hd=$('#hl-date'); if(hd) hd.addEventListener('change',()=>{UI.hDate=hd.value; render();});
+  const hd=$('#hl-date'); if(hd) hd.addEventListener('change',()=>{ if(hd.value) hGoDate(hd.value); });
   const dw=$('#dict-w'); if(dw) dw.addEventListener('input',()=>{UI.dictW=dw.value.trim(); $$('a[data-dict]').forEach(a=>{a.href=UI.dictW?a.dataset.dict+encodeURIComponent(UI.dictW):'#'; a.querySelector('.t span').textContent=UI.dictW||'言葉を入れてから押します';});});
   kidsAfter();
   photosAfter(); photoAfter();
@@ -230,18 +230,31 @@ const ACTS={
   memopick:()=>{ const cc=curCat();
     sheet('✏️ メモ',`<div class="memohub">
       <button class="mhb" data-act="qmemo"><span class="em">✏️</span><b>さらっとメモ</b><small>思いついたことを、すぐ書く</small></button>
+      ${speechOK()?'<button class="mhb" data-act="qmemomic"><span class="em">🎤</span><b>話して書く</b><small>声でメモする</small></button>':''}
       <button class="mhb" data-act="mpgo" data-c="memoedit/new"><span class="em">📝</span><b>長いメモ</b><small>大きい画面で書く</small></button>
       <button class="mhb box" data-act="mpgo" data-c="memobox"><span class="em">🗃️</span><b>メモ保管庫</b><small>整理していないメモ</small></button></div>
       ${cc?`<button class="row" data-act="mpgo" data-c="kiroku/${encodeURIComponent(cc)}"><span class="em">📒</span><span class="t"><b>${h(cc)}記録帳</b><span>いま開いている入口の記録帳</span></span><span class="go">›</span></button>`:''}`); },
   mpgo:(el,d)=>{ $('.sheet-bg')?.remove(); go(d.c); },
   otasuke:()=>otasuke(),
+  evsp:()=>{ const o=$('#ev-sp'); if(o){ o.hidden=false; o.scrollTop=0; } },
+  evspok:()=>{ const o=$('#ev-sp'); if(!o) return; o.hidden=true; const f=o.closest('form');
+    const t=f&&f.querySelector('[name=top]')?.checked, a=f&&f.querySelector('[name=alon]')?.checked;
+    const sm=$('#ev-spsum'); if(sm) sm.textContent=[t?'⭐ 大事な予定':'',a?'🔔 音で知らせる':''].filter(Boolean).join('・')||'押すと、特別な設定ができます';
+    $('.evspbtn')?.scrollIntoView({block:'center'}); },
+  qmemomic:()=>{ quickMemo(); setTimeout(()=>{ const ta=$('#qm-text'); if(ta) listen(t=>{ ta.value+=(ta.value?'\n':'')+t; ta.focus(); }); },150); },
   det:(el,d)=>{ UI.det=UI.det||{}; UI.det[d.c]=!UI.det[d.c]; render(); },
   /* 119・110は間違い防止で2回たずねてからつなぐ */
   emcall:(el,d)=>{ const n=d.n, what=n==='119'?'救急・火事':'事件・事故'; const box=$('.sheet .list'); if(!box) return;
     box.innerHTML=`<div class="emconf"><p class="emq">${n}番（${what}）に<br>電話しますか？</p><div class="btns"><button class="btn big red" data-act="emcall2" data-n="${n}">はい</button><button class="btn plain big" data-act="emno">やめる</button></div></div>`; },
-  emcall2:(el,d)=>{ const n=d.n; const box=$('.sheet .list'); if(!box) return;
-    box.innerHTML=`<div class="emconf"><p class="emq">本当に ${n}番に<br>電話しますか？</p><div class="btns"><a class="btn big red" href="tel:${n}">📞 ${n}番に電話する</a><button class="btn plain big" data-act="emno">やめる</button></div></div>`; },
-  emno:()=>{ $('.sheet-bg')?.remove(); otasuke(); },
+  /* 2回目は場所も形も変えて、画面いっぱいの「最後の確認」にする（同じ所を2回押してつながらないように） */
+  emcall2:(el,d)=>{ const n=d.n, what=n==='119'?'救急・火事':'事件・事故'; $('.sheet-bg')?.remove();
+    const ov=document.createElement('div'); ov.className='emfinal'; ov.setAttribute('role','alertdialog');
+    ov.innerHTML=`<div class="emf-top"><div class="emf-warn">⚠ 最後の確認</div><p class="emf-q">本当に<br><b>${n}番（${what}）</b>に<br>電話をかけますか？</p><p class="emf-s">押すと、すぐに電話がつながります。</p></div>
+      <button class="btn big plain emf-no" data-act="emno">✕ やめる（かけない）</button>
+      <div class="emf-bottom"><a class="btn big red emf-call" href="tel:${n}" aria-disabled="true">📞 ${n}番に電話する</a><p class="emf-s">ボタンは少しすると押せるようになります</p></div>`;
+    document.body.appendChild(ov); const a=ov.querySelector('.emf-call'); a.addEventListener('click',e=>{ if(a.getAttribute('aria-disabled')==='true') e.preventDefault(); });
+    setTimeout(()=>{ a.setAttribute('aria-disabled','false'); const p=ov.querySelector('.emf-bottom .emf-s'); if(p) p.textContent='まちがいなければ、押してください'; },1500); },
+  emno:()=>{ $('.sheet-bg')?.remove(); $('.emfinal')?.remove(); otasuke(); },
   tmadd:(el,d)=>{ if(T.timerRun) T.timerEnd+=(+d.s)*1000; else T.timerLeft+=(+d.s)*1000; render(); },
   tmgo:()=>{ if(T.timerRun){T.timerLeft=T.timerEnd-Date.now();T.timerRun=false;} else if(T.timerLeft>0){T.timerEnd=Date.now()+T.timerLeft;T.timerRun=true;} else toast('先に時間を足してください'); render(); },
   tmreset:()=>{T.timerRun=false;T.timerLeft=0;render();},

@@ -124,10 +124,11 @@ function vCam(){
     const cats=phCats(); const pc=UI.phPut&&cats.includes(UI.phPut)?UI.phPut:cats[0];
     return sub('撮った写真',`
   <div class="camwrap"><canvas id="cam-cv" aria-label="撮った写真"></canvas></div>
+  <button class="btn big camedb" data-act="camedit">🎨 この写真を編集する<small>色を変える・切り取る・回す・日付を入れる</small></button>
   ${UI.camSaved?`<div class="camnote ok"><b>✅ 写真帳の「${h(UI.camSaved)}」に入れました</b><br>写真帳は、あとで「設定・機能」→「写真管理」からも見られます。</div>
   <div class="btns"><button class="btn plain w" data-act="camphone">📱 スマホにも元の画質で保存${UI.camPhoneOk?'（保存しました ✓）':''}</button></div>
   <div class="btns"><button class="btn" data-go="photos">🗂️ 写真帳を見る</button><label class="btn plain"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden>📷 もう1枚撮る</label></div>`:`
-  <div class="btns"><button class="btn plain w" data-act="camedit">🎨 編集する（色を変える・切り取る・回す・日付）</button></div>
+  
   <div class="sec"><h3>📱 スマホに保存（元の画質のまま）</h3>
     <p class="small muted" style="margin:0 0 6px">ふつうの写真として残すときはこちら。撮ったままのきれいさで残ります。</p>
     <div class="btns"><button class="btn w" data-act="camphone">📱 スマホに保存${UI.camPhoneOk?'（保存しました ✓）':''}</button></div>
