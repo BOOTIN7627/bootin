@@ -59,7 +59,7 @@ function vFxSet(){
   <div class="sec"><h3>写真</h3><p class="small muted" style="margin:0 0 8px">お気に入りの写真を入れられます。写真はこのスマホの中だけに置かれます。</p>
     ${pv('pic','大きい時計の後ろ','トップのいちばん上の大きな枠に出ます')}
     ${pv('wall','壁紙','画面全体のうしろに出ます')}
-    <label class="ck" style="margin-top:6px"><input type="checkbox" data-act="fxsample" ${f.noSample?'':'checked'}> 自分の写真がないところは、見本の写真（アクア＝水面、サンド＝葉の影）を使う</label></div>`,{crumb:'設定 › デザインのモード'});
+    <label class="ck" style="margin-top:6px"><input type="checkbox" data-act="fxsample" ${f.noSample?'':'checked'}> 自分の写真がないところは、見本の写真（アクア＝水面、サンド＝セピア色の街並みと葉の影）を使う</label></div>`,{crumb:'設定 › デザインのモード'});
 }
 Object.assign(ACTS,{
   fxdel:(el,d)=>{ fxSet()[d.k]=''; save(); toast('写真を外しました'); render(); },
