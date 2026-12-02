@@ -15,7 +15,7 @@ function back(){
   if(stack.length>1){ if(!IN_FRAME){ history.back(); return; } stack.pop(); render(); window.scrollTo(0,0); }
   else go('home',true);
 }
-window.addEventListener('popstate',()=>{ if(IN_FRAME) return; const r=decodeURI(location.hash.slice(1))||'home'; if(stack.length>1&&stack[stack.length-2]===r) stack.pop(); else stack=r==='home'?['home']:['home',r]; render(); });
+window.addEventListener('popstate',()=>{ if(IN_FRAME) return; if(UI.skipPop){ UI.skipPop=false; return; } const r=decodeURI(location.hash.slice(1))||'home'; if(stack.length>1&&stack[stack.length-2]===r) stack.pop(); else stack=r==='home'?['home']:['home',r]; render(); });
 
 function openNode(id){
   const im=implOf(id);

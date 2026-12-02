@@ -1305,3 +1305,24 @@ html.f3.f4{--fs:24px} html.f3.f5{--fs:26px}
 .aisend{text-align:center;font-weight:700;margin:12px 0 4px}
 .aisfull{border:2px solid var(--line);border-radius:12px;padding:0 12px;margin:12px 0 4px;background:var(--card)}
 .aisfull summary{cursor:pointer;font-weight:900;padding:12px 0;color:var(--ink)}
+/* トップに出すもの：選び方（12/2） */
+.tsguide{margin:0 0 8px;font-size:.95rem}
+.tscell.on{border-color:#E0452B;box-shadow:0 0 0 3px #E0452B;background:#FDE3DE}
+.tscell.cand{border-color:#E0452B;border-style:dashed}
+.tsnow{margin:4px 0 10px;padding:8px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.tsmenu{display:flex;flex-direction:column;gap:8px}.tsmenu .btn{width:100%;justify-content:center}
+.tsstep{display:flex;align-items:flex-start;gap:8px;font-weight:700;margin:6px 0 10px}
+.tsstep .sn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#E0452B;color:#fff}
+.tsreds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:460px}
+.tsred{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:3px solid #E0452B;border-radius:12px;background:#FDE3DE;color:#7A1E10;font-weight:700;font-size:.88rem;text-align:center;box-shadow:0 0 10px rgba(224,69,43,.45)}
+.tsred .em{font-size:1.6rem}
+.tsopts{display:flex;flex-direction:column;gap:6px}
+.tsopt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px;border-radius:10px;border:2px solid var(--line);border-left-width:8px;background:var(--card);color:var(--ink);font-size:.95rem}
+.tsopt.l0{border-left-color:#E0452B;font-weight:700}
+.tsopt.l1{border-left-color:#3B6FD8;margin-left:14px;width:calc(100% - 14px)}
+.tsopt.l2{border-left-color:#E8B90C;margin-left:30px;width:calc(100% - 30px);font-size:.9rem}
+.tsopt .lv{flex:none;font-size:.7rem;font-weight:700;border-radius:6px;padding:1px 5px;color:#fff;background:#E0452B}
+.tsopt.l1 .lv{background:#3B6FD8}.tsopt.l2 .lv{background:#C99A00}
+.tsopt .t{flex:1;min-width:0}.tsopt .where{flex:none;font-size:.75rem;color:var(--sub)}
+.tsopt[disabled]{opacity:.55}
+.chip.add{border-style:dashed}
