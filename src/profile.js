@@ -32,7 +32,7 @@ function vProfile(){
   ${has&&!UI.pfEdit?`<div class="btns" style="margin-top:0"><button class="btn" data-act="pfedit" data-c="1">✏️ 直す</button></div>`:`  <form class="sec" data-form="profile"><h3>${has?'✏️ 直す':'書いておくこと'}</h3>
     <div class="f"><label for="pf-name">名前</label><input id="pf-name" name="name" value="${h(m.name||'')}"></div>
     <div class="f"><label for="pf-kana">ふりがな</label><input id="pf-kana" name="kana" value="${h(m.kana||'')}"></div>
-    <div class="f"><span class="lb">生年月日（年・月・日を選ぶ）</span>${isD||!m.bday?ymdSel('bday',m.bday||'',{y0:1900}):`<input id="pf-bday" name="bday" value="${h(m.bday)}">`}<span class="small muted">星座と和暦は自動で出ます</span></div>
+    <div class="f"><span class="lb">生年月日（年・月・日を選ぶ）</span>${isD||!m.bday?ymdSel('bday',m.bday||'',{y0:1900,mid:1960}):`<input id="pf-bday" name="bday" value="${h(m.bday)}">`}<span class="small muted">星座と和暦は自動で出ます</span></div>
     <div class="f"><label for="pf-blood">血液型</label><select id="pf-blood" name="blood">${BLOODS.concat(BLOODS.includes(m.blood||'')?[]:[m.blood]).map(b=>`<option value="${h(b)}" ${b===(m.blood||'')?'selected':''}>${b?h(b)+(/^(A|B|O|AB)$/.test(b)?'型':''):'（選ぶ）'}</option>`).join('')}</select></div>
     <div class="f"><label for="pf-zip">郵便番号</label><input id="pf-zip" name="zip" inputmode="numeric" placeholder="例：420-0000" value="${h(m.zip||'')}" style="max-width:10em"></div>
     <div class="f"><label for="pf-addr">住所</label><input id="pf-addr" name="addr" value="${h(m.addr||'')}"></div>

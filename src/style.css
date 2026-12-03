@@ -1446,3 +1446,15 @@ html[data-fx] .eqrow.big .sc{background:transparent;color:#A3261E;border:1px sol
 html[data-fx] .guiderow,html[data-fx] .gdcatch{background:var(--fxg);border:1px solid var(--fxl);color:var(--fxt)}
 
 .badge.part{background:var(--card);color:var(--ok);border:1.5px solid var(--ok)}
+.setgrp{background:var(--card);border:2px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
+.setgrp>summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none}
+.setgrp>summary::-webkit-details-marker{display:none}
+.setgrp>summary::after{content:'＋';margin-left:auto;font-weight:900;color:var(--sub)}
+.setgrp[open]>summary::after{content:'－'}
+.setgrp>summary .em{font-size:1.5rem}
+.setgrp>summary .t{display:flex;flex-direction:column;min-width:0}
+.setgrp>summary .t b{font-size:1.05rem}
+.setgrp>summary .t span{font-size:.8rem;color:var(--sub)}
+.setgrp .setin{padding:0 10px 10px}
+.setgrp .setin>.sec:first-child{margin-top:0}
+html[data-fx] .setgrp{background:var(--fxg);border:1px solid var(--fxl)}

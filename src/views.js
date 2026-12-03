@@ -586,7 +586,7 @@ function vSearch(q){
     if(!res) res='<div class="empty">見つかりませんでした。ほかの言葉でも探してみてください。</div>';
   }
   return sub('アプリ内検索',`<form data-form="search"><input class="search" id="sq" name="q" type="search" value="${h(q)}" placeholder="「〇〇したい」「歯医者」「誕生日」など" autofocus></form>
-  ${q?'':`<p class="small" style="margin:8px 0 0;font-weight:700">アプリの中の機能・人・場所・予定・メモを、まとめて探します。下は言葉の例です。押すとその言葉で探します。</p><div class="chips cwrap">${['予定','誕生日','メモ','病院','割り勘','天気','子育て','幹事'].map(w=>`<button class="chip" data-go="search/${w}">${w}</button>`).join('')}</div><p class="small muted">機能の名前、人、場所、予定、メモをまとめて探します。まだ準備中の機能も見つかります。</p>`}${res}`);
+  ${q?'':`<p class="small" style="margin:8px 0 0;font-weight:700">アプリの中の機能・人・場所・予定・メモを、まとめて探します。下は言葉の例です。押すとその言葉で探します。</p><div class="chips cwrap">${['予定','誕生日','メモ','病院','割り勘','天気','子育て','幹事'].map(w=>`<button class="chip" data-go="search/${w}">${w}</button>`).join('')}</div><p class="small muted">まだ準備中の機能も見つかります。</p>`}${res}`);
 }
 
 /* ---------- 設定 ---------- */
@@ -599,6 +599,7 @@ function vSettings(){
     <button class="row" data-act="topset"><span class="em">⇄</span><span class="t"><b>トップに出すもの</b><span>9つの枠・マイボタン・よく電話する人などを、ここでまとめて決められます</span></span><span class="go">›</span></button>
     <button class="row" data-go="features"><span class="em">🔌</span><span class="t"><b>機能のオン・オフ</b><span>使わない機能を表示しないようにできます（いつでも戻せます）</span></span><span class="go">›</span></button>
   </div>
+  <details class="setgrp" data-g="look" ${UI.setOpen&&UI.setOpen.has('look')?'open':''}><summary><span class="em">🎨</span><span class="t"><b>見た目</b><span>モード・デザイン・着せかえ・文字の大きさ・明るさ</span></span></summary><div class="setin">
   ${modeSec()}
   <div class="sec"><div class="sh"><h3>デザインのモード</h3>${detBtn('style')}</div>${detOn('style')?`<div class="detbox">見た目だけが変わります。中身や入れたデータはそのままです。BOOTINシアター以外（ブラック・レディース・クラフトホワイト・クールファッション）ではキャラは出ません。</div>`:''}<div class="choose">${[['','🎭 BOOTINシアター（キャラあり）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション〈セピア〉']].map(([k,t])=>r('style',k,s.style||'',t)).join('')}</div>${s.style==='fashion'||s.style==='sepia'?`<button class="row" data-go="fxset" style="margin-top:8px"><span class="em">🖼️</span><span class="t"><b>クールファッションの写真</b><span>自分の写真に入れかえられます（写真・壁紙）</span></span><span class="go">›</span></button>`:''}${s.style?'<p class="small muted" style="margin:6px 0 0">クールのモードでは、下の「着せかえ」の色は使いません。</p>':''}</div>
   <div class="sec kisewrap ${s.style?'kiseoff':''}"><h3>🎨 着せかえ（BOOTINシアターのときだけ）</h3><p class="small" style="margin:0 0 4px">ここにある「入口の上のライン」「枠の色」「柄のある着せかえ」は、デザインのモードが<b>「BOOTINシアター」のときだけ</b>使えます。${s.style?'<b style="color:#C62828">今はほかのデザインのモードなので、使えません。使うときは、上の「デザインのモード」で「BOOTINシアター」を選んでください。</b>':''}</p>
@@ -607,21 +608,32 @@ function vSettings(){
   <h3 style="margin-top:12px">柄のある着せかえ</h3><div class="choose kise">${[['kisetsu','🍁🌸','季節で自動'],['haru','🌸','春・さくら'],['natsu','🌊','夏・なみ'],['momiji','🍁','秋・もみじ'],['yuki','❄️','冬・ゆき'],['seigaiha','🌀','和・青海波（藍）'],['ichimatsu','◼️','和・市松（渋い緑）']].map(([k,e,t])=>r('kise',k,s.kise,`${e} ${t}`)).join('')}</div>
   <p class="small muted" style="margin:6px 0 0">「季節で自動」は、3〜5月は春、6〜8月は夏、9〜11月は秋、12〜2月は冬に自動で変わります。</p>`}
   </div>
+  <div class="sec"><h3>文字の大きさ</h3><div class="choose">${r('font',1,s.font,'ふつう')}${r('font',2,s.font,'大きめ')}${r('font',3,s.font,'とても大きい')}</div></div>
+  ${['black','fashion','sepia'].includes(s.style)?'':`<div class="sec"><h3>画面の明るさ</h3><div class="choose">${r('theme','',s.theme==='light'?'':s.theme,'明るさ：明るい')}${r('theme','dark',s.theme,'暗い')}${r('theme','auto',s.theme,'スマホに合わせる（夜やダークモードで暗く）')}</div></div>`}
+  </div></details>
+  <details class="setgrp" data-g="cal" ${UI.setOpen&&UI.setOpen.has('cal')?'open':''}><summary><span class="em">📅</span><span class="t"><b>予定とカレンダー</b><span>予定の時刻のきざみ・よく使う時間帯・暦</span></span></summary><div class="setin">
   <div class="sec"><h3>予定の時刻</h3><div class="choose">${r('minStep',15,+s.minStep,'15分きざみ')}${r('minStep',10,+s.minStep,'10分きざみ')}${r('minStep',5,+s.minStep,'5分きざみ')}${r('minStep',1,+s.minStep,'1分きざみ')}</div>
     <div class="f"><span class="lb">よく使う時間帯（この外は「早朝・深夜」にまとめます）</span><span class="tsel"><select data-act="sethr" data-k="hFrom" aria-label="から">${[...Array(24).keys()].map(i=>`<option value="${i}" ${+s.hFrom===i?'selected':''}>${i}時</option>`).join('')}</select>から<select data-act="sethr" data-k="hTo" aria-label="まで">${[...Array(24).keys()].map(i=>`<option value="${i}" ${+s.hTo===i?'selected':''}>${i}時</option>`).join('')}</select>まで</span></div></div>
-  <div class="sec"><h3>文字の大きさ</h3><div class="choose">${r('font',1,s.font,'ふつう')}${r('font',2,s.font,'大きめ')}${r('font',3,s.font,'とても大きい')}</div></div>
+  <div class="sec"><h3>暦</h3><label class="ck"><input type="checkbox" data-act="setcn" ${s.cn?'checked':''}> 中国の祝日・行事も出す（春節・中秋節など）</label></div>
+  </div></details>
+  <details class="setgrp" data-g="area" ${UI.setOpen&&UI.setOpen.has('area')?'open':''}><summary><span class="em">🗾</span><span class="t"><b>地域と天気</b><span>ふだんの地域・天気の場所・洗濯物のお知らせ</span></span></summary><div class="setin">
   <div class="sec"><h3>ふだんの地域</h3><p class="small muted" style="margin:0 0 6px">施設帳では、ふだんはこの地域の店が先に出ます。空のときは自宅の住所から決めます。</p>
   <div class="two"><select data-act="setarea" data-k="pref" aria-label="都道府県"><option value="">（自宅の住所から）</option>${PREFS.map(x=>`<option ${(s.area||{}).pref===x?'selected':''}>${x}</option>`).join('')}</select><input data-act="setarea" data-k="city" value="${h((s.area||{}).city||'')}" placeholder="市区町村（例：静岡市）" aria-label="市区町村"></div></div>
-  <div class="sec"><h3>画面の明るさ</h3><div class="choose">${r('theme','',s.theme==='light'?'':s.theme,'明るさ：明るい')}${r('theme','dark',s.theme,'暗い')}${r('theme','auto',s.theme,'スマホに合わせる（夜やダークモードで暗く）')}</div></div>
+  <div class="list">    <button class="row" data-go="weather"><span class="em">🌤️</span><span class="t"><b>天気の場所</b><span>${h(s.wx.name)}</span></span><span class="go">›</span></button></div>
   <div class="sec"><div class="sh"><h3>洗濯物のお知らせ</h3>${detBtn('laundry')}</div><label class="ck"><input type="checkbox" data-act="setlaundry" ${s.laundry!==false?'checked':''}> トップに洗濯物のお知らせを出す</label>${detOn('laundry')?`<div class="detbox">・雨が降りそうなとき（朝6時〜夜8時）：赤い「雨危険、洗濯物取り込んで！」。これから3時間の天気（15分ごとの雨の量と、1時間ごとの雨の確率50%以上）で判断します。<br>・日の入りの30分前から1時間半後まで：オレンジの「時間です、洗濯物取り込んで！」。日の入りの時刻は天気の場所に合わせて毎日自動で変わります。<br>アプリを開いたときに出ます。</div>`:''}</div>
-  <div class="sec"><h3>暦</h3><label class="ck"><input type="checkbox" data-act="setcn" ${s.cn?'checked':''}> 中国の祝日・行事も出す（春節・中秋節など）</label></div>
+  </div></details>
+  <details class="setgrp" data-g="moshi" ${UI.setOpen&&UI.setOpen.has('moshi')?'open':''}><summary><span class="em">🚨</span><span class="t"><b>もしものとき</b><span>おたすけボタンの準備・「私のこと」カード</span></span></summary><div class="setin">
   <div class="list">
     <button class="row" data-go="otasukeset"><span class="em">🆘</span><span class="t"><b>おたすけボタンの準備</b><span>${s.home.addr?'自宅：'+h(s.home.addr):'自宅の住所と家族の電話を入れておきます'}</span></span><span class="go">›</span></button>
     <button class="row" data-go="me"><span class="em">🪪</span><span class="t"><b>「私のこと」カード</b><span>もしものときに見せるカード（日本語・中国語・英語）</span></span><span class="go">›</span></button>
-    <button class="row" data-go="weather"><span class="em">🌤️</span><span class="t"><b>天気の場所</b><span>${h(s.wx.name)}</span></span><span class="go">›</span></button>
+  </div>
+  </div></details>
+  <details class="setgrp" data-g="data" ${UI.setOpen&&UI.setOpen.has('data')?'open':''}><summary><span class="em">💾</span><span class="t"><b>データとアプリ</b><span>書き出し・読み込み・ホーム画面に置く方法</span></span></summary><div class="setin">
+  <div class="list">
     <button class="row" data-go="data"><span class="em">💾</span><span class="t"><b>データ（書き出し・読み込み・見本）</b><span>スマホの中に保存しているデータの管理</span></span><span class="go">›</span></button>
     <button class="row" data-go="install"><span class="em">📲</span><span class="t"><b>ホーム画面に置く方法</b><span>アプリのように1回押しで開けます</span></span><span class="go">›</span></button>
   </div>
+  </div></details>
   <p class="small muted">BOOTIN 試作版 ${VERSION}</p>
   <p class="small muted" style="text-align:center">この画面の版：${BUILD}</p>`,{crumb:'設定・機能'});
 }
@@ -688,3 +700,7 @@ function vInstall(){
   <div class="sec"><h3>Android（Chrome）</h3><ol><li>ChromeでBOOTINのページを開く</li><li>右上の「︙」を押す</li><li>「ホーム画面に追加」または「アプリをインストール」を押す</li></ol></div>
   <p class="small muted">ホーム画面のぶーちんのアイコンから開くと、アプリと同じように全画面で使えます。データは開いたスマホの中に保存されます。</p>`);
 }
+/* 設定のページの見出し：開いた見出しを覚えておく（押して設定を変えても閉じない） */
+document.addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('details.setgrp')) return; UI.setOpen=UI.setOpen||new Set(); d.open?UI.setOpen.add(d.dataset.g):UI.setOpen.delete(d.dataset.g); },true);
+/* 12/3：予定の色「家庭」→「家族」（人物帳の分け方にそろえる） */
+setTimeout(()=>{ try{ const c=(S.set.evcats||[]).find(x=>x.id==='home'&&x.name==='家庭'); if(c){ c.name='家族'; save(); render(); } }catch(e){} },0);
