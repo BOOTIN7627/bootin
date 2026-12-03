@@ -64,12 +64,7 @@ function vHealth(){
     ${clinics.length?`<div class="list">${clinics.map(p=>{const nx=S.events.filter(e=>e.placeId===p.id&&e.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];return `<button class="row" data-go="place/${p.id}"><span class="em">🏥</span><span class="t"><b>${h(p.name)}</b><span>${nx?`次の予約 ${+nx.date.slice(5,7)}/${+nx.date.slice(8)}${nx.time?' '+nx.time:''}`:(p.tel?h(p.tel):'')}</span></span><span class="go">›</span></button>`;}).join('')}</div>`:'<p class="small muted" style="margin:0">施設帳で大きなジャンルを「医療」にした病院が、ここに並びます。</p>'}
     <div class="btns"><button class="btn plain" data-go="pledit/new">＋ 施設帳に病院を足す</button></div></div>
   <div class="sec"><h3>📈 健康診断の数値 <button class="more" data-go="hcheck">開く ›</button></h3>${hckSummary()}</div>
-  <form class="sec" data-form="hbase"><h3>📏 基本データ${b.date?`<span class="small muted">　${jpDate(b.date,false)}に測定</span>`:''}</h3>
-    <div class="hrec"><span class="lb">身長</span><span><input name="h" inputmode="decimal" value="${h(b.h||'')}" style="width:5.6em" aria-label="身長"> cm</span>
-    <span class="lb">体重</span><span><input name="w" inputmode="decimal" value="${h(b.w||'')}" style="width:5.6em" aria-label="体重"> kg${b.h&&b.w?`　<span class="small muted">BMI ${(b.w/((b.h/100)**2)).toFixed(1)}</span>`:''}</span>
-    <span class="lb">視力</span><span>右 <input name="vr" inputmode="decimal" value="${h(b.vr||'')}" style="width:4em" aria-label="視力 右">　左 <input name="vl" inputmode="decimal" value="${h(b.vl||'')}" style="width:4em" aria-label="視力 左"></span>
-    <span class="lb">測った日</span><span><input type="date" name="date" value="${h(b.date||'')}" aria-label="測った日"></span></div>
-    <div class="btns"><button class="btn plain" type="submit">基本データを保存</button></div></form>
+  ${hBaseBox(b)}
   <p class="small muted">血圧や数値の良し悪しは、かかりつけのお医者さんに確かめてください。</p>`,{crumb:'健康 › 健康管理'});
 }
 function vHList(){
@@ -117,7 +112,7 @@ FORMS.hlog=(f,fd)=>{
   S.hl=S.hl||{}; if(Object.keys(r).length) S.hl[d]=r; else delete S.hl[d];
   save(); toast(`${+d.slice(5,7)}/${+d.slice(8)}の分を記録しました`); render();
 };
-FORMS.hbase=(f,fd)=>{ S.hbase={}; for(const k of ['h','w','vr','vl','date']) S.hbase[k]=String(fd.get(k)||'').trim(); if(!S.hbase.date&&(S.hbase.h||S.hbase.w)) S.hbase.date=today(); save(); toast('保存しました'); render(); };
+FORMS.hbase=(f,fd)=>{ S.hbase={}; for(const k of ['h','w','vr','vl','date']) S.hbase[k]=String(fd.get(k)||'').trim(); if(!S.hbase.date&&(S.hbase.h||S.hbase.w)) S.hbase.date=today(); UI.hbEdit=false; save(); toast('保存しました'); render(); };
 FORMS.appt=(f,fd)=>{
   const pid=fd.get('placeId')||''; const pl=S.places.find(p=>p.id===pid); const nm=String(fd.get('name')||'').trim();
   const e={id:uid(),title:(pl?pl.name:nm||'通院')+'（通院）',date:fd.get('date'),time:fd.get('time')||'',etime:'',tmode:'',cat:'health',rep:'',placeId:pid,place:pl?'':nm,people:[],memo:String(fd.get('memo')||'').trim(),appt:true};
@@ -130,3 +125,20 @@ FORMS.hck=(f,fd)=>{
   c.recs.push({id:uid(),date:fd.get('date'),v}); save(); toast('保存しました'); render(); window.scrollTo(0,0);
 };
 FORMS.hckitem=(f,fd)=>{ const c=hck(); c.items.push({id:'u'+uid(),name:String(fd.get('name')).trim(),unit:String(fd.get('unit')||'').trim()}); save(); toast('項目を足しました'); render(); };
+
+/* 基本データ：ふだんは見るだけ、✏️直すで書き直す（12/3 本人） */
+function hBaseBox(b){ const has=!!(b.h||b.w||b.vr||b.vl);
+  if(has&&!UI.hbEdit) return `<div class="sec"><h3>📏 基本データ${b.date?`<span class="small muted">　${jpDate(b.date,false)}に測定</span>`:''}</h3>
+    <div class="hrec"><span class="lb">身長</span><span>${b.h?h(b.h)+' cm':'―'}</span>
+    <span class="lb">体重</span><span>${b.w?h(b.w)+' kg':'―'}${b.h&&b.w?`　<span class="small muted">BMI ${(b.w/((b.h/100)**2)).toFixed(1)}</span>`:''}</span>
+    <span class="lb">視力</span><span>右 ${h(b.vr||'―')}　左 ${h(b.vl||'―')}</span></div>
+    <p class="small muted" style="margin:6px 0 0">時々変わったときに書き直す数字です。毎日の体重は「毎日の記録」に書きます。</p>
+    <div class="btns"><button class="btn" data-act="hbedit">✏️ 直す</button></div></div>`;
+  return `<form class="sec" data-form="hbase"><h3>📏 基本データ${b.date?`<span class="small muted">　${jpDate(b.date,false)}に測定</span>`:''}</h3>
+    <div class="hrec"><span class="lb">身長</span><span><input name="h" inputmode="decimal" value="${h(b.h||'')}" style="width:5.6em" aria-label="身長"> cm</span>
+    <span class="lb">体重</span><span><input name="w" inputmode="decimal" value="${h(b.w||'')}" style="width:5.6em" aria-label="体重"> kg${b.h&&b.w?`　<span class="small muted">BMI ${(b.w/((b.h/100)**2)).toFixed(1)}</span>`:''}</span>
+    <span class="lb">視力</span><span>右 <input name="vr" inputmode="decimal" value="${h(b.vr||'')}" style="width:4em" aria-label="視力 右">　左 <input name="vl" inputmode="decimal" value="${h(b.vl||'')}" style="width:4em" aria-label="視力 左"></span>
+    <span class="lb">測った日</span><span><input type="date" name="date" value="${h(b.date||'')}" aria-label="測った日"></span></div>
+    <div class="btns"><button class="btn" type="submit">基本データを保存</button>${has?`<button class="btn plain" type="button" data-act="hbcancel">やめる</button>`:''}</div></form>`; }
+ACTS.hbedit=()=>{ UI.hbEdit=true; render(); };
+ACTS.hbcancel=()=>{ UI.hbEdit=false; render(); };
