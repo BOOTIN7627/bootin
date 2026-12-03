@@ -1426,3 +1426,21 @@ html[data-fx] .top0 .mini-wx b{font-size:.95rem;font-weight:700;letter-spacing:.
 html[data-fx] .setbig{background:var(--fxa);border-color:var(--fxa);color:#fff}
 [data-style="white"] .setbig{background:#3E5548;border-color:#3E5548;color:#fff}
 [data-style="ladies"] .setbig{background:#C2185B;border-color:#C2185B;color:#fff}
+
+/* 12/3 本人：クール3モード（ブラック・ファッション2つ）では、お知らせ枠をピンクや明るい色にしない。
+   枠はモードの色のまま、急ぎのものでも赤文字までに抑える */
+[data-style="black"] .bosaibar,[data-style="black"] .bosaibar.eq,[data-style="black"] .bosaibar.sp{background:#1A1A1A;border:1.5px solid #3C3C3C;color:var(--ink)}
+[data-style="black"] .bosaibar b,[data-style="black"] .bosaibar.eq b,[data-style="black"] .bosaibar.sp b{color:#FF6B6B}
+[data-style="black"] .bosaibar .t span,[data-style="black"] .bosaibar.eq .t span,[data-style="black"] .bosaibar.sp .t span{color:var(--sub)}
+[data-style="black"] .bosaibar .go{color:var(--ink)}
+[data-style="black"] .laundry,[data-style="black"] .laundry.rain,[data-style="black"] .laundry.sun,[data-style="black"] .evstar,[data-style="black"] .rainnote,[data-style="black"] .camnote,[data-style="black"] .gomitag,[data-style="black"] .medline,[data-style="black"] .medline.ok{background:#1A1A1A;border:1.5px solid #3C3C3C;animation:none;box-shadow:none}
+[data-style="black"] .laundry.rain b{color:#FF6B6B}
+[data-style="black"] .eqrow.big .sc{background:transparent;color:#FF6B6B;border:1px solid #5A3030}
+html[data-fx] .bosaibar,html[data-fx] .bosaibar.eq,html[data-fx] .bosaibar.sp,html[data-fx] .laundry,html[data-fx] .laundry.rain,html[data-fx] .laundry.sun,html[data-fx] .evstar,html[data-fx] .rainnote,html[data-fx] .camnote,html[data-fx] .gomitag,html[data-fx] .medline,html[data-fx] .medline.ok{background:var(--fxg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--fxl);color:var(--fxt);animation:none;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+html[data-fx] .bosaibar b,html[data-fx] .bosaibar.eq b,html[data-fx] .bosaibar.sp b,html[data-fx] .laundry.rain b{color:#A3261E}
+html[data-fx] .laundry b,html[data-fx] .laundry.sun b,html[data-fx] .evstar b,html[data-fx] .rainnote b,html[data-fx] .gomitag b{color:var(--fxt)}
+html[data-fx] .bosaibar .t span,html[data-fx] .laundry .t span{color:var(--fxsub)}
+html[data-fx] .bosaibar .go{color:var(--fxt)}
+html[data-fx] .medline.ok .mlb{background:var(--fxa);color:#fff}
+html[data-fx] .eqrow.big .sc{background:transparent;color:#A3261E;border:1px solid rgba(163,38,30,.4)}
+html[data-fx] .guiderow,html[data-fx] .gdcatch{background:var(--fxg);border:1px solid var(--fxl);color:var(--fxt)}
