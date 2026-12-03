@@ -1,7 +1,7 @@
 /* ===== デザインのモード「クールファッション」（12/2） =====
    見た目の土台はクラフトホワイト（data-style="white"）を使い、data-fx で色合いを変える。
    トップの時計とカレンダーを、写真の入れられる大きな「ウィジェット」の形で見せる。写真はスマホの中だけ。 */
-/* 12/2 本人：「クールファッション ブルー」（style=fashion）と「クールファッション セピア」（style=sepia）の2つに分けた */
+/* 12/3 本人：fashion の表示名は「クールファッション・アクア」（元ブルー）。12/2 本人：「クールファッション ブルー」（style=fashion）と「クールファッション セピア」（style=sepia）の2つに分けた */
 const FX_EN={'私と家族':'FAMILY','健康':'HEALTH','生活管理':'LIFE','交友・アドレス':'FRIENDS','店・利用施設':'PLACES','おたのしみ':'FUN','NEWS・知識':'NEWS','ビジネス':'BUSINESS','設定・機能':'SETTINGS','カレンダー':'CALENDAR','1日のカード':'DAY CARD','ナビ':'NAVI','パスワード金庫':'VAULT','メモ帳':'NOTES','人物帳':'PEOPLE','施設帳':'PLACES','お店の帳':'SHOPS','ゴミ出し':'GARBAGE','天気':'WEATHER','ゲーム':'GAMES','家計管理':'MONEY','お薬':'MEDICINE'};
 function fxSet(){ return S.set.fx=S.set.fx||{tone:'aqua',pic:'',wall:'',noSample:false}; }
 /* 自分の写真がなければ、色合いごとの見本の写真（自作）を使う */
@@ -61,7 +61,7 @@ function vFxSet(){
   const f=fxSet();
   const T=fxTone(); const pv=(k,lab,desc)=>{ const u=fxImg(k), fk=f[T+'_'+k]; return `<div class="fxsl"><div class="fxpv ${k}" ${u?`style="background-image:url('${u}')"`:''}>${u?(fk?'':'<span class="smp">見本</span>'):'写真なし'}</div><div class="t"><b>${lab}</b><span class="small muted">${desc}</span>
     <div class="btns"><label class="btn">📷 写真を選ぶ<input type="file" accept="image/*" data-act="fxfile" data-k="${k}" hidden></label>${fk?`<button class="btn plain" data-act="fxdel" data-k="${k}">外す</button>`:''}</div></div></div>` };
-  return sub(T==='sand'?'クールファッション〈セピア〉の写真':'クールファッション〈ブルー〉の写真',`
+  return sub(T==='sand'?'クールファッション〈セピア〉の写真':'クールファッション・アクアの写真',`
   ${fxOn()?'':`<div class="sec"><p style="margin:0 0 8px">今はほかのデザインのモードです。</p><button class="btn" data-act="fxuse">🖤 クールファッションにする</button></div>`}
   <div class="sec"><h3>写真</h3><p class="small muted" style="margin:0 0 8px">お気に入りの写真を入れられます。写真はこのスマホの中だけに置かれます。</p>
     ${pv('pic',T==='sand'?'真ん中の写真':'大きい時計の後ろ',T==='sand'?'時計とカレンダーの下の枠に出ます':'トップのいちばん上の大きな枠に出ます')}
