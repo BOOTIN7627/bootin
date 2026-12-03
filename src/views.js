@@ -136,9 +136,9 @@ function vNode(id){
   const kids=n.kids.filter(k=>!isOff(k)&&!NODES[k].tool).sort((a,b)=>hasImpl(b)-hasImpl(a)); const hidden=n.kids.length-kids.length;
   const rc=redOf(id), mc=S.memos.filter(m=>m.kept&&m.cat===rc).length;
   return sub(n.name,`${lvBand(n)}<div class="list lvlist lv-${n.lv==='r'?'b':'y'}">${kids.map(k=>{const kn=NODES[k];const ok=readyOf(k);
-      return `<button class="row" data-act="open" data-id="${h(k)}"><span class="em">${emojiOf(k)}</span><span class="t"><b>${h(kn.name)}</b><span>${kn.kids.length?kn.kids.map(x=>NODES[x].name).join('・'):(kn.items||[]).slice(0,2).map(x=>x[0]).join('・')}</span></span>${ok?'<span class="badge ok">使える</span>':'<span class="badge wait">準備中</span>'}<span class="go">›</span></button>`;}).join('')}</div>
+      return `<button class="row" data-act="open" data-id="${h(k)}"><span class="em">${emojiOf(k)}</span><span class="t"><b>${h(kn.name)}</b><span>${kn.kids.length?kn.kids.map(x=>NODES[x].name).join('・'):(kn.items||[]).slice(0,2).map(x=>x[0]).join('・')}</span></span>${badgeOf(k)}<span class="go">›</span></button>`;}).join('')}</div>
     ${id==='おたのしみ'&&['black','ladies','white','fashion','sepia'].includes(S.set.style)?`<p class="small" style="margin:6px 0">🎭 ぶーちん劇場（キャラの紹介・4コマ）は、デザインのモードが「BOOTINシアター」のときだけ出ます。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="settings">設定で変える</button></p>`:''}
-    ${hidden?`<p class="small muted">オフにしている機能が${hidden}個あります。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="features">設定で出す</button></p>`:''}<button class="row memorow" data-go="kiroku/${encodeURIComponent(rc)}"><span class="em">📒</span><span class="t"><b>${h(rc)}記録帳</b><span>${mc?mc+'件あります':'まだありません。押すと直接書けます'}</span></span><span class="go">›</span></button>${id==='設定・機能'?`<button class="row" data-go="aisatsu"><span class="em">✉️</span><span class="t"><b>ぶーちんからのごあいさつ</b><span>このアプリを作った理由と、お願い</span></span><span class="go">›</span></button>`:''}${id==='設定・機能'?`<button class="row ikenrow" data-go="iken"><span class="em">📮</span><span class="t"><b>ご意見・ご要望</b><span>使いにくいところ、ほしい機能を送れます。返事も届きます</span></span><span class="go">›</span></button>`:''}${id==='設定・機能'?`<button class="row guiderow" data-go="menumap" style="margin-top:10px"><span class="em">🗺️</span><span class="t"><b>メニューの全体図</b><span>どのボタンの中に、どの機能があるかを一覧で見られます</span></span><span class="go">›</span></button><button class="row adminrow" data-go="room"><span class="em">🔑</span><span class="t"><b>管理者専用室</b><span>（管理者以外はご遠慮ください）</span></span><span class="go">›</span></button><p class="small muted" style="text-align:center">この画面の版：${BUILD}</p>`:''}`,{crumb:crumbOf(id)});
+    ${hidden?`<p class="small muted">オフにしている機能が${hidden}個あります。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="features">設定で出す</button></p>`:''}<button class="row memorow" data-go="kiroku/${encodeURIComponent(rc)}"><span class="em">📒</span><span class="t"><b>${h(rc)}記録帳</b><span>${mc?mc+'件あります':'まだありません。押すと直接書けます'}</span></span><span class="go">›</span></button>${id==='設定・機能'?`<button class="row" data-go="aisatsu"><span class="em">✉️</span><span class="t"><b>ぶーちんからのごあいさつ</b><span>このアプリを作った理由と、お願い</span></span><span class="go">›</span></button>`:''}${id==='設定・機能'?`<button class="row ikenrow" data-go="iken"><span class="em">📮</span><span class="t"><b>ご意見・ご要望</b><span>使いにくいところ、ほしい機能を送れます。返事も届きます</span></span>${FB_URL?'':'<span class="badge wait">準備中</span>'}<span class="go">›</span></button>`:''}${id==='設定・機能'?`<button class="row guiderow" data-go="menumap" style="margin-top:10px"><span class="em">🗺️</span><span class="t"><b>メニューの全体図</b><span>どのボタンの中に、どの機能があるかを一覧で見られます</span></span><span class="go">›</span></button><button class="row adminrow" data-go="room"><span class="em">🔑</span><span class="t"><b>管理者専用室</b><span>（管理者以外はご遠慮ください）</span></span><span class="go">›</span></button><p class="small muted" style="text-align:center">この画面の版：${BUILD}</p>`:''}`,{crumb:crumbOf(id)});
 }
 
 /* ---------- 1日のカード ---------- */
@@ -160,7 +160,7 @@ function vDay(s){
   ${medDay(s)}
   <div class="btns"><button class="btn" data-go="evnew/${s}">＋ 予定を入れる</button><button class="btn plain" data-go="cal/${s.slice(0,7)}">📅 月のカレンダー</button></div>
   <div class="sec"><div class="sh"><h3>📝 この日のメモ</h3><span class="mbtns">${speechOK()?'<button class="btn plain" data-act="qmemomic" style="flex:none">🎤 話して書く</button>':''}<button class="btn plain" data-act="memopick" style="flex:none">✏️ メモを書く</button></span></div>${dayMemos(s)}</div>
-  ${NEXT.length?`<div class="sec"><h3>つぎへ</h3><div class="btns">${NEXT.map(([t,id])=>`<button class="btn plain" data-act="open" data-id="${h(id)}">${t}</button>`).join('')}</div></div>`:''}`);
+  ${NEXT.length?`<div class="sec"><h3>つぎへ</h3><div class="btns">${NEXT.map(([t,id])=>`<button class="btn plain" data-act="open" data-id="${h(id)}">${t}${readyOf(id)?'':' <span class="badge wait">準備中</span>'}</button>`).join('')}</div></div>`:''}`);
 }
 
 /* ---------- 月のカレンダー ---------- */
@@ -437,18 +437,18 @@ function vPlEdit(id){
   <div class="btns"><button class="btn" type="submit">登録する</button>${isNew?'':`<button class="btn danger" type="button" data-act="delplace" data-id="${p.id}">${UI.confirm==='pl'+p.id?'本当に削除する':'この場所を削除'}</button>`}</div></form>`);
 }
 
-/* ---------- さっとメモ ---------- */
+/* ---------- さらっとメモ ---------- */
 function allMemos(){
   const out=[];
-  for(const m of S.memos) out.push({src:'さっとメモ',sub:m.from||'',t:m.t,text:m.text,photo:m.photo,photos:m.photos,id:m.id,go:''});
+  for(const m of S.memos) out.push({src:'さらっとメモ',sub:m.from||'',t:m.t,text:m.text,photo:m.photo,photos:m.photos,id:m.id,go:''});
 
   for(const p of S.people) for(const x of p.log||[]) out.push({src:'人物帳',sub:p.name,t:x.d,text:x.text,go:'person/'+p.id});
   for(const p of S.places) for(const x of p.log||[]) out.push({src:'施設帳',sub:p.name,t:x.d,text:x.text,go:'place/'+p.id});
   return out.sort((a,b)=>b.t.localeCompare(a.t));
 }
 function vMemo(){
-  const srcs=['','さっとメモ','1日のカード','人物帳','施設帳'];
-  return sub('さっとメモ',`<p class="small muted" style="margin:0 0 6px">どこで書いたメモも、ここに全部集まります。いちばん下の「✏️ メモ」でいつでも書けます。</p>
+  const srcs=['','さらっとメモ','1日のカード','人物帳','施設帳'];
+  return sub('さらっとメモ',`<p class="small muted" style="margin:0 0 6px">どこで書いたメモも、ここに全部集まります。いちばん下の「✏️ メモ」でいつでも書けます。</p>
   <input class="search" id="mq" type="search" placeholder="メモを探す" value="${h(UI.memoQ)}">
   <div class="chips">${srcs.map(s=>`<button class="chip" aria-pressed="${UI.memoSrc===s}" data-act="memosrc" data-c="${s}">${s||'すべて'}</button>`).join('')}</div>
   <div id="mlist">${memoList()}</div>`,{crumb:'設定・機能 › その他の機能'});
@@ -565,7 +565,7 @@ function vWeather(mode){
 /* ---------- お便り ---------- */
 function vOtayori(){
   if(S.set.otaSeen!==otaKey()){ S.set.otaSeen=otaKey(); save(); }
-  return sub('ぶーちんからのお便り',OTAYORI.map(o=>`<div class="sec"><div class="small muted">${jpDate(o.d)}</div><h3 style="margin:2px 0 6px">${h(o.t)}</h3>${sayBoo(h(o.b).replace(/\n/g,'<br>'))}</div>`).join('')+`<p class="small muted">運営からのお知らせは、オフにできません。</p>`,{crumb:'おたのしみ › ぶーちん劇場'});
+  return sub('ぶーちんからのお便り',OTAYORI.map(o=>`<div class="sec"><div class="small muted">${jpDate(o.d)}</div><h3 style="margin:2px 0 6px">${h(o.t)}</h3>${sayBoo(h(o.b).replace(/\n/g,'<br>'))}</div>`).join('')+`<p class="small muted">運営からのお知らせは、オフにできません。</p>`,{crumb:'設定・機能 › トップ画面の設定'});
 }
 
 /* ---------- 探す ---------- */
@@ -578,7 +578,7 @@ function vSearch(q){
     const evs=S.events.filter(e=>(e.title+' '+(e.memo||'')).includes(q)).slice(0,20);
     const mms=allMemos().filter(m=>m.text.includes(q)).slice(0,20);
     const sec=(t,arr,f)=>arr.length?`<div class="sec"><h3>${t}（${arr.length}）</h3><div class="list">${arr.map(f).join('')}</div></div>`:'';
-    res=sec('機能',nodes,n=>`<button class="row" data-act="open" data-id="${h(n.id)}"><span class="em">${emojiOf(n.id)}</span><span class="t"><b>${h(n.name)}</b><span>${crumbOf(n.id)}</span></span>${readyOf(n.id)?'<span class="badge ok">使える</span>':'<span class="badge wait">準備中</span>'}</button>`)
+    res=sec('機能',nodes,n=>`<button class="row" data-act="open" data-id="${h(n.id)}"><span class="em">${emojiOf(n.id)}</span><span class="t"><b>${h(n.name)}</b><span>${crumbOf(n.id)}</span></span>${badgeOf(n.id)}</button>`)
       +sec('人',ppl,p=>`<button class="row" data-go="person/${p.id}">${face(p,40)}<span class="t"><b>${h(p.name)}</b></span></button>`)
       +sec('場所',pls,placeRow)
       +sec('予定',evs,e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}</span></span></button>`)
@@ -627,7 +627,7 @@ function vSettings(){
 }
 function vFeatures(){
   const sw=(id,cls)=>{const n=NODES[id];const lock=LOCKED.has(id);const on=!S.set.off[id]||lock;
-    return `<div class="tw ${cls} ${on?'lit':'off'}"><span class="nm">${on?'':'<span class="stop">停止中</span>'}${h(n.name)} ${readyOf(id)?'<span class="badge ok">使える</span>':'<span class="badge wait">準備中</span>'}</span>${lock?'<span class="lock">🔒いつもオン</span>':''}<span class="sw"><input type="checkbox" data-act="feat" data-id="${h(id)}" ${on?'checked':''} ${lock?'disabled':''} aria-label="${h(n.name)}"><i></i></span></div>`;};
+    return `<div class="tw ${cls} ${on?'lit':'off'}"><span class="nm">${on?'':'<span class="stop">停止中</span>'}${h(n.name)} ${badgeOf(id)}</span>${lock?'<span class="lock">🔒いつもオン</span>':''}<span class="sw"><input type="checkbox" data-act="feat" data-id="${h(id)}" ${on?'checked':''} ${lock?'disabled':''} aria-label="${h(n.name)}"><i></i></span></div>`;};
   return sub('機能のオン・オフ',`<p class="small muted" style="margin:0">赤・青・黄のどの枠も、1つずつオン・オフできます。オフにした枠は灰色になり、トップや一覧に出なくなります（中のデータは消えません）。赤枠をオフにしても、中の青枠・黄枠をオンにすれば、「トップに出すもの」で9マスやマイボタンに置いて使えます。1日のカード・設定・おたすけ・お便りはいつもオンです。</p>
   <div class="btns"><button class="btn plain" data-act="featall">全部出す</button><button class="btn plain" data-act="featimpl">使える機能だけ出す</button></div>
   ${ROOTS.map(rid=>{const r=NODES[rid];return `<details class="tree ftree ${!S.set.off[rid]||LOCKED.has(rid)?'lit':'off'}" ${UI.openReds.has(rid)?'open':''} data-red="${h(rid)}"><summary><span>${RED_EMOJI[rid]}</span><span style="flex:1">${h(rid)}</span><span class="sw" data-act="none"><input type="checkbox" data-act="feat" data-id="${h(rid)}" ${!S.set.off[rid]||LOCKED.has(rid)?'checked':''} ${LOCKED.has(rid)?'disabled':''} aria-label="${h(rid)}"><i></i></span></summary>

@@ -26,7 +26,7 @@ function vTodo(){
   return sub('やること',`<form class="sec" data-form="todo"><div class="f"><input name="t" required placeholder="例：数学のプリント" aria-label="やること"></div>
     <div class="two"><div class="f"><label for="td-d">いつまで（なくてもよい）</label><input id="td-d" type="date" name="due"></div><div class="f" style="align-self:end"><button class="btn" type="submit">＋ 足す</button></div></div></form>
     <div class="sec">${L.length?L.map(todoRow).join(''):'<p class="muted" style="margin:0">まだありません。</p>'}
-    ${done?`<div class="btns"><button class="btn plain" data-act="tododone">できたもの（${done}件）を消す</button></div>`:''}</div>`,{crumb:'学生モード'});
+    ${done?`<div class="btns"><button class="btn plain" data-act="tododone">できたもの（${done}件）を消す</button></div>`:''}</div>`,{crumb:S.set.mode==='student'?'学生モード':'ビジネス › 仕事の道具'});
 }
 function vSchool(){
   const sc=S.school||{}; const tt=sc.tt||{}; const ed=UI.ttEdit;

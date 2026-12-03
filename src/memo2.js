@@ -37,7 +37,7 @@ function vMemo(){
 function memoList(){
   const q=UI.memoQ.trim(), tab=UI.memoTab||'all', cat=UI.memoCat||'';
   if(tab==='other'){
-    const list=allMemos().filter(m=>m.src!=='さっとメモ'&&(!q||(m.text+m.sub).includes(q)));
+    const list=allMemos().filter(m=>m.src!=='さらっとメモ'&&(!q||(m.text+m.sub).includes(q)));
     if(!list.length) return `<div class="empty">ほかの場所（1日のカード・人物帳・施設帳）に書いたメモは、まだありません。</div>`;
     return `<div class="list">${list.map(m=>`<div class="sec mcard"><div class="small"><span class="src">${h(m.src)}</span>${h(m.sub)}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${h(m.text)}</div><div class="minis"><button class="mini" data-go="${m.go}">書いた所を開く ›</button></div></div>`).join('')}</div>`;
   }
@@ -106,7 +106,7 @@ function vMemo(){
   <p class="small muted">さらっとメモは、まず「メモ保管庫」に入ります。大事なものは保管庫で「記録帳へ移す」を押して、入口ごとの記録帳に整理してください。</p>`,{crumb:'メモ'});
 }
 function memoOther(){
-  const list=allMemos().filter(m=>m.src!=='さっとメモ');
+  const list=allMemos().filter(m=>m.src!=='さらっとメモ');
   if(!list.length) return `<div class="empty">まだありません。</div>`;
   return `<div class="list">${list.map(m=>`<div class="sec mcard"><div class="small"><span class="src">${h(m.src)}</span>${h(m.sub)}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${h(m.text)}</div><div class="minis"><button class="mini edit" data-go="${m.go}">書いた所を開く ›</button></div></div>`).join('')}</div>`;
 }

@@ -1444,3 +1444,5 @@ html[data-fx] .bosaibar .go{color:var(--fxt)}
 html[data-fx] .medline.ok .mlb{background:var(--fxa);color:#fff}
 html[data-fx] .eqrow.big .sc{background:transparent;color:#A3261E;border:1px solid rgba(163,38,30,.4)}
 html[data-fx] .guiderow,html[data-fx] .gdcatch{background:var(--fxg);border:1px solid var(--fxl);color:var(--fxt)}
+
+.badge.part{background:var(--card);color:var(--ok);border:1.5px solid var(--ok)}

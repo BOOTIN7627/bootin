@@ -33,7 +33,7 @@ function vKuro(q){
   return sub(cool?'AIに聞く':'クロにゃんに聞く',`${cool?`<p class="kuro-cool">${q?`「${h(q)}」について、わかることを並べました。`:'何でも聞いてください。アプリの使い方も、調べものの入口もご案内します。'}</p>`:`<div class="kuro-hero"><img src="${charaImg('kuro')}" alt="クロにゃん"><div class="b">${q?`「${h(q)}」だにゃ。わかることを並べたにゃ。`:'何でも聞いてにゃ。アプリの使い方も、調べものの入口も教えるにゃ。'}</div></div>`}
    <button class="btn navimic" data-act="kmic"><span class="em">🎤</span><span><b>話して聞く</b><small>押してから質問を話してください。話し終わると答えが出ます</small></span></button>
    <form data-form="kuro" class="kuro-f"><input class="search" id="kq" data-nomic name="q" type="search" value="${h(q)}" placeholder="例：薬の飲み忘れ、ゴミの日、静岡の天気"><button type="button" class="btn mic" data-act="kmic" aria-label="話して聞く">🎤</button><button class="btn">聞く</button></form>
-   ${res}<p class="small muted">${cool?'いまは、アプリの説明書と中身から答えます。会話して答える機能は、もう少し先にできる予定です。':'いまのクロにゃんは、アプリの説明書と中身から答えます。会話して答えるクロにゃんは、もう少し先にできる予定です。'}</p>`,{crumb:'トップ'});
+   ${res}<p class="small muted">${cool?'いまは、アプリの説明書と中身から答えます。会話して答える機能は、もう少し先にできる予定です。':'いまのクロにゃんは、アプリの説明書と中身から答えます。会話して答えるクロにゃんは、もう少し先にできる予定です。'}</p>`,{crumb:'設定・機能 › その他の機能'});
 }
 /* --- ナビ：話して行き先→地図アプリで道案内、今いる場所を送る、近くのトイレ・喫煙所 --- */
 const NAVIMODE={car:['🚗','車','driving'],walk:['🚶','歩き','walking'],train:['🚃','電車','transit']};
@@ -53,7 +53,7 @@ function vNavi(){
    <div class="sec"><h3>近くを探す</h3><div class="qgrid">${[['🚻','トイレ','トイレ'],['🚬','喫煙所','喫煙所 喫煙スペース'],['🏧','ATM','ATM'],['🏪','コンビニ','コンビニ'],['💊','ドラッグストア','ドラッグストア'],['⚕️','調剤薬局','調剤薬局'],['🛍️','100円ショップ','100円ショップ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場']].map(([em,n,q])=>`<a class="qgb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('近くの'+q)}"><span class="em">${em}</span>${n}</a>`).join('')}</div>
     <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。駅の中や駅前の公共の喫煙所は、Googleマップに載っていないことが多く、出ない場合があります。</p></div>
    <div class="sec"><h3>📍 今いる場所</h3><p class="small" style="margin:0 0 8px">「地図で見る」で今いる場所を地図で確かめられます。待ち合わせで「今ここにいるよ」と知らせたいときは「送る」を押すと、今いる場所の地図のリンクを、LINEやメールで送れます。相手が開くと、その場所が拡大された地図で見られます。</p>
-    <div class="btns"><button class="btn heremapb" data-act="heremap">🗺️ 地図で見る</button><button class="btn plain" data-act="hereshare">📤 今いる場所を送る</button></div></div>`,{crumb:'トップ'});
+    <div class="btns"><button class="btn heremapb" data-act="heremap">🗺️ 地図で見る</button><button class="btn plain" data-act="hereshare">📤 今いる場所を送る</button></div></div>`,{crumb:'店・利用施設 › 近くを探す'});
 }
 function hereGet(cb){
   if(!navigator.geolocation){ toast('このスマホでは場所がわかりません'); return; }
