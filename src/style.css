@@ -1420,3 +1420,9 @@ html[data-fx] .top0 .mini-wx b{font-size:.95rem;font-weight:700;letter-spacing:.
 .tabbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);background:var(--barc,#F6C915);pointer-events:none}
 .tabbar{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
 .fxphoto{background-position:center 15%}
+/* トップのいちばん下に固定する「設定・機能」（12/3 本人） */
+.setbig{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 6px;padding:14px 16px;border:2px solid var(--ink);border-radius:16px;background:var(--ink);color:var(--paper);text-align:left;font:inherit;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.setbig .em{font-size:1.8rem}.setbig .t{flex:1;display:flex;flex-direction:column;gap:2px}.setbig b{font-size:1.1rem}.setbig small{font-size:.78rem;opacity:.85}.setbig .go{font-size:1.4rem}
+html[data-fx] .setbig{background:var(--fxa);border-color:var(--fxa);color:#fff}
+[data-style="white"] .setbig{background:#3E5548;border-color:#3E5548;color:#fff}
+[data-style="ladies"] .setbig{background:#C2185B;border-color:#C2185B;color:#fff}
