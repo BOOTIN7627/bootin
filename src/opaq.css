@@ -1,0 +1,29 @@
+/* ===== クールファッション・アクア用オープニング（約6.5秒）=====
+ 0.0s 光にあふれた水面がキラキラ / 1.9s 光がやわらいで、明るくきれいな水の底へ
+ 2.6s 水の底に色を抜いたぶーちん（サングラスなし）がゆらゆら / 4.0s LIFE SUPPORT APP、4.5s BOOTIN が浮かび上がる */
+.op-bg.aq-bg{position:fixed;inset:0;z-index:100;overflow:hidden;background:#8ECFE6}
+.aq-floor,.aq-floor2{position:absolute;inset:-12%;background:url(aq_wall.jpg) center/cover}
+.aq-floor{animation:aqDrift 7s ease-in-out infinite alternate}
+.aq-floor2{mix-blend-mode:screen;opacity:.45;transform:scaleX(-1);animation:aqDrift2 5s ease-in-out infinite alternate}
+.aq-tint{position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 30%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%),linear-gradient(rgba(190,235,250,.15),rgba(40,130,170,.25))}
+.aq-boo{position:absolute;left:50%;top:18%;width:min(72vw,42vh,340px);margin-left:calc(min(72vw,42vh,340px) / -2);aspect-ratio:218/210;opacity:0;filter:url(#aqRipple) grayscale(1) brightness(1.12) drop-shadow(0 14px 10px rgba(20,90,120,.35));animation:aqBoo 1.6s 2.6s ease-out forwards,aqBob 3s 2.6s ease-in-out infinite alternate}
+.aq-boo img{width:100%;height:100%}
+.aq-cau{position:absolute;inset:-12%;background:url(aq_wall.jpg) center/cover;mix-blend-mode:soft-light;opacity:.5;pointer-events:none;animation:aqDrift2 6s ease-in-out infinite alternate-reverse}
+.aq-surf{position:absolute;inset:0;background:radial-gradient(45% 28% at 50% 30%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),linear-gradient(#9EDDF5,#4FB2E0 45%,#2389C2);animation:aqFade 1.4s 1.9s ease-in forwards}
+.aq-surf::before{content:"";position:absolute;inset:-20%;background:repeating-linear-gradient(172deg,rgba(255,255,255,0) 0 14px,rgba(255,255,255,.28) 17px 20px,rgba(255,255,255,0) 24px 40px);filter:blur(2px);animation:aqWave 2.4s linear infinite}
+.aq-sp{position:absolute;inset:0;animation:aqFade .7s 2.1s forwards}
+.aq-sp i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) / -2);opacity:0;animation:aqTw .7s ease-in-out infinite alternate}
+.aq-sp i::before,.aq-sp i::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:10%;margin:-5% 0 0 -50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));border-radius:50%}
+.aq-sp i::after{transform:rotate(90deg)}
+.aq-sp i{background:radial-gradient(circle,#fff 0 10%,rgba(255,255,255,.6) 20%,rgba(255,255,255,0) 42%);filter:drop-shadow(0 0 4px #fff)}
+.aq-txt{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;font-family:"Helvetica Neue",Arial,sans-serif;opacity:0;filter:blur(10px);transform:translateY(24px)}
+.aq-sub{top:58%;font-size:min(5.6vw,28px);font-weight:700;letter-spacing:.3em;color:#1E5E78;text-shadow:0 0 8px rgba(255,255,255,.95),0 0 2px #fff;animation:aqRise 1.4s 4s ease-out forwards}
+.aq-logo{top:62%;font-size:min(19vw,100px);font-weight:900;letter-spacing:.06em;color:#FFFFFF;-webkit-text-stroke:1.5px #2B8DB5;text-shadow:0 0 6px #fff,0 0 18px rgba(120,215,255,.95),0 4px 14px rgba(20,100,140,.45);animation:aqRise 1.6s 4.5s ease-out forwards}
+@keyframes aqDrift{to{transform:translate(4%,3%) scale(1.06)}}
+@keyframes aqDrift2{from{transform:scaleX(-1) translate(0,0)}to{transform:scaleX(-1) translate(5%,-4%)}}
+@keyframes aqWave{to{transform:translateY(38px)}}
+@keyframes aqFade{to{opacity:0}}
+@keyframes aqTw{from{opacity:0;transform:scale(.3) rotate(0)}to{opacity:1;transform:scale(1.25) rotate(20deg)}}
+@keyframes aqBoo{to{opacity:1}}
+@keyframes aqBob{from{transform:translate(-6px,0) rotate(-2deg)}to{transform:translate(6px,10px) rotate(2deg)}}
+@keyframes aqRise{to{opacity:1;filter:blur(0);transform:none}}
