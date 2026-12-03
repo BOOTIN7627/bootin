@@ -59,7 +59,7 @@ function vHome(){
     :`<button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">クロにゃんに聞く</button>`;
   return `
   <div class="hcol1"><div class="hd hhd"><button class="brand grow" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt=""><span>BOOTIN</span></button>
-    ${elder||stu?'':head0}${elder||stu?'<button class="ib hb gear gtxt" data-go="settings" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':'<button class="ib hb ghost icon gear" data-go="settings" aria-label="設定">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
+    ${elder||stu?'':head0}${elder||stu?'<button class="ib hb gear gtxt" data-go="node/設定・機能" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':'<button class="ib hb ghost icon gear" data-go="node/設定・機能" aria-label="設定・機能">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
   ${fxOn()?fxHero():''}<div class="clockrow" ${fxOn()?'hidden':''}><div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
     <span class="k">${wareki(t)}${l?`・旧暦${l.leap?'閏':''}${l.m}月${l.d}日・${rokuyo(t)}`:''}${sekki(t)?`・${sekki(t)}`:''}${holJP(t)?`・${holJP(t)}`:''}</span></button>
     <button class="cglow" data-act="cglow" aria-label="時計の光り方を変える（今：${['光らない','夜だけ光る','いつも光る'][['off','night','on'].indexOf(S.set.clockGlow||'off')]}）">${{off:'✨',night:'🌙',on:'💡'}[S.set.clockGlow||'off']}</button></div>
@@ -76,7 +76,7 @@ function vHome(){
   ${rainNote()}${laundryBar()}
   <div class="mobile-only">${todaySec}</div>${stuTop()}${medTop()}${myBtns()}
   <div class="minirow">${miniCal()}<div class="minibox">${otaMini()}</div></div>
-  ${UI.editGrid?'':`<div class="editbar end">${myAddBtn()}<button class="ib ghost" data-act="gedit">⇄ MENUボタンの並べかえ</button></div>`}
+  ${UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・トップに出すもの・データ・使い方</small></span><span class="go">›</span></button><div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button></div>`}
   </div><div class="hcol2 pc-only">${todaySec}${topCal()}</div>`;
 }
 /* 時計を光らせる：off／night（夜6時〜朝6時）／on */
