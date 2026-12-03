@@ -62,7 +62,7 @@ function vFxSet(){
   const T=fxTone(); const pv=(k,lab,desc)=>{ const u=fxImg(k), fk=f[T+'_'+k]; return `<div class="fxsl"><div class="fxpv ${k}" ${u?`style="background-image:url('${u}')"`:''}>${u?(fk?'':'<span class="smp">見本</span>'):'写真なし'}</div><div class="t"><b>${lab}</b><span class="small muted">${desc}</span>
     <div class="btns"><label class="btn">📷 写真を選ぶ<input type="file" accept="image/*" data-act="fxfile" data-k="${k}" hidden></label>${fk?`<button class="btn plain" data-act="fxdel" data-k="${k}">外す</button>`:''}</div></div></div>` };
   return sub(T==='sand'?'クールファッション〈セピア〉の写真':'クールファッション・アクアの写真',`
-  ${fxOn()?'':`<div class="sec"><p style="margin:0 0 8px">今はほかのデザインのモードです。</p><div class="btns"><button class="btn" data-act="fxuse" data-c="fashion">💎 クールファッション・アクアにする</button><button class="btn" data-act="fxuse" data-c="sepia">📸 クールファッション〈セピア〉にする</button></div><p class="small muted" style="margin:6px 0 0">下の写真は、今はアクアの分です。</p></div>`}
+  ${fxOn()?'':`<div class="sec"><p style="margin:0 0 8px">今はほかのデザインのモードです。</p><div class="btns"><button class="btn" data-act="fxuse" data-c="fashion">💎 アクアに戻る</button><button class="btn" data-act="fxuse" data-c="sepia">📸 セピアに戻る</button></div><p class="small muted" style="margin:6px 0 0">下の写真は、今はアクアの分です。</p></div>`}
   <div class="sec"><h3>写真</h3><p class="small muted" style="margin:0 0 8px">お気に入りの写真を入れられます。写真はこのスマホの中だけに置かれます。</p>
     ${pv('pic',T==='sand'?'真ん中の写真':'大きい時計の後ろ',T==='sand'?'時計とカレンダーの下の枠に出ます':'トップのいちばん上の大きな枠に出ます')}
     ${pv('wall','壁紙','画面全体のうしろに出ます')}
