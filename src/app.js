@@ -39,7 +39,7 @@ function routeView(r){
     case 'features': return vFeatures();
     case 'gridpick': return vTsPick(arg);
     case 'tspick': return vTsPick(arg);
-    case 'fxset': return vFxSet();
+    case 'fxset': return vFxSet(arg);
     case 'topset': return vTopSet();
     case 'reg': return vReg();
     case 'otasukeset': return vOtasukeSet();

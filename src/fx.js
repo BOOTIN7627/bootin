@@ -5,7 +5,7 @@
 const FX_EN={'私と家族':'FAMILY','健康':'HEALTH','生活管理':'LIFE','交友・アドレス':'FRIENDS','店・利用施設':'PLACES','おたのしみ':'FUN','NEWS・知識':'NEWS','ビジネス':'BUSINESS','設定・機能':'SETTINGS','カレンダー':'CALENDAR','1日のカード':'DAY CARD','ナビ':'NAVI','パスワード金庫':'VAULT','メモ帳':'NOTES','人物帳':'PEOPLE','施設帳':'PLACES','お店の帳':'SHOPS','ゴミ出し':'GARBAGE','天気':'WEATHER','ゲーム':'GAMES','家計管理':'MONEY','お薬':'MEDICINE'};
 function fxSet(){ return S.set.fx=S.set.fx||{tone:'aqua',pic:'',wall:'',noSample:false}; }
 /* 自分の写真がなければ、色合いごとの見本の写真（自作）を使う */
-function fxImg(k){ const f=fxSet(), t=fxTone(); return f[t+'_'+k]||(f.noSample?'':(FX_IMG[t+'_'+k]||'')); }
+function fxImg(k,tt){ const f=fxSet(), t=tt||fxTone(); return f[t+'_'+k]||(f.noSample?'':(FX_IMG[t+'_'+k]||'')); }
 const fxOn=()=>S.set.style==='fashion'||S.set.style==='sepia';
 const fxTone=()=>S.set.style==='sepia'?'sand':'aqua';
 const _fxRender=render; render=function(){
@@ -57,24 +57,26 @@ function fxHero(){
 }
 /* 写真は縮めてから入れる（スマホの保存場所を使いすぎないように） */
 function fxShrink(file,max,cb){ const fr=new FileReader(); fr.onload=()=>{ const im=new Image(); im.onload=()=>{ const r=Math.min(1,max/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); c.getContext('2d').drawImage(im,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',.78)); }; im.onerror=()=>toast('この写真は読めませんでした'); im.src=fr.result; }; fr.readAsDataURL(file); }
-function vFxSet(){
+function vFxSet(arg){
   const f=fxSet();
-  const T=fxTone(); const pv=(k,lab,desc)=>{ const u=fxImg(k), fk=f[T+'_'+k]; return `<div class="fxsl"><div class="fxpv ${k}" ${u?`style="background-image:url('${u}')"`:''}>${u?(fk?'':'<span class="smp">見本</span>'):'写真なし'}</div><div class="t"><b>${lab}</b><span class="small muted">${desc}</span>
-    <div class="btns"><label class="btn">📷 写真を選ぶ<input type="file" accept="image/*" data-act="fxfile" data-k="${k}" hidden></label>${fk?`<button class="btn plain" data-act="fxdel" data-k="${k}">外す</button>`:''}</div></div></div>` };
+  const T=arg==='sand'||arg==='aqua'?arg:fxTone(); const pv=(k,lab,desc)=>{ const u=fxImg(k,T), fk=f[T+'_'+k]; return `<div class="fxsl"><div class="fxpv ${k}" ${u?`style="background-image:url('${u}')"`:''}>${u?(fk?'':'<span class="smp">見本</span>'):'写真なし'}</div><div class="t"><b>${lab}</b><span class="small muted">${desc}</span>
+    <div class="btns"><label class="btn">📷 写真を選ぶ<input type="file" accept="image/*" data-act="fxfile" data-k="${k}" data-t="${T}" hidden></label>${fk?`<button class="btn plain" data-act="fxdel" data-k="${k}" data-t="${T}">外す</button>`:''}</div></div></div>` };
   return sub(T==='sand'?'クールファッション〈セピア〉の写真':'クールファッション・アクアの写真',`
-  ${fxOn()?'':`<div class="sec"><p style="margin:0 0 8px">今はほかのデザインのモードです。</p><div class="btns"><button class="btn" data-act="fxuse" data-c="fashion">💎 アクアに戻る</button><button class="btn" data-act="fxuse" data-c="sepia">📸 セピアに戻る</button></div><p class="small muted" style="margin:6px 0 0">下の写真は、今はアクアの分です。</p></div>`}
+  <div class="chips">${[['aqua','💎 アクアの写真'],['sand','📸 セピアの写真']].map(([k,n])=>`<button class="chip" aria-pressed="${T===k}" data-go-r="fxset/${k}">${n}</button>`).join('')}</div>
+  ${fxOn()&&fxTone()!==T?`<div class="sec"><p class="small" style="margin:0 0 8px">今の画面は${T==='sand'?'アクア':'セピア'}です。ここでは${T==='sand'?'セピア':'アクア'}の写真を入れかえられます。</p><button class="btn" data-act="fxuse" data-c="${T==='sand'?'sepia':'fashion'}">${T==='sand'?'📸 セピアに切りかえる':'💎 アクアに切りかえる'}</button></div>`:''}
+  ${fxOn()?'':`<div class="sec"><p style="margin:0 0 8px">今はほかのデザインのモードです。</p><div class="btns"><button class="btn" data-act="fxuse" data-c="fashion">💎 アクアに戻る</button><button class="btn" data-act="fxuse" data-c="sepia">📸 セピアに戻る</button></div><p class="small muted" style="margin:6px 0 0">下の写真は、今は${T==='sand'?'セピア':'アクア'}の分です。上で切りかえられます。</p></div>`}
   <div class="sec"><h3>写真</h3><p class="small muted" style="margin:0 0 8px">お気に入りの写真を入れられます。写真はこのスマホの中だけに置かれます。</p>
     ${pv('pic',T==='sand'?'真ん中の写真':'大きい時計の後ろ',T==='sand'?'時計とカレンダーの下の枠に出ます':'トップのいちばん上の大きな枠に出ます')}
     ${pv('wall','壁紙','画面全体のうしろに出ます')}
     <label class="ck" style="margin-top:6px"><input type="checkbox" data-act="fxsample" ${f.noSample?'':'checked'}> 自分の写真がないところは、見本の写真を使う</label></div>`,{crumb:'設定 › デザインのモード'});
 }
 Object.assign(ACTS,{
-  fxdel:(el,d)=>{ fxSet()[fxTone()+'_'+d.k]=''; save(); toast('写真を外しました'); render(); },
+  fxdel:(el,d)=>{ fxSet()[(d.t||fxTone())+'_'+d.k]=''; save(); toast('写真を外しました'); render(); },
   fxuse:(el,d)=>{ S.set.style=d.c==='sepia'?'sepia':'fashion'; save(); toast(d.c==='sepia'?'クールファッション〈セピア〉にしました':'クールファッション・アクアにしました'); render(); }
 });
 document.addEventListener('change',ev=>{ const el=ev.target;
   if(el.dataset.act==='fxsample'){ fxSet().noSample=!el.checked; save(); render(); }
-  if(el.dataset.act==='fxfile'&&el.files&&el.files[0]){ const k=el.dataset.k; fxShrink(el.files[0],k==='wall'?1100:900,u=>{ fxSet()[fxTone()+'_'+k]=u; save(); toast('写真を入れました'); render(); }); }
+  if(el.dataset.act==='fxfile'&&el.files&&el.files[0]){ const k=el.dataset.k; fxShrink(el.files[0],k==='wall'?1100:900,u=>{ fxSet()[(el.dataset.t||fxTone())+'_'+k]=u; save(); toast('写真を入れました'); render(); }); }
 });
 
 /* ボタンの英語表記（押した先は今までと同じ） */
