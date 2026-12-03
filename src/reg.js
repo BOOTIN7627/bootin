@@ -69,6 +69,8 @@ FORMS.reg=(f,fd)=>{
   S.set.reg=reg; UI.regDraft=null;
   /* 「私のこと」カードがまだ空なら、名前と住所を写しておく */
   S.set.me=S.set.me||{}; if(!S.set.me.name) S.set.me.name=reg.name; if(!S.set.me.addr) S.set.me.addr=reg.addr;
+  if(reg.tel&&!(S.set.me.tels||[]).length){ S.set.me.tels=[reg.tel]; S.set.me.tel=reg.tel; }
+  if(reg.mail&&!(S.set.me.mails||[]).length) S.set.me.mails=[reg.mail];
   save(); regSend(); toast('登録しました。ようこそ！'); stack=['home']; render();
 };
 function regSend(){ const r=S.set.reg; if(!r||r.sent||!FB_URL) return;

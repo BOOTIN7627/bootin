@@ -618,7 +618,7 @@ function vSettings(){
   <div class="list">
     <button class="row" data-go="otasukeset"><span class="em">🆘</span><span class="t"><b>おたすけボタンの準備</b><span>${s.home.addr?'自宅：'+h(s.home.addr):'自宅の住所と家族の電話を入れておきます'}</span></span><span class="go">›</span></button>
     <button class="row" data-go="me"><span class="em">🪪</span><span class="t"><b>「私のこと」カード</b><span>もしものときに見せるカード（日本語・中国語・英語）</span></span><span class="go">›</span></button>
-    <button class="row" data-go="weather"><span class="em">🌤️</span><span class="t"><b>天気の場所</b><span>${h(s.wx.name)}</span></span><span class="go">›</span></button><button class="row" data-go="games"><span class="em">🎮</span><span class="t"><b>よく使うゲーム</b><span>学生モードのトップに並べるリンク</span></span><span class="go">›</span></button>
+    <button class="row" data-go="weather"><span class="em">🌤️</span><span class="t"><b>天気の場所</b><span>${h(s.wx.name)}</span></span><span class="go">›</span></button>
     <button class="row" data-go="data"><span class="em">💾</span><span class="t"><b>データ（書き出し・読み込み・見本）</b><span>スマホの中に保存しているデータの管理</span></span><span class="go">›</span></button>
     <button class="row" data-go="install"><span class="em">📲</span><span class="t"><b>ホーム画面に置く方法</b><span>アプリのように1回押しで開けます</span></span><span class="go">›</span></button>
   </div>
@@ -650,7 +650,10 @@ function vOtasukeSet(){
 }
 function vMe(){
   const m=S.set.me; const L=(ja,zh,en)=>`<dt>${ja}<br><span class="small">${zh} / ${en}</span></dt>`;
-  const has=m.name||m.tel||m.contact;
+  /* 12/3 本人：もしものときは人に見てもらう前提。お薬に登録した薬と、おたすけの連絡先もここに出す */
+  const t0=today(), mdn=(S.meds||[]).filter(x=>x.name&&(!x.end||x.end>=t0)).map(x=>x.name+(x.dose?` ${x.dose}${x.unit||''}`:''));
+  const hm=(S.set.home||{}), cts=[]; if(m.contact||m.contactTel) cts.push([m.contact,m.contactTel]); if(hm.tel&&hm.tel!==m.contactTel) cts.push([hm.telName,hm.tel]);
+  const has=m.name||m.tel||m.contact||mdn.length||cts.length;
   return sub('「私のこと」カード',`
   ${has?`<div class="mecard"><h3>私のこと　关于我　About me</h3><dl class="kv" style="grid-template-columns:8.5em 1fr">
     ${m.name?L('名前','姓名','Name')+`<dd><b style="font-size:1.2rem">${h(m.name)}</b>${m.kana?`<br><span class="small">${h(m.kana)}</span>`:''}</dd>`:''}
@@ -658,12 +661,13 @@ function vMe(){
     ${m.blood?L('血液型','血型','Blood')+`<dd>${h(m.blood)}</dd>`:''}
     ${m.addr?L('住所','住址','Address')+`<dd>${h(m.addr)}</dd>`:''}
     ${m.sick?L('持病','慢性病','Conditions')+`<dd>${h(m.sick)}</dd>`:''}
-    ${m.med?L('飲んでいる薬','正在服用的药','Medicine')+`<dd>${h(m.med)}</dd>`:''}
+    ${m.med||mdn.length?L('飲んでいる薬','正在服用的药','Medicine')+`<dd>${mdn.map(h).join('<br>')}${m.med?(mdn.length?'<br>':'')+h(m.med):''}</dd>`:''}
     ${m.allergy?L('アレルギー','过敏','Allergy')+`<dd>${h(m.allergy)}</dd>`:''}
-    ${m.contact||m.contactTel?L('緊急連絡先','紧急联系人','Emergency')+`<dd>${h(m.contact)}<br><a href="${telHref(m.contactTel)}">${h(m.contactTel)}</a></dd>`:''}
+    ${cts.length?L('緊急連絡先','紧急联系人','Emergency')+`<dd>${cts.map(([n,t])=>`${h(n||'')}${t?`<br><a href="${telHref(t)}">${h(t)}</a>`:''}`).join('<hr style="border:0;border-top:1px dashed #ccc;margin:6px 0">')}</dd>`:''}
     ${m.note?L('ひとこと','备注','Note')+`<dd>${h(m.note)}</dd>`:''}</dl></div>`:sayBoo('もしものときに、まわりの人に見せるカードだよ。下に書いておくと、おたすけボタンからすぐ出せるよ。')}
   ${has&&!UI.meEdit?`<div class="btns"><button class="btn" data-act="meedit" data-c="1">✏️ 直す</button></div>`:`<form data-form="me"><h3 style="margin-top:18px">${has?'✏️ 書き直す':'カードに書くこと'}</h3>
-  ${[['name','名前'],['kana','ふりがな・ローマ字'],['bday','生年月日'],['blood','血液型'],['addr','住所'],['sick','持病'],['med','飲んでいる薬'],['allergy','アレルギー'],['contact','緊急連絡先（名前・続き柄）'],['contactTel','緊急連絡先の電話'],['note','ひとこと（例：耳が遠いです）']].map(([k,t])=>`<div class="f"><label for="me-${k}">${t}</label><input id="me-${k}" name="${k}" value="${h(m[k]||'')}"></div>`).join('')}
+  ${[['name','名前'],['kana','ふりがな・ローマ字'],['bday','生年月日'],['blood','血液型'],['addr','住所'],['sick','持病'],['med','飲んでいる薬（お薬に登録していない物だけ）'],['allergy','アレルギー'],['contact','緊急連絡先（名前・続き柄）'],['contactTel','緊急連絡先の電話'],['note','ひとこと（例：耳が遠いです）']].map(([k,t])=>`<div class="f"><label for="me-${k}">${t}</label><input id="me-${k}" name="${k}" value="${h(m[k]||'')}"></div>`).join('')}
+  <p class="small muted">「お薬」に登録した薬と、「おたすけボタンの準備」の家族の電話は、書かなくても自動でカードに出ます。名前・生年月日・血液型・住所はマイプロフィールと同じです。</p>
   <p class="small muted">暗証番号・カード番号・マイナンバーは書かないでください。</p>
   <div class="btns"><button class="btn" type="submit">登録する</button>${has?'<button class="btn plain" type="button" data-act="meedit" data-c="">やめる</button>':''}</div></form>`}`,{crumb:'私と家族 › もしものとき'});
 }
