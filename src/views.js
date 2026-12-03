@@ -145,9 +145,9 @@ function vNode(id){
 function vDay(s){
   if(!/^\d{4}-\d\d-\d\d$/.test(s)) s=today();
   const l=lunar(s); const hj=holJP(s); const hc=holCN(s); const sk=sekki(s);
-  const items=itemsOn(s,UI.dayCat);
-  const chips=[{id:'',name:'すべて'}].concat(S.set.evcats).map(c=>`<button class="chip" aria-pressed="${UI.dayCat===c.id}" data-act="daycat" data-c="${c.id}">${c.color?`<span class="dot" style="background:${c.color}"></span>`:''}${h(c.name)}</button>`).join('');
-  const NEXT=[['❤️ 健康の記録','健康/健康管理/健康管理'],['📔 日記','おたのしみ/日記・ブログ/日記'],['🍳 料理の記録','生活管理/日常管理/料理'],['📺 TV','おたのしみ/TV/番組']].filter(x=>NODES[x[1]]&&!isOff(x[1]));
+  /* 12/4 本人：色の説明はやめ、色の○だけ。時刻順、時刻のないものは下。ゴミは燃えるゴミ以外だけ脇に小さく。下は大きな入口9つ */
+  const items=itemsOn(s,'').slice().sort((a,b)=>(!a.time-!b.time)||a.time.localeCompare(b.time));
+  const gm=gomiOn(s).filter(g=>!/^(燃える|可燃)/.test(g.name));
   return sub('1日のカード',`
   <div class="dayhd"><button class="arrow" data-go-r="day/${addDays(s,-1)}" aria-label="前の日">◀</button>
     <div class="c"><b class="${dayClass(s)}">${jpDate(s)}</b></div>
@@ -155,12 +155,12 @@ function vDay(s){
   <div class="koyomi"><span class="kk">${wareki(s)}</span>${l?`<span class="kk">旧暦 ${l.leap?'閏':''}${l.m}月${l.d}日</span><span class="kk">${rokuyo(s)}</span>`:''}${sk?`<span class="kk">${sk}</span>`:''}
     ${hj?`<button class="kk hol" data-act="explain" data-k="jp" data-n="${h(hj)}">🎌 ${h(hj)} ⓘ</button>`:''}${hc?`<button class="kk cn" data-act="explain" data-k="cn" data-n="${h(hc)}">中国：${h(hc)} ⓘ</button>`:''}
     ${s!==today()?`<button class="kk" data-go-r="day/${today()}">今日へ</button>`:''}</div>
-  <div class="chips">${chips}</div>${gomiTag(s)}
-  ${items.length?`<div class="evs">${items.map(it=>evRow(it,s,false)).join('')}</div>`:`<div class="empty">この日の予定はありません。</div>`}
+  ${gm.length?`<div class="dayhead2"><span></span><button class="gomimini" data-go="gomi">🗑️ ${gm.map(g=>`${g.em||''}${h(g.name)}`).join('・')}</button></div>`:''}
+  ${items.length?`<div class="evs dayevs">${items.map(it=>evRow(it,s,false).replace('<b>',`<b><i class="evdot" style="background:${it.color}"></i>`)).join('')}</div>`:`<div class="empty">この日の予定はありません。</div>`}
   ${medDay(s)}
   <div class="btns"><button class="btn" data-go="evnew/${s}">＋ 予定を入れる</button><button class="btn plain" data-go="cal/${s.slice(0,7)}">📅 月のカレンダー</button></div>
   <div class="sec"><div class="sh"><h3>📝 この日のメモ</h3><span class="mbtns">${speechOK()?'<button class="btn plain" data-act="qmemomic" style="flex:none">🎤 話して書く</button>':''}<button class="btn plain" data-act="memopick" style="flex:none">✏️ メモを書く</button></span></div>${dayMemos(s)}</div>
-  ${NEXT.length?`<div class="sec"><h3>つぎへ</h3><div class="btns">${NEXT.map(([t,id])=>`<button class="btn plain" data-act="open" data-id="${h(id)}">${t}${readyOf(id)?'':' <span class="badge wait">準備中</span>'}</button>`).join('')}</div></div>`:''}`);
+  ${nextNav([['❤️ 健康の記録','健康/健康管理/健康管理']])}`);
 }
 
 /* ---------- 月のカレンダー ---------- */
@@ -420,7 +420,7 @@ function vPlEdit(id){
   if(!p) return sub('施設帳','<p>見つかりませんでした。</p>');
   return sub(isNew?'場所を登録':'登録内容を直す',`<form data-form="place" data-id="${isNew?'':p.id}">
   <div class="f"><label for="pl-name">名前</label><input id="pl-name" name="name" required value="${h(p.name)}" placeholder="例：〇〇歯科、△△スーパー"></div>
-  <div class="f"><span class="lb">① 大きなジャンル（いくつでも）</span><div class="choose" id="pl-big">${PLACE_BIG.map(b=>`<label><input type="checkbox" name="big" value="${b}" ${(p.big||[]).includes(b)?'checked':''}>${BIG_EMOJI[b]} ${b}</label>`).join('')}</div></div>
+  <div class="f"><span class="lb">① 大きなジャンル（1つ選ぶ）</span><div class="choose" id="pl-big">${PLACE_BIG.map(b=>`<label><input type="radio" name="big" value="${b}" ${(p.big||[])[0]===b?'checked':''}>${BIG_EMOJI[b]} ${b}</label>`).join('')}</div></div>
   <div class="f"><span class="lb">② 細かいジャンル</span>
     <div style="display:flex;gap:6px;margin-bottom:6px"><input id="pl-newg" type="search" placeholder="🔍 探す・足す（例：飲み屋、うなぎ）" style="flex:1;min-width:0;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card)"><button type="button" class="mini" data-act="addgenre">足す</button></div>
     <div id="pl-genre">${genreChips(p.big||[],p.genre||[])}</div></div>
@@ -704,3 +704,10 @@ function vInstall(){
 document.addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('details.setgrp')) return; UI.setOpen=UI.setOpen||new Set(); d.open?UI.setOpen.add(d.dataset.g):UI.setOpen.delete(d.dataset.g); },true);
 /* 12/3：予定の色「家庭」→「家族」（人物帳の分け方にそろえる） */
 setTimeout(()=>{ try{ const c=(S.set.evcats||[]).find(x=>x.id==='home'&&x.name==='家庭'); if(c){ c.name='家族'; save(); render(); } }catch(e){} },0);
+
+/* 12/4 本人：「つぎへ」はどのページも同じ形に統一。流れから行きたそうな先（使える物だけ）＋大きな入口9つ */
+function nextNav(flow){
+  const f=(flow||[]).filter(([,id])=>NODES[id]&&!isOff(id)&&readyOf(id));
+  const reds=ROOTS.slice(0,9).filter(r=>!isOff(r));
+  return `<div class="sec nextnav"><h3>つぎへ</h3>${f.length?`<div class="btns" style="margin:0 0 8px">${f.map(([t,id])=>`<button class="btn plain" data-act="open" data-id="${h(id)}">${t}</button>`).join('')}</div>`:''}<div class="dayred">${reds.map(r=>`<button class="rb" data-act="open" data-id="${h(r)}"><span class="em">${RED_EMOJI[r]||''}</span>${h(NODES[r].name)}</button>`).join('')}</div></div>`;
+}

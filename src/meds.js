@@ -37,6 +37,11 @@ function lowStock(m){ return m.left!==''&&m.left!=null&&+m.left<=(+m.low||0)&&+m
 function doseBtn(d,s){ const tk=taken(s,d.key);
   return `<div class="ev" style="border-left-color:#2E8B57"><span class="tm">${d.time}</span><span class="bd"><b>💊 ${h(d.med.name)}</b><span>${d.label?h(d.label)+'・':''}${h(d.how)}${d.med.dose?'・'+h(d.med.dose)+h(d.med.unit||''):''}</span></span>
   <button class="mini ${tk?'':'navi'}" data-act="medtake" data-k="${h(d.key)}" data-s="${s}" style="align-self:center">${tk?'✓ '+tk+' 飲んだ':'飲んだ'}</button></div>`; }
+/* 12/4 本人：薬が多い人のために、薬ごとでなく朝・昼・夕・寝る前などの時間ごとにまとめて聞く */
+function doseGroups(s){ const g=[]; for(const d of dosesOn(s)){ const k=d.label||d.time; let x=g.find(y=>y.k===k); if(!x){ x={k,label:d.label||d.time,time:d.time,ds:[]}; g.push(x);} x.ds.push(d); if(d.time<x.time) x.time=d.time; } return g; }
+function doseGroupBtn(gr,s){ const all=gr.ds.every(d=>taken(s,d.key)); const keys=gr.ds.map(d=>d.key).join(',');
+  return `<div class="ev" style="border-left-color:#2E8B57"><span class="tm">${gr.time}</span><span class="bd"><b>💊 ${h(gr.label)}${gr.label===gr.time?'':'の分'}（${gr.ds.length}種類）</b><span>${gr.ds.map(d=>h(d.med.name)+(!all&&taken(s,d.key)?' ✓':'')).join('・')}</span></span>
+  <button class="mini ${all?'':'navi'}" data-act="medtakeg" data-k="${h(keys)}" data-s="${s}" style="align-self:center">${all?'✓ 飲んだ':'まとめて飲んだ'}</button></div>`; }
 function medTop(){
   if(S.set.mode!=='elder') return medLine();
   const t=today(); if(isOff('健康')||isOff('健康/健康管理')) return '';
@@ -46,19 +51,19 @@ function medTop(){
   const low=(S.meds||[]).filter(lowStock);
   const rest=ds.filter(d=>!taken(t,d.key)).length;
   return `<div class="sec t-med"><h2>💊 お薬 <button class="more" data-go="meds">お薬の一覧 ›</button></h2>
-   ${todo.length?`<div class="evs">${todo.map(d=>doseBtn(d,t)).join('')}</div>`:`<p class="small muted" style="margin:0">${rest?`次は ${ds.find(d=>!taken(t,d.key)).time}（${h(ds.find(d=>!taken(t,d.key)).med.name)}）`:(ds.length?'今日の分はすべて飲みました ✓':'')}</p>`}
+   ${todo.length?`<div class="evs">${doseGroups(t).filter(gr=>gr.ds.some(d=>todo.includes(d))).map(gr=>doseGroupBtn(gr,t)).join('')}</div>`:`<p class="small muted" style="margin:0">${rest?`次は ${ds.find(d=>!taken(t,d.key)).time}（${h(ds.find(d=>!taken(t,d.key)).med.name)}）`:(ds.length?'今日の分はすべて飲みました ✓':'')}</p>`}
    ${low.map(m=>`<p class="small" style="margin:6px 0 0;color:var(--warn);font-weight:700">⚠ ${h(m.name)}が残り${h(m.left)}${h(m.unit||'')}です</p>`).join('')}</div>`;
 }
 function medDay(s){
   if(isOff('健康')||isOff('健康/健康管理')) return '';
   const ds=dosesOn(s); if(!ds.length) return '';
-  return `<div class="sec"><h3>💊 この日のお薬</h3><div class="evs">${ds.map(d=>doseBtn(d,s)).join('')}</div></div>`;
+  return `<div class="sec"><h3>💊 この日のお薬</h3><div class="evs">${doseGroups(s).map(gr=>doseGroupBtn(gr,s)).join('')}</div></div>`;
 }
 function vMeds(){
   const t=today(); const ds=dosesOn(t); const m=S.set.meal;
   const node=NODES['健康/健康管理/健康管理'];
   return sub('お薬',`
-  ${ds.length?`<div class="sec"><h3>今日の分</h3><div class="evs">${ds.map(d=>doseBtn(d,t)).join('')}</div></div>`:''}
+  ${ds.length?`<div class="sec"><h3>今日の分</h3><div class="evs">${doseGroups(t).map(gr=>doseGroupBtn(gr,t)).join('')}</div></div>`:''}
   <div class="list" style="margin-top:10px">${(S.meds||[]).length?(S.meds||[]).map(x=>`<button class="row" data-go="medit/${x.id}"><span class="em">💊</span><span class="t"><b>${h(x.name)}</b><span>${h(medSchedText(x))}</span>${x.left!==''&&x.left!=null?`<span style="${lowStock(x)?'color:var(--warn);font-weight:700':''}">残り ${h(x.left)}${h(x.unit||'')}${lowStock(x)?'（少なくなりました）':''}</span>`:''}</span>${x.freq==='prn'?`<span class="mini navi" data-act="medprn" data-id="${x.id}">飲んだ</span>`:''}<span class="go">›</span></button>`).join(''):`<div class="empty">${BOO_IMG}飲んでいるお薬を登録すると、飲む時刻に合わせてお知らせし、飲んだ印と残りの数を管理できるよ。</div>`}</div>
   <div class="btns"><button class="btn" data-go="medit/new">＋ お薬を登録</button></div>
   <details class="tree" style="margin-top:12px"><summary>⏰ 食事と寝る時刻（お知らせの基準）</summary><form data-form="meal" style="padding:0 12px 12px">
@@ -104,6 +109,9 @@ const MED_ACTS={
     if(day[d.k]){ delete day[d.k]; if(m) medStep(m,-1); toast('取り消しました'); }
     else { const n=new Date(); day[d.k]=pad(n.getHours())+':'+pad(n.getMinutes()); if(m) medStep(m,1); toast('○ 飲んだ印を付けました'); }
     save(); render(); },
+  medtakeg:(el,d)=>{ const keys=d.k.split(','); S.medlog=S.medlog||{}; const day=S.medlog[d.s]=S.medlog[d.s]||{}; const all=keys.every(k=>day[k]); const n=new Date(), tm=pad(n.getHours())+':'+pad(n.getMinutes());
+    for(const k of keys){ const m=(S.meds||[]).find(x=>x.id===k.split('|')[0]); if(all){ delete day[k]; if(m) medStep(m,-1); } else if(!day[k]){ day[k]=tm; if(m) medStep(m,1); } }
+    toast(all?'取り消しました':'○ まとめて飲んだ印を付けました'); save(); render(); },
   medprn:(el,d,ev)=>{ ev.stopPropagation(); const m=(S.meds||[]).find(x=>x.id===d.id); if(!m) return; const n=new Date(); const t=today(); S.medlog=S.medlog||{}; const day=S.medlog[t]=S.medlog[t]||{}; day[m.id+'|p'+pad(n.getHours())+pad(n.getMinutes())]=pad(n.getHours())+':'+pad(n.getMinutes()); medStep(m,1); save(); toast('○ 飲んだ記録を付けました'); render(); },
   delmed:(el,d)=>{ if(UI.confirm!=='md'+d.id){UI.confirm='md'+d.id; render(); return;} S.meds=S.meds.filter(x=>x.id!==d.id); save(); toast('削除しました'); UI.confirm=''; stack=['home']; go('meds',false); },
   notifyok:async()=>{ try{ const r=await Notification.requestPermission(); toast(r==='granted'?'通知を許可しました':'通知は許可されませんでした'); }catch(e){ toast('この画面では通知が使えません'); } },
