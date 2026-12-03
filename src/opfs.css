@@ -1,0 +1,24 @@
+/* ===== クールファッション〈ブルー〉用オープニング（約6.5秒）=====
+ 0.0s 光にあふれた水面がキラキラ / 1.8s 光がすーっと消え、揺らめく水の中へ
+ 2.8s 水の中に色を抜いたぶーちん（サングラスなし）がゆらゆら / 4.0s LIFE SUPPORT APP、4.5s BOOTIN が浮かび上がる */
+.op-bg.fs-bg{position:fixed;inset:0;z-index:100;overflow:hidden;background:linear-gradient(#0B4A7E,#06294D 70%,#041A33)}
+.fs-surf{position:absolute;inset:0;background:linear-gradient(#BFE9FF,#5FB8F0 45%,#2D86C9);animation:fsDive 1.6s 1.8s ease-in forwards}
+.fs-surf::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(170deg,rgba(255,255,255,.0) 0 18px,rgba(255,255,255,.35) 18px 22px,rgba(255,255,255,0) 22px 44px);animation:fsWave 3s linear infinite}
+.fs-glow{position:absolute;left:50%;top:18%;width:160vmin;height:160vmin;margin-left:-80vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,.4) 25%,rgba(255,255,255,0) 55%);animation:fsDim 1.8s 1.5s ease-in forwards}
+.fs-sp i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) / -2);background:#fff;border-radius:50%;box-shadow:0 0 8px 3px rgba(255,255,255,.9);opacity:0;animation:fsTw .8s ease-in-out 3 alternate}
+.fs-sp{animation:fsDim .6s 2s forwards}
+.fs-ray{position:absolute;top:-10%;width:18vw;height:120%;background:linear-gradient(rgba(170,225,255,.35),rgba(170,225,255,0) 80%);transform:skewX(-12deg);opacity:0;filter:blur(6px);animation:fsOn 1.5s 2.6s forwards,fsSway 4s 2.6s ease-in-out infinite alternate}
+.fs-boo{position:absolute;left:50%;top:22%;width:min(58vw,36vh,300px);margin-left:calc(min(58vw,36vh,300px) / -2);aspect-ratio:218/210;opacity:0;filter:url(#fsRipple) grayscale(1) brightness(1.15) contrast(1.1);animation:fsBoo 1.6s 2.8s ease-out forwards,fsBob 3s 2.8s ease-in-out infinite alternate}
+.fs-boo img{width:100%;height:100%;mix-blend-mode:screen;opacity:.92}
+.fs-txt{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;font-family:"Helvetica Neue",Arial,sans-serif;color:#EAF7FF;opacity:0;filter:blur(10px);transform:translateY(24px)}
+.fs-sub{top:58%;font-size:min(5.6vw,28px);font-weight:700;letter-spacing:.3em;text-shadow:0 0 10px rgba(120,200,255,.9);animation:fsRise 1.4s 4s ease-out forwards}
+.fs-logo{top:62%;font-size:min(19vw,100px);font-weight:900;letter-spacing:.06em;text-shadow:0 0 8px #fff,0 0 22px rgba(90,190,255,.95),0 0 44px rgba(40,140,255,.7);animation:fsRise 1.6s 4.5s ease-out forwards}
+@keyframes fsDive{to{opacity:0;transform:scale(1.15)}}
+@keyframes fsWave{to{background-position:0 88px}}
+@keyframes fsDim{to{opacity:0}}
+@keyframes fsTw{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1.2)}}
+@keyframes fsOn{to{opacity:1}}
+@keyframes fsSway{to{transform:skewX(-4deg) translateX(6vw)}}
+@keyframes fsBoo{to{opacity:1}}
+@keyframes fsBob{to{transform:translateY(10px)}}
+@keyframes fsRise{to{opacity:1;filter:blur(0);transform:none}}
