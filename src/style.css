@@ -1458,3 +1458,27 @@ html[data-fx] .guiderow,html[data-fx] .gdcatch{background:var(--fxg);border:1px 
 .setgrp .setin{padding:0 10px 10px}
 .setgrp .setin>.sec:first-child{margin-top:0}
 html[data-fx] .setgrp{background:var(--fxg);border:1px solid var(--fxl)}
+
+/* 12/4 本人：この1週間の記録は1日1行（スクロールを減らす） */
+.hcard.h1line{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:6px 10px;margin:0 0 5px}
+.hcard.h1line .hcd{display:inline;font-size:.95rem;margin:0;min-width:5.2em}
+.hcard.h1line .hl1{display:inline;font-size:.92rem;line-height:1.4}
+.hcard.h1line .hl1 i{min-width:0;font-size:.75rem;padding:0 4px;margin-right:3px}
+.hcard.h1line .hl1.mm{font-size:.85rem;flex-basis:100%}
+.dayred{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dayred .rb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:.85rem;font-weight:700;color:var(--ink);cursor:pointer}
+.dayred .rb .em{font-size:1.5rem}
+html[data-fx] .dayred .rb{background:var(--fxg);border:1px solid var(--fxl);color:var(--fxt)}
+.evdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dayhead2{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+.gomimini{flex:none;font-size:.8rem;border:1.5px solid var(--line);border-radius:10px;padding:3px 8px;background:var(--card);color:var(--ink);text-align:left;max-width:48%}
+.dayevs .ev{border-left-width:3px}
+.dayred{margin-top:12px}
+.hcard.h1line{flex-wrap:nowrap;gap:6px;overflow:hidden}
+.hcard.h1line .hcd{min-width:4.4em;font-size:.88rem;white-space:nowrap}
+.hcard.h1line .hl1{font-size:.86rem;white-space:nowrap}
+.hcard.h1line .hl1 i{font-size:.7rem;padding:0 3px;margin-right:2px}
+.hcard.h1line .hl1.mm{display:none}
+.hcard.h1line{padding:6px 8px;gap:5px}.hcard.h1line .hcd{min-width:0}.hcard.h1line .hl1.ot{font-size:.78rem}
+.hcard.h1line .hcd,.hcard.h1line .hl1{flex:none}
+.hcard.h1line .hl1{font-size:.82rem}.hcard.h1line .hl1.ot{font-size:.76rem}
