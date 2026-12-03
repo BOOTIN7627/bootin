@@ -95,7 +95,7 @@ function stuCells9(){
   return [['📰','ニュース','node/NEWS・知識/NEWS'],['✅','やること','todo'],['🏫','時間割・テスト','school'],['🧠','脳トレ','brain'],['📖','辞書','dict'],['📞','家族に連絡','famcall'],['🌤️','天気','weather'],['📝','メモ','memo'],['🎈','おたのしみ','node/おたのしみ']]
     .map(([e,n,r])=>`<button class="cell" data-go="${r}"><span class="em">${e}</span><span class="nm">${n}</span></button>`).join('');
 }
-/* よく電話する人／よく電話する店・施設／よく使うゲーム：4つずつワンタッチ */
+/* よく電話する人／よく電話する店・施設／アプリ外ゲーム：4つずつワンタッチ */
 function quickRows(){
   const md=S.set.mode; if(md!=='elder'&&md!=='student') return '';
   const four=(arr,cls,empty,go)=>{ const out=arr.slice(0,4).map(x=>x); while(out.length<4) out.push(null);
@@ -110,9 +110,10 @@ function quickRows(){
 }
 function vGames(){
   const gs=S.set.games||[];
-  return sub('よく使うゲーム',`${sayBoo('よく遊ぶゲームのページを4つまで、トップに並べられるよ。ゲームのページを開いて、上のアドレスを写して貼り付けてね。')}
-   <div class="list">${gs.map((g,i)=>`<div class="row"><span class="em">🎮</span><span class="t"><b>${h(g.name)}</b><span>${h(g.url)}</span></span><button class="mini edit" data-act="gameedit" data-i="${i}">✏️ 直す</button><button class="mini del" data-act="gamedel" data-i="${i}">消す</button></div>`).join('')||'<p class="muted">まだありません。</p>'}</div>
-   ${gs.length<4?`<form data-form="game" class="sec"><div class="f"><label>名前</label><input name="name" placeholder="例：パズル" required></div><div class="f"><label>アドレス（https://〜）</label><input name="url" type="url" placeholder="https://" required></div><button class="btn">入れる</button></form>`:''}`,{crumb:'トップ'});
+  return sub('アプリ外ゲーム',`${sayBoo('よく遊ぶゲームのページを8つまで登録できるよ。押すとそのゲームが開くよ。ゲームのページを開いて、上のアドレスを写して貼り付けてね。')}
+   <div class="list">${gs.map((g,i)=>`<div class="row"><span class="em">🎮</span><a class="t" target="_blank" rel="noopener" href="${h(g.url)}"><b>${h(g.name)}</b><span>${h(g.url)}</span></a><button class="mini edit" data-act="gameedit" data-i="${i}">✏️ 直す</button><button class="mini del" data-act="gamedel" data-i="${i}">消す</button></div>`).join('')||'<p class="muted">まだありません。</p>'}</div>
+   <p class="small muted">BOOTINの中で遊べるゲームは「簡単ゲーム」にあります。${S.set.mode==='student'?'先頭の4つはトップにも並びます。':''}</p>
+   ${gs.length<8?`<form data-form="game" class="sec"><div class="f"><label>名前</label><input name="name" placeholder="例：パズル" required></div><div class="f"><label>アドレス（https://〜）</label><input name="url" type="url" placeholder="https://" required></div><button class="btn">入れる</button></form>`:''}`,{crumb:'おたのしみ › ゲーム'});
 }
 FORMS.game=(f,fd)=>{ const url=String(fd.get('url')||'').trim(); if(!/^https?:\/\//.test(url)){ toast('https:// で始まるアドレスを入れてください'); return; }
   S.set.games=S.set.games||[]; S.set.games.push({name:String(fd.get('name')).trim(),url}); save(); toast('入れました'); render(); };
