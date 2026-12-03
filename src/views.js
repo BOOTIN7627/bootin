@@ -612,7 +612,7 @@ function vSettings(){
   <div class="list">
     <button class="row" data-go="otasukeset"><span class="em">🆘</span><span class="t"><b>おたすけボタンの準備</b><span>${s.home.addr?'自宅：'+h(s.home.addr):'自宅の住所と家族の電話を入れておきます'}</span></span><span class="go">›</span></button>
     <button class="row" data-go="me"><span class="em">🪪</span><span class="t"><b>「私のこと」カード</b><span>もしものときに見せるカード（日本語・中国語・英語）</span></span><span class="go">›</span></button>
-    <button class="row" data-go="weather"><span class="em">🌤️</span><span class="t"><b>天気の場所</b><span>${h(s.wx.name)}</span></span><span class="go">›</span></button><button class="row" data-go="gomi"><span class="em">🗑️</span><span class="t"><b>ゴミ出しの日</b><span>${(S.gomi||[]).length?(S.gomi||[]).map(g=>h(g.name)).join('・'):'まだ登録していません'}</span></span><span class="go">›</span></button><button class="row" data-go="games"><span class="em">🎮</span><span class="t"><b>よく使うゲーム</b><span>学生モードのトップに並べるリンク</span></span><span class="go">›</span></button>
+    <button class="row" data-go="weather"><span class="em">🌤️</span><span class="t"><b>天気の場所</b><span>${h(s.wx.name)}</span></span><span class="go">›</span></button><button class="row" data-go="games"><span class="em">🎮</span><span class="t"><b>よく使うゲーム</b><span>学生モードのトップに並べるリンク</span></span><span class="go">›</span></button>
     <button class="row" data-go="data"><span class="em">💾</span><span class="t"><b>データ（書き出し・読み込み・見本）</b><span>スマホの中に保存しているデータの管理</span></span><span class="go">›</span></button>
     <button class="row" data-go="install"><span class="em">📲</span><span class="t"><b>ホーム画面に置く方法</b><span>アプリのように1回押しで開けます</span></span><span class="go">›</span></button>
   </div>
