@@ -7,6 +7,9 @@ function go(r,replace){
   UI.confirm='';
   /* カレンダーをよそから開いたときは、いつもマス目で出す */
   if(!replace&&String(r).startsWith('cal')&&!String(cur()).startsWith('cal')){ UI.calView=''; UI.calWk=''; }
+  /* ビジネスから開いたときだけ「仕事」にしぼる。ほかから開いたら、しぼりを外す */
+  if(!replace&&!UI.keepCat){ if(String(r).startsWith('cal')&&!String(cur()).startsWith('cal')) UI.calCat=''; if(r==='people'&&cur()!=='people') UI.pCat=''; }
+  UI.keepCat=false;
   if(replace) stack[stack.length-1]=r; else stack.push(r);
   if(!IN_FRAME){ try{ replace?history.replaceState(null,'','#'+r):history.pushState(null,'','#'+r);}catch(e){} }
   render(); window.scrollTo(0,0);
@@ -19,6 +22,9 @@ window.addEventListener('popstate',()=>{ if(IN_FRAME) return; if(UI.skipPop){ UI
 
 function openNode(id){
   const im=implOf(id);
+  /* ビジネスのカレンダー・人物帳は、ふつうのカレンダー・人物帳の「仕事」だけを見せる（12/3 本人OK） */
+  if(String(id).startsWith('ビジネス/カレンダー')){ UI.calCat='work'; UI.keepCat=true; }
+  if(String(id).startsWith('ビジネス/ビジネス人物帳')){ const c=S.set.pcats.find(c=>c.name==='仕事'); if(c){ UI.pCat=c.id; UI.keepCat=true; } }
   const R={cal:'cal/'+today().slice(0,7),people:'people',places:'places',shops:'shops',memo:'memo',tools:'tools',search:'search/',settings:'settings',data:'data',weather:'weather',otayori:'otayori',meds:'meds'};
   go(im?(R[im]||im):'node/'+id);
 }
