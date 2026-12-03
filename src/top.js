@@ -45,8 +45,9 @@ function vNavi(){
   return sub('ナビ',`<div class="sec navi-big">
     <h3 style="margin:0 0 6px">行き先を入れる</h3>
     <form data-form="navi" class="navi-f"><input class="search" name="dest" type="search" placeholder="行き先（例：静岡駅、○○病院）" aria-label="行き先" data-nomic>
-    <div class="navi2"><button class="btn big" type="submit">⌨️ 書いて案内</button>${speechOK()?'<button class="btn big" type="button" data-act="navimic">🎤 話して案内</button>':''}</div></form>
-    <p class="small muted" style="margin:4px 0 0">行き先を書いて「書いて案内」、または「話して案内」を押して行き先を言うと、道案内が始まります。</p>
+    <button class="btn big navigo" type="submit" style="width:100%;margin-top:6px">🧭 この行き先へ案内する</button>
+    ${speechOK()?'<div class="navi2"><button class="btn big plain" type="button" data-act="navimic">🎤 話して案内</button></div>':''}</form>
+    <p class="small muted" style="margin:4px 0 0">行き先を書いたら、すぐ下の「🧭 この行き先へ案内する」を押します（キーボードの「検索」や「→」でも始まります）。${speechOK()?'書かずに「🎤 話して案内」を押して、行き先を言うこともできます。':''}</p>
     <div class="chips cwrap">${Object.entries(NAVIMODE).map(([k,[em,n]])=>`<button class="chip" aria-pressed="${md===k}" data-act="navimode" data-c="${k}">${em} ${n}</button>`).join('')}</div>
     ${pls.length?`<h3 style="margin:10px 0 4px">よく行く場所</h3><div class="list">${pls.map(p=>`<button class="row" data-act="navito" data-d="${h(p.addr)}"><span class="em">📍</span><span class="t"><b>${h(p.name)}</b><span>${h(p.addr)}</span></span><span class="go">🧭</span></button>`).join('')}</div>`:''}</div>
    <div class="sec"><h3>近くを探す</h3><div class="qgrid">${[['🚻','トイレ','トイレ'],['🚬','喫煙所','喫煙所 喫煙スペース'],['🏧','ATM','ATM'],['🏪','コンビニ','コンビニ'],['💊','ドラッグストア','ドラッグストア'],['⚕️','調剤薬局','調剤薬局'],['🛍️','100円ショップ','100円ショップ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場']].map(([em,n,q])=>`<a class="qgb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('近くの'+q)}"><span class="em">${em}</span>${n}</a>`).join('')}</div>
@@ -84,7 +85,7 @@ Object.assign(ACTS,{
     save(); render(); }
 });
 FORMS.kuro=(f,fd)=>{ go('kuro/'+String(fd.get('q')||'').trim(),true); };
-FORMS.navi=(f,fd)=>{ naviGo(String(fd.get('dest')||'').trim()); };
+FORMS.navi=(f,fd)=>{ const d=String(fd.get('dest')||'').trim(); if(!d){ toast('行き先を書いてください'); return; } naviGo(d); };
 /* ストップウォッチとタイマーを、なめらかに動かす（画面の書きかえに合わせて） */
 (function smooth(){ const sw=document.getElementById('swT'); if(sw&&T.swRun) sw.textContent=fmtSW(swNow());
   const tm=document.getElementById('tmT'); if(tm&&T.timerRun) tm.textContent=fmtMS(T.timerEnd-Date.now());
