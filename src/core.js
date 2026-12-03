@@ -78,7 +78,7 @@ function descOf(id){ const out=[]; const w=x=>NODES[x].kids.forEach(k=>{out.push
 
 /* ---- 保存 ---- */
 const KEY='bootin.v1';
-const EVCATS=[{id:'work',name:'仕事',color:'#2D6CDF'},{id:'home',name:'家庭',color:'#E07A1F'},{id:'health',name:'健康',color:'#2E8B57'},{id:'local',name:'地域',color:'#8E5BC4'},{id:'kids',name:'子育て',color:'#D6457A'},{id:'hobby',name:'趣味',color:'#13979A'},{id:'other',name:'その他',color:'#7A7363'}];
+const EVCATS=[{id:'work',name:'仕事',color:'#2D6CDF'},{id:'home',name:'家族',color:'#E07A1F'},{id:'health',name:'健康',color:'#2E8B57'},{id:'local',name:'地域',color:'#8E5BC4'},{id:'kids',name:'子育て',color:'#D6457A'},{id:'hobby',name:'趣味',color:'#13979A'},{id:'other',name:'その他',color:'#7A7363'}];
 const COLORS10=['#E0452B','#F08A00','#D9B300','#2E9B4F','#13979A','#2D6CDF','#5B4FD6','#B94FC8','#D6457A','#7A7363'];
 const PLACE_BIG=['食事','買い物','医療','介護','運動','遊び・趣味','公共','寺社','業者','美容','車・交通','学び・子ども','その他'];
 /* 大きなジャンル → 小見出し → 細かいジャンル（自分で足したものは S.set.genres に入る） */
