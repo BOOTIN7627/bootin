@@ -52,3 +52,11 @@
  100%{opacity:1;transform:none}}
 .sp-wind{animation:spWind 2.4s .2s ease-in-out forwards}
 @media (prefers-reduced-motion: reduce){.sp-wrap{opacity:1;animation:none}}
+/* 12/4 本人：奥の荒野を、馬に乗ったカウボーイのシルエットが右手からやってくる */
+.sp-cow{position:absolute;top:calc(23.5% - min(12.3vw,6.9vh,60px));left:0;width:min(16vw,9vh,78px);aspect-ratio:130/100;opacity:.78;transform:translateX(110vw) scaleX(1);animation:spCow 6.5s .2s cubic-bezier(.3,.1,.4,1) forwards;filter:blur(.3px)}
+.sp-cow svg{width:100%;height:100%;display:block;transform:scaleX(-1);animation:spBob .45s ease-in-out infinite alternate}
+.sp-cow .lg1{animation:spLeg .45s ease-in-out infinite alternate;transform-origin:50% 60%}
+.sp-cow .lg2{animation:spLeg .45s ease-in-out infinite alternate-reverse;transform-origin:50% 60%}
+@keyframes spCow{from{transform:translateX(110vw)}to{transform:translateX(66vw)}}
+@keyframes spBob{from{transform:scaleX(-1) translateY(0)}to{transform:scaleX(-1) translateY(-3%)}}
+@keyframes spLeg{from{transform:skewX(10deg)}to{transform:skewX(-10deg)}}
