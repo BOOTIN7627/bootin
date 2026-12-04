@@ -113,6 +113,7 @@ function after(r){
   const alo=$('#ev-alon'); if(alo) alo.addEventListener('change',()=>{ $('#ev-alw').hidden=!alo.checked; });
   const tmo=$('#ev-tmode'); if(tmo) tmo.addEventListener('change',()=>{ const v=$('#ev-tmode input:checked').value; $('#ev-times').hidden=v!=='set'; });
   const pla=$('#plarea'); if(pla) pla.addEventListener('change',()=>{UI.plArea=pla.value; UI.plNear=null; render();});
+  const pst=$('#pl-paste'); if(pst) pst.addEventListener('input',()=>{ const r=shareParse(pst.value); if(r.name) $('#pl-name').value=r.name; if(r.addr){ $('#pl-addr').value=r.addr; $('#pl-addr').dispatchEvent(new Event('input')); } if(r.hp&&$('#pl-hp')) $('#pl-hp').value=r.hp; });
   const pad_=$('#pl-addr'); if(pad_) pad_.addEventListener('input',()=>{ const pr=prefOf(pad_.value), ct=cityOf(pad_.value); if(pr) $('#pl-pref').value=pr; if(ct) $('#pl-city').value=ct; $('[name=lat]').value=''; $('[name=lon]').value=''; $('#pl-pos').textContent='住所を入れると、登録するときに位置を自動で調べます'; });
   const gmm=$('#gm-mode'); if(gmm) gmm.addEventListener('change',()=>{ $('#gm-nth').hidden=$('#gm-mode input:checked').value!=='nth'; });
   const gq=$('#gq'); if(gq) gq.addEventListener('input',()=>{UI.gQ=gq.value; const tmp=document.createElement('div'); tmp.innerHTML=vGuide(); const n=tmp.querySelector('#glist'); if(n) $('#glist').innerHTML=n.innerHTML;});
@@ -225,6 +226,7 @@ const ACTS={
   plmode:(el,d)=>{ UI.plMode=d.c; UI.plQ=''; UI.plK=''; render(); if(d.c==='name') setTimeout(()=>{const q=$('#plq'); if(q) q.focus();},50); },
   plk:(el,d)=>{ UI.plK=UI.plK===d.c?'':d.c; if(UI.plK){ const u=S.set.plKUse=S.set.plKUse||{}; u[d.c]=(u[d.c]||0)+1; save(); } render(); },
   plcat:(el,d)=>{ UI.plCat=UI.plCat===d.c?'':d.c; render(); },
+  plmin:(el,d)=>{ UI.plMin=+d.c||0; $('#pllist').innerHTML=placeList(); $$('[data-act=plmin]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.c===UI.plMin))); },
   plked:()=>{ UI.plKEd=!UI.plKEd; render(); },
   plkdel:(el,d)=>{ S.set.plKeys=plKeys().filter(k=>k!==d.c); if(UI.plK===d.c) UI.plK=''; save(); render(); },
   plkadd:()=>{ const v=(($('#plk-sel')||{}).value||(($('#plk-in')||{}).value||'').trim()); if(!v) return toast('種類を選ぶか、ことばを書いてください'); const ks=plKeys(); if(!ks.includes(v)) S.set.plKeys=[...ks,v]; save(); render(); toast('「'+v+'」を足しました'); },

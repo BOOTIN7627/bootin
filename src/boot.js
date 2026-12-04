@@ -1,6 +1,7 @@
 
 /* はじめ */
 load();
+if(!IN_FRAME) shareIn(); /* 共有→BOOTIN で来たとき */
 if(!IN_FRAME){ const r=decodeURI(location.hash.slice(1)); if(r&&r!=='home') stack=['home',r]; try{history.replaceState(null,'','#'+cur());}catch(e){} }
 render();
 if('serviceWorker' in navigator && !IN_FRAME && location.protocol==='https:'){ const had=!!navigator.serviceWorker.controller; let rl=false;

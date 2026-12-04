@@ -1643,3 +1643,13 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .soonmark{font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:999px;border:1.5px solid var(--line);color:var(--sub);vertical-align:middle}
 .kdev{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}.kdev .t{flex:1;min-width:0}.kdev .t b{display:block}.kdev .t small{color:var(--sub)}.kdev.on .t b{color:var(--sub)}.kdevph{width:44px;height:44px;object-fit:cover;border-radius:8px}.kdphbtn{cursor:pointer}
 .plcats{display:flex;gap:6px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:thin}.plcats .chip{flex:0 0 auto}.plgs{padding:2px 0 4px}
+
+/* 12/4 お店をネットでさがす */
+.fdwhere{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.fdwhere .lb{font-weight:900;white-space:nowrap}.fdwhere input{flex:1}
+.fdcond>summary{cursor:pointer;font-weight:700;color:var(--sub);padding:4px 0}
+.fdgo{width:100%;margin:8px 0 4px}.fdgo[disabled]{opacity:.45}
+.fdsub{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.fdpurps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.fdp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:700;font-size:.9rem;line-height:1.2}
+.fdp span{font-size:1.4rem}.fdp[aria-pressed=true]{border-color:var(--ink,#222);box-shadow:inset 0 0 0 1px var(--ink,#222)}
+.fdhist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0}
