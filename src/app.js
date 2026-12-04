@@ -297,8 +297,8 @@ const ACTS={
   wxreload:()=>{ S.cache.wxErr=0; S.cache.wx=null; render(); loadWx(true).then(()=>render()); },
   featall:()=>{ S.set.off={}; save(); render(); toast('すべて表示しました'); },
   featimpl:()=>{ const off={}; for(const id in NODES){ const n=NODES[id]; if(n.lv==='y'&&!hasImpl(id)&&!LOCKED.has(id)) off[id]=true; if(n.lv!=='y'&&!hasImpl(id)&&!LOCKED.has(id)) off[id]=true; } S.set.off=off; save(); render(); toast('使える機能だけにしました'); },
-  export:()=>{ const txt=JSON.stringify(S); try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'})); a.download='BOOTIN-'+today()+'.json'; document.body.appendChild(a); a.click(); a.remove(); toast('書き出しました（ダウンロードを見てください）'); }catch(e){ toast('書き出せませんでした。「文字でコピー」を使ってください'); } },
-  exportcopy:async()=>{ const txt=JSON.stringify(S); try{ await navigator.clipboard.writeText(txt); toast('コピーしました。メモ帳などに貼って保存してください'); }catch(e){ const t=$('#imp-text'); t.value=txt; t.select(); toast('下の欄に出しました。全部選んでコピーしてください'); } },
+  export:()=>ACTS.bkdl(),
+  exportcopy:async()=>{ const o={...S,cache:{}}; delete o.vault; const txt=JSON.stringify(o); try{ await navigator.clipboard.writeText(txt); toast('コピーしました。メモ帳などに貼って保存してください'); }catch(e){ const t=$('#imp-text'); t.value=txt; t.select(); toast('下の欄に出しました。全部選んでコピーしてください'); } },
   importtext:()=>doImport($('#imp-text').value),
   sample:()=>{ addSample(); toast('見本を入れました'); render(); },
   unsample:()=>{ S.people=S.people.filter(p=>!p.sample); S.places=S.places.filter(p=>!p.sample); S.events=S.events.filter(p=>!p.sample); S.memos=S.memos.filter(p=>!p.sample); S.meds=(S.meds||[]).filter(p=>!p.sample); save(); toast('見本を削除しました'); render(); },
@@ -309,7 +309,9 @@ const ACTS={
   qphoto:async()=>{},
 };
 function doImport(txt){
-  try{ const j=JSON.parse(txt); if(!j||!j.v||!j.set) throw 0; S=j; const f=fresh(); for(const k in f) if(S[k]===undefined) S[k]=f[k]; save(); toast('読み込みました'); stack=['home']; go('home',true); }
+  try{ const j=JSON.parse(txt); if(!j||!j.v||!j.set) throw 0; const ph=j._photos; if(j._bk&&j._bk.at) j.set.lastBackup=j._bk.at.slice(0,10); delete j._photos; delete j._bk; delete j.vault; S=j; const f=fresh(); for(const k in f) if(S[k]===undefined) S[k]=f[k]; save();
+    if(ph&&ph.length&&typeof bkRestorePhotos==='function'){ bkRestorePhotos(ph).then(n=>toast('読み込みました（写真'+n+'枚も戻しました）')); } else toast('読み込みました');
+    stack=['home']; go('home',true); }
   catch(e){ toast('読み込めませんでした。BOOTINで書き出したものか確かめてください'); }
 }
 
