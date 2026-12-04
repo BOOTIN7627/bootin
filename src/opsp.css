@@ -40,3 +40,15 @@
 
 /* 12/4 本人：BOOTINの文字は紙とは別に浮かび上がる */
 .sp-title{position:absolute;left:0;right:0;top:73%;z-index:5}
+/* 12/4 本人：砂はやめて、手配書がくるくる風に舞いながら飛んできて、今の位置にふわっと落ちる */
+.sp-sandw,.sp-gr{display:none}
+.sp-wrap{opacity:0;animation:spFlyIn 2.8s .3s cubic-bezier(.25,.6,.35,1) forwards;transform-style:preserve-3d}
+@keyframes spFlyIn{
+ 0%{opacity:1;transform:translate(-95vw,-38vh) rotate(-260deg) rotateY(60deg) scale(.55)}
+ 25%{transform:translate(-40vw,-24vh) rotate(-150deg) rotateY(-50deg) scale(.7)}
+ 50%{transform:translate(18vw,-14vh) rotate(-40deg) rotateY(45deg) scale(.85)}
+ 72%{transform:translate(8vw,-4vh) rotate(25deg) rotateY(-25deg) scale(.95)}
+ 88%{transform:translate(-1vw,-1vh) rotate(-6deg) rotateY(8deg) scale(1.01)}
+ 100%{opacity:1;transform:none}}
+.sp-wind{animation:spWind 2.4s .2s ease-in-out forwards}
+@media (prefers-reduced-motion: reduce){.sp-wrap{opacity:1;animation:none}}
