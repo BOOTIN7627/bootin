@@ -341,8 +341,8 @@ const FORMS={
   me:(f,fd)=>{ for(const [k,v] of fd.entries()) S.set.me[k]=String(v).trim(); const me=S.set.me; if(me.tels&&me.tels.length){ if(me.tel) me.tels[0]=me.tel; else me.tels.shift(); } UI.meEdit=false; save(); toast('登録しました'); render(); window.scrollTo(0,0); },
   qmemo:(f,fd)=>{
     const txt=(fd.get('text')||'').trim(); const ph=fd.get('photo')||''; if(!txt&&!ph){toast('なにか書いてください');return;}
-    const now=new Date(); S.memos.push({id:uid(),t:ymd(now)+'T'+pad(now.getHours())+':'+pad(now.getMinutes()),text:txt,photo:ph,from:f.dataset.from||'',title:String(fd.get('title')||'').trim(),cat:fd.get('cat')||''}); save();
-    $('.sheet-bg')?.remove(); toast('メモ保管庫に入れました'); if(['memo','memobox'].includes(cur())) render();
+    const now=new Date(); S.memos.push({id:uid(),t:ymd(now)+'T'+pad(now.getHours())+':'+pad(now.getMinutes()),text:txt,photo:ph,from:f.dataset.from||'',title:String(fd.get('title')||'').trim(),cat:fd.get('cat')||'',...(f.dataset.kid?{kid:f.dataset.kid}:{})}); save();
+    $('.sheet-bg')?.remove(); toast('メモ保管庫に入れました'); if(['memo','memobox'].includes(cur())||f.dataset.kid) render();
   }
 };
 
@@ -356,10 +356,10 @@ function sheet(title,body){
   document.body.appendChild(bg); return bg;
 }
 function pageTitle(){ const h1=$('main h1'); return h1?h1.textContent:'トップ'; }
-function quickMemo(){
-  const from=pageTitle();
+function quickMemo(o){
+  o=o||{}; const from=o.from||pageTitle();
   const cc=curCat();
-  const bg=sheet('✏️ さらっとメモ',`<form data-form="qmemo" data-from="${h(from)}">
+  const bg=sheet('✏️ さらっとメモ',`<form data-form="qmemo" data-from="${h(from)}" data-kid="${h(o.kid||'')}">
     <div class="qmrow"><input name="title" placeholder="題名（なくてもよい）" aria-label="題名"><select name="cat" aria-label="カテゴリー"><option value="">未分類</option>${memoCats().map(c=>`<option ${c===cc?'selected':''}>${h(c)}</option>`).join('')}</select></div>
     <textarea class="search" name="text" id="qm-text" style="min-height:150px" placeholder="思いついたことを、なんでも"></textarea>
     <div class="photo-pick" style="margin-top:8px"><label class="btn plain" for="qm-file" style="flex:none">📷 写真</label><input type="file" id="qm-file" accept="image/*" hidden><input type="hidden" name="photo" id="qm-photo"><span id="qm-prev" class="small muted"></span></div>
