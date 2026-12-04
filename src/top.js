@@ -61,19 +61,39 @@ function hereGet(cb){
   navigator.geolocation.getCurrentPosition(p=>cb(p.coords.latitude.toFixed(6),p.coords.longitude.toFixed(6)),()=>toast('場所を使う許可が必要です'),{enableHighAccuracy:true,timeout:15000});
 }
 /* --- お薬（ふだんのモード）：1行で「今日の分は飲みました」 --- */
-function medLine(){
-  /* 12/4 本人：トップは薬のカプセルが光り、隣の「完了」を押すとOKが出て終わり。薬の名前は出さない */
+/* 12/4 本人：お薬とゴミ出しは「絵のボタン＋完了」だけのシンプルな形。横に並べ、空いたところには好きな画像を入れられる */
+function medCell(){
   const t=today(); if(isOff('健康')||isOff('健康/健康管理')) return '';
-  const ds=dosesOn(t); const low=(S.meds||[]).filter(lowStock); if(!ds.length&&!low.length) return '';
+  const ds=dosesOn(t); if(!ds.length) return '';
   const now=new Date(), hm=pad(now.getHours())+':'+pad(now.getMinutes());
   const due=ds.filter(d=>!taken(t,d.key)&&d.time<=addMin(hm,60));
   const next=ds.find(d=>!taken(t,d.key));
-  const all=ds.length&&!next;
   const keys=due.map(d=>d.key).join(',');
-  return `<div class="medline ${all?'ok':''} ${due.length?'due':''}"><button class="mlt" data-go="meds" aria-label="お薬"><span class="pill">💊</span></button>${!ds.length?'<span class="mlx">お薬</span>':all?'<span class="mlb done">✓ OK！</span>':due.length?`<button class="mlb" data-act="medtakeg" data-k="${h(keys)}" data-s="${t}">完了</button>`:ds.some(d=>taken(t,d.key))?`<span class="mlb done">✓ OK！</span><span class="mlx" style="flex:none;font-size:.85em">次は ${next.time}</span>`:`<span class="mlx">次は ${next.time}</span>`}</div>
-   ${low.length?`<p class="small" style="margin:4px 0 0;color:var(--warn);font-weight:700">⚠ 残りが少ないお薬があります</p>`:''}`;
+  return `<div class="chore ${!next?'ok':''} ${due.length?'due':''}"><button class="cic" data-go="meds" aria-label="お薬">💊</button>${!next?'<span class="cok">✓ OK！</span>':due.length?`<button class="cdone" data-act="medtakeg" data-k="${h(keys)}" data-s="${t}">完了</button>`:`<span class="cnx">${ds.some(d=>taken(t,d.key))?'✓ OK！<small>':'<small>'}次は ${next.time}</small></span>`}</div>`;
 }
+function gomiCell(){
+  const t=today(); const td=gomiOn(t); const hr=new Date().getHours();
+  const tm=hr>=15?gomiOn(addDays(t,1)):[];
+  const done=((S.gomiDone||{})[t]);
+  if(td.length&&!done) return `<div class="chore due"><button class="cic" data-go="gomi" aria-label="ゴミ出し（${td.map(g=>h(g.name)).join('・')}）">🗑️</button><span class="cty">${td.map(g=>g.em||'').join('')}</span><button class="cdone" data-act="gomidone">完了</button></div>`;
+  if(td.length&&done) return `<div class="chore ok"><button class="cic" data-go="gomi" aria-label="ゴミ出し">🗑️</button><span class="cok">✓ OK！</span>${tm.length?`<span class="cnx"><small>明日 ${tm.map(g=>g.em||'').join('')}</small></span>`:''}</div>`;
+  if(tm.length) return `<div class="chore"><button class="cic" data-go="gomi" aria-label="ゴミ出し（明日：${tm.map(g=>h(g.name)).join('・')}）">🗑️</button><span class="cnx"><small>明日</small> ${tm.map(g=>g.em||'').join('')}</span></div>`;
+  return '';
+}
+function choreRow(){
+  const cells=[S.set.mode==='elder'?'':medCell(),gomiCell()].filter(Boolean);
+  const low=S.set.mode!=='elder'&&!isOff('健康')&&(S.meds||[]).some(lowStock);
+  const img=S.set.topImg;
+  let pic='';
+  if(cells.length<2&&(img||cells.length===1)) pic=img?`<button class="chore cimg" data-act="topimg" aria-label="好きな画像（押すと変えられます）"><img src="${img}" alt=""></button>`:`<button class="chore cimg add" data-act="topimg">🖼️ 好きな画像を入れる</button>`;
+  if(!cells.length&&!pic) return low?`<p class="small" style="margin:6px 0 0;color:var(--warn);font-weight:700">⚠ 残りが少ないお薬があります</p>`:'';
+  return `<div class="chores">${cells.join('')}${pic}</div><input type="file" id="topimg-f" accept="image/*" hidden>${low?`<p class="small" style="margin:4px 0 0;color:var(--warn);font-weight:700">⚠ 残りが少ないお薬があります</p>`:''}`;
+}
+function medLine(){ return ''; }
 Object.assign(ACTS,{
+  gomidone:()=>{ const t=today(); S.gomiDone=S.gomiDone||{}; S.gomiDone={[t]:!S.gomiDone[t]}; save(); render(); toast('🗑️ OK！ゴミ出し完了'); },
+  topimg:()=>{ const f=$('#topimg-f'); if(!f) return; f.onchange=async()=>{ const x=f.files[0]; if(!x) return; try{ S.set.topImg=await readPhoto(x,480); save(); render(); toast('画像を入れました'); }catch(e){ toast('画像を読めませんでした'); } }; f.click(); },
+  topimgoff:()=>{ delete S.set.topImg; save(); render(); toast('画像を外しました'); },
   cglow:()=>{ const o=['off','night','on']; const n=o[(o.indexOf(S.set.clockGlow||'off')+1)%3]; S.set.clockGlow=n; save(); render(); toast({off:'時計：光らない',night:'時計：夜（6時〜朝6時）だけ光る',on:'時計：いつも光る'}[n]); },
   kmic:()=>listen(t=>go('kuro/'+t,true)),
   navimic:()=>listen(t=>{ toast('🧭 「'+t+'」へ案内します'); setTimeout(()=>naviGo(t),600); }),

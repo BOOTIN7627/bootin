@@ -1490,3 +1490,31 @@ html[data-fx] .dayred .rb{background:var(--fxg);border:1px solid var(--fxl);colo
 .medline .mlx{flex:1;font-weight:700;color:var(--muted)}
 .medline .mlb.done{text-align:center}
 @media (prefers-reduced-motion:reduce){.medline.due .pill{animation:none;box-shadow:0 0 8px 3px rgba(46,139,87,.5)}}
+
+/* 12/4 お薬・ゴミ出し：絵のボタン＋完了だけ。横に並べる */
+.chores{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+.chore{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 8px;color:var(--ink)}
+.chore.ok{border-color:#2E8B57;background:#E7F6EC}
+.chore .cic{border:0;background:none;font-size:1.7rem;line-height:1;border-radius:999px;padding:4px;flex:none}
+.chore.due .cic{animation:pillglow 1.4s ease-in-out infinite}
+.chore .cdone{margin-left:auto;border:0;background:#2E8B57;color:#fff;border-radius:999px;padding:9px 14px;font-weight:900;font-size:1rem;flex:none}
+.chore .cok{font-weight:900;color:#1F6E43;white-space:nowrap}
+.chore .cnx{font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chore .cnx small{font-size:.8em;margin-left:4px}
+.chore .cty{font-size:1.1rem;letter-spacing:1px;white-space:nowrap;overflow:hidden}
+.chore.cimg{padding:0;overflow:hidden;justify-content:center;min-height:56px}
+.chore.cimg img{width:100%;height:100%;max-height:96px;object-fit:cover;display:block}
+.chore.cimg.add{border-style:dashed;color:var(--sub);font-weight:700;font-size:.85rem;padding:6px}
+@media (prefers-reduced-motion:reduce){.chore.due .cic{animation:none;box-shadow:0 0 8px 3px rgba(46,139,87,.5)}}
+[data-style="black"] .chore,[data-style="black"] .chore.ok{background:#1A1A1A;border:1.5px solid #3C3C3C;color:var(--ink)}
+[data-style="black"] .chore .cok{color:#9FE0B8}
+[data-style="black"] .chore .cdone{background:#2F5A40}
+html[data-fx] .chore,html[data-fx] .chore.ok{background:var(--fxg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--fxl);color:var(--fxt)}
+html[data-fx] .chore .cok{color:var(--fxt)}
+[data-style="ladies"] .chore.ok{border-color:#E8A317;background:#FFF3D1}
+[data-style="ladies"] .chore .cdone{background:#F2B01E;color:#3A2400}
+.chore .cdone{padding:8px 11px}
+.chore .cty{font-size:.95rem;letter-spacing:0;flex:1 1 auto;min-width:0}
+.chore .cnx{display:flex;flex-direction:column;line-height:1.15;white-space:normal}
+.chore .cnx small{margin-left:0}
+.chore .cic{font-size:1.55rem}
