@@ -68,6 +68,6 @@ Object.assign(ACTS,{
     if(P.dayStart) t.dayStart=P.dayStart;
     if(P.days>1&&t.from&&tripDays(t)<P.days) t.to=addDays(t.from,P.days-1);
     if(!t.mode){ const m=P.stops.map(s=>s.move).find(Boolean); if(m) t.mode=m; }
-    UI.tpParsed=null; UI.tpText=''; save(); toast(`${P.stops.length}か所を入れました。時刻は貼り付けた計画のままです`); go('trips/'+t.id,true); },
+    UI.tpParsed=null; UI.tpText=''; UI.tripBuilt=t.id; save(); toast(`${P.stops.length}か所を入れました。時刻は貼り付けた計画のままです`); go('trips/'+t.id,true); },
   trippastenew:()=>{ S.trips=S.trips||[]; if(S.trips.length>=10){ toast('旅行計画は10件までです'); return; } const t={id:uid(),name:'貼り付けた旅行',from:'',to:'',memo:'',stops:[],startTime:'08:00',dayStart:'09:00',mode:''}; S.trips.push(t); save(); UI.tpParsed=null; UI.tpText=''; go('trippaste/'+t.id); }
 });

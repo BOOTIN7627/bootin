@@ -96,6 +96,7 @@ function vTrips(id){
   return sub(tr.name,`<div class="sec"><h3>🧳 ${h(tr.name)} <button class="more" data-act="tripedit" data-id="${tr.id}">✏️ 直す</button></h3>
     <p style="margin:0">${tripDateTxt(tr)}</p><p class="small muted" style="margin:4px 0 0">出発：${h(tr.start||'（未入力）')} ${h(tr.startTime||'08:00')}・主な交通：${h(tr.mode||'未選択')}${tripPeople(tr)?'・'+h(tripPeople(tr)):''}${tr.members?'（'+h(tr.members)+'）':''}</p>${tr.memo?`<p class="small" style="white-space:pre-wrap;margin:6px 0 0">${h(tr.memo)}</p>`:''}</div>
   <div class="btns"><button class="btn w" data-act="tripbuild" data-id="${tr.id}">🧭 時間の目安を出して行程を組み立てる</button></div>
+  ${UI.tripBuilt===tr.id?`<div class="tripdone"><b>✅ 行程を組み立てて、旅のしおりができました</b><button class="btn w" data-go="tripprint/${tr.id}">📄 できた旅のしおりを開く</button></div>`:(tr.stops||[]).length?`<div class="btns"><button class="btn plain w" data-go="tripprint/${tr.id}">📄 旅のしおりを開く</button></div>`:''}
   <div class="btns"><button class="btn plain w" data-go="trippaste/${tr.id}">📋 ジェミニなどで作った計画を貼り付ける</button></div>
   <p class="small muted" style="margin:-2px 0 8px">場所と交通手段から、移動時間の目安（地図の直線距離から計算）を入れて並べます。着く時間・いる時間・移動時間は「✏️ 直す」で自由に変えられます。</p>
   ${(()=>{ const n=(tr.stops||[]).filter(s=>!s.addr).length; return n?`<div class="camnote warn" style="margin:0 0 8px">⚠️ 住所が入っていない場所が <b>${n}か所</b> あります。車のナビに入れるため、各場所の「✏️ 直す」で住所と電話番号（あれば）を入れてください。「MAP」を押すとGoogleマップで住所や電話番号を確かめられます。</div>`:''; })()}
@@ -169,7 +170,7 @@ Object.assign(ACTS,{
       for(const s of L){ if(s.lat==null){ const g=await tripGeo(s.addr||s.name); if(g){ s.lat=g.lat; s.lon=g.lon; if(!s.addr&&g.title){ s.addr=g.title; s.addrEst=true; } } }
         if(s.lat!=null&&prev&&prev.lat!=null){ s.km=Math.round(kmBetween(prev.lat,prev.lon,s.lat,s.lon)*1.3*10)/10; ok++; } else if(prev) ng++;
         if(s.lat!=null) prev=s; } }
-    save(); render(); toast(ng?`${ok}か所の目安を入れました。${ng}か所は場所が見つからず、移動30分で仮置きしました（住所を入れると直ります）`:'行程を組み立てました。直したい所は「✏️ 直す」で'); },
+    UI.tripBuilt=t.id; save(); render(); toast(ng?`${ok}か所の目安を入れました。${ng}か所は場所が見つからず、移動30分で仮置きしました（住所を入れると直ります）`:'しおりができました。すぐ下の「📄 できた旅のしおりを開く」から見られます'); },
   tripprintgo:()=>{ try{ window.print(); }catch(e){ toast('このスマホでは印刷の画面を出せませんでした'); } },
   tripshare:async el=>{ const t=tripOf(el); if(!t) return; const tx=tripText(t);
     try{ if(navigator.share){ await navigator.share({title:t.name,text:tx}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
