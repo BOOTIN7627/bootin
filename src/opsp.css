@@ -1,21 +1,39 @@
+
+
 /* ===== クールファッション〈セピア〉用オープニング（約6.5秒）=====
- 0.0s 波打つセピア色の砂漠 / 1.6s 風が吹き、手前の砂山がサーッと流されていく
- 2.6s 砂の下から色を抜いたぶーちんが現れる / 4.0s LIFE SUPPORT APP、4.5s BOOTIN が浮かび上がる */
-.op-bg.sp-bg{position:fixed;inset:0;z-index:100;overflow:hidden;background:linear-gradient(#E9D3A8,#C9A46C 55%,#8E6A3E)}
-.sp-bg svg.dunes{position:absolute;left:0;bottom:0;width:100%;height:60%}
-.sp-far{animation:spDrift 7s linear infinite alternate}
-.sp-sun{position:absolute;left:50%;top:12%;width:46vmin;height:46vmin;margin-left:-23vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,245,220,.9),rgba(255,235,200,0) 65%)}
-.sp-boo{position:absolute;left:50%;top:24%;width:min(58vw,36vh,300px);margin-left:calc(min(58vw,36vh,300px) / -2);aspect-ratio:218/210;opacity:0;filter:grayscale(1) sepia(.7) brightness(1.08) contrast(1.05) drop-shadow(0 6px 10px rgba(60,35,10,.35));animation:spBoo 1.4s 2.4s ease-out forwards}
-.sp-boo img{width:100%;height:100%}
-.sp-mound{position:absolute;left:-10%;right:-10%;top:16%;bottom:0;animation:spBlow 1.8s 1.7s cubic-bezier(.5,0,.8,.4) forwards}
-.sp-mound svg{width:100%;height:100%}
-.sp-g i{position:absolute;width:var(--w);height:2px;border-radius:2px;background:rgba(120,85,45,.75);opacity:0;animation:spGrain 1.1s ease-in forwards}
-.sp-txt{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;font-family:"Georgia","Times New Roman",serif;color:#4A2E14;opacity:0;filter:blur(8px);transform:translateX(-30px)}
-.sp-sub{top:60%;font-size:min(5.4vw,26px);font-weight:700;letter-spacing:.3em;text-shadow:0 1px 0 rgba(255,240,210,.7);animation:spRise 1.4s 4s ease-out forwards}
-.sp-logo{top:64%;font-size:min(19vw,100px);font-weight:900;letter-spacing:.06em;color:#5A3818;text-shadow:0 2px 0 rgba(255,236,200,.8),0 0 18px rgba(255,225,170,.8);animation:spRise 1.6s 4.5s ease-out forwards}
-.sp-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(50,28,8,.45));pointer-events:none}
-@keyframes spDrift{to{transform:translateX(-4%)}}
-@keyframes spBlow{0%{transform:none;opacity:1;filter:blur(0)}100%{transform:translateX(70%) skewX(-25deg);opacity:0;filter:blur(14px)}}
-@keyframes spGrain{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translateX(90vw)}}
-@keyframes spBoo{to{opacity:1}}
+ 0.0s 乾いた荒野。地面に砂をかぶった紙がうっすら / 1.4s 風が吹き、紙の上の砂がサラサラッと左から右へ流れていく
+ 3.2s サングラスのぶーちんを描いた指名手配書（WANTED）が姿を現す / 3.9s BOOTIN、4.4s LIFE SUPPORT APP が浮かび上がる */
+.op-bg.sp-bg{position:fixed;inset:0;z-index:100;overflow:hidden;background:linear-gradient(#E8D6B0,#D2B585 18%,#B48E5C 24%,#A27D4E 60%,#7E5E38)}
+.sp-sky{position:absolute;left:0;right:0;top:0;height:24%;background:radial-gradient(60% 90% at 70% 100%,rgba(255,244,215,.9),rgba(255,244,215,0) 70%)}
+.sp-far{position:absolute;left:0;right:0;top:12%;height:13%}
+.sp-ground{position:absolute;left:0;right:0;top:23%;bottom:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .12 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .12 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");background-size:240px,90px;opacity:.85}
+.sp-crack{position:absolute;left:0;right:0;top:23%;bottom:0}
+.sp-wind{position:absolute;inset:0;background:linear-gradient(100deg,rgba(230,205,160,0) 30%,rgba(230,205,160,.35) 50%,rgba(230,205,160,0) 70%);background-size:300% 100%;opacity:0;animation:spWind 2.6s 1.2s ease-in-out forwards}
+.sp-wrap{position:absolute;left:50%;top:30%;width:min(78vw,44vh,380px);margin-left:calc(min(78vw,44vh,380px) / -2);aspect-ratio:3/4.3;perspective:900px}
+.sp-wp{position:absolute;inset:0;transform:rotateX(18deg) rotate(-8deg)}
+.sp-paper{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#F1DFB4 30%,#E2C68E 75%,#B98F55 100%);box-shadow:0 8px 14px rgba(50,30,10,.45),inset 0 0 26px rgba(120,80,30,.55);clip-path:polygon(0 1%,6% 0,30% 1.5%,55% 0,80% 1%,100% 0,99% 25%,100% 50%,98.5% 78%,100% 100%,70% 98.5%,45% 100%,20% 98.6%,0 100%,1.2% 70%,0 40%)}
+.sp-pin{display:none}
+.sp-wt{position:absolute;left:0;right:0;text-align:center;font-family:"Rockwell","Georgia","Times New Roman",serif;font-weight:900;color:#3E2410;white-space:nowrap}
+.sp-w1{top:6%;font-size:min(15vw,8.4vh,76px);letter-spacing:.06em;line-height:1}
+.sp-w2{top:21%;font-size:min(3.2vw,1.9vh,16px);letter-spacing:.4em}
+.sp-pic{position:absolute;left:14%;right:14%;top:26%;height:42%;border:3px solid #4A2E14;background:radial-gradient(circle,#EAD5A6,#CDAE76);overflow:hidden}
+.sp-pic .bo{position:absolute;left:8%;top:6%;width:84%;aspect-ratio:218/210;filter:grayscale(1) sepia(.85) contrast(1.15) brightness(.98)}
+.sp-pic .bo img{width:100%;height:100%}
+.sp-shades{position:absolute;left:26%;top:33%;width:46%}
+.sp-rw{position:absolute;left:0;right:0;top:90.5%;text-align:center;font-family:Georgia,serif;font-size:min(2.6vw,1.5vh,13px);letter-spacing:.3em;color:#5A3818;opacity:.8}
+.sp-txt{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;font-family:"Rockwell","Georgia","Times New Roman",serif;color:#4A2E14;opacity:0;filter:blur(8px);transform:scale(1.25)}
+.sp-logo{top:70%;font-size:min(12vw,7vh,60px);font-weight:900;letter-spacing:.05em;color:#3E2410;line-height:1.1;animation:spRise 1s 3.9s ease-out forwards}
+.sp-sub{top:83%;font-size:min(3.4vw,2vh,17px);font-weight:700;letter-spacing:.25em;animation:spRise 1s 4.4s ease-out forwards}
+/* 紙の上の砂：左から右へ少しずつ消える */
+.sp-sandw{position:absolute;inset:-12%;filter:url(#spRough) drop-shadow(0 6px 6px rgba(60,38,14,.45))}
+.sp-sand{position:absolute;inset:6%;border-radius:40% 34% 38% 30%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .12 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .12 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse 70% 60% at 38% 32%,#D7B57F,#B88F59 55%,#9C7646);background-size:240px,90px,auto;
+  -webkit-mask-image:linear-gradient(95deg,transparent 0 33%,#000 45%);-webkit-mask-size:300% 100%;-webkit-mask-position:100% 0;mask-image:linear-gradient(95deg,transparent 0 33%,#000 45%);mask-size:300% 100%;mask-position:100% 0;
+  animation:spSweep 2s 1.5s cubic-bezier(.4,0,.7,1) forwards}
+.sp-gr i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;opacity:0;animation:spFly 1.3s cubic-bezier(.5,0,.9,.6) forwards;animation-delay:inherit}
+.sp-st b{position:absolute;width:var(--w);height:1.5px;border-radius:2px;background:rgba(235,212,170,.7);opacity:0;animation:spStreak 1s ease-in forwards}
+.sp-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 50%,rgba(45,25,8,.5));pointer-events:none}
+@keyframes spSweep{to{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes spFly{0%{transform:none;opacity:0}8%{opacity:.95}100%{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+@keyframes spStreak{0%{opacity:0;transform:none}25%{opacity:1}100%{opacity:0;transform:translateX(70vw)}}
+@keyframes spWind{0%{opacity:0;background-position:100% 0}30%{opacity:1}100%{opacity:0;background-position:0 0}}
 @keyframes spRise{to{opacity:1;filter:blur(0);transform:none}}
