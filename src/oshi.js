@@ -56,13 +56,13 @@ function oshiShops(o){ const L=o.shops||[];
 function linkify(t){ return h(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`); }
 function oshiOf(el){ return (S.oshi||[]).find(x=>x.id===el.dataset.id); }
 Object.assign(ACTS,{
-  oshiphdel:el=>{ const o=oshiOf(el); if(o){ o.photos.splice(+el.dataset.i,1); save(); render(); } },
-  oshiminedel:el=>{ const o=oshiOf(el); if(o){ o.mine.splice(+el.dataset.i,1); save(); render(); } },
-  oshishopdel:el=>{ const o=oshiOf(el); if(o){ o.shops.splice(+el.dataset.i,1); save(); render(); } },
+  oshiphdel:el=>{ if(!sure(el)) return; const o=oshiOf(el); if(o){ o.photos.splice(+el.dataset.i,1); save(); render(); } },
+  oshiminedel:el=>{ if(!sure(el)) return; const o=oshiOf(el); if(o){ o.mine.splice(+el.dataset.i,1); save(); render(); } },
+  oshishopdel:el=>{ if(!sure(el)) return; const o=oshiOf(el); if(o){ o.shops.splice(+el.dataset.i,1); save(); render(); } },
   oshiedit:el=>{ UI.oshiEdit=el.dataset.id; render(); },
   oshidel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.oshi=(S.oshi||[]).filter(x=>x.id!==el.dataset.id); UI.oshiEdit=''; save(); go('oshi',true); },
   oshidaydel:el=>{ const o=oshiOf(el); if(o){ o.days.splice(+el.dataset.i,1); save(); render(); } },
-  livedel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='削除？'; return; } const o=oshiOf(el); if(o){ o.lives=o.lives.filter(l=>l.id!==el.dataset.l); save(); render(); } }
+  livedel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } const o=oshiOf(el); if(o){ o.lives=o.lives.filter(l=>l.id!==el.dataset.l); save(); render(); } }
 });
 FORMS.oshi=(f,fd)=>{ S.oshi=S.oshi||[]; const id=f.dataset.id; const o=id?S.oshi.find(x=>x.id===id):{id:uid(),days:[],lives:[]};
   Object.assign(o,{name:String(fd.get('name')).trim(),kind:fd.get('kind'),bday:fd.get('bday')||'',memo:String(fd.get('memo')||'').trim()}); if(!id) S.oshi.push(o); UI.oshiEdit=''; save(); toast('保存しました'); go('oshi/'+o.id,true); };

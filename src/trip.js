@@ -156,7 +156,7 @@ function tripOf(el){ return (S.trips||[]).find(x=>x.id===el.dataset.id); }
 Object.assign(ACTS,{
   tripedit:el=>{ UI.tripEdit=el.dataset.id; render(); },
   tripdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.trips=(S.trips||[]).filter(x=>x.id!==el.dataset.id); UI.tripEdit=''; save(); go('trips',true); },
-  stopdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='削除？'; return; } const t=tripOf(el); if(t){ t.stops=t.stops.filter(s=>s.id!==el.dataset.s); save(); render(); } },
+  stopdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } const t=tripOf(el); if(t){ t.stops=t.stops.filter(s=>s.id!==el.dataset.s); save(); render(); } },
   stopedit:el=>{ UI.stopEdit=el.dataset.s; render(); setTimeout(()=>$('#stopform')?.scrollIntoView({behavior:'smooth'}),50); },
   stopeditno:()=>{ UI.stopEdit=''; render(); },
   stopmv:el=>{ const t=tripOf(el); if(!t) return; const s=t.stops.find(x=>x.id===el.dataset.s); const L=tripStops(t,+s.day||1); L.forEach((x,i)=>x.ord=i);

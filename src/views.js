@@ -261,7 +261,7 @@ function vEvent(id,date){
 /* ---------- 人物帳 ---------- */
 function vPeople(){
   const chips=[{id:'',name:'すべて'}].concat(S.set.pcats).map(c=>`<button class="chip" aria-pressed="${UI.pCat===c.id}" data-act="pcat" data-c="${c.id}">${c.color!=null?`<span class="dot" style="background:${COLORS10[c.color]}"></span>`:''}${h(c.name)}</button>`).join('');
-  return sub('人物帳',`<input class="search" id="pq" type="search" placeholder="名前・ふりがな・メモで探す" value="${h(UI.pQ)}">
+  return sub('人物帳',`${searchBox('pq','名前・ふりがな・メモで探す',UI.pQ)}
   <div class="chips">${chips}</div><div class="gojuon">${GOJU.map(([k])=>`<button aria-pressed="${UI.pRow===k}" data-act="prow" data-c="${k}">${k}</button>`).join('')}</div><div id="plist">${peopleList()}</div>
   <div class="btns"><button class="btn" data-go="pedit/new">＋ 人を登録</button><button class="btn plain" data-go="pcats">🎨 カテゴリーと色</button><button class="btn plain" data-go="addrimp">📥 住所録を取り込む</button></div>`,{crumb:'交友・アドレス'});
 }
@@ -347,8 +347,7 @@ function vPlaces(){
   return sub('施設帳',`<p class="small muted" style="margin:0 0 6px">お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p>
   <div class="plsearch"><h3>🔎 お店・施設を探す</h3>
   <div class="pltabs" role="tablist"><button role="tab" aria-selected="${UI.plMode!=='name'}" data-act="plmode" data-c="cat">🗂️ 種類で探す</button><button role="tab" aria-selected="${UI.plMode==='name'}" data-act="plmode" data-c="name">🏷️ 店名で探す</button></div>
-  ${UI.plMode==='name'?`<div class="plqw"><span class="plqi" aria-hidden="true">🔍</span><input class="search" id="plq" type="search" placeholder="店の名前や地名を入れる" value="${h(UI.plQ)}" aria-label="店の名前や地名"></div>
-  <p class="small muted" style="margin:4px 0 0">1文字ずつ、すぐ下に登録したお店が絞り込まれます。</p>`
+  ${UI.plMode==='name'?`${searchBox('plq','店の名前や地名を入れる',UI.plQ)}`
   :`${plKeyChips()}${plAllGenres()}<p class="small muted" style="margin:4px 0 0">種類を押すと、登録したお店がすぐ下に出ます。登録していないお店は「📍 近くの○○を地図で探す」で探せます。</p>`}</div>
   ${plRecentRow()}
   <div id="pllist">${placeList()}</div>
@@ -494,7 +493,7 @@ function allMemos(){
 function vMemo(){
   const srcs=['','さらっとメモ','1日のカード','人物帳','施設帳'];
   return sub('さらっとメモ',`<p class="small muted" style="margin:0 0 6px">どこで書いたメモも、ここに全部集まります。いちばん下の「✏️ メモ」でいつでも書けます。</p>
-  <input class="search" id="mq" type="search" placeholder="メモを探す" value="${h(UI.memoQ)}">
+  ${searchBox('mq','メモを探す（例：買い物）',UI.memoQ)}
   <div class="chips">${srcs.map(s=>`<button class="chip" aria-pressed="${UI.memoSrc===s}" data-act="memosrc" data-c="${s}">${s||'すべて'}</button>`).join('')}</div>
   <div id="mlist">${memoList()}</div>`,{crumb:'設定・機能 › その他の機能'});
 }
@@ -614,7 +613,7 @@ function vOtayori(){
 }
 
 /* ---------- 探す ---------- */
-function vSearch(q){
+function searchRes(q){
   q=(q||'').trim(); let res='';
   if(q){
     const nodes=Object.values(NODES).filter(n=>!isOff(n.id)&&(n.name.includes(q)||(n.items||[]).some(x=>x[0].includes(q)))).slice(0,30);
@@ -630,8 +629,12 @@ function vSearch(q){
       +sec('メモ',mms,m=>`<button class="row" ${m.go?`data-go="${m.go}"`:'data-go="memo"'}><span class="t"><b>${h(m.text.slice(0,40))}</b><span>${h(m.src)} ${h(m.sub)}</span></span></button>`);
     if(!res) res='<div class="empty">見つかりませんでした。ほかの言葉でも探してみてください。</div>';
   }
-  return sub('アプリ内検索',`<form data-form="search"><input class="search" id="sq" name="q" type="search" value="${h(q)}" placeholder="「〇〇したい」「歯医者」「誕生日」など" autofocus></form>
-  ${q?'':`<p class="small" style="margin:8px 0 0;font-weight:700">アプリの中の機能・人・場所・予定・メモを、まとめて探します。下は言葉の例です。押すとその言葉で探します。</p><div class="chips cwrap">${['予定','誕生日','メモ','病院','割り勘','天気','子育て','幹事'].map(w=>`<button class="chip" data-go="search/${w}">${w}</button>`).join('')}</div><p class="small muted">まだ準備中の機能も見つかります。</p>`}${res}`);
+  return res;
+}
+function vSearch(q){
+  q=(q||'').trim(); const res=searchRes(q);
+  return sub('アプリ内検索',`<form data-form="search">${searchBox('sq','例：歯医者、誕生日、ゴミの日',q,'機能・人・場所・予定・メモを、まとめて探します。入れると、すぐ下に出ます。','name="q" autofocus')}</form>
+  <div id="sex" ${q?'hidden':''}><p class="small" style="margin:8px 0 0;font-weight:700">ことばの例（押すとそのことばで探します）</p><div class="chips cwrap">${['予定','誕生日','メモ','病院','割り勘','天気','子育て','幹事'].map(w=>`<button class="chip" data-go="search/${w}">${w}</button>`).join('')}</div><p class="small muted">まだ準備中の機能も見つかります。</p></div><div id="sres">${res}</div>`);
 }
 
 /* ---------- 設定 ---------- */
