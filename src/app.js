@@ -175,6 +175,7 @@ document.addEventListener('click',async ev=>{
 document.addEventListener('keydown',ev=>{ if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('[role=button][data-act]')){ev.preventDefault();ev.target.click();} if(ev.key==='Escape'){const s=$('.sheet-bg'); if(s) s.remove();} });
 document.addEventListener('change',ev=>{
   const el=ev.target;
+  if(el.id==='plallg'){ UI.plK=el.value; render(); return; }
   if(el.dataset.act==='setr'){ const v=isNaN(+el.value)||el.value===''?el.value:+el.value; S.set[el.name]=v; save(); render(); }
   if(el.dataset.act==='sethr'){ S.set[el.dataset.k]=+el.value; if(+S.set.hFrom>+S.set.hTo){const a=S.set.hFrom;S.set.hFrom=S.set.hTo;S.set.hTo=a;} save(); render(); }
   if(el.dataset.act==='setarea'){ S.set.area=S.set.area||{pref:'',city:''}; S.set.area[el.dataset.k]=el.value.trim(); save(); }
@@ -217,6 +218,7 @@ const ACTS={
     const sel=[...new Set($$('#pl-genre input:checked').map(x=>x.value).concat(v))]; inp.value=''; $('#pl-genre').innerHTML=genreChips(bigs,sel); },
   plg:(el,d)=>{ UI.plG=d.c; render(); },
   plfav:(el,d)=>{ const p=S.places.find(x=>x.id===d.id); if(!p) return; p.often=!p.often; save(); render(); toast(p.often?'⭐ よく行く店に入れました':'よく行く店から外しました'); },
+  plmode:(el,d)=>{ UI.plMode=d.c; UI.plQ=''; UI.plK=''; render(); if(d.c==='name') setTimeout(()=>{const q=$('#plq'); if(q) q.focus();},50); },
   plk:(el,d)=>{ UI.plK=UI.plK===d.c?'':d.c; if(UI.plK){ const u=S.set.plKUse=S.set.plKUse||{}; u[d.c]=(u[d.c]||0)+1; save(); } render(); },
   plked:()=>{ UI.plKEd=!UI.plKEd; render(); },
   plkdel:(el,d)=>{ S.set.plKeys=plKeys().filter(k=>k!==d.c); if(UI.plK===d.c) UI.plK=''; save(); render(); },

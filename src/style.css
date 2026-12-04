@@ -1620,3 +1620,8 @@ html[data-fx] .minical,html[data-fx] .topimgb{background:var(--fxg);border-color
 .plweb{margin-top:10px;border-style:dashed!important}
 .naviwhere{margin:6px 2px 0}
 .plfilter>summary{cursor:pointer;padding:2px 0}.plsearch .plkeys{margin-top:8px}
+.pltabs{display:flex;gap:6px;margin:0 0 8px}
+.pltabs button{flex:1;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 6px;font-weight:800;font-size:.95rem}
+.pltabs button[aria-selected="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .pltabs button[aria-selected="true"]{background:var(--mood);border-color:var(--mood);color:#fff}
+.plallg{width:100%;margin-top:8px;padding:9px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:.95rem}
