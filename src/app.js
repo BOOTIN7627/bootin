@@ -59,6 +59,7 @@ function routeView(r){
     case 'kakei': return vKakei(arg);
     case 'chiiki': return vChiiki();
     case 'toban': return vToban();
+    case 'jichi': return vJichi();
     case 'kairan': return vKairan();
     case 'iken': return vIken();
     case 'room': return vRoom();

@@ -7,19 +7,38 @@ function vChiiki(){
   const ev=S.events.filter(e=>e.cat==='local'&&e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
   const row=(em,t,s,go,act)=>`<button class="row" ${act?`data-act="${act}"`:`data-go="${go}"`}><span class="em">${em}</span><span class="t"><b>${t}</b><span>${s}</span></span><span class="go">›</span></button>`;
   return sub('地域コミュニティ',`<div class="list">
+    ${row('🏛️','自治会情報',(S.jichi&&S.jichi.name)?h(S.jichi.name)+((S.yaku||[]).length?`・役員${S.yaku.length}人`:''):'自治会の名前・班・役員と組織・会費・防災・メモ','jichi')}
     ${row('🗑️','ゴミ出しの日',g?`${g}種類を登録`:'曜日を登録すると、今日の予定に出ます','gomi')}
     ${row('🔁','当番の順番表',tb?(S.tobans.map(t=>`${h(t.name)}：今は${h(tobanNow(t).who)}さん`).join('、')):'次は誰かを自動で回します','toban')}
     ${row('📋','回覧板・会費の記録',kr?`済んでいないもの ${kr}件`:'回覧板を回した日、会費を払った記録','kairan')}
     ${row('🏘️','地域カレンダー',ev?`次は ${+ev.date.slice(5,7)}/${+ev.date.slice(8)} ${h(ev.title)}`:'溝掃除・防災訓練・運動会など（「地域」の色）','','localcal')}
   </div>
-  <div class="btns"><button class="btn" data-act="localevnew">＋ 地域の行事を入れる</button></div>
-  ${yakuSec()}`,{crumb:'生活管理 › 日常管理'});
+  <div class="btns"><button class="btn" data-act="localevnew">＋ 地域の行事を入れる</button></div>`,{crumb:'生活管理 › 日常管理'});
 }
+/* 12/4 本人：自治会の情報を1か所に（所属・組織と役員・当番・会費・防災・自由メモ）。結ネット・My自治会などの自治会アプリを参考に */
+const JICHI_F=[['所属','🏘️',[['name','自治会・町内会の名前','例：○○町内会'],['han','班・組','例：3班'],['hancho','今年の班長・組長','例：山田さん（4月から）'],['area','範囲・世帯数','例：1〜3丁目・約120世帯']]],
+ ['会費','💴',[['fee','会費（年額・月額）','例：年 6,000円'],['feeWhen','集める時期・集め方','例：4月に班長が集金']]],
+ ['防災','⛑️',[['hinan','避難場所・一時集合場所','例：○○小学校 校庭'],['role','自主防災での自分の役わり','例：初期消火班'],['anpi','安否確認のしかた','例：玄関に黄色いタオル']]],
+ ['集会所・ゴミ集積所','🏠',[['hall','集会所（場所・鍵の係）','例：公民館、鍵は佐藤さん'],['gomiba','ゴミ集積所の場所・掃除当番','例：角の集積所、月1回の輪番']]]];
+function vJichi(){
+  const j=S.jichi||{}; const ed=UI.jichiEd;
+  const box=([t,em,fs])=>`<div class="sec"><h3>${em} ${t}</h3>${ed?fs.map(([k,l,ph])=>`<div class="f"><label for="jc-${k}">${l}</label><input id="jc-${k}" name="${k}" value="${h(j[k]||'')}" placeholder="${ph}"></div>`).join(''):`<dl class="kv">${fs.map(([k,l])=>`<dt>${l}</dt><dd>${j[k]?h(j[k]):'<span class="muted">―</span>'}</dd>`).join('')}</dl>`}</div>`;
+  const tb=(S.tobans||[]).length, kr=(S.kairan||[]).filter(x=>x.kind==='会費').length;
+  return sub('自治会情報',`<div class="btns" style="margin:0 0 8px">${ed?'':'<button class="btn plain" data-act="jichied">✏️ 直す</button>'}</div>
+  ${ed?'<form data-form="jichi">':''}
+  ${box(JICHI_F[0])}
+  ${ed?'':yakuSec()}
+  ${JICHI_F.slice(1).map(box).join('')}
+  <div class="sec"><h3>📝 自由メモ</h3>${ed?`<textarea name="memo" rows="6" style="width:100%" placeholder="例：総会で決まったこと、規約の要点、回覧板で大事だったこと、子ども会・老人会の連絡先など">${h(j.memo||'')}</textarea>`:(j.memo?`<p style="margin:0;white-space:pre-wrap">${linkify(j.memo)}</p>`:'<p class="small muted" style="margin:0">総会の決定・規約の要点・回覧板で大事だったことなどを書いておけます。</p>')}</div>
+  ${ed?'<div class="btns"><button class="btn" type="submit">保存する</button><button class="btn plain" type="button" data-act="jichied">やめる</button></div></form>':''}
+  ${ed?'':`<div class="list" style="margin-top:10px"><button class="row" data-go="toban"><span class="em">🔁</span><span class="t"><b>当番の順番表</b><span>${tb?tb+'つ':'班長の輪番・集積所の掃除・回覧板の順番など'}</span></span><span class="go">›</span></button><button class="row" data-go="kairan"><span class="em">💴</span><span class="t"><b>会費を払った記録・回覧板</b><span>${kr?'会費の記録 '+kr+'件':'払った日と金額を残せます'}</span></span><span class="go">›</span></button><button class="row" data-act="localevnew"><span class="em">📅</span><span class="t"><b>地域の行事を入れる</b><span>総会・清掃・防災訓練など（「地域」の色でカレンダーへ）</span></span><span class="go">›</span></button></div>`}`,{crumb:'生活管理 › 地域コミュニティ'});
+}
+FORMS.jichi=(f,fd)=>{ const j=S.jichi=S.jichi||{}; for(const [,,fs] of JICHI_F) for(const [k] of fs) j[k]=String(fd.get(k)||'').trim(); j.memo=String(fd.get('memo')||'').trim(); UI.jichiEd=false; save(); render(); toast('保存しました'); };
 /* 12/4 本人：自治会長・役員の名前くらいは入れられるように */
-const YAKU0=['自治会長','副会長','班長','会計','組長'];
+const YAKU0=['自治会長','副会長','会計','書記','班長','組長','防犯部長','環境部長','子ども会','老人会','民生委員','監事'];
 function yakuSec(){
   const L=S.yaku||[]; const ed=UI.yakuEd;
-  return `<div class="sec"><h3>👥 自治会の役員 <button class="mini edit" data-act="yakued">${ed?'できた':'✏️ 直す'}</button></h3>
+  return `<div class="sec"><h3>👥 組織と役員 <button class="mini edit" data-act="yakued">${ed?'できた':'✏️ 直す'}</button></h3>
    ${L.length?L.map((x,i)=>`<div class="kdlink"><span class="t"><b>${h(x.role)}</b>&nbsp;${h(x.name)}</span><span class="kdbtn">${x.tel?`<a class="mini" href="${telHref(x.tel)}">📞</a>`:''}${ed?`<button class="mini del" data-act="yakudel" data-i="${i}">外す</button>`:''}</span></div>`).join(''):'<p class="small muted" style="margin:0">自治会長・班長などの名前と電話を入れておくと、ここからすぐ電話できます。</p>'}
    ${ed||!L.length?`<form class="kdadd" data-form="yaku"><input name="role" list="yaku-l" required placeholder="役（例：自治会長）"><datalist id="yaku-l">${YAKU0.map(r=>`<option value="${r}">`).join('')}</datalist><input name="name" required placeholder="名前"><input name="tel" type="tel" placeholder="電話（なくてもよい）"><div class="btns" style="margin:0"><button class="btn" type="submit">＋ 入れる</button></div></form>`:''}
    <p class="small muted" style="margin:6px 0 0">毎年かわる役は、ここを直すだけで大丈夫です。</p></div>`;
@@ -70,6 +89,7 @@ Object.assign(ACTS,{
   krck:el=>{ const x=(S.kairan||[]).find(k=>k.id===el.dataset.id); if(x){ x.done=!x.done; save(); render(); } },
   krdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='削除？'; return; } S.kairan=(S.kairan||[]).filter(k=>k.id!==el.dataset.id); save(); render(); },
   localevnew:()=>{ UI.evNewCat='local'; go('evnew/'+today()); },
+  jichied:()=>{ UI.jichiEd=!UI.jichiEd; render(); },
   yakued:()=>{ UI.yakuEd=!UI.yakuEd; render(); },
   yakudel:(el,d)=>{ (S.yaku||[]).splice(+d.i,1); save(); render(); },
   localcal:()=>{ UI.calCat='local'; go('cal/'+today().slice(0,7)); }
