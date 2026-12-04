@@ -1482,3 +1482,11 @@ html[data-fx] .dayred .rb{background:var(--fxg);border:1px solid var(--fxl);colo
 .hcard.h1line{padding:6px 8px;gap:5px}.hcard.h1line .hcd{min-width:0}.hcard.h1line .hl1.ot{font-size:.78rem}
 .hcard.h1line .hcd,.hcard.h1line .hl1{flex:none}
 .hcard.h1line .hl1{font-size:.82rem}.hcard.h1line .hl1.ot{font-size:.76rem}
+
+/* 12/4 トップのお薬：飲む時刻になるとカプセルが光る */
+.medline .pill{display:inline-block;font-size:1.35em;line-height:1;border-radius:999px;padding:3px 5px}
+.medline.due .pill{animation:pillglow 1.4s ease-in-out infinite}
+@keyframes pillglow{0%,100%{box-shadow:0 0 0 0 rgba(46,139,87,.0);background:transparent}50%{box-shadow:0 0 12px 4px rgba(46,139,87,.55);background:rgba(46,139,87,.18)}}
+.medline .mlx{flex:1;font-weight:700;color:var(--muted)}
+.medline .mlb.done{text-align:center}
+@media (prefers-reduced-motion:reduce){.medline.due .pill{animation:none;box-shadow:0 0 8px 3px rgba(46,139,87,.5)}}
