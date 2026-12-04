@@ -345,9 +345,11 @@ function placeRow(p){ const b=(p.big||[])[0]||'その他';
 function vPlaces(){
   const chips=[''].concat(PLACE_BIG).map(b=>`<button class="chip" aria-pressed="${UI.plBig===b}" data-act="plbig" data-c="${b}">${b?BIG_EMOJI[b]+' '+b:'すべて'}</button>`).join('');
   return sub('施設帳',`<p class="small muted" style="margin:0 0 6px">お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p>
-  <div class="plsearch"><h3>🔎 お店・施設を探す</h3><div class="plqw"><span class="plqi" aria-hidden="true">🔍</span><input class="search" id="plq" type="search" placeholder="例：ラーメン、店の名前、地名" value="${h(UI.plQ)}" aria-label="探したいことば"></div>
-  ${plKeyChips()}
-  <p class="small muted" style="margin:4px 0 0">ことばを入れるか種類を押すと、登録したお店がすぐ下に出ます。登録していないお店は「📍 近くの○○を地図で探す」で探せます。</p></div>
+  <div class="plsearch"><h3>🔎 お店・施設を探す</h3>
+  <div class="pltabs" role="tablist"><button role="tab" aria-selected="${UI.plMode!=='name'}" data-act="plmode" data-c="cat">🗂️ 種類で探す</button><button role="tab" aria-selected="${UI.plMode==='name'}" data-act="plmode" data-c="name">🏷️ 店名で探す</button></div>
+  ${UI.plMode==='name'?`<div class="plqw"><span class="plqi" aria-hidden="true">🔍</span><input class="search" id="plq" type="search" placeholder="店の名前や地名を入れる" value="${h(UI.plQ)}" aria-label="店の名前や地名"></div>
+  <p class="small muted" style="margin:4px 0 0">1文字ずつ、すぐ下に登録したお店が絞り込まれます。</p>`
+  :`${plKeyChips()}${plAllGenres()}<p class="small muted" style="margin:4px 0 0">種類を押すと、登録したお店がすぐ下に出ます。登録していないお店は「📍 近くの○○を地図で探す」で探せます。</p>`}</div>
   ${plRecentRow()}
   <div id="pllist">${placeList()}</div>
   <details class="sec plfilter" ${UI.plBig||UI.plNear||(UI.plArea&&UI.plArea!=='home')?'open':''}><summary><b>地域・分け方で絞り込む</b></summary>
@@ -358,6 +360,8 @@ function vPlaces(){
 /* 12/4 本人：よく使う種類（居酒屋など）はボタンで最初から用意。押すだけで絞り込める。自分で足す・外すもできる */
 const PL_KEYS0=['居酒屋','ラーメン','焼肉','寿司','カフェ・喫茶店','スーパー','コンビニ','ドラッグストア','内科','歯科','薬局','美容室'];
 /* 自分で直していなければ、登録した店の種類から自動で作る（多い順）。足りなければ見本で埋める。押した回数の多い順に並ぶ */
+function plAllGenres(){ const ks=plKeys(); const all=[...new Set(Object.values(PLACE_GENRE).flatMap(d=>Object.values(d).flat()))].filter(g=>!ks.includes(g));
+  return `<select class="plallg" id="plallg" aria-label="ほかの種類から選ぶ"><option value="">ほかの種類から選ぶ…</option>${all.map(g=>`<option ${UI.plK===g?'selected':''}>${h(g)}</option>`).join('')}</select>`; }
 function plKeys(){
   let ks=S.set.plKeys;
   if(!ks){ const c={}; S.places.forEach(p=>(p.genre||[]).forEach(g=>c[g]=(c[g]||0)+1)); ks=Object.keys(c).sort((a,b)=>c[b]-c[a]); ks=[...ks,...PL_KEYS0.filter(k=>!ks.includes(k))].slice(0,Math.max(12,ks.length)); }
