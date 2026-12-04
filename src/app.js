@@ -15,6 +15,7 @@ function routeView(r){
     case 'places': return vPlaces();
     case 'shops': return vShops();
     case 'often': return vOften();
+    case 'find': return vFind();
     case 'place': return vPlace(arg);
     case 'pledit': return vPlEdit(arg);
     case 'cam': return vCam();
