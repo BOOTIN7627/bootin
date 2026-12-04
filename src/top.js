@@ -62,11 +62,16 @@ function hereGet(cb){
 }
 /* --- お薬（ふだんのモード）：1行で「今日の分は飲みました」 --- */
 function medLine(){
+  /* 12/4 本人：トップは薬のカプセルが光り、隣の「完了」を押すとOKが出て終わり。薬の名前は出さない */
   const t=today(); if(isOff('健康')||isOff('健康/健康管理')) return '';
   const ds=dosesOn(t); const low=(S.meds||[]).filter(lowStock); if(!ds.length&&!low.length) return '';
-  const all=ds.length&&ds.every(d=>taken(t,d.key));
-  return `<div class="medline ${all?'ok':''}"><button class="mlt" data-go="meds">💊 お薬</button>${ds.length?`<button class="mlb" data-act="medall">${all?'✓ OK！ 今日の分は飲みました':'今日の分は飲みました'}</button>`:''}</div>
-   ${low.map(m=>`<p class="small" style="margin:4px 0 0;color:var(--warn);font-weight:700">⚠ ${h(m.name)}が残り${h(m.left)}${h(m.unit||'')}です</p>`).join('')}`;
+  const now=new Date(), hm=pad(now.getHours())+':'+pad(now.getMinutes());
+  const due=ds.filter(d=>!taken(t,d.key)&&d.time<=addMin(hm,60));
+  const next=ds.find(d=>!taken(t,d.key));
+  const all=ds.length&&!next;
+  const keys=due.map(d=>d.key).join(',');
+  return `<div class="medline ${all?'ok':''} ${due.length?'due':''}"><button class="mlt" data-go="meds" aria-label="お薬"><span class="pill">💊</span></button>${!ds.length?'<span class="mlx">お薬</span>':all?'<span class="mlb done">✓ OK！</span>':due.length?`<button class="mlb" data-act="medtakeg" data-k="${h(keys)}" data-s="${t}">完了</button>`:ds.some(d=>taken(t,d.key))?`<span class="mlb done">✓ OK！</span><span class="mlx" style="flex:none;font-size:.85em">次は ${next.time}</span>`:`<span class="mlx">次は ${next.time}</span>`}</div>
+   ${low.length?`<p class="small" style="margin:4px 0 0;color:var(--warn);font-weight:700">⚠ 残りが少ないお薬があります</p>`:''}`;
 }
 Object.assign(ACTS,{
   cglow:()=>{ const o=['off','night','on']; const n=o[(o.indexOf(S.set.clockGlow||'off')+1)%3]; S.set.clockGlow=n; save(); render(); toast({off:'時計：光らない',night:'時計：夜（6時〜朝6時）だけ光る',on:'時計：いつも光る'}[n]); },

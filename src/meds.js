@@ -39,9 +39,10 @@ function doseBtn(d,s){ const tk=taken(s,d.key);
   <button class="mini ${tk?'':'navi'}" data-act="medtake" data-k="${h(d.key)}" data-s="${s}" style="align-self:center">${tk?'✓ '+tk+' 飲んだ':'飲んだ'}</button></div>`; }
 /* 12/4 本人：薬が多い人のために、薬ごとでなく朝・昼・夕・寝る前などの時間ごとにまとめて聞く */
 function doseGroups(s){ const g=[]; for(const d of dosesOn(s)){ const k=d.label||d.time; let x=g.find(y=>y.k===k); if(!x){ x={k,label:d.label||d.time,time:d.time,ds:[]}; g.push(x);} x.ds.push(d); if(d.time<x.time) x.time=d.time; } return g; }
-function doseGroupBtn(gr,s){ const all=gr.ds.every(d=>taken(s,d.key)); const keys=gr.ds.map(d=>d.key).join(',');
-  return `<div class="ev" style="border-left-color:#2E8B57"><span class="tm">${gr.time}</span><span class="bd"><b>💊 ${h(gr.label)}${gr.label===gr.time?'':'の分'}（${gr.ds.length}種類）</b><span>${gr.ds.map(d=>h(d.med.name)+(!all&&taken(s,d.key)?' ✓':'')).join('・')}</span></span>
-  <button class="mini ${all?'':'navi'}" data-act="medtakeg" data-k="${h(keys)}" data-s="${s}" style="align-self:center">${all?'✓ 飲んだ':'まとめて飲んだ'}</button></div>`; }
+/* 12/4 本人：シニア以外は薬の名前を出さない（人に見られても何の薬か分からないように）。飲んだかどうかだけ */
+function doseGroupBtn(gr,s,plain){ const all=gr.ds.every(d=>taken(s,d.key)); const keys=gr.ds.map(d=>d.key).join(',');
+  return `<div class="ev" style="border-left-color:#2E8B57"><span class="tm">${gr.time}</span><span class="bd"><b>💊 ${h(gr.label)}${gr.label===gr.time?'':'の分'}${plain?'':`（${gr.ds.length}種類）`}</b>${plain?'':`<span>${gr.ds.map(d=>h(d.med.name)+(!all&&taken(s,d.key)?' ✓':'')).join('・')}</span>`}</span>
+  <button class="mini ${all?'':'navi'}" data-act="medtakeg" data-k="${h(keys)}" data-s="${s}" style="align-self:center">${all?'✓ 飲んだ':plain?'飲んだ':'まとめて飲んだ'}</button></div>`; }
 function medTop(){
   if(S.set.mode!=='elder') return medLine();
   const t=today(); if(isOff('健康')||isOff('健康/健康管理')) return '';
@@ -57,7 +58,7 @@ function medTop(){
 function medDay(s){
   if(isOff('健康')||isOff('健康/健康管理')) return '';
   const ds=dosesOn(s); if(!ds.length) return '';
-  return `<div class="sec"><h3>💊 この日のお薬</h3><div class="evs">${doseGroups(s).map(gr=>doseGroupBtn(gr,s)).join('')}</div></div>`;
+  return `<div class="sec"><h3>💊 この日のお薬</h3><div class="evs">${doseGroups(s).map(gr=>doseGroupBtn(gr,s,S.set.mode!=='elder')).join('')}</div></div>`;
 }
 function vMeds(){
   const t=today(); const ds=dosesOn(t); const m=S.set.meal;
@@ -131,8 +132,12 @@ const MED_FORMS={
 /* 開いている間のお知らせ */
 const medAlerted=new Set();
 function medCheck(){
+  /* 12/4 本人：シニア以外は名前を出さない。同じ時刻の薬は1回だけ知らせる */
   const now=new Date(); const hm=pad(now.getHours())+':'+pad(now.getMinutes()); const t=today();
-  for(const d of dosesOn(t)){ const k=t+d.key; if(d.time===hm&&!taken(t,d.key)&&!medAlerted.has(k)){ medAlerted.add(k); beep(); toast(`💊 ${d.med.name}（${d.label||''}${d.how}）の時間です`);
-    try{ if('Notification' in window&&Notification.permission==='granted') new Notification('BOOTIN お薬の時間',{body:`${d.med.name}（${d.label||''}${d.how}）`,icon:'icon-192.png'}); }catch(e){}
-    if(cur()==='home') render(); } }
+  const ds=dosesOn(t).filter(d=>d.time===hm&&!taken(t,d.key)); const k=t+hm; if(!ds.length||medAlerted.has(k)) return; medAlerted.add(k);
+  const d=ds[0], eld=S.set.mode==='elder';
+  const body=eld?ds.map(x=>x.med.name).join('・'):`${d.label?d.label+'の分':hm+'の分'}`;
+  beep(); toast(`💊 ${eld?body+'（'+(d.label||'')+d.how+'）':'お薬'}の時間です`);
+  try{ if('Notification' in window&&Notification.permission==='granted') new Notification('BOOTIN お薬の時間',{body,icon:'icon-192.png'}); }catch(e){}
+  if(cur()==='home') render();
 }
