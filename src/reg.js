@@ -56,7 +56,7 @@ function vReg(){
     ${f('name','お名前',1,'text','例：山田 花子')}
     ${f('addr','ご住所',1,'text','例：静岡県静岡市葵区…')}
     ${f('age','年齢',1,'number','例：65')}
-    <div class="f"><span class="lb">性別 <span class="small muted">（押すだけ。女性の健康の記録を出すかどうかに使います）</span></span><div class="choose">${['女性','男性','答えない'].map(x=>`<label><input type="radio" name="sex" value="${x}">${x}</label>`).join('')}</div></div>
+    <div class="f"><span class="lb">性別 <span class="small muted">（押すだけ。女性の健康の記録を出すかどうかに使います）</span></span><div class="choose">${['女性','男性'].map(x=>`<label><input type="radio" name="sex" value="${x}">${x}</label>`).join('')}</div></div>
     ${f('intro','このアプリを紹介してくれた人',1,'text','例：藤原さん')}
     ${f('tel','電話番号',0,'tel')}
     ${f('mail','メールアドレス',0,'email')}
@@ -69,7 +69,7 @@ FORMS.reg=(f,fd)=>{
   if(!reg.name||!reg.addr||!reg.age||!reg.intro){ toast('必須のところを入れてください'); return; }
   S.set.reg=reg; UI.regDraft=null;
   /* 「私のこと」カードがまだ空なら、名前と住所を写しておく */
-  S.set.me=S.set.me||{}; if(g('sex')) S.set.me.sex=g('sex'); if(!S.set.me.name) S.set.me.name=reg.name; if(!S.set.me.addr) S.set.me.addr=reg.addr;
+  S.set.me=S.set.me||{}; S.set.me.sex=g('sex')||'未選択'; if(!S.set.me.name) S.set.me.name=reg.name; if(!S.set.me.addr) S.set.me.addr=reg.addr;
   if(reg.tel&&!(S.set.me.tels||[]).length){ S.set.me.tels=[reg.tel]; S.set.me.tel=reg.tel; }
   if(reg.mail&&!(S.set.me.mails||[]).length) S.set.me.mails=[reg.mail];
   save(); regSend(); toast('登録しました。ようこそ！'); stack=['home']; render();

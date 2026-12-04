@@ -23,7 +23,7 @@ function vProfile(){
   ${has?`<div class="sec prof"><h3>${h(m.name||'（名前なし）')}${m.kana?`<span class="small muted">　${h(m.kana)}</span>`:''}</h3><dl class="kv">
     ${m.bday?`<dt>生年月日</dt><dd>${bdayText(m.bday)}</dd>`:''}
     ${sz?`<dt>星座</dt><dd>${sz}</dd>`:''}
-    ${m.sex?`<dt>性別</dt><dd>${h(m.sex)}</dd>`:''}
+    ${m.sex&&m.sex!=='未選択'?`<dt>性別</dt><dd>${h(m.sex)}</dd>`:''}
     ${m.blood?`<dt>血液型</dt><dd>${h(m.blood)}${/^(A|B|O|AB)$/.test(m.blood)?'型':''}</dd>`:''}
     ${m.addr||m.zip?`<dt>住所</dt><dd>${m.zip?`〒${h(m.zip)}<br>`:''}${h(m.addr||'')}${m.addr?`<span class="minis">${mapBtns(m.addr)}</span>`:''}</dd>`:''}
     ${tels.map((t,i)=>`<dt>電話${tels.length>1?i+1:''}</dt><dd><a href="${telHref(t)}">${h(t)}</a></dd>`).join('')}
@@ -34,7 +34,7 @@ function vProfile(){
     <div class="f"><label for="pf-name">名前</label><input id="pf-name" name="name" value="${h(m.name||'')}"></div>
     <div class="f"><label for="pf-kana">ふりがな</label><input id="pf-kana" name="kana" value="${h(m.kana||'')}"></div>
     <div class="f"><span class="lb">生年月日（年・月・日を選ぶ）</span>${isD||!m.bday?ymdSel('bday',m.bday||'',{y0:1900,mid:1960}):`<input id="pf-bday" name="bday" value="${h(m.bday)}">`}<span class="small muted">星座と和暦は自動で出ます</span></div>
-    <div class="f"><label for="pf-sex">性別（女性の健康の記録を出すかどうかに使います）</label><select id="pf-sex" name="sex">${['','女性','男性','答えない'].map(x=>`<option value="${x}" ${x===(m.sex||'')?'selected':''}>${x||'― 選ばない ―'}</option>`).join('')}</select></div>
+    <div class="f"><label for="pf-sex">性別（女性の健康の記録を出すかどうかに使います）</label><select id="pf-sex" name="sex">${['','女性','男性'].map(x=>`<option value="${x}" ${x===(m.sex||'')?'selected':''}>${x||'― 選ばない ―'}</option>`).join('')}</select></div>
     <div class="f"><label for="pf-blood">血液型</label><select id="pf-blood" name="blood">${BLOODS.concat(BLOODS.includes(m.blood||'')?[]:[m.blood]).map(b=>`<option value="${h(b)}" ${b===(m.blood||'')?'selected':''}>${b?h(b)+(/^(A|B|O|AB)$/.test(b)?'型':''):'（選ぶ）'}</option>`).join('')}</select></div>
     <div class="f"><label for="pf-zip">郵便番号</label><input id="pf-zip" name="zip" inputmode="numeric" placeholder="例：420-0000" value="${h(m.zip||'')}" style="max-width:10em"></div>
     <div class="f"><label for="pf-addr">住所</label><input id="pf-addr" name="addr" value="${h(m.addr||'')}"></div>
