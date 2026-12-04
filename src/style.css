@@ -1524,3 +1524,4 @@ html[data-fx] .chore .cok{color:var(--fxt)}
 .plkeys .chip{margin:0}
 .plkadd{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .plkadd select,.plkadd input{flex:1 1 140px;min-width:0;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:1rem}
+.plrecent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}.plrecent .chip{margin:0}
