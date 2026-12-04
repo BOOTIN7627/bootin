@@ -68,9 +68,9 @@ function fullOf(id){ if(SOON.has(id)) return false; if(IMPL[id]) return true; co
 function badgeOf(id){ return !readyOf(id)?'<span class="badge wait">準備中</span>':fullOf(id)?'<span class="badge ok">使える</span>':'<span class="badge part">一部使える</span>'; }
 function hasImpl(id){ if(IMPL[id])return true; const n=NODES[id]; return !!(n&&n.kids.some(hasImpl)); }
 const STU_OFF=['ビジネス','私と家族/家族のプロフィール/子ども','生活管理/日常管理','生活管理/家計管理','生活管理/住まい管理'];
-/* 12/4 本人：生理・体温などの女性の健康は、最初の登録で性別を押してもらい、男性・答えないなら出さない（機能のオン・オフで手動で出せる。まだ選んでいない人は出したまま） */
+/* 12/4 本人：生理・体温などの女性の健康は、最初の登録で女性・男性を押してもらい、男性か押さなかった人には出さない（機能のオン・オフで手動で出せる。この決まりの前に登録した人は出したまま） */
 const FEM_ONLY=['健康/からだと心/女性の健康'];
-function isOff(id){ if(['男性','答えない'].includes((S.set.me||{}).sex)&&!(S.set.femOn)&&FEM_ONLY.some(p=>String(id)===p||String(id).startsWith(p+'/'))) return true; if(S.set.mode==='student'&&STU_OFF.some(p=>String(id)===p||String(id).startsWith(p+'/'))) return true; if(['black','ladies','white','fashion','sepia'].includes(S.set.style)&&String(id).startsWith('おたのしみ/ぶーちん劇場')) return true; return !!(S.set.off[id]&&!LOCKED.has(id)); }
+function isOff(id){ if(['男性','答えない','未選択'].includes((S.set.me||{}).sex)&&!(S.set.femOn)&&FEM_ONLY.some(p=>String(id)===p||String(id).startsWith(p+'/'))) return true; if(S.set.mode==='student'&&STU_OFF.some(p=>String(id)===p||String(id).startsWith(p+'/'))) return true; if(['black','ladies','white','fashion','sepia'].includes(S.set.style)&&String(id).startsWith('おたのしみ/ぶーちん劇場')) return true; return !!(S.set.off[id]&&!LOCKED.has(id)); }
 /* 前は親をオフにすると中も全部オフ扱いだった。今は枠ごとにオン・オフ。前の設定は、中の枠にもオフを写して引きつぐ（1回だけ） */
 /* 名前を変えた枠の覚え方を、新しい名前に直す（12/1 青枠「マイプロフィール」→「プライベート」） */
 function idMigrate(){ const R=[['私と家族/マイプロフィール','私と家族/プライベート'],['私と家族/家族のプロフィール/子育て','私と家族/家族のプロフィール/子ども'],['私と家族/家族のプロフィール/学生の子','私と家族/家族のプロフィール/子ども']]; /* 12/4 子育てと学生の子を「子ども」1つに */ const fx=id=>{ for(const [a,b] of R) if(id===a||String(id).startsWith(a+'/')) return b+String(id).slice(a.length); return id; };
