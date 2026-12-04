@@ -28,29 +28,39 @@ function vTodo(){
     <div class="sec">${L.length?L.map(todoRow).join(''):'<p class="muted" style="margin:0">まだありません。</p>'}
     ${done?`<div class="btns"><button class="btn plain" data-act="tododone">できたもの（${done}件）を消す</button></div>`:''}</div>${S.set.mode==='student'?'':nextNav([],'ビジネス/仕事の道具/やること')}`,{crumb:S.set.mode==='student'?'学生モード':'ビジネス › 仕事の道具'});
 }
-function vSchool(){
-  const sc=S.school||{}; const tt=sc.tt||{}; const ed=UI.ttEdit;
+/* 12/4 本人：学生の子（親が見る）は子どもごと。一番上に子どもの名前、2人以上ならボタンで切りかえ。学生モード（本人が使う）は自分の分 */
+function vKidSchool(id){
+  const K=S.kids||[]; const k=K.find(x=>x.id===id)||K.find(x=>kidGrade(x.bday))||K[0];
+  if(!k) return sub('学生の子',`<div class="empty">${BOO_IMG}まだ子どもが登録されていません。<br>名前と生まれた日を入れると、子どもごとに時間割・テストの点・部活や塾の記録をつけられます。</div><div class="btns"><button class="btn" data-go-r="kids/new">＋ 子どもを登録</button></div>`,{crumb:'私と家族 › 学生の子'});
+  /* 前に「学生の子」に入れた分（子ども分けの前）は、最初に開いた子に移す。学生モードの人の分は動かさない */
+  if(S.set.mode!=='student'&&!S.set.schoolMoved){ S.set.schoolMoved=true; const sc=S.school||{};
+    if(Object.keys(sc.tt||{}).length||sc.club||sc.juku||sc.shinro||(S.tests||[]).some(x=>!x.kid)){ k.school=k.school||sc; S.school={}; (S.tests||[]).forEach(x=>{ if(!x.kid) x.kid=k.id; }); }
+    save(); }
+  return vSchool(k);
+}
+function vSchool(k){
+  const sc=(k?k.school:S.school)||{}; const tt=sc.tt||{}; const ed=UI.ttEdit; const kid=k?k.id:''; const kd=`data-kid="${kid}"`;
   const head=`<div></div>${STU_DAYS.map(d=>`<div class="th">${d}</div>`).join('')}`;
   const body=[1,2,3,4,5,6].map(i=>`<div class="th">${i}</div>${STU_DAYS.map((d,j)=>{const k=`${j+1}-${i}`;return ed?`<input name="tt_${k}" value="${h(tt[k]||'')}" aria-label="${d}曜${i}時間目">`:`<div class="td">${h(tt[k]||'')}</div>`;}).join('')}`).join('');
-  const tests=(S.tests||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const tests=(S.tests||[]).filter(x=>(x.kid||'')===kid).slice().sort((a,b)=>b.date.localeCompare(a.date));
   const groups={}; for(const x of tests){ const k=x.date+'|'+x.name; (groups[k]=groups[k]||[]).push(x); }
-  return sub('時間割・テスト',`
-  <form class="sec" data-form="tt"><h3>🏫 時間割 ${ed?'':'<button type="button" class="more" data-act="ttedit">✏️ 直す</button>'}</h3>
+  return sub(k?'学生の子':'時間割・テスト',`${k?kidTabs(k,'kidschool')+kidBase(k,'school'):''}
+  <form class="sec" data-form="tt" ${kd}><h3>🏫 時間割 ${ed?'':'<button type="button" class="more" data-act="ttedit">✏️ 直す</button>'}</h3>
     <div class="tt">${head}${body}</div>${ed?'<div class="btns"><button class="btn" type="submit">保存する</button></div>':''}</form>
   <div class="sec"><h3>📝 テストの点</h3>
     ${Object.entries(groups).map(([k,xs])=>{const [d,n]=k.split('|');const sum=xs.reduce((a,x)=>a+(+x.score||0),0);return `<div class="tgrp"><b>${h(n||'テスト')}</b> <span class="small muted">${jpDate(d,false)}　合計 ${sum}点</span>
       <div class="tsc">${xs.map(x=>`<span>${h(x.subj)} <b>${h(x.score)}</b>${x.max&&+x.max!==100?`/${h(x.max)}`:''}${x.rank?` <span class="small muted">${h(x.rank)}位${x.of?'/'+h(x.of)+'人':''}</span>`:''}<button class="mini edit" data-act="testedit" data-id="${x.id}">✏️ 直す</button><button class="x" data-act="testdel" data-id="${x.id}" aria-label="消す">×</button></span>`).join('')}</div></div>`;}).join('')||'<p class="small muted" style="margin:0 0 6px">まだありません。</p>'}
-    <details class="hadd"><summary>＋ 点数を入れる</summary><form data-form="test">
+    <details class="hadd"><summary>＋ 点数を入れる</summary><form data-form="test" ${kd}>
       <div class="two"><div class="f"><label for="ts-d">日にち</label><input id="ts-d" type="date" name="date" required value="${today()}"></div><div class="f"><label for="ts-n">テストの名前</label><input id="ts-n" name="name" placeholder="例：2学期期末" value="${h(UI.lastTest||'')}"></div></div>
       <div class="two"><div class="f"><label for="ts-s">科目</label><input id="ts-s" name="subj" required placeholder="例：数学"></div><div class="f"><label for="ts-p">点数</label><input id="ts-p" name="score" inputmode="numeric" required></div></div>
       <div class="f"><label for="ts-m">満点（100点でなければ）</label><input id="ts-m" name="max" inputmode="numeric" placeholder="100" style="max-width:8em"></div>
       <div class="two"><div class="f"><label for="ts-r">順位（わかれば）</label><input id="ts-r" name="rank" inputmode="numeric" placeholder="例：12"></div><div class="f"><label for="ts-n">何人中</label><input id="ts-n" name="of" inputmode="numeric" placeholder="例：160"></div></div>
       <div class="btns"><button class="btn" type="submit">入れる</button></div></form></details></div>
-  <form class="sec" data-form="schoolmemo"><h3>⚽ 部活・塾・進路の記録</h3>
+  <form class="sec" data-form="schoolmemo" ${kd}><h3>⚽ 部活・塾・進路の記録</h3>
     <div class="f"><label for="sc-c">部活</label><textarea id="sc-c" name="club" rows="2" placeholder="例：練習は火・木・土、試合の日程">${h(sc.club||'')}</textarea></div>
     <div class="f"><label for="sc-j">塾・習い事</label><textarea id="sc-j" name="juku" rows="2" placeholder="例：月・水 19時〜">${h(sc.juku||'')}</textarea></div>
     <div class="f"><label for="sc-s">進路のこと</label><textarea id="sc-s" name="shinro" rows="3" placeholder="例：行きたい学校、説明会の日">${h(sc.shinro||'')}</textarea></div>
-    <div class="btns"><button class="btn plain" type="submit">保存</button></div></form>`,{crumb:'私と家族 › 学生の子'});
+    <div class="btns"><button class="btn plain" type="submit">保存</button></div></form>`,{crumb:k?'私と家族 › 学生の子':'時間割・テスト'});
 }
 /* 脳トレ：かんたん計算10問 */
 let BR=null;
@@ -95,9 +105,10 @@ Object.assign(ACTS,{
   pinunlock:()=>{ const v=($('#pin-in')||{}).value||''; if(v===S.set.parentPin){ UI.pinOk=true; render(); } else toast('合言葉がちがいます'); }
 });
 FORMS.todo=(f,fd)=>{ const t=String(fd.get('t')||'').trim(); if(!t) return; S.todos=S.todos||[]; S.todos.push({id:uid(),t,due:fd.get('due')||'',done:false}); save(); render(); };
-FORMS.tt=(f,fd)=>{ S.school=S.school||{}; const tt={}; for(const [k,v] of fd.entries()) if(k.startsWith('tt_')&&String(v).trim()) tt[k.slice(3)]=String(v).trim(); S.school.tt=tt; UI.ttEdit=false; save(); toast('保存しました'); render(); };
-FORMS.test=(f,fd)=>{ S.tests=S.tests||[]; const name=String(fd.get('name')||'').trim(); UI.lastTest=name; S.tests.push({id:uid(),date:fd.get('date'),name,subj:String(fd.get('subj')).trim(),score:String(fd.get('score')).trim(),max:String(fd.get('max')||'').trim(),rank:String(fd.get('rank')||'').trim(),of:String(fd.get('of')||'').trim()}); save(); toast('入れました'); render(); };
-FORMS.schoolmemo=(f,fd)=>{ S.school=S.school||{}; for(const k of ['club','juku','shinro']) S.school[k]=String(fd.get(k)||'').trim(); save(); toast('保存しました'); render(); };
+function kidSc(f){ const id=f.dataset.kid; const k=id&&(S.kids||[]).find(x=>x.id===id); if(k) return (k.school=k.school||{}); return (S.school=S.school||{}); }
+FORMS.tt=(f,fd)=>{ const sc=kidSc(f); const tt={}; for(const [k,v] of fd.entries()) if(k.startsWith('tt_')&&String(v).trim()) tt[k.slice(3)]=String(v).trim(); sc.tt=tt; UI.ttEdit=false; save(); toast('保存しました'); render(); };
+FORMS.test=(f,fd)=>{ S.tests=S.tests||[]; const name=String(fd.get('name')||'').trim(); UI.lastTest=name; S.tests.push({id:uid(),kid:f.dataset.kid||'',date:fd.get('date'),name,subj:String(fd.get('subj')).trim(),score:String(fd.get('score')).trim(),max:String(fd.get('max')||'').trim(),rank:String(fd.get('rank')||'').trim(),of:String(fd.get('of')||'').trim()}); save(); toast('入れました'); render(); };
+FORMS.schoolmemo=(f,fd)=>{ const sc=kidSc(f); for(const k of ['club','juku','shinro']) sc[k]=String(fd.get(k)||'').trim(); save(); toast('保存しました'); render(); };
 FORMS.brain=(f,fd)=>{ if(!BR) return; const v=String(fd.get('a')||'').trim(); if(v==='') return;
   const ok=+v===BR.q.ans; if(ok) BR.ok++; BR.last=ok?'⭕ 正解':`❌ ${BR.q.a} ${BR.q.o} ${BR.q.b} = ${BR.q.ans}`; BR.i++;
   if(BR.i>=10){ BR.end=Date.now(); const tm=BR.end-BR.start; S.brain=S.brain||{}; if(BR.ok===10&&(!S.brain.best||tm<S.brain.best)){ S.brain.best=tm; BR.newBest=true; save(); } }

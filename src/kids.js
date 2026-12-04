@@ -5,10 +5,13 @@
 const KID_CHECKS=['1か月健診','3〜4か月健診','6〜7か月健診','9〜10か月健診','1歳6か月健診','3歳児健診'];
 const KID_SHOTS=[['B型肝炎',3],['ロタウイルス',3],['5種混合（4種混合＋ヒブ）',4],['小児用肺炎球菌',4],['BCG',1],['MR（麻しん風しん）',2],['水痘（水ぼうそう）',2],['日本脳炎',4],['おたふくかぜ（任意）',2],['インフルエンザ（任意）',2]];
 function kidAge(b,s){ if(!b) return ''; const [y,m,d]=b.split('-').map(Number); const t=parseD(s||today()); let mo=(t.getFullYear()-y)*12+(t.getMonth()+1-m); if(t.getDate()<d) mo--; if(mo<0) return ''; return mo<24?`${mo}か月`:`${Math.floor(mo/12)}歳${mo%12?mo%12+'か月':''}`; }
+/* 学年（4月2日〜翌4月1日生まれが同じ学年） */
+function kidGrade(b){ if(!b) return ''; const [y,m,d]=b.split('-').map(Number); const fy=(m<4||(m===4&&d===1))?y-1:y; const t=parseD(today()); const cur=t.getMonth()+1>=4?t.getFullYear():t.getFullYear()-1; const n=cur-(fy+7)+1;
+  return n<=0?'':n<=6?'小学'+n+'年':n<=9?'中学'+(n-6)+'年':n<=12?'高校'+(n-9)+'年':''; }
 function kidMonths(b,s){ const [y,m,d]=b.split('-').map(Number); const t=parseD(s); return (t.getFullYear()-y)*12+(t.getMonth()+1-m)+(t.getDate()-d)/30.4; }
 function vKids(id){
   const K=S.kids||[]; const k=K.find(x=>x.id===id)||(id?null:K[0]);
-  const tabs=K.length?`<div class="chips">${K.map(x=>`<button class="chip" aria-pressed="${k&&x.id===k.id}" data-go-r="kids/${x.id}">👶 ${h(x.name)}</button>`).join('')}<button class="chip" data-go-r="kids/new">＋ 子どもを足す</button></div>`:'';
+  const tabs=kidTabs(id==='new'?null:k,'kids');
   if(!k||id==='new') return sub('子育て',`${tabs}${K.length?'':sayBoo('お子さんの名前と生まれた日を入れると、成長の記録と、健診・予防接種の表が使えるよ。')}
     <form class="sec" data-form="kid"><h3>子どもを足す</h3><div class="f"><label for="kd-n">名前</label><input id="kd-n" name="name" required placeholder="例：はると"></div>
     <div class="f"><span class="lb">生まれた日（年・月・日を選ぶ）</span>${ymdSel('bday','',{y0:+today().slice(0,4)-30,y1:+today().slice(0,4),req:true})}</div><div class="btns"><button class="btn" type="submit">足す</button></div></form>`,{crumb:'私と家族 › 子育て'});
@@ -17,8 +20,9 @@ function vKids(id){
   const sh=k.shots||{}; const ck=k.checks||{};
   const older=kidMonths(k.bday,today())>=72;
   return sub('子育て',`${tabs}
+  ${kidBase(k,'kids')}
   ${kidHub(k)}
-  <div class="sec"><h3>👶 ${h(k.name)}　<span class="small muted">${jpDate(k.bday,false)}生まれ・${kidAge(k.bday)}</span> <button class="mini edit" data-act="kidedit" data-id="${k.id}">✏️ 直す</button></h3>
+  <div class="sec"><h3>📏 ${h(k.name)}の成長の記録</h3>
     ${g.length?ser('h','身長','#1565C0','cm')+ser('w','体重','#2E8B57','kg')+ser('hd','頭囲','#C07A00','cm'):'<p class="small muted" style="margin:0">まだ記録がありません。</p>'}
     <details class="hadd"><summary>＋ 身長・体重・頭囲を記録する</summary><form data-form="grow" data-id="${k.id}">
       <div class="f"><label for="gr-d">測った日</label><input id="gr-d" type="date" name="date" value="${today()}" required></div>
@@ -31,18 +35,23 @@ function vKids(id){
     <p class="small muted" style="margin:6px 0 0">回数と時期は、母子手帳と市町村のお知らせで確かめてください。日にちを入れると、まだ済んでいないものはカレンダーに「子育て」の色で出ます。</p></div>${older?'</details>':''}
   <div class="btns"><button class="btn danger" data-act="kiddel" data-id="${k.id}">${h(k.name)}の記録を削除</button></div>`,{crumb:'私と家族 › 子育て'});
 }
+/* 12/4 本人：子どものページは、名前・生年月日などの基本が先頭。子育てと学生の子で同じ形 */
+function kidBase(k,from){ const gr=kidGrade(k.bday);
+  return `<div class="sec kdbase"><div class="kdname"><span class="kdem">${gr?'🧒':'👶'}</span><div><b>${h(k.name)}</b><span>${jpDate(k.bday,false)}生まれ・${kidAge(k.bday)}${gr?'・'+gr:''}</span></div><button class="mini edit" data-act="kidedit" data-id="${k.id}">✏️ 直す</button></div>
+   <div class="kdjump">${from==='kids'?(gr?`<button class="btn plain" data-go-r="kidschool/${k.id}">🏫 学校（時間割・テスト）</button>`:''):`<button class="btn plain" data-go-r="kids/${k.id}">👶 子育て（連絡先・メモ・成長）</button>`}</div></div>`; }
+function kidTabs(cur,route){ const K=S.kids||[]; return K.length?`<div class="chips cwrap kdtabs">${K.map(x=>`<button class="chip" aria-pressed="${cur&&x.id===cur.id}" data-go-r="${route}/${x.id}">${kidGrade(x.bday)?'🧒':'👶'} ${h(x.name)}</button>`).join('')}<button class="chip" data-go-r="kids/new">＋ 子どもを足す</button></div>`:''; }
 /* 12/4 本人：子どものことをこのページで一元管理。かかりつけ医・学校などの連絡先（電話・メール・LINE）と、子どもごとのメモ（メモ保管庫と連動） */
 function kidHub(k){
   const L=(k.links||[]).map(x=>({...x,p:S.places.find(p=>p.id===x.pid)})).filter(x=>x.p);
   const memos=S.memos.filter(m=>m.kid===k.id).sort((a,b)=>(b.u||b.t).localeCompare(a.u||a.t));
   const cand=S.places.filter(p=>!(k.links||[]).some(x=>x.pid===p.id)).sort((a,b)=>(+(b.big||[]).some(x=>x==='医療'||x==='学び・子ども'))-(+(a.big||[]).some(x=>x==='医療'||x==='学び・子ども'))||a.name.localeCompare(b.name,'ja'));
   const ed=UI.kidLinkEd===k.id;
-  return `<div class="sec kidhub"><h3>📇 ${h(k.name)}の連絡先 <button class="mini edit" data-act="kidlinked" data-id="${k.id}">${ed?'できた':'✏️ 直す'}</button></h3>
-   ${L.length?L.map(x=>`<div class="kdlink"><button class="t" data-go="place/${x.p.id}"><span class="em">${BIG_EMOJI[(x.p.big||[])[0]]||'🏢'}</span><b>${h(x.p.name)}</b>${x.role?`<small>${h(x.role)}</small>`:''}</button><span class="kdbtn">${x.p.tel?`<a class="mini" href="${telHref(x.p.tel)}">📞</a>`:''}${x.mail?`<a class="mini" href="mailto:${h(x.mail)}">✉️</a>`:''}${x.line?`<a class="mini" href="${/^https?:/.test(x.line)?h(x.line):'https://line.me/R/'}" target="_blank" rel="noopener">LINE</a>`:''}${ed?`<button class="mini del" data-act="kidlinkdel" data-k="${k.id}" data-id="${x.pid}">外す</button>`:''}</span></div>`).join(''):`<p class="small muted" style="margin:0">かかりつけ医・学校・保育園・塾などを施設帳から選んで並べると、ここから電話・メール・LINE・道案内ができます。</p>`}
-   ${ed||!L.length?`<form class="kdadd" data-form="kidlink" data-id="${k.id}"><select name="pid" aria-label="施設帳から選ぶ"><option value="">施設帳から選ぶ…</option>${cand.map(p=>`<option value="${p.id}">${h(p.name)}</option>`).join('')}</select><input name="role" placeholder="役わり（例：かかりつけ医・担任）"><input name="mail" type="email" placeholder="メール（なくてもよい）"><input name="line" placeholder="LINEのリンク（なくてもよい）"><div class="btns" style="margin:0"><button class="btn" type="submit">＋ 並べる</button><button class="btn plain" type="button" data-go="pledit/new">施設帳に新しく登録</button></div></form>`:''}
+  return `<div class="sec kidhub"><h3>📇 ${h(k.name)}の連絡先 ${L.length||ed?`<button class="mini edit" data-act="kidlinked" data-id="${k.id}">${ed?'できた':'✏️ 直す'}</button>`:''}</h3>
+   ${L.length?L.map(x=>`<div class="kdlink"><button class="t" data-go="place/${x.p.id}"><span class="em">${BIG_EMOJI[(x.p.big||[])[0]]||'🏢'}</span><b>${h(x.p.name)}</b>${x.role?`<small>${h(x.role)}</small>`:''}</button><span class="kdbtn">${x.p.tel?`<a class="mini" href="${telHref(x.p.tel)}">📞</a>`:''}${x.mail?`<a class="mini" href="mailto:${h(x.mail)}">✉️</a>`:''}${x.line?`<a class="mini" href="${/^https?:/.test(x.line)?h(x.line):'https://line.me/R/'}" target="_blank" rel="noopener">LINE</a>`:''}${ed?`<button class="mini del" data-act="kidlinkdel" data-k="${k.id}" data-id="${x.pid}">外す</button>`:''}</span></div>`).join(''):`${ed?'':`<button class="btn plain kdaddbtn" data-act="kidlinked" data-id="${k.id}">＋ かかりつけ医・学校などを足す</button>`}${more('<p>かかりつけ医・学校・保育園・塾などを施設帳から選んで並べると、ここから電話・メール・LINE・道案内ができます。</p><p>施設帳にない所は「施設帳に新しく登録」から入れてください。</p>')}`}
+   ${ed?`<form class="kdadd" data-form="kidlink" data-id="${k.id}"><select name="pid" aria-label="施設帳から選ぶ"><option value="">施設帳から選ぶ…</option>${cand.map(p=>`<option value="${p.id}">${h(p.name)}</option>`).join('')}</select><input name="role" placeholder="役わり（例：かかりつけ医・担任）"><input name="mail" type="email" placeholder="メール（なくてもよい）"><input name="line" placeholder="LINEのリンク（なくてもよい）"><div class="btns" style="margin:0"><button class="btn" type="submit">＋ 並べる</button><button class="btn plain" type="button" data-go="pledit/new">施設帳に新しく登録</button></div></form>`:''}
   </div>
   <div class="sec kidhub"><h3>📝 ${h(k.name)}のメモ <button class="mini" data-act="kidmemo" data-id="${k.id}">＋ 書く</button></h3>
-   ${memos.length?memos.slice(0,5).map(m=>`<button class="kdmemo" data-go="memobox"><small>${h((m.u||m.t).slice(5,10).replace('-','/'))}</small> ${h(m.title||m.text.slice(0,40)||'写真')}</button>`).join('')+(memos.length>5?`<p class="small muted" style="margin:4px 0 0">ほか${memos.length-5}件はメモ保管庫にあります。</p>`:''):'<p class="small muted" style="margin:0">学校からのお知らせ・先生との話・病院で言われたことなどを、この子の分として書いておけます。メモ保管庫にも入ります。</p>'}
+   ${memos.length?memos.slice(0,5).map(m=>`<button class="kdmemo" data-go="memobox"><small>${h((m.u||m.t).slice(5,10).replace('-','/'))}</small> ${h(m.title||m.text.slice(0,40)||'写真')}</button>`).join('')+(memos.length>5?`<p class="small muted" style="margin:4px 0 0">ほか${memos.length-5}件はメモ保管庫にあります。</p>`:''):'<p class="small muted" style="margin:0">学校のお知らせ・先生や病院で言われたことなどを書いておけます。</p>'}
   </div>`;
 }
 /* 健診・接種の日にちをカレンダー（子育ての色）に出す */

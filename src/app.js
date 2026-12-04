@@ -65,6 +65,7 @@ function routeView(r){
     case 'iken': return vIken();
     case 'room': return vRoom();
     case 'school': return vSchool();
+    case 'kidschool': return vKidSchool(arg);
     case 'brain': return vBrain();
     case 'hajime': return vHajime();
     case 'addrimp': return vAddrImp();
