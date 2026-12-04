@@ -344,15 +344,16 @@ function placeRow(p){ const b=(p.big||[])[0]||'その他';
   return `<button class="row" data-go="place/${p.id}"><span class="em">${BIG_EMOJI[b]||'📍'}</span><span class="t"><b>${h(p.name)}</b><span>${h([(p.genre||[]).join('・'),[p.pref,p.city].filter(Boolean).join(' ')||p.addr].filter(Boolean).join('　'))}${p._km!=null?`　<b class="km">約${p._km<1?Math.round(p._km*1000)+'m':p._km.toFixed(1)+'km'}</b>`:''}</span></span>${p.silver?'<span class="badge ok">シルバー割</span>':''}<span class="go">›</span></button>`; }
 function vPlaces(){
   const chips=[''].concat(PLACE_BIG).map(b=>`<button class="chip" aria-pressed="${UI.plBig===b}" data-act="plbig" data-c="${b}">${b?BIG_EMOJI[b]+' '+b:'すべて'}</button>`).join('');
-  return sub('施設帳',`${more('<p>お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p><p>「種類で探す」で種類を押すと、登録したお店がすぐ下に出ます。登録していないお店は「📍 近くの○○を地図で探す」で探せます。</p>')}
-  <div class="plsearch"><h3>🔎 お店・施設を探す</h3>
+  return sub('施設帳',`${more('<p>お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p><p>「種類で探す」で種類を押すと、登録したお店がすぐ下に出ます。「細かい条件」でエリアや評価（点数）でもしぼれます。ネットのお店は「お店をネットでさがす」で。</p>')}
+  <div class="plsearch"><h3>🔎 自分の帳面から探す</h3>
   <div class="pltabs" role="tablist"><button role="tab" aria-selected="${UI.plMode!=='name'}" data-act="plmode" data-c="cat">🗂️ 種類で探す</button><button role="tab" aria-selected="${UI.plMode==='name'}" data-act="plmode" data-c="name">🏷️ 店名で探す</button></div>
   ${UI.plMode==='name'?`${searchBox('plq','店の名前や地名を入れる',UI.plQ)}`
   :`${plKeyChips()}`}</div>
   ${plRecentRow()}
   <div id="pllist">${placeList()}</div>
-  <details class="sec plfilter" ${UI.plBig||UI.plNear||(UI.plArea&&UI.plArea!=='home')?'open':''}><summary><b>地域・分け方で絞り込む</b></summary>
+  <details class="sec plfilter" ${UI.plBig||UI.plNear||UI.plMin||(UI.plArea&&UI.plArea!=='home')?'open':''}><summary><b>細かい条件（エリア・評価・分け方）</b></summary>
   ${plAreaBar()}
+  <div class="chips cwrap" style="margin:6px 0"><span class="small muted">評価：</span>${[0,5,7,9].map(n=>`<button class="chip" aria-pressed="${(UI.plMin||0)===n}" data-act="plmin" data-c="${n}">${n?n+'点以上':'すべて'}</button>`).join('')}</div>
   <div class="chips">${chips}</div>${UI.plBig?plGenreChips():''}</details>
   <div class="btns"><button class="btn" data-go="pledit/new">＋ 場所を登録</button></div>`,{crumb:'店・利用施設'});
 }
@@ -392,24 +393,23 @@ function plAreaBar(){
   const ha=homeArea(); const used={}; S.places.forEach(p=>{ if(p.pref) used[p.pref]=(used[p.pref]||0)+1; });
   const opts=[['home',ha.pref?`🏠 ふだんの地域（${ha.pref}${ha.city?' '+ha.city:''}）`:'🏠 ふだんの地域（まだ決めていません）'],['','🗾 全国（すべて）']].concat(PREFS.filter(p=>used[p]).map(p=>[p,`${p}（${used[p]}）`]));
   return `<div class="plarea"><select id="plarea" aria-label="地域">${opts.map(([v,t])=>`<option value="${h(v)}" ${UI.plArea===v?'selected':''}>${h(t)}</option>`).join('')}</select>
-  <button class="btn ${UI.plNear?'':'plain'}" data-act="plnear">📍 ${UI.plNear?'近い順をやめる':'今いる場所の近い順'}</button></div>
+  <button class="btn ${UI.plNear?'':'plain'}" data-act="plnear">📍 ${UI.plNear?'近い順をやめる':'現在地から近い順'}</button></div>
   ${!ha.pref?`<p class="small muted" style="margin:4px 0 0">ふだんの地域は <button class="linkb" data-go="settings">設定</button> で決められます（自宅の住所からも自動で決まります）。</p>`:''}
   ${UI.plNear?`<p class="small muted" style="margin:4px 0 0">今いる場所から近い順に、全国の登録店を並べています。</p>`:''}`;
 }
 function plText(p){ return [p.name,(p.big||[]).join(' '),(p.genre||[]).join(' '),p.addr,p.pref,p.city,p.hours,(p.log||[]).map(x=>x.text).join(' ')].join(' '); }
 function placeList(){
   const q=UI.plQ.trim()||UI.plK||''; const ha=homeArea();
-  const web=q?`<a class="row plweb" href="https://www.google.com/maps/search/${encodeURIComponent(q)}" target="_blank" rel="noopener"><span class="em">📍</span><span class="t"><b>近くの「${h(q)}」を地図で探す</b><span>登録していないお店も、今いる場所の近くから探せます（Googleマップが開きます）</span></span><span class="go">›</span></a>`:'';
-  return plListBody(q,ha)+web;
+  return plListBody(q,ha); /* 12/4 本人：自分の帳面からネットへは移らない */
 }
 function plListBody(q,ha){
   if(!S.places.length) return `<div class="empty">${BOO_IMG}まだ場所が登録されていません。<br>よく行くお店やかかりつけの病院から入れてみよう。<div class="btns"><button class="btn plain" data-act="sample">見本の人とお店を入れてみる</button></div></div>`;
-  let list=S.places.filter(p=>(!UI.plK||(p.genre||[]).includes(UI.plK)||plText(p).includes(UI.plK))&&(!UI.plBig||(p.big||[]).includes(UI.plBig))&&(!UI.plG||(p.genre||[]).includes(UI.plG))&&(!q||plText(p).includes(q)));
+  let list=S.places.filter(p=>(!UI.plK||(p.genre||[]).includes(UI.plK)||plText(p).includes(UI.plK))&&(!UI.plBig||(p.big||[]).includes(UI.plBig))&&(!UI.plG||(p.genre||[]).includes(UI.plG))&&(!q||plText(p).includes(q))&&(!UI.plMin||(+p.score||0)>=UI.plMin));
   list.forEach(p=>{ p._km=(UI.plNear&&p.lat!=null)?kmBetween(UI.plNear.lat,UI.plNear.lon,p.lat,p.lon):null; });
   const byName=(a,b)=>a.name.localeCompare(b.name,'ja');
   if(UI.plNear){ list.sort((a,b)=>(a._km??1e9)-(b._km??1e9)||byName(a,b)); const known=list.filter(p=>p._km!=null), unk=list.filter(p=>p._km==null);
     return (known.length?`<div class="list">${known.map(placeRow).join('')}</div>`:'<div class="empty">近い店は見つかりませんでした。</div>')+(unk.length?`<h3 class="small muted" style="margin:10px 0 4px">場所がわからない店（住所を入れると近い順に入ります）</h3><div class="list">${unk.map(placeRow).join('')}</div>`:''); }
-  list.sort(byName);
+  list.sort(UI.plMin?(a,b)=>(b.score||0)-(a.score||0)||byName(a,b):byName);
   const area=UI.plArea==='home'?ha.pref:UI.plArea;
   if(!area) return list.length?`<div class="list">${list.map(placeRow).join('')}</div>`:'<div class="empty">見つかりませんでした。</div>';
   const inA=list.filter(p=>p.pref===area), outA=list.filter(p=>p.pref!==area);
@@ -464,9 +464,10 @@ function genreChips(bigs,sel,q){
   return out;
 }
 function vPlEdit(id){
-  const isNew=id==='new'; const p=isNew?{name:'',big:[],genre:[],addr:'',tel:'',hp:'',hours:'',score:0,often:false,want:false,silver:false}:S.places.find(x=>x.id===id);
+  const isNew=id==='new'; const pf=isNew&&UI.plPrefill||{}; if(isNew) UI.plPrefill=null; const p=isNew?{name:pf.name||'',big:[],genre:[],addr:pf.addr||'',tel:'',hp:pf.hp||'',hours:'',score:0,often:false,want:!!pf.name,silver:false}:S.places.find(x=>x.id===id);
   if(!p) return sub('施設帳','<p>見つかりませんでした。</p>');
   return sub(isNew?'場所を登録':'登録内容を直す',`<form data-form="place" data-id="${isNew?'':p.id}">
+  ${isNew?(pf.name||pf.hp?`<p class="small" style="margin:0 0 6px;font-weight:700">📍 共有で受け取った内容を入れました。大きなジャンルを選んで「登録する」を押してください。</p>`:`<details class="hadd"><summary>📋 Googleマップなどからコピーした文を貼りつける</summary><textarea id="pl-paste" rows="3" placeholder="ここに貼りつけると、名前・住所・地図のリンクを入れます"></textarea></details>`):''}
   <div class="f"><label for="pl-name">名前</label><input id="pl-name" name="name" required value="${h(p.name)}" placeholder="例：〇〇歯科、△△スーパー"></div>
   <div class="f"><span class="lb">① 大きなジャンル（1つ選ぶ）</span><div class="choose" id="pl-big">${PLACE_BIG.map(b=>`<label><input type="radio" name="big" value="${b}" ${(p.big||[])[0]===b?'checked':''}>${BIG_EMOJI[b]} ${b}</label>`).join('')}</div></div>
   <div class="f"><span class="lb">② 細かいジャンル</span>
