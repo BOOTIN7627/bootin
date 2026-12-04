@@ -1,7 +1,7 @@
 /* ===== 画面 ===== */
 const IN_FRAME=(()=>{try{return window.top!==window;}catch(e){return true;}})();
 let stack=['home'];
-const UI={plArea:'home',plNear:null,editGrid:false,dayCat:'',calCat:'',pCat:'',pQ:'',plBig:'',plQ:'',shopTab:'often',memoSrc:'',memoQ:'',toolTab:'clock',openReds:new Set(),confirm:''};
+const UI={plArea:'home',plNear:null,editGrid:false,dayCat:'',calCat:'',pCat:'',pQ:'',plBig:'',plQ:'',plK:'',shopTab:'often',memoSrc:'',memoQ:'',toolTab:'clock',openReds:new Set(),confirm:''};
 const cur=()=>stack[stack.length-1];
 function go(r,replace){
   UI.confirm='';
@@ -345,9 +345,19 @@ function vPlaces(){
   const chips=[''].concat(PLACE_BIG).map(b=>`<button class="chip" aria-pressed="${UI.plBig===b}" data-act="plbig" data-c="${b}">${b?BIG_EMOJI[b]+' '+b:'すべて'}</button>`).join('');
   return sub('施設帳',`<p class="small muted" style="margin:0 0 6px">お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p>
   <input class="search" id="plq" type="search" placeholder="🔍 ラーメン・店の名前・地名などで探す" value="${h(UI.plQ)}">
+  ${plKeyChips()}
   ${plAreaBar()}
   <div class="chips">${chips}</div>${UI.plBig?plGenreChips():''}<div id="pllist">${placeList()}</div>
   <div class="btns"><button class="btn" data-go="pledit/new">＋ 場所を登録</button></div>`,{crumb:'店・利用施設'});
+}
+/* 12/4 本人：よく使う種類（居酒屋など）はボタンで最初から用意。押すだけで絞り込める。自分で足す・外すもできる */
+const PL_KEYS0=['居酒屋','ラーメン','焼肉','寿司','カフェ・喫茶店','スーパー','コンビニ','ドラッグストア','内科','歯科','薬局','美容室'];
+function plKeys(){ return S.set.plKeys||PL_KEYS0; }
+function plKeyChips(){
+  const ks=plKeys(); const ed=UI.plKEd;
+  const all=[...new Set(Object.values(PLACE_GENRE).flatMap(d=>Object.values(d).flat()))].filter(g=>!ks.includes(g));
+  return `<div class="plkeys"><span class="small muted">よく使う：</span>${ks.map(k=>ed?`<button class="chip" data-act="plkdel" data-c="${h(k)}">${h(k)} ✕</button>`:`<button class="chip" aria-pressed="${UI.plK===k}" data-act="plk" data-c="${h(k)}">${h(k.replace(/・.*/,''))}</button>`).join('')}<button class="mini edit" data-act="plked">${ed?'できた':'✏️ 直す'}</button></div>
+  ${ed?`<div class="plkadd"><select id="plk-sel" aria-label="種類を選んで足す"><option value="">種類を選んで足す…</option>${all.map(g=>`<option>${h(g)}</option>`).join('')}</select><input id="plk-in" placeholder="ことばで足す（例：もつ鍋）"><button class="mini" data-act="plkadd">＋ 足す</button></div>`:''}`;
 }
 function plGenreChips(){
   const used=[...new Set(S.places.filter(p=>(p.big||[]).includes(UI.plBig)).flatMap(p=>p.genre||[]))];
@@ -366,7 +376,7 @@ function plText(p){ return [p.name,(p.big||[]).join(' '),(p.genre||[]).join(' ')
 function placeList(){
   const q=UI.plQ.trim(); const ha=homeArea();
   if(!S.places.length) return `<div class="empty">${BOO_IMG}まだ場所が登録されていません。<br>よく行くお店やかかりつけの病院から入れてみよう。<div class="btns"><button class="btn plain" data-act="sample">見本の人とお店を入れてみる</button></div></div>`;
-  let list=S.places.filter(p=>(!UI.plBig||(p.big||[]).includes(UI.plBig))&&(!UI.plG||(p.genre||[]).includes(UI.plG))&&(!q||plText(p).includes(q)));
+  let list=S.places.filter(p=>(!UI.plK||(p.genre||[]).includes(UI.plK)||plText(p).includes(UI.plK))&&(!UI.plBig||(p.big||[]).includes(UI.plBig))&&(!UI.plG||(p.genre||[]).includes(UI.plG))&&(!q||plText(p).includes(q)));
   list.forEach(p=>{ p._km=(UI.plNear&&p.lat!=null)?kmBetween(UI.plNear.lat,UI.plNear.lon,p.lat,p.lon):null; });
   const byName=(a,b)=>a.name.localeCompare(b.name,'ja');
   if(UI.plNear){ list.sort((a,b)=>(a._km??1e9)-(b._km??1e9)||byName(a,b)); const known=list.filter(p=>p._km!=null), unk=list.filter(p=>p._km==null);

@@ -1518,3 +1518,9 @@ html[data-fx] .chore .cok{color:var(--fxt)}
 .chore .cnx{display:flex;flex-direction:column;line-height:1.15;white-space:normal}
 .chore .cnx small{margin-left:0}
 .chore .cic{font-size:1.55rem}
+
+/* 12/4 施設帳：よく使う種類のボタン */
+.plkeys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}
+.plkeys .chip{margin:0}
+.plkadd{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.plkadd select,.plkadd input{flex:1 1 140px;min-width:0;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:1rem}
