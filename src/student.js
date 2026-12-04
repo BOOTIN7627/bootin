@@ -110,7 +110,7 @@ function modeSec(){
   const locked=s.mode==='student'&&s.parentPin&&!UI.pinOk;
   return `<div class="sec"><div class="sh"><h3>使う人のモード</h3>${detBtn('mode')}</div>${detOn('mode')?`<div class="detbox">ボタンの標準配置が違います。モードを変えると、トップのボタンの並び方が変わります。黒・ピンクなどの見た目は、すぐ下の「デザインのモード」で変えます。<br>シルバーモード：トップのボタンを大きくして、「よく電話する人」を上に出します。<br>学生モード：トップを「カレンダー・やること・時間割とテスト・脳トレ・辞書・家族に連絡」などにします。ビジネスの入口は出しません。</div>`:''}
     ${locked?`<p class="small" style="margin:0 0 6px">学生モードを変えるには、親の合言葉（4けた）を入れてください。</p><div class="two"><input id="pin-in" inputmode="numeric" maxlength="4" aria-label="親の合言葉" class="pinin"><button class="btn plain" data-act="pinunlock">開ける</button></div>`
-      :`<div class="choose">${r('normal','通常')}${r('elder','シルバー')}${r('student','学生')}</div>`}
+      :`<div class="choose">${r('normal','通常')}${r('elder','シルバー')}${r('student','学生')}${r('biz','ビジネス')}</div>${s.mode==='biz'?'<p class="small muted" style="margin:6px 0 0">ビジネスモード：トップが仕事用の画面になります（道具の多くは1月公開予定）。</p>':''}`}
     ${s.mode==='student'&&!locked?`<form data-form="pin" class="two" style="margin-top:8px"><div class="f"><label for="pin-set">親の合言葉（4けた・なくてもよい）</label><input id="pin-set" name="pin" inputmode="numeric" maxlength="4" value="${h(s.parentPin||'')}"></div><div class="f" style="align-self:end"><button class="btn plain" type="submit">決める</button></div></form><p class="small muted" style="margin:0">決めておくと、学生モードから戻すときに聞きます。</p>`:''}</div>`;
 }
 
