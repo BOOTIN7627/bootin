@@ -31,7 +31,7 @@ function vTodo(){
 /* 12/4 本人：学生の子（親が見る）は子どもごと。一番上に子どもの名前、2人以上ならボタンで切りかえ。学生モード（本人が使う）は自分の分 */
 function vKidSchool(id){
   const K=S.kids||[]; const k=K.find(x=>x.id===id)||K.find(x=>kidGrade(x.bday))||K[0];
-  if(!k) return sub('学生の子',`<div class="empty">${BOO_IMG}まだ子どもが登録されていません。<br>名前と生まれた日を入れると、子どもごとに時間割・テストの点・部活や塾の記録をつけられます。</div><div class="btns"><button class="btn" data-go-r="kids/new">＋ 子どもを登録</button></div>`,{crumb:'私と家族 › 学生の子'});
+  if(!k) return sub('子ども',`<div class="empty">${BOO_IMG}まだ子どもが登録されていません。<br>名前と生まれた日を入れると、子どもごとに時間割・テストの点・部活や塾の記録をつけられます。</div><div class="btns"><button class="btn" data-go-r="kids/new">＋ 子どもを登録</button></div>`,{crumb:'私と家族 › 学生の子'});
   /* 前に「学生の子」に入れた分（子ども分けの前）は、最初に開いた子に移す。学生モードの人の分は動かさない */
   if(S.set.mode!=='student'&&!S.set.schoolMoved){ S.set.schoolMoved=true; const sc=S.school||{};
     if(Object.keys(sc.tt||{}).length||sc.club||sc.juku||sc.shinro||(S.tests||[]).some(x=>!x.kid)){ k.school=k.school||sc; S.school={}; (S.tests||[]).forEach(x=>{ if(!x.kid) x.kid=k.id; }); }
