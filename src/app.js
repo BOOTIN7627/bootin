@@ -132,7 +132,7 @@ function after(r){
   const hd=$('#hl-date'); if(hd) hd.addEventListener('change',()=>{ if(hd.value) hGoDate(hd.value); });
   const dw=$('#dict-w'); if(dw) dw.addEventListener('input',()=>{UI.dictW=dw.value.trim(); $$('a[data-dict]').forEach(a=>{a.href=UI.dictW?a.dataset.dict+encodeURIComponent(UI.dictW):'#'; a.querySelector('.t span').textContent=UI.dictW||'言葉を入れてから押します';});});
   kidsAfter();
-  photosAfter(); photoAfter();
+  photosAfter(); photoAfter(); if(typeof bkSnapAfter==='function') bkSnapAfter();
   zipAfter();
   medAfter();
   $$('details.tree[data-red]').forEach(d=>d.addEventListener('toggle',()=>{d.open?UI.openReds.add(d.dataset.red):UI.openReds.delete(d.dataset.red);}));
@@ -302,14 +302,14 @@ const ACTS={
   importtext:()=>doImport($('#imp-text').value),
   sample:()=>{ addSample(); toast('見本を入れました'); render(); },
   unsample:()=>{ S.people=S.people.filter(p=>!p.sample); S.places=S.places.filter(p=>!p.sample); S.events=S.events.filter(p=>!p.sample); S.memos=S.memos.filter(p=>!p.sample); S.meds=(S.meds||[]).filter(p=>!p.sample); save(); toast('見本を削除しました'); render(); },
-  wipe:()=>{ if(UI.confirm!=='wipe'){UI.confirm='wipe'; render(); return;} S=fresh(); save(); UI.confirm=''; toast('すべて削除しました'); stack=['home']; go('home',true); },
+  wipe:()=>{ if(UI.confirm!=='wipe'){UI.confirm='wipe'; render(); return;} if(typeof bkSnapPre==='function') bkSnapPre(); S=fresh(); save(); UI.confirm=''; toast('すべて削除しました'); stack=['home']; go('home',true); },
   topcal:(el,d)=>{S.set.topCal=d.c; UI.topYm=''; save(); render();},
   topym:(el,d)=>{UI.topYm=d.ym; render();},
   closesheet:()=>{ const s=$('.sheet-bg'); if(s) s.remove(); },
   qphoto:async()=>{},
 };
 function doImport(txt){
-  try{ const j=JSON.parse(txt); if(!j||!j.v||!j.set) throw 0; const ph=j._photos; if(j._bk&&j._bk.at) j.set.lastBackup=j._bk.at.slice(0,10); delete j._photos; delete j._bk; delete j.vault; S=j; const f=fresh(); for(const k in f) if(S[k]===undefined) S[k]=f[k]; save();
+  try{ const j=JSON.parse(txt); if(!j||!j.v||!j.set) throw 0; if(typeof bkSnapPre==='function') bkSnapPre(); const ph=j._photos; if(j._bk&&j._bk.at) j.set.lastBackup=j._bk.at.slice(0,10); delete j._photos; delete j._bk; delete j.vault; S=j; const f=fresh(); for(const k in f) if(S[k]===undefined) S[k]=f[k]; save();
     if(ph&&ph.length&&typeof bkRestorePhotos==='function'){ bkRestorePhotos(ph).then(n=>toast('読み込みました（写真'+n+'枚も戻しました）')); } else toast('読み込みました');
     stack=['home']; go('home',true); }
   catch(e){ toast('読み込めませんでした。BOOTINで書き出したものか確かめてください'); }

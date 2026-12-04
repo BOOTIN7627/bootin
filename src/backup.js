@@ -55,3 +55,48 @@ function bkSec(){
   <p>このスマホの中のデータは、${S.set.persisted?'<b>消さないように設定済み</b>です（空き容量が少なくなっても自動では消されません）':'ブラウザが「消さないで」の設定を受け付けていません。ホーム画面のBOOTINから開くと受け付けられることがあります'}。ただし、Chromeの「閲覧データを削除」で「Cookieとサイトデータ」を消すと消えます。</p></div></details></div>`;
 }
 setTimeout(()=>{ try{ bkPersist(); }catch(e){} },1500);
+/* ===== 12/5 データの守り（2）：2か所の保存のつき合わせ、自動の控え（毎日1つ・7日分＋読み込み・削除の前）、前の状態に戻す ===== */
+function bkApply(j){ S=j; const f=fresh(); for(const k in f) if(S[k]===undefined) S[k]=f[k]; for(const k in f.set) if(S.set[k]===undefined) S.set[k]=f.set[k]; try{ offMigrate(); idMigrate(); }catch(e){} }
+async function bkStart(){
+  if(IN_FRAME) return;
+  let main=null; try{ main=await ddbGet('main'); }catch(e){ return; }
+  let lsHas=false; try{ lsHas=!!localStorage.getItem(KEY); }catch(e){}
+  if(main){ try{ const j=JSON.parse(main); if(j&&j.v&&j.set&&(j._t||0)>(S._t||0)&&(!lsHas||(j._t||0)>(S._t||0))){
+      const recovered=!lsHas; bkApply(j); try{ localStorage.setItem(KEY,main); }catch(e){} render();
+      if(recovered) toast('💾 スマホの保管場所からデータを戻しました'); } }catch(e){} }
+  else if(lsHas){ try{ await ddbPut('main',saveStr()); }catch(e){} }
+  await bkSnapDaily();
+}
+const bkCount=j=>({p:(j.people||[]).length,pl:(j.places||[]).length,e:(j.events||[]).length,m:(j.memos||[]).length});
+async function bkSnap(key){ try{ await ddbPut(key,saveStr()); }catch(e){} }
+async function bkSnapDaily(){
+  try{ const ks=(await ddbKeys()).filter(k=>typeof k==='string'); const t='snap-'+today();
+    const has=S.people.length+S.places.length+S.events.length+S.memos.length+S.meds.length>0;
+    if(has&&!ks.includes(t)) await bkSnap(t);
+    const days=ks.filter(k=>/^snap-\d/.test(k)).concat(ks.includes(t)||!has?[]:[t]).sort().reverse(); for(const k of [...new Set(days)].slice(7)) await ddbDel(k);
+    const pre=ks.filter(k=>/^pre-/.test(k)).sort().reverse(); for(const k of pre.slice(5)) await ddbDel(k);
+  }catch(e){}
+}
+/* 読み込み・すべて削除・前に戻す の前に、今の状態を控える（同じ文字列をすぐ取る） */
+function bkSnapPre(){ const str=saveStr(); const d=new Date(); const k='pre-'+ymd(d)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); ddbPut(k,str).catch(()=>{}); }
+async function bkSnapList(){
+  try{ const ks=(await ddbKeys()).filter(k=>typeof k==='string'&&/^(snap|pre)-/.test(k)).sort().reverse(); const out=[];
+    for(const k of ks){ try{ const j=JSON.parse(await ddbGet(k)); out.push({k,c:bkCount(j)}); }catch(e){} } return out; }catch(e){ return null; }
+}
+function bkSnapLabel(k){ if(k.startsWith('snap-')){ const d=k.slice(5); const n=bkDays(d); return (n===0?'今日':n===1?'きのう':n+'日前')+'（'+d.slice(5).replace('-','/')+'）最初に開いたとき'; }
+  const d=k.slice(4,14), tm=k.slice(15,17)+':'+k.slice(17,19); return d.slice(5).replace('-','/')+' '+tm+'（読み込み・削除などの直前）'; }
+function bkSnapSec(){
+  return `<div class="sec"><h3>自動の控え（前の状態に戻す）</h3><p class="small muted" style="margin:0 0 6px">まちがえて消したときに使います。毎日1回と、読み込み・すべて削除の直前に、自動で控えを取っています（7日分）。</p><div id="bksnaps"><p class="muted small">読み込んでいます…</p></div></div>`;
+}
+async function bkSnapAfter(){
+  const el=$('#bksnaps'); if(!el||el.dataset.w) return; el.dataset.w=1;
+  const L=await bkSnapList(); if(!el.isConnected) return;
+  if(L===null){ el.innerHTML='<p class="small">この画面では控えを使えません。</p>'; return; }
+  if(!L.length){ el.innerHTML='<p class="small muted">まだ控えはありません（明日から増えます）。</p>'; return; }
+  el.innerHTML=L.map(x=>`<div class="bksnap"><span><b>${h(bkSnapLabel(x.k))}</b><br><span class="small muted">人物${x.c.p}・施設${x.c.pl}・予定${x.c.e}・メモ${x.c.m}</span></span><button class="btn plain" data-act="bkback" data-k="${h(x.k)}">${UI.confirm==='bk:'+x.k?'本当に戻す':'この時に戻す'}</button></div>`).join('');
+}
+Object.assign(ACTS,{
+  bkback:async(el,d)=>{ if(UI.confirm!=='bk:'+d.k){ UI.confirm='bk:'+d.k; render(); return; } UI.confirm='';
+    try{ const j=JSON.parse(await ddbGet(d.k)); if(!j||!j.v) throw 0; bkSnapPre(); delete j.vault; bkApply(j); save(); toast('戻しました'); stack=['home']; go('home',true); }catch(e){ toast('戻せませんでした'); } }
+});
+setTimeout(()=>{ bkStart().catch(()=>{}); },300);
