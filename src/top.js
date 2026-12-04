@@ -80,15 +80,12 @@ function gomiCell(){
   if(tm.length) return `<div class="chore"><button class="cic" data-go="gomi" aria-label="ゴミ出し（明日：${tm.map(g=>h(g.name)).join('・')}）">🗑️</button><span class="cnx"><small>明日</small> ${tm.map(g=>g.em||'').join('')}</span></div>`;
   return '';
 }
-function choreRow(){
-  const cells=[S.set.mode==='elder'?'':medCell(),gomiCell()].filter(Boolean);
-  const low=S.set.mode!=='elder'&&!isOff('健康')&&(S.meds||[]).some(lowStock);
-  const img=S.set.topImg;
-  let pic='';
-  if(cells.length<2&&(img||cells.length===1)) pic=img?`<button class="chore cimg" data-act="topimg" aria-label="好きな画像（押すと変えられます）"><img src="${img}" alt=""></button>`:`<button class="chore cimg add" data-act="topimg">🖼️ 好きな画像を入れる</button>`;
-  if(!cells.length&&!pic) return low?`<p class="small" style="margin:6px 0 0;color:var(--warn);font-weight:700">⚠ 残りが少ないお薬があります</p>`:'';
-  return `<div class="chores">${cells.join('')}${pic}</div><input type="file" id="topimg-f" accept="image/*" hidden>${low?`<p class="small" style="margin:4px 0 0;color:var(--warn);font-weight:700">⚠ 残りが少ないお薬があります</p>`:''}`;
-}
+/* 12/4 本人：薬とゴミは「今日の予定」の中、予定を入れるボタンと同じ1行に */
+function choreCells(){ return [S.set.mode==='elder'?'':medCell(),gomiCell()].filter(Boolean).join(''); }
+function medLow(){ return S.set.mode!=='elder'&&!isOff('健康')&&(S.meds||[]).some(lowStock)?`<p class="small" style="margin:6px 0 0;color:var(--warn);font-weight:700">⚠ 残りが少ないお薬があります</p>`:''; }
+/* カレンダーの右の空き：好きな画像（12/4 本人：ぶーちんよりは一番下の右へ） */
+function topImgBox(){ const img=S.set.topImg;
+  return `${img?`<button class="topimgb" data-act="topimg" aria-label="好きな画像（押すと変えられます）"><img src="${img}" alt=""></button>`:`<button class="topimgb add" data-act="topimg">🖼️<br>好きな画像を<br>入れる</button>`}<input type="file" id="topimg-f" accept="image/*" hidden>`; }
 function medLine(){ return ''; }
 Object.assign(ACTS,{
   gomidone:()=>{ const t=today(); S.gomiDone=S.gomiDone||{}; S.gomiDone={[t]:!S.gomiDone[t]}; save(); render(); toast('🗑️ OK！ゴミ出し完了'); },
