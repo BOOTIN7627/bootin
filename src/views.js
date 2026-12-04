@@ -55,7 +55,7 @@ function vHome(){
     return `<${tag} class="cell" ${UI.editGrid?'':`data-act="open" data-id="${h(id)}"`}><span class="em">${emojiOf(id)}</span><span class="nm">${h(shortName(id))}</span>${ctl}</${tag}>`;
   }).join('');
   const star=S.events.filter(e=>e.top&&occurs(e,t));
-  const todaySec=`${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}<div class="sec t-today"><h2>今日の予定 <button class="detb" data-go="day/${t}">詳細を見る ›</button></h2>${gomiTag(t)}${tobanTag()}
+  const todaySec=`${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}<div class="sec t-today"><h2>今日の予定 <button class="detb" data-go="day/${t}">詳細を見る ›</button></h2>${tobanTag()}
     ${items.length?`<div class="evs">${items.map(it=>evRow(it,t,true)).join('')}</div>`:`<p class="muted" style="margin:0">今日の予定はまだありません。</p>`}
     <div class="btns evaddrow"><button class="btn evadd" data-go="evnew/${t}">＋ 予定を入れる</button></div></div>`;
   const fav=elder?S.people.filter(p=>p.fav&&p.phones&&p.phones[0]&&p.phones[0].num):[];
@@ -80,7 +80,7 @@ function vHome(){
     <button class="qb q-navi ${elder?'nabi':''}" data-go="navi"><span class="em">🧭</span><span>ナビ</span></button></div></div>`}
   ${quickRows()}
   ${rainNote()}${laundryBar()}
-  <div class="mobile-only">${todaySec}</div>${stuTop()}${medTop()}${myBtns()}
+  <div class="mobile-only">${todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${choreRow()}${myBtns()}
   <div class="minirow">${miniCal()}<div class="minibox">${otaMini()}</div></div>
   ${UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・トップに出すもの・データ・使い方</small></span><span class="go">›</span></button><div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button></div>`}
   </div><div class="hcol2 pc-only">${todaySec}${topCal()}</div>`;
@@ -608,6 +608,7 @@ function vSettings(){
   <h3 style="margin-top:12px">柄のある着せかえ</h3><div class="choose kise">${[['kisetsu','🍁🌸','季節で自動'],['haru','🌸','春・さくら'],['natsu','🌊','夏・なみ'],['momiji','🍁','秋・もみじ'],['yuki','❄️','冬・ゆき'],['seigaiha','🌀','和・青海波（藍）'],['ichimatsu','◼️','和・市松（渋い緑）']].map(([k,e,t])=>r('kise',k,s.kise,`${e} ${t}`)).join('')}</div>
   <p class="small muted" style="margin:6px 0 0">「季節で自動」は、3〜5月は春、6〜8月は夏、9〜11月は秋、12〜2月は冬に自動で変わります。</p>`}
   </div>
+  <div class="sec"><h3>🖼️ トップの好きな画像</h3><p class="small muted" style="margin:0 0 6px">お薬・ゴミ出しのボタンの横が空いているときに出ます。</p>${s.topImg?`<img src="${s.topImg}" alt="" style="max-height:90px;border-radius:10px;display:block;margin-bottom:6px">`:''}<div class="btns" style="margin:0"><button class="btn plain" data-act="topimg">${s.topImg?'変える':'画像を選ぶ'}</button>${s.topImg?'<button class="btn plain" data-act="topimgoff">外す</button>':''}</div><input type="file" id="topimg-f" accept="image/*" hidden></div>
   <div class="sec"><h3>文字の大きさ</h3><div class="choose">${r('font',1,s.font,'ふつう')}${r('font',2,s.font,'大きめ')}${r('font',3,s.font,'とても大きい')}</div></div>
   ${['black','fashion','sepia'].includes(s.style)?'':`<div class="sec"><h3>画面の明るさ</h3><div class="choose">${r('theme','',s.theme==='light'?'':s.theme,'明るさ：明るい')}${r('theme','dark',s.theme,'暗い')}${r('theme','auto',s.theme,'スマホに合わせる（夜やダークモードで暗く）')}</div></div>`}
   </div></details>
