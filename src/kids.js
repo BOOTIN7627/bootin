@@ -57,7 +57,7 @@ Object.assign(ACTS,{
   kidmemo:(el,d)=>{ const k=(S.kids||[]).find(x=>x.id===d.id); if(k) quickMemo({from:'子育て：'+k.name,kid:k.id}); },
   kidck:el=>{ kidSave(el,k=>{ k.checks=k.checks||{}; const c=k.checks[el.dataset.n]=k.checks[el.dataset.n]||{}; c.done=!c.done; if(c.done&&!c.date) c.date=today(); }); render(); },
   shotck:el=>{ kidSave(el,k=>{ k.shots=k.shots||{}; const L=k.shots[el.dataset.n]=k.shots[el.dataset.n]||[]; const i=+el.dataset.i; const x=L[i]=L[i]||{}; x.done=!x.done; if(x.done&&!x.date) x.date=today(); }); render(); },
-  growdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='削除？'; return; } kidSave(el,k=>{ k.grow=(k.grow||[]).filter(x=>x.date!==el.dataset.d); }); render(); },
+  growdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } kidSave(el,k=>{ k.grow=(k.grow||[]).filter(x=>x.date!==el.dataset.d); }); render(); },
   kiddel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと、記録をすべて削除します'; return; } S.kids=(S.kids||[]).filter(x=>x.id!==el.dataset.id); save(); go('kids',true); }
 });
 function kidsAfter(){ $$('input[data-kdate]').forEach(i=>i.addEventListener('change',()=>{ kidSave(i,k=>{ if(i.dataset.kdate==='check'){ k.checks=k.checks||{}; (k.checks[i.dataset.n]=k.checks[i.dataset.n]||{}).date=i.value; } else { k.shots=k.shots||{}; const L=k.shots[i.dataset.n]=k.shots[i.dataset.n]||[]; (L[+i.dataset.i]=L[+i.dataset.i]||{}).date=i.value; } }); toast('日にちを入れました'); })); }

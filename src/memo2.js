@@ -28,7 +28,7 @@ function vMemo(){
   const cats=memoCats(); const tab=UI.memoTab||'all';
   const tabs=[['all','すべて'],['tmp','未整理'],['kept','整理済み'],['other','ほかの場所のメモ']];
   return sub('メモ帳',`<div class="btns" style="margin-top:0"><button class="btn" data-go="memoedit/new">📝 新しく書く（大きい画面）</button></div>
-  <input class="search" id="mq" type="search" placeholder="メモを探す" value="${h(UI.memoQ)}">
+  ${searchBox('mq','メモを探す（例：買い物）',UI.memoQ)}
   <div class="chips cwrap">${tabs.map(([k,n])=>`<button class="chip" aria-pressed="${tab===k}" data-act="memotab" data-c="${k}">${n}</button>`).join('')}</div>
   <div class="chips">${['',...cats].map(c=>`<button class="chip" aria-pressed="${(UI.memoCat||'')===c}" data-act="memocat" data-c="${h(c)}">${c?emojiOf(c)+' '+h(c):'カテゴリー：全部'}</button>`).join('')}</div>
   <div id="mlist">${memoList()}</div>
@@ -99,7 +99,7 @@ function vMemo(){
     <button class="mhb" data-act="qmemo"><span class="em">✏️</span><b>さらっとメモ</b><small>思いついたことを、すぐ書く</small></button>
     <button class="mhb" data-go="memoedit/new"><span class="em">📝</span><b>長いメモ</b><small>大きい画面で、太字や色を付けて書く</small></button>
     <button class="mhb box" data-go="memobox"><span class="em">🗃️</span><b>メモ保管庫</b><small>まだ整理していないメモ ${box}件</small></button></div>
-  <input class="search" id="mq" type="search" placeholder="すべてのメモから探す" value="${h(UI.memoQ)}">
+  ${searchBox('mq','すべてのメモから探す',UI.memoQ)}
   <div id="mlist">${q?memoCards(hits,'search'):''}</div>
   <div class="sec"><h3>記録帳（入口ごとに残すメモ）</h3><div class="list">${memoCats().filter(c=>!isOff(c)).map(c=>`<button class="row" data-go="kiroku/${encodeURIComponent(c)}"><span class="em">${emojiOf(c)}</span><span class="t"><b>${h(c)}記録帳</b><span>${kirokuCount(c)}件</span></span><span class="go">›</span></button>`).join('')}</div></div>
   <div class="sec"><h3>ほかの画面に書いたメモ</h3><button class="row" data-act="memotab" data-c="other"><span class="em">📎</span><span class="t"><b>1日のカード・人物帳・施設帳などのメモ</b><span>書いた所から開けます</span></span><span class="go">›</span></button>${UI.memoTab==='other'?memoOther():''}</div>

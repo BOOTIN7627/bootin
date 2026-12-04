@@ -36,7 +36,7 @@ function vKakei(ym){
 Object.assign(ACTS,{
   kkio:el=>{ UI.kkIo=el.dataset.v; UI.kkCat=''; render(); },
   kkcat:el=>{ UI.kkCat=el.dataset.v; $$('.kkcats .chip').forEach(b=>b.setAttribute('aria-pressed',b===el)); const i=$('form[data-form=kakei] input[name=cat]'); if(i) i.value=el.dataset.v; },
-  kkdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='削除？'; return; } S.kakei=(S.kakei||[]).filter(x=>x.id!==el.dataset.id); save(); render(); }
+  kkdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.kakei=(S.kakei||[]).filter(x=>x.id!==el.dataset.id); save(); render(); }
 });
 FORMS.kakei=(f,fd)=>{
   const a=String(fd.get('amount')||'').replace(/[^\d]/g,''); if(!a){ toast('金額を入れてください'); return; }

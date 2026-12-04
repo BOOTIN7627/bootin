@@ -87,11 +87,11 @@ Object.assign(ACTS,{
   tbcancel:()=>{ UI.tbEdit=''; render(); },
   tbdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.tobans=(S.tobans||[]).filter(x=>x.id!==el.dataset.id); UI.tbEdit=''; save(); render(); },
   krck:el=>{ const x=(S.kairan||[]).find(k=>k.id===el.dataset.id); if(x){ x.done=!x.done; save(); render(); } },
-  krdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='削除？'; return; } S.kairan=(S.kairan||[]).filter(k=>k.id!==el.dataset.id); save(); render(); },
+  krdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.kairan=(S.kairan||[]).filter(k=>k.id!==el.dataset.id); save(); render(); },
   localevnew:()=>{ UI.evNewCat='local'; go('evnew/'+today()); },
   jichied:()=>{ UI.jichiEd=!UI.jichiEd; render(); },
   yakued:()=>{ UI.yakuEd=!UI.yakuEd; render(); },
-  yakudel:(el,d)=>{ (S.yaku||[]).splice(+d.i,1); save(); render(); },
+  yakudel:(el,d)=>{ if(!sure(el)) return; (S.yaku||[]).splice(+d.i,1); save(); render(); },
   localcal:()=>{ UI.calCat='local'; go('cal/'+today().slice(0,7)); }
 });
 FORMS.toban=(f,fd)=>{

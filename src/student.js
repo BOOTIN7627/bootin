@@ -89,7 +89,7 @@ Object.assign(ACTS,{
   todock:el=>{ const x=(S.todos||[]).find(t=>t.id===el.dataset.id); if(x){ x.done=!x.done; save(); render(); } },
   tododone:()=>{ S.todos=(S.todos||[]).filter(x=>!x.done); save(); render(); },
   ttedit:()=>{ UI.ttEdit=true; render(); },
-  testdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='消す？'; return; } S.tests=(S.tests||[]).filter(x=>x.id!==el.dataset.id); save(); render(); },
+  testdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.tests=(S.tests||[]).filter(x=>x.id!==el.dataset.id); save(); render(); },
   brainstart:()=>{ BR={i:0,ok:0,start:Date.now(),q:brainQ()}; render(); setTimeout(()=>{const a=$('#br-a'); if(a) a.focus();},50); },
   brainend:()=>{ BR=null; render(); },
   pinunlock:()=>{ const v=($('#pin-in')||{}).value||''; if(v===S.set.parentPin){ UI.pinOk=true; render(); } else toast('合言葉がちがいます'); }

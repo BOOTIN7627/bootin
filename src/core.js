@@ -253,3 +253,8 @@ function cityOf(a){ a=String(a||''); const p=prefOf(a); if(p) a=a.slice(a.starts
 function homeArea(){ const ar=S.set.area||{}; if(ar.pref) return ar; const a=S.set.home&&S.set.home.addr; return {pref:prefOf(a),city:cityOf(a)}; }
 function kmBetween(a,b,c,d){ const R=6371,r=x=>x*Math.PI/180; const x=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2; return 2*R*Math.asin(Math.sqrt(x)); }
 async function geocode(addr){ try{ const r=await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(addr)); const j=await r.json(); if(j&&j[0]){ const [lon,lat]=j[0].geometry.coordinates; return {lat:+lat,lon:+lon}; } }catch(e){} return null; }
+
+/* 12/4 本人：検索はアプリ中どこでも同じ形。虫眼鏡は欄の外・見本は薄く・入れたらすぐ下に結果が出る */
+function searchBox(id,ph,val,hint,extra){ return `<div class="sbox"><span class="sbi" aria-hidden="true">🔍</span><input class="search" id="${id}" type="search" placeholder="${ph}" value="${h(val||'')}" aria-label="${ph}" ${extra||''}></div>${hint===false?'':`<p class="shint">${hint||'ことばを入れると、すぐ下に出ます。'}</p>`}`; }
+/* 消すときは、どこでも「もう一度押すと削除」で確かめる（12/4 本人：やり方の統一） */
+function sure(el){ if(el.dataset.sure==='1') return true; el.dataset.sure='1'; el.dataset.t0=el.textContent; el.textContent='もう一度押すと削除'; setTimeout(()=>{ if(el.isConnected&&el.dataset.sure==='1'){ el.dataset.sure=''; el.textContent=el.dataset.t0; } },4000); return false; }
