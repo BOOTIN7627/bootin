@@ -32,7 +32,7 @@ function vOshi(id){
   <div class="sec"><h3>🎤 推しの予定（ライブ・舞台・出演・発売日）とチケット</h3>${lives.map(l=>`<div class="kdrow ${l.date<t?'past':''}"><span>🎤</span><span class="t"><b>${h(l.title)}</b><br><span class="small">${jpDate(l.date)}${l.time?' '+l.time:''}${l.place?'・'+h(l.place):''}</span>${l.ticket?`<br><span class="small muted">🎫 ${h(l.ticket)}</span>`:''}</span><button class="mini edit" data-act="liveedit" data-id="${o.id}" data-l="${l.id}">✏️ 直す</button><button class="mini del" data-act="livedel" data-id="${o.id}" data-l="${l.id}">削除</button></div>`).join('')||'<p class="small muted" style="margin:0 0 6px">まだありません。</p>'}
     <details class="hadd"><summary>＋ 日程を入れる</summary><form data-form="live" data-id="${o.id}">
       <div class="f"><label for="lv-t">公演の名前</label><input id="lv-t" name="title" required placeholder="例：全国ツアー 静岡公演"></div>
-      <div class="two"><div class="f"><label for="lv-d">日にち</label><input id="lv-d" type="date" name="date" required></div><div class="f"><label for="lv-h">開演</label><input id="lv-h" type="time" name="time"></div></div>
+      <div class="two"><div class="f"><label for="lv-d">日にち</label><input id="lv-d" type="date" name="date" required></div><div class="f"><label for="lv-h">開演</label>${timeSel('time','','lv-h')}</div></div>
       <div class="f"><label for="lv-p">会場</label><input id="lv-p" name="place"></div>
       <div class="f"><label for="lv-k">チケット（席・受け取り方・発券の締め切りなど）</label><input id="lv-k" name="ticket" placeholder="例：A席 3列、コンビニ発券 12/1まで"></div>
       <div class="btns"><button class="btn" type="submit">入れる</button></div></form></details></div>`,{crumb:'おたのしみ › 推しの帳'});
@@ -60,9 +60,9 @@ Object.assign(ACTS,{
   oshiminedel:el=>{ if(!sure(el)) return; const o=oshiOf(el); if(o){ o.mine.splice(+el.dataset.i,1); save(); render(); } },
   oshishopdel:el=>{ if(!sure(el)) return; const o=oshiOf(el); if(o){ o.shops.splice(+el.dataset.i,1); save(); render(); } },
   oshiedit:el=>{ UI.oshiEdit=el.dataset.id; render(); },
-  oshidel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.oshi=(S.oshi||[]).filter(x=>x.id!==el.dataset.id); UI.oshiEdit=''; save(); go('oshi',true); },
+  oshidel:el=>{ if(!sure(el)) return; S.oshi=(S.oshi||[]).filter(x=>x.id!==el.dataset.id); UI.oshiEdit=''; save(); go('oshi',true); },
   oshidaydel:el=>{ const o=oshiOf(el); if(o){ o.days.splice(+el.dataset.i,1); save(); render(); } },
-  livedel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } const o=oshiOf(el); if(o){ o.lives=o.lives.filter(l=>l.id!==el.dataset.l); save(); render(); } }
+  livedel:el=>{ if(!sure(el)) return; const o=oshiOf(el); if(o){ o.lives=o.lives.filter(l=>l.id!==el.dataset.l); save(); render(); } }
 });
 FORMS.oshi=(f,fd)=>{ S.oshi=S.oshi||[]; const id=f.dataset.id; const o=id?S.oshi.find(x=>x.id===id):{id:uid(),days:[],lives:[]};
   Object.assign(o,{name:String(fd.get('name')).trim(),kind:fd.get('kind'),bday:fd.get('bday')||'',memo:String(fd.get('memo')||'').trim()}); if(!id) S.oshi.push(o); UI.oshiEdit=''; save(); toast('保存しました'); go('oshi/'+o.id,true); };

@@ -41,7 +41,7 @@ function vGomi(){
 Object.assign(ACTS,{
   gomied:el=>{ UI.gomiEd=el.dataset.id||null; render(); if(UI.gomiEd) setTimeout(()=>$('form[data-form=gomi]')?.scrollIntoView({behavior:'smooth'}),50); },
   gomipick:el=>{ const m=$('#gm-em'); if(!m) return; m.value=el.dataset.e; $('#gm-name').value=el.dataset.n; },
-  gomidel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.gomi=(S.gomi||[]).filter(g=>g.id!==el.dataset.id); save(); render(); }
+  gomidel:el=>{ if(!sure(el)) return; S.gomi=(S.gomi||[]).filter(g=>g.id!==el.dataset.id); save(); render(); }
 });
 FORMS.gomi=(f,fd)=>{
   const days=fd.getAll('days').map(Number), nth=fd.getAll('nth').map(Number), mode=fd.get('mode');
