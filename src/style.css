@@ -1576,3 +1576,7 @@ details.kdold>summary{cursor:pointer;padding:4px 0}
 .osp.add{border:2px dashed var(--line);background:none;color:var(--sub);font-weight:700;cursor:pointer}
 .osm{margin:10px 0 2px;font-size:.9rem;color:var(--accent)}
 .osrow{width:100%;text-align:left;border:0;background:none;color:var(--ink)}
+.tripdone{background:#E7F6EC;border:2px solid #2E8B57;border-radius:14px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:8px}
+.tripdone b{color:#1F6E43}
+[data-style="black"] .tripdone{background:#121A15;border-color:#2F5A40}[data-style="black"] .tripdone b{color:#9FE0B8}
+html[data-fx] .tripdone{background:var(--fxg);border:1px solid var(--fxl)}html[data-fx] .tripdone b{color:var(--fxt)}
