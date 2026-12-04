@@ -345,14 +345,25 @@ function vPlaces(){
   const chips=[''].concat(PLACE_BIG).map(b=>`<button class="chip" aria-pressed="${UI.plBig===b}" data-act="plbig" data-c="${b}">${b?BIG_EMOJI[b]+' '+b:'すべて'}</button>`).join('');
   return sub('施設帳',`<p class="small muted" style="margin:0 0 6px">お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p>
   <input class="search" id="plq" type="search" placeholder="🔍 ラーメン・店の名前・地名などで探す" value="${h(UI.plQ)}">
-  ${plKeyChips()}
+  ${plRecentRow()}${plKeyChips()}
   ${plAreaBar()}
   <div class="chips">${chips}</div>${UI.plBig?plGenreChips():''}<div id="pllist">${placeList()}</div>
   <div class="btns"><button class="btn" data-go="pledit/new">＋ 場所を登録</button></div>`,{crumb:'店・利用施設'});
 }
 /* 12/4 本人：よく使う種類（居酒屋など）はボタンで最初から用意。押すだけで絞り込める。自分で足す・外すもできる */
 const PL_KEYS0=['居酒屋','ラーメン','焼肉','寿司','カフェ・喫茶店','スーパー','コンビニ','ドラッグストア','内科','歯科','薬局','美容室'];
-function plKeys(){ return S.set.plKeys||PL_KEYS0; }
+/* 自分で直していなければ、登録した店の種類から自動で作る（多い順）。足りなければ見本で埋める。押した回数の多い順に並ぶ */
+function plKeys(){
+  let ks=S.set.plKeys;
+  if(!ks){ const c={}; S.places.forEach(p=>(p.genre||[]).forEach(g=>c[g]=(c[g]||0)+1)); ks=Object.keys(c).sort((a,b)=>c[b]-c[a]); ks=[...ks,...PL_KEYS0.filter(k=>!ks.includes(k))].slice(0,Math.max(12,ks.length)); }
+  if(!UI.plKU) UI.plKU={...(S.set.plKUse||{})}; /* 並び順は開いた時点の回数で固定（押した瞬間にボタンが動かないように） */
+  const u=UI.plKU; return ks.slice().sort((a,b)=>(u[b]||0)-(u[a]||0));
+}
+function plRecentRow(){
+  const r=(S.plRecent||[]).map(id=>S.places.find(p=>p.id===id)).filter(Boolean).slice(0,3);
+  if(!r.length||UI.plQ||UI.plK||UI.plBig) return '';
+  return `<div class="plrecent"><span class="small muted">最近見た：</span>${r.map(p=>`<button class="chip" data-go="place/${p.id}">${h(p.name)}</button>`).join('')}</div>`;
+}
 function plKeyChips(){
   const ks=plKeys(); const ed=UI.plKEd;
   const all=[...new Set(Object.values(PLACE_GENRE).flatMap(d=>Object.values(d).flat()))].filter(g=>!ks.includes(g));
@@ -401,6 +412,7 @@ function vShops(){
 }
 function vPlace(id){
   const p=S.places.find(x=>x.id===id); if(!p) return sub('施設帳','<p>見つかりませんでした。</p>');
+  { const r=(S.plRecent||[]).filter(x=>x!==id); r.unshift(id); S.plRecent=r.slice(0,5); save(); }
   const q=p.addr||p.name; const evs=S.events.filter(e=>e.placeId===id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
   const act=(em,label,href,blank)=>`<a class="act" ${href?`href="${href}" ${blank?'target="_blank" rel="noopener"':''}`:'aria-disabled="true"'}><span class="em">${em}</span>${label}</a>`;
   return sub('施設帳',`<div class="hero"><span class="face" style="width:72px;height:72px;display:grid;place-items:center;font-size:2.2rem">${BIG_EMOJI[(p.big||[])[0]]||'📍'}</span><div style="min-width:0"><h2>${h(p.name)}</h2>
