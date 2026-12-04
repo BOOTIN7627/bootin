@@ -1610,3 +1610,13 @@ html[data-fx]{--mood:var(--fxa);--moodbg:var(--fxg);--moodln:var(--fxl);--moodtx
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) :is(.gomitag,.laundry,.rainnote,.evstar,.tripdone,.gomimini) b{color:var(--moodtx)!important}
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .badge{background:var(--moodbg);color:var(--moodtx);border:1px solid var(--moodln)}
 html[data-fx] .minical,html[data-fx] .topimgb{background:var(--fxg);border-color:var(--fxl)}
+/* 12/4 施設帳の探し方：虫眼鏡は入力欄の外、見本の文字は薄く */
+.plsearch{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0 4px}
+.plsearch h3{margin:0 0 6px;font-size:1rem}
+.plqw{position:relative}
+.plqi{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:1.1rem;pointer-events:none}
+.plqw .search{padding-left:40px;margin:0}
+#plq::placeholder{color:var(--sub);opacity:.55;font-weight:400}
+.plweb{margin-top:10px;border-style:dashed!important}
+.naviwhere{margin:6px 2px 0}
+.plfilter>summary{cursor:pointer;padding:2px 0}.plsearch .plkeys{margin-top:8px}
