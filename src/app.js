@@ -14,6 +14,7 @@ function routeView(r){
     case 'pcats': return vPCats();
     case 'places': return vPlaces();
     case 'shops': return vShops();
+    case 'often': return vOften();
     case 'place': return vPlace(arg);
     case 'pledit': return vPlEdit(arg);
     case 'cam': return vCam();
@@ -213,6 +214,7 @@ const ACTS={
     if(!exists){ const b=bigs[0]; S.set.genres[b]=S.set.genres[b]||[]; S.set.genres[b].push(v); save(); toast('「'+v+'」を「'+b+'」に足しました'); }
     const sel=[...new Set($$('#pl-genre input:checked').map(x=>x.value).concat(v))]; inp.value=''; $('#pl-genre').innerHTML=genreChips(bigs,sel); },
   plg:(el,d)=>{ UI.plG=d.c; render(); },
+  plfav:(el,d)=>{ const p=S.places.find(x=>x.id===d.id); if(!p) return; p.often=!p.often; save(); render(); toast(p.often?'⭐ よく行く店に入れました':'よく行く店から外しました'); },
   plk:(el,d)=>{ UI.plK=UI.plK===d.c?'':d.c; if(UI.plK){ const u=S.set.plKUse=S.set.plKUse||{}; u[d.c]=(u[d.c]||0)+1; save(); } render(); },
   plked:()=>{ UI.plKEd=!UI.plKEd; render(); },
   plkdel:(el,d)=>{ S.set.plKeys=plKeys().filter(k=>k!==d.c); if(UI.plK===d.c) UI.plK=''; save(); render(); },

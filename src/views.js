@@ -361,8 +361,9 @@ function plKeys(){
 }
 function plRecentRow(){
   const r=(S.plRecent||[]).map(id=>S.places.find(p=>p.id===id)).filter(Boolean).slice(0,3);
-  if(!r.length||UI.plQ||UI.plK||UI.plBig) return '';
-  return `<div class="plrecent"><span class="small muted">最近見た：</span>${r.map(p=>`<button class="chip" data-go="place/${p.id}">${h(p.name)}</button>`).join('')}</div>`;
+  if(UI.plQ||UI.plK||UI.plBig) return '';
+  const fav=S.places.filter(p=>p.often).length;
+  return `<div class="plrecent"><button class="chip favchip" data-go="often">⭐ よく行く店${fav?`（${fav}）`:''}</button>${r.length?'<span class="small muted">最近見た：</span>':''}${r.map(p=>`<button class="chip" data-go="place/${p.id}">${h(p.name)}</button>`).join('')}</div>`;
 }
 function plKeyChips(){
   const ks=plKeys(); const ed=UI.plKEd;
@@ -401,6 +402,13 @@ function placeList(){
   if(outA.length) html+=q?`<h3 class="small muted" style="margin:10px 0 4px">ほかの地域（${outA.length}件）</h3><div class="list">${outA.map(placeRow).join('')}</div>`:`<p class="small muted" style="margin:8px 0 0">ほかの地域にも${outA.length}件あります。<button class="linkb" data-act="plall">全国で見る</button></p>`;
   return html;
 }
+/* 12/4 本人：施設帳で「よく行く」に印 → トップなどから押すと一覧、押した店は施設帳の店のページ（電話・道案内）へ */
+function vOften(){
+  const L=S.places.filter(p=>p.often).sort((a,b)=>((S.plRecent||[]).indexOf(a.id)+1||99)-((S.plRecent||[]).indexOf(b.id)+1||99)||a.name.localeCompare(b.name,'ja'));
+  return sub('よく行く店',`${L.length?`<div class="list">${L.map(p=>placeRow(p)).join('')}</div>`:`<div class="empty">${BOO_IMG}まだありません。<br>施設帳で店を開き、「☆ よく行く店に入れる」を押すと、ここに並びます。</div>`}
+  <p class="small muted" style="margin:8px 0 0">店を押すと、電話・地図・道案内のある店のページが開きます。トップに置くには、設定の「トップに出すもの」のマイボタンで「よく行く店」を選んでください。</p>
+  <div class="btns"><button class="btn plain" data-go="places">施設帳を開く</button></div>`,{crumb:'店・利用施設 › 施設帳'});
+}
 function vShops(){
   const tabs=[['often','よく行く'],['want','行ってみたい'],['all','すべて']];
   const base=S.places.filter(p=>(p.big||[]).some(b=>b==='食事'||b==='買い物'));
@@ -423,7 +431,7 @@ function vPlace(id){
   ${!p.addr&&!p.tel&&!p.hours&&!p.hp?'<p class="small muted" style="margin:0">住所や電話はまだ入っていません。</p>':''}</div>
   ${evs.length?`<div class="sec"><h3>ここでの予定</h3><div class="list">${evs.map(e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}${e.time?' '+e.time:''}${e.rep?'・'+REP_LABEL[e.rep]:''}</span></span><span class="go">›</span></button>`).join('')}</div></div>`:''}
   ${logBox('place',p)}
-  <div class="btns"><button class="btn plain" data-go="pledit/${p.id}">✏️ 直す</button><button class="btn plain" data-act="evat" data-id="${p.id}">＋ ここで予定</button></div>`,{crumb:'店・利用施設 › 施設帳'});
+  <div class="btns"><button class="btn plain" data-go="pledit/${p.id}">✏️ 直す</button><button class="btn plain" data-act="evat" data-id="${p.id}">＋ ここで予定</button><button class="btn plain" data-act="plfav" data-id="${p.id}">${p.often?'⭐ よく行く店（外す）':'☆ よく行く店に入れる'}</button></div>`,{crumb:'店・利用施設 › 施設帳'});
 }
 function genreChips(bigs,sel,q){
   q=(q||'').trim(); const seen=new Set();
