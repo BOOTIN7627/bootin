@@ -1580,3 +1580,16 @@ details.kdold>summary{cursor:pointer;padding:4px 0}
 .tripdone b{color:#1F6E43}
 [data-style="black"] .tripdone{background:#121A15;border-color:#2F5A40}[data-style="black"] .tripdone b{color:#9FE0B8}
 html[data-fx] .tripdone{background:var(--fxg);border:1px solid var(--fxl)}html[data-fx] .tripdone b{color:var(--fxt)}
+/* 12/4 今日の予定の1行：予定を入れる＋薬＋ゴミ */
+.btns.evaddrow{display:flex;gap:6px;align-items:stretch;flex-wrap:nowrap}
+.btns.evaddrow .evadd{flex:1 1 auto;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap}
+.evaddrow .chore{flex:0 0 auto;padding:3px 5px;gap:3px;border-radius:12px}
+.evaddrow .chore .cic{font-size:1.25rem;padding:2px}
+.evaddrow .chore .cdone{padding:7px 9px;font-size:.88rem}
+.evaddrow .chore .cty{font-size:.8rem;flex:none}
+.evaddrow .chore .cok{font-size:.85rem}
+.evaddrow .chore .cnx{font-size:.75rem}
+.topimgb{width:100%;height:100%;min-height:120px;border:2px solid var(--line);border-radius:14px;overflow:hidden;padding:0;background:var(--card)}
+.topimgb img{width:100%;height:100%;object-fit:cover;display:block}
+.topimgb.add{border-style:dashed;color:var(--sub);font-weight:700;font-size:.85rem;line-height:1.5}
+.editbar.end .mini-ota{flex:1 1 0;max-width:260px}
