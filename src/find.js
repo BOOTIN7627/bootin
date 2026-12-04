@@ -28,25 +28,26 @@ function vFind(){
     if(!UI.fdA) UI.fdA=fdHome();
     body=`<div class="plsearch"><h3>🌐 ネットで探す</h3>${tabs}
     <p class="small" style="margin:8px 0 4px;font-weight:700"><label for="fdw">なにを</label></p>${searchBox('fdw','例：ラーメン、美容室、店の名前',UI.fdW,false)}
-    <div class="chips cwrap">${keys.slice(0,10).map(k=>chip('fdw',k,UI.fdW===k)).join('')}</div>
+    ${plKeyChips('fdw',UI.fdW)}
     <div class="f"><label for="fda">どこで</label><input id="fda" type="search" value="${h(UI.fdA)}" placeholder="例：梅田、京都市、駅の名前"></div></div>
     <div id="fdlinks">${fdLinks()}</div>`;
   } else {
     const sorts=[['score','⭐ 点数の高い順'],['recent','🕘 最近見た順'],['name','あいうえお順']];
     body=`<div class="plsearch"><h3>📒 自分の登録から探す</h3>${tabs}
     ${searchBox('fdq','店の名前・地名・メモのことば',UI.fdQ,false)}
-    <div class="chips cwrap">${chip('fdk','',!UI.fdK).replace('></button>','>すべて</button>')}${keys.map(k=>chip('fdk',k,UI.fdK===k)).join('')}</div>
+    ${plKeyChips('fdk',UI.fdK)}${UI.fdK?`<button class="mini" data-act="fdk" data-c="">✕ 「${h(UI.fdK)}」をやめて全部を見る</button>`:''}
     <div class="chips cwrap">${sorts.map(([v,t])=>`<button class="chip" aria-pressed="${UI.fdSort===v}" data-act="fdsort" data-c="${v}">${t}</button>`).join('')}</div></div>
     <div id="fdlist">${fdList()}</div>`;
   }
   return sub('お店を探す',`${more('<p>探し方を3つから選べます。</p><ul><li><b>📒 自分の登録から</b>：施設帳に登録したお店を、種類で選んで点数の高い順などに並べます。点数は、お店のページの「直す」で10点満点で付けられます。</li><li><b>🌐 ネットで探す</b>：Googleマップ・食べログなどのサイトが開きます。よかったお店は「＋ 場所を登録」で施設帳に入れておくと、次から「自分の登録から」で出ます。</li><li><b>📍 近くを探す</b>：今いる場所の近くを地図で探します。</li></ul>')}${body}
   <div class="btns"><button class="btn plain" data-go="places">施設帳を開く</button><button class="btn" data-go="pledit/new">＋ 場所を登録</button></div>`,{crumb:'店・利用施設'});
 }
+function plCount(k){ if(!k) return; const u=S.set.plKUse=S.set.plKUse||{}; u[k]=(u[k]||0)+1; save(); }
 Object.assign(ACTS,{
   fdmode:(el,d)=>{ UI.fdMode=d.c; render(); },
-  fdk:(el,d)=>{ UI.fdK=d.c; render(); },
+  fdk:(el,d)=>{ UI.fdK=UI.fdK===d.c?'':d.c; plCount(UI.fdK); render(); },
   fdsort:(el,d)=>{ UI.fdSort=d.c; render(); },
-  fdw:(el,d)=>{ UI.fdW=d.c; render(); }
+  fdw:(el,d)=>{ UI.fdW=d.c; plCount(d.c); render(); }
 });
 document.addEventListener('input',ev=>{ const t=ev.target;
   if(t.id==='fdq'){ UI.fdQ=t.value; const b=$('#fdlist'); if(b) b.innerHTML=fdList(); }

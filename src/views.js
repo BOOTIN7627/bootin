@@ -348,7 +348,7 @@ function vPlaces(){
   <div class="plsearch"><h3>🔎 お店・施設を探す</h3>
   <div class="pltabs" role="tablist"><button role="tab" aria-selected="${UI.plMode!=='name'}" data-act="plmode" data-c="cat">🗂️ 種類で探す</button><button role="tab" aria-selected="${UI.plMode==='name'}" data-act="plmode" data-c="name">🏷️ 店名で探す</button></div>
   ${UI.plMode==='name'?`${searchBox('plq','店の名前や地名を入れる',UI.plQ)}`
-  :`${plKeyChips()}${plAllGenres()}`}</div>
+  :`${plKeyChips()}`}</div>
   ${plRecentRow()}
   <div id="pllist">${placeList()}</div>
   <details class="sec plfilter" ${UI.plBig||UI.plNear||(UI.plArea&&UI.plArea!=='home')?'open':''}><summary><b>地域・分け方で絞り込む</b></summary>
@@ -363,7 +363,7 @@ function plAllGenres(){ const ks=plKeys(); const all=[...new Set(Object.values(P
   return `<select class="plallg" id="plallg" aria-label="ほかの種類から選ぶ"><option value="">ほかの種類から選ぶ…</option>${all.map(g=>`<option ${UI.plK===g?'selected':''}>${h(g)}</option>`).join('')}</select>`; }
 function plKeys(){
   let ks=S.set.plKeys;
-  if(!ks){ const c={}; S.places.forEach(p=>(p.genre||[]).forEach(g=>c[g]=(c[g]||0)+1)); ks=Object.keys(c).sort((a,b)=>c[b]-c[a]); ks=[...ks,...PL_KEYS0.filter(k=>!ks.includes(k))].slice(0,Math.max(12,ks.length)); }
+  if(!ks){ /* 12/4 本人OK：決め打ちの12個はやめ、押した回数の多い種類と登録した店の種類から自動で（最初は空でもよい） */ const c={...(S.set.plKUse||{})}; S.places.forEach(p=>(p.genre||[]).forEach(g=>c[g]=(c[g]||0)+1)); ks=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,10); }
   if(!UI.plKU) UI.plKU={...(S.set.plKUse||{})}; /* 並び順は開いた時点の回数で固定（押した瞬間にボタンが動かないように） */
   const u=UI.plKU; return ks.slice().sort((a,b)=>(u[b]||0)-(u[a]||0));
 }
@@ -373,11 +373,15 @@ function plRecentRow(){
   const fav=S.places.filter(p=>p.often).length;
   return `<div class="plrecent"><button class="chip favchip" data-go="often">⭐ よく行く店${fav?`（${fav}）`:''}</button>${r.length?'<span class="small muted">最近見た：</span>':''}${r.map(p=>`<button class="chip" data-go="place/${p.id}">${h(p.name)}</button>`).join('')}</div>`;
 }
-function plKeyChips(){
+/* 12/4 本人OK：種類の選び方（施設帳・お店を探すで共通）。①よく使う（自分で足す・外す）②分け方の大きなボタン→その中の種類 */
+function plKeyChips(act,cur){ act=act||'plk'; cur=cur===undefined?UI.plK:cur;
   const ks=plKeys(); const ed=UI.plKEd;
   const all=[...new Set(Object.values(PLACE_GENRE).flatMap(d=>Object.values(d).flat()))].filter(g=>!ks.includes(g));
-  return `<div class="plkeys"><span class="small muted">よく使う：</span>${ks.map(k=>ed?`<button class="chip" data-act="plkdel" data-c="${h(k)}">${h(k)} ✕</button>`:`<button class="chip" aria-pressed="${UI.plK===k}" data-act="plk" data-c="${h(k)}">${h(k.replace(/・.*/,''))}</button>`).join('')}<button class="mini edit" data-act="plked">${ed?'できた':'✏️ 直す'}</button></div>
-  ${ed?`<div class="plkadd"><select id="plk-sel" aria-label="種類を選んで足す"><option value="">種類を選んで足す…</option>${all.map(g=>`<option>${h(g)}</option>`).join('')}</select><input id="plk-in" placeholder="ことばで足す（例：もつ鍋）"><button class="mini" data-act="plkadd">＋ 足す</button></div>`:''}`;
+  const cat=UI.plCat||''; const gs=cat?[...new Set(Object.values(PLACE_GENRE[cat]||{}).flat())]:[];
+  return `<div class="plkeys"><span class="small muted">よく使う：</span>${ks.length?ks.map(k=>ed?`<button class="chip" data-act="plkdel" data-c="${h(k)}">${h(k)} ✕</button>`:`<button class="chip" aria-pressed="${cur===k}" data-act="${act}" data-c="${h(k)}">${h(k.replace(/・.*/,''))}</button>`).join(''):'<span class="small muted">（よく押す種類が自動で並びます）</span>'}<button class="mini edit" data-act="plked">${ed?'できた':'✏️ 直す'}</button></div>
+  ${ed?`<div class="plkadd"><select id="plk-sel" aria-label="種類を選んで足す"><option value="">種類を選んで足す…</option>${all.map(g=>`<option>${h(g)}</option>`).join('')}</select><input id="plk-in" placeholder="ことばで足す（例：もつ鍋）"><button class="mini" data-act="plkadd">＋ 足す</button></div>`:''}
+  <div class="plcats">${PLACE_BIG.filter(b=>b!=='その他').map(b=>`<button class="chip" aria-pressed="${cat===b}" data-act="plcat" data-c="${b}">${BIG_EMOJI[b]||''} ${b}</button>`).join('')}</div>
+  ${gs.length?`<div class="chips cwrap plgs">${gs.map(g=>`<button class="chip" aria-pressed="${cur===g}" data-act="${act}" data-c="${h(g)}">${h(g)}</button>`).join('')}</div>`:''}`;
 }
 function plGenreChips(){
   const used=[...new Set(S.places.filter(p=>(p.big||[]).includes(UI.plBig)).flatMap(p=>p.genre||[]))];
