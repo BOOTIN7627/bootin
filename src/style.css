@@ -1568,3 +1568,9 @@ details.kdold>summary{cursor:pointer;padding:4px 0}
 [data-theme="dark"] .bizhome,.dark .bizhome{--bzc:#18202B;--bzl:#1F2A38;--bzt:#E6ECF4;--bzs:#9FB0C4}
 @media (min-width:900px){.bzgrid{grid-template-columns:repeat(5,1fr)}}
 .bztile b{font-size:.8rem;letter-spacing:-.3px}
+/* 12/4 推し：写真3枚 */
+.osph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.osp{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--line);display:flex;align-items:center;justify-content:center}
+.osp img{width:100%;height:100%;object-fit:cover}
+.osp .mini{position:absolute;top:4px;right:4px;padding:2px 7px}
+.osp.add{border:2px dashed var(--line);background:none;color:var(--sub);font-weight:700;cursor:pointer}

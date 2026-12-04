@@ -226,7 +226,7 @@ function timeSel(name,val,id){
   return `<span class="tsel"><select id="${id}" name="${name}_h" aria-label="時"><option value="">--</option>${main.map(opt).join('')}${other.length?`<optgroup label="早朝・深夜">${other.map(opt).join('')}</optgroup>`:''}</select><select name="${name}_m" aria-label="分">${mins.map(m=>`<option value="${pad(m)}" ${vm===pad(m)?'selected':''}>${pad(m)}分</option>`).join('')}</select></span>`;
 }
 function vEvent(id,date){
-  const isNew=!id; const e=isNew?{date:date||today(),time:'',etime:'',cat:'home',title:'',place:'',placeId:'',people:[],memo:'',rep:'',until:''}:S.events.find(x=>x.id===id);
+  const isNew=!id; const dcat=UI.evNewCat||'home'; if(UI.evNewCat) setTimeout(()=>{UI.evNewCat='';},0); const e=isNew?{date:date||today(),time:'',etime:'',cat:dcat,title:'',place:'',placeId:'',people:[],memo:'',rep:'',until:''}:S.events.find(x=>x.id===id);
   if(!e) return sub('予定','<p>この予定は見つかりませんでした。</p>');
   const pls=S.places.slice().sort((a,b)=>a.name.localeCompare(b.name,'ja'));
   const ppl=S.people.slice().sort((a,b)=>(a.kana||a.name).localeCompare(b.kana||b.name,'ja'));

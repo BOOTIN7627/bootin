@@ -11,8 +11,20 @@ function vChiiki(){
     ${row('🔁','当番の順番表',tb?(S.tobans.map(t=>`${h(t.name)}：今は${h(tobanNow(t).who)}さん`).join('、')):'次は誰かを自動で回します','toban')}
     ${row('📋','回覧板・会費の記録',kr?`済んでいないもの ${kr}件`:'回覧板を回した日、会費を払った記録','kairan')}
     ${row('🏘️','地域カレンダー',ev?`次は ${+ev.date.slice(5,7)}/${+ev.date.slice(8)} ${h(ev.title)}`:'溝掃除・防災訓練・運動会など（「地域」の色）','','localcal')}
-  </div>`,{crumb:'生活管理 › 日常管理'});
+  </div>
+  <div class="btns"><button class="btn" data-act="localevnew">＋ 地域の行事を入れる</button></div>
+  ${yakuSec()}`,{crumb:'生活管理 › 日常管理'});
 }
+/* 12/4 本人：自治会長・役員の名前くらいは入れられるように */
+const YAKU0=['自治会長','副会長','班長','会計','組長'];
+function yakuSec(){
+  const L=S.yaku||[]; const ed=UI.yakuEd;
+  return `<div class="sec"><h3>👥 自治会の役員 <button class="mini edit" data-act="yakued">${ed?'できた':'✏️ 直す'}</button></h3>
+   ${L.length?L.map((x,i)=>`<div class="kdlink"><span class="t"><b>${h(x.role)}</b>&nbsp;${h(x.name)}</span><span class="kdbtn">${x.tel?`<a class="mini" href="${telHref(x.tel)}">📞</a>`:''}${ed?`<button class="mini del" data-act="yakudel" data-i="${i}">外す</button>`:''}</span></div>`).join(''):'<p class="small muted" style="margin:0">自治会長・班長などの名前と電話を入れておくと、ここからすぐ電話できます。</p>'}
+   ${ed||!L.length?`<form class="kdadd" data-form="yaku"><input name="role" list="yaku-l" required placeholder="役（例：自治会長）"><datalist id="yaku-l">${YAKU0.map(r=>`<option value="${r}">`).join('')}</datalist><input name="name" required placeholder="名前"><input name="tel" type="tel" placeholder="電話（なくてもよい）"><div class="btns" style="margin:0"><button class="btn" type="submit">＋ 入れる</button></div></form>`:''}
+   <p class="small muted" style="margin:6px 0 0">毎年かわる役は、ここを直すだけで大丈夫です。</p></div>`;
+}
+FORMS.yaku=(f,fd)=>{ S.yaku=S.yaku||[]; S.yaku.push({role:String(fd.get('role')).trim(),name:String(fd.get('name')).trim(),tel:String(fd.get('tel')||'').trim()}); save(); render(); toast('入れました'); };
 function tobanIdx(t,s){
   const n=(t.members||[]).length; if(!n||!t.start) return 0;
   let k; if(t.unit==='m'){ k=(+s.slice(0,4)-+t.start.slice(0,4))*12+(+s.slice(5,7)-+t.start.slice(5,7)); }
@@ -57,6 +69,9 @@ Object.assign(ACTS,{
   tbdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.tobans=(S.tobans||[]).filter(x=>x.id!==el.dataset.id); UI.tbEdit=''; save(); render(); },
   krck:el=>{ const x=(S.kairan||[]).find(k=>k.id===el.dataset.id); if(x){ x.done=!x.done; save(); render(); } },
   krdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='削除？'; return; } S.kairan=(S.kairan||[]).filter(k=>k.id!==el.dataset.id); save(); render(); },
+  localevnew:()=>{ UI.evNewCat='local'; go('evnew/'+today()); },
+  yakued:()=>{ UI.yakuEd=!UI.yakuEd; render(); },
+  yakudel:(el,d)=>{ (S.yaku||[]).splice(+d.i,1); save(); render(); },
   localcal:()=>{ UI.calCat='local'; go('cal/'+today().slice(0,7)); }
 });
 FORMS.toban=(f,fd)=>{
