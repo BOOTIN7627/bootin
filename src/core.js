@@ -130,7 +130,21 @@ function load(){
   offMigrate(); idMigrate(); if(typeof dayMemoMigrate==="function") setTimeout(dayMemoMigrate,0);
 }
 let saveWarned=false;
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ if(!saveWarned){saveWarned=true;toast('保存できませんでした。写真が多いと入りきらないことがあります');} } }
+/* 12/5 データの守り：保存先を2か所に。localStorage（約5MBまで）と、スマホの大きな保管場所（IndexedDB、bootin-data）。
+   どちらかが消えたり入りきらなくても、もう一方から戻す。金庫は鍵がかかっていれば中身（S.vault）を書かない */
+let DDB=null;
+function ddb(){ if(DDB) return DDB; DDB=new Promise((ok,ng)=>{ try{ const r=indexedDB.open('bootin-data',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>ok(r.result); r.onerror=()=>ng(r.error); }catch(e){ ng(e); } }); DDB.catch(()=>{}); return DDB; }
+async function ddbPut(k,v){ const db=await ddb(); return new Promise((ok,ng)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=()=>ok(); tx.onerror=()=>ng(tx.error); tx.onabort=()=>ng(tx.error); }); }
+async function ddbGet(k){ const db=await ddb(); return new Promise((ok,ng)=>{ const r=db.transaction('kv').objectStore('kv').get(k); r.onsuccess=()=>ok(r.result); r.onerror=()=>ng(r.error); }); }
+async function ddbDel(k){ const db=await ddb(); return new Promise((ok,ng)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete=()=>ok(); tx.onerror=()=>ng(tx.error); }); }
+async function ddbKeys(){ const db=await ddb(); return new Promise((ok,ng)=>{ const r=db.transaction('kv').objectStore('kv').getAllKeys(); r.onsuccess=()=>ok(r.result||[]); r.onerror=()=>ng(r.error); }); }
+function saveStr(){ const o={...S,_t:Date.now()}; if(S.vaultLock) delete o.vault; S._t=o._t; return JSON.stringify(o); }
+let lsFull=false, idbOk=null, saveTm=null, saveLast='';
+function save(){ const str=saveStr(); saveLast=str;
+  try{ localStorage.setItem(KEY,str); lsFull=false; }catch(e){ lsFull=true; }
+  clearTimeout(saveTm); saveTm=setTimeout(()=>{ ddbPut('main',saveLast).then(()=>{ idbOk=true; }).catch(()=>{ idbOk=false; if(lsFull&&!saveWarned){ saveWarned=true; toast('⚠️ 保存できませんでした。スマホの空き容量を確かめてください'); } }); },250);
+}
+window.addEventListener('pagehide',()=>{ if(saveTm){ clearTimeout(saveTm); try{ ddbPut('main',saveLast); }catch(e){} } });
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---- 小道具 ---- */

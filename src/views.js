@@ -740,9 +740,9 @@ function vMe(){
 function vData(){
   let size=0; try{size=(localStorage.getItem(KEY)||'').length;}catch(e){}
   const hasSample=S.people.some(p=>p.sample)||S.places.some(p=>p.sample);
-  return sub('データ',`<div class="sec"><h3>保存しているデータ</h3><dl class="kv"><dt>人物帳</dt><dd>${S.people.length}人</dd><dt>施設帳</dt><dd>${S.places.length}か所</dd><dt>予定</dt><dd>${S.events.length}件</dd><dt>メモ</dt><dd>${S.memos.length}件</dd><dt>使っている量</dt><dd>約${Math.ceil(size*2/1024)}KB（目安の上限 約5,000KB）</dd></dl>
+  return sub('データ',`<div class="sec"><h3>保存しているデータ</h3><dl class="kv"><dt>人物帳</dt><dd>${S.people.length}人</dd><dt>施設帳</dt><dd>${S.places.length}か所</dd><dt>予定</dt><dd>${S.events.length}件</dd><dt>メモ</dt><dd>${S.memos.length}件</dd><dt>使っている量</dt><dd>約${Math.ceil(size*2/1024)}KB</dd><dt>保存先</dt><dd>2か所（${lsFull?'⚠️ 1か所目がいっぱい・2か所目に保存中':'どちらも保存中'}）</dd></dl>
   <p class="small muted" style="margin:6px 0 0">データはこのスマホの中にだけ保存しています。機種変更・故障・なくしたときに備えて、月に1回はバックアップしてください。</p></div>
-  ${bkSec()}
+  ${bkSec()}${bkSnapSec()}
   <div class="sec"><h3>読み込み（元に戻す）</h3><p class="small muted" style="margin:0">バックアップのファイルを選ぶと、今のデータと入れかわります（写真帳の写真も戻ります）。</p><div class="f"><input type="file" id="imp-file" accept=".json,application/json,text/plain" aria-label="読み込むファイル"></div>
     <div class="f"><label for="imp-text">または、コピーした文字をここに貼る</label><textarea id="imp-text"></textarea></div><div class="btns"><button class="btn plain" data-act="importtext">貼った文字から読み込む</button><button class="btn plain" data-act="exportcopy">📋 データを文字でコピー（写真なし）</button></div></div>
   <div class="sec"><h3>見本</h3><div class="btns">${hasSample?'<button class="btn plain" data-act="unsample">見本のデータを削除</button>':'<button class="btn plain" data-act="sample">見本の人・お店・予定を入れる</button>'}</div></div>
