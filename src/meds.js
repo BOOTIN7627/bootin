@@ -13,9 +13,9 @@ function medActiveOn(med,s){
   if(med.freq==='every'){ const st=med.start||S.set.started||s; const n=Math.max(2,+med.every||2); const diff=dnum(s)-dnum(st); return diff>=0&&diff%n===0; }
   return true;
 }
-function dosesOn(s){
+function dosesOn(s,who){
   const out=[];
-  for(const m of S.meds||[]){ if(!medActiveOn(m,s)) continue;
+  for(const m of S.meds||[]){ if(!medActiveOn(m,s)) continue; if((m.who||'')!==(who||'')) continue;
     for(const sl of m.slots||[]) out.push({med:m,key:m.id+'|'+sl,label:SLOTNAME[sl],time:slotTime(m,sl),how:sl==='s'?'寝る前':TIMING[m.timing||'after'][1]});
     for(const t of m.times||[]) if(t) out.push({med:m,key:m.id+'|t'+t,label:'',time:t,how:'時刻を決めて'});
   }
@@ -65,7 +65,7 @@ function vMeds(){
   const node=NODES['健康/健康管理/健康管理'];
   return sub('お薬',`
   ${ds.length?`<div class="sec"><h3>今日の分</h3><div class="evs">${doseGroups(t).map(gr=>doseGroupBtn(gr,t)).join('')}</div></div>`:''}
-  <div class="list" style="margin-top:10px">${(S.meds||[]).length?(S.meds||[]).map(x=>`<button class="row" data-go="medit/${x.id}"><span class="em">💊</span><span class="t"><b>${h(x.name)}</b><span>${h(medSchedText(x))}</span>${x.left!==''&&x.left!=null?`<span style="${lowStock(x)?'color:var(--warn);font-weight:700':''}">残り ${h(x.left)}${h(x.unit||'')}${lowStock(x)?'（少なくなりました）':''}</span>`:''}</span>${x.freq==='prn'?`<span class="mini navi" data-act="medprn" data-id="${x.id}">飲んだ</span>`:''}<span class="go">›</span></button>`).join(''):`<div class="empty">${BOO_IMG}飲んでいるお薬を登録すると、飲む時刻に合わせてお知らせし、飲んだ印と残りの数を管理できるよ。</div>`}</div>
+  <div class="list" style="margin-top:10px">${(S.meds||[]).length?(S.meds||[]).map(x=>`<button class="row" data-go="medit/${x.id}"><span class="em">💊</span><span class="t"><b>${h(x.name)}${x.who?`<small class="muted">（${h(((S.kids||[]).find(k=>k.id===x.who)||{}).name||"子ども")}）</small>`:""}</b><span>${h(medSchedText(x))}</span>${x.left!==''&&x.left!=null?`<span style="${lowStock(x)?'color:var(--warn);font-weight:700':''}">残り ${h(x.left)}${h(x.unit||'')}${lowStock(x)?'（少なくなりました）':''}</span>`:''}</span>${x.freq==='prn'?`<span class="mini navi" data-act="medprn" data-id="${x.id}">飲んだ</span>`:''}<span class="go">›</span></button>`).join(''):`<div class="empty">${BOO_IMG}飲んでいるお薬を登録すると、飲む時刻に合わせてお知らせし、飲んだ印と残りの数を管理できるよ。</div>`}</div>
   <div class="btns"><button class="btn" data-go="medit/new">＋ お薬を登録</button></div>
   <details class="tree" style="margin-top:12px"><summary>⏰ 食事と寝る時刻（お知らせの基準）</summary><form data-form="meal" style="padding:0 12px 12px">
     <p class="small muted" style="margin:0">お知らせの時刻は、この時刻から決まります。食前＝30分前、食直前＝5分前、食直後＝5分後、食後＝30分後、食間＝2時間後、寝る前＝寝る時刻の30分前。</p>
@@ -77,11 +77,12 @@ function vMeds(){
   ${node?`<details class="tree" style="margin-top:10px"><summary>健康管理のほかの記録（準備中）</summary><ul class="plan" style="padding:0 12px 12px">${node.items.filter(x=>!/薬/.test(x[0])).map(([t,c,w])=>`<li>${WHEN[w]?`<span class="when ${WHEN[w][0]}">${WHEN[w][1]}</span>`:''}<span>${h(t)}</span></li>`).join('')}</ul></details>`:''}`,{crumb:'健康 › 健康管理'});
 }
 function vMedEdit(id){
-  const isNew=id==='new'; const m=isNew?{name:'',purpose:'',dose:'1',unit:'錠',slots:['b'],timing:'after',times:[],freq:'daily',days:[],every:2,start:today(),end:'',left:'',low:'',placeId:'',photo:'',memo:''}:(S.meds||[]).find(x=>x.id===id);
+  const isNew=id==='new'; const m=isNew?{who:UI.medWho||'',name:'',purpose:'',dose:'1',unit:'錠',slots:['b'],timing:'after',times:[],freq:'daily',days:[],every:2,start:today(),end:'',left:'',low:'',placeId:'',photo:'',memo:''}:(S.meds||[]).find(x=>x.id===id);
   if(!m) return sub('お薬','<p>見つかりませんでした。</p>');
   const pls=S.places.filter(p=>(p.big||[]).includes('医療')).concat(S.places.filter(p=>!(p.big||[]).includes('医療')));
   const fq=(v,t)=>`<label><input type="radio" name="freq" value="${v}" ${m.freq===v?'checked':''}>${t}</label>`;
   return sub(isNew?'お薬を登録':'お薬の登録を直す',`<form data-form="med" data-id="${isNew?'':m.id}">
+  ${(S.kids||[]).length?`<div class="f"><label for="md-who">誰のお薬</label><select id="md-who" name="who"><option value="">自分</option>${S.kids.map(x=>`<option value="${x.id}" ${m.who===x.id?'selected':''}>${h(x.name)}</option>`).join('')}</select></div>`:''}
   <div class="f"><label for="md-name">お薬の名前</label><input id="md-name" name="name" required value="${h(m.name)}" placeholder="例：アムロジピン、血圧の薬"></div>
   <div class="f"><label for="md-pur">何のお薬か</label><input id="md-pur" name="purpose" value="${h(m.purpose||'')}" placeholder="例：血圧を下げる"></div>
   <div class="two"><div class="f"><label for="md-dose">1回の量</label><input id="md-dose" name="dose" inputmode="decimal" value="${h(m.dose||'')}"></div><div class="f"><label for="md-unit">単位</label><select id="md-unit" name="unit">${UNITS.map(u=>`<option ${m.unit===u?'selected':''}>${u}</option>`).join('')}</select></div></div>
@@ -121,11 +122,11 @@ const MED_FORMS={
   med:(f,fd)=>{
     const id=f.dataset.id; S.meds=S.meds||[]; const m=id?S.meds.find(x=>x.id===id):{id:uid()};
     const tm=k=>fd.get(k+'_h')?fd.get(k+'_h')+':'+fd.get(k+'_m'):'';
-    Object.assign(m,{name:fd.get('name').trim(),purpose:fd.get('purpose').trim(),dose:fd.get('dose').trim(),unit:fd.get('unit'),freq:fd.get('freq')||'daily',days:fd.getAll('days').map(Number),every:+fd.get('every')||2,
+    Object.assign(m,{who:fd.get('who')||'',name:fd.get('name').trim(),purpose:fd.get('purpose').trim(),dose:fd.get('dose').trim(),unit:fd.get('unit'),freq:fd.get('freq')||'daily',days:fd.getAll('days').map(Number),every:+fd.get('every')||2,
       slots:fd.getAll('slots'),timing:fd.get('timing')||'after',times:[tm('t0'),tm('t1')].filter(Boolean),start:fd.get('start')||'',end:fd.get('end')||'',left:fd.get('left')===''?'':+fd.get('left'),low:fd.get('low')===''?'':+fd.get('low'),placeId:fd.get('placeId')||'',photo:fd.get('photo')||'',memo:fd.get('memo').trim()});
     if(m.freq==='weekly'&&!m.days.length){ toast('曜日を選んでください'); return; }
     if(m.freq!=='prn'&&!m.slots.length&&!m.times.length){ toast('飲む時（朝・昼など）か時刻を選んでください'); return; }
-    if(!id) S.meds.push(m); save(); toast('お薬を登録しました'); go('meds',true);
+    if(!id) S.meds.push(m); save(); toast('お薬を登録しました'); UI.medWho=''; if(m.who) go('kids/'+m.who,true); else go('meds',true);
   },
   meal:(f,fd)=>{ const tm=k=>fd.get(k+'_h')?fd.get(k+'_h')+':'+fd.get(k+'_m'):''; S.set.meal={b:tm('b')||'07:00',l:tm('l')||'12:00',d:tm('d')||'18:00',s:tm('s')||'22:00'}; save(); toast('登録しました'); render(); }
 };
