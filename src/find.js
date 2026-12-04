@@ -17,8 +17,7 @@ function fdLinks(){
     ['🍽️','食べログで探す','点数・口コミ（飲食店）',`https://tabelog.com/rst/rstsearch/?sk=${e(w)}&sa=${e(a)}`],
     ['🎫','ホットペッパーで探す','クーポン・予約（飲食・美容室）',`https://www.google.com/search?q=${e('site:hotpepper.jp '+q)}`],
     ['🔎','Googleで調べる','ランキング・まとめ記事',`https://www.google.com/search?q=${e(q+' おすすめ')}`]];
-  return `<div class="list">${L.map(([em,t,s,u])=>`<a class="row" href="${u}" target="_blank" rel="noopener"><span class="em">${em}</span><span class="t"><b>${t}</b><span>${s}</span></span><span class="go">↗</span></a>`).join('')}</div>
-  <p class="small muted" style="margin:6px 0 0">外のサイトが開きます。よかったお店は「＋ 場所を登録」で施設帳に入れておくと、次から「自分の登録から」で出ます。</p>`;
+  return `<div class="list">${L.map(([em,t,s,u])=>`<a class="row" href="${u}" target="_blank" rel="noopener"><span class="em">${em}</span><span class="t"><b>${t}</b><span>${s}</span></span><span class="go">↗</span></a>`).join('')}</div>`;
 }
 function vFind(){
   const m=UI.fdMode; const keys=plKeys();
@@ -37,11 +36,10 @@ function vFind(){
     body=`<div class="plsearch"><h3>📒 自分の登録から探す</h3>${tabs}
     ${searchBox('fdq','店の名前・地名・メモのことば',UI.fdQ,false)}
     <div class="chips cwrap">${chip('fdk','',!UI.fdK).replace('></button>','>すべて</button>')}${keys.map(k=>chip('fdk',k,UI.fdK===k)).join('')}</div>
-    <div class="chips cwrap">${sorts.map(([v,t])=>`<button class="chip" aria-pressed="${UI.fdSort===v}" data-act="fdsort" data-c="${v}">${t}</button>`).join('')}</div>
-    <p class="small muted" style="margin:4px 0 0">点数は、お店のページの「直す」で10点満点で付けられます（採点表はこれから整えます）。</p></div>
+    <div class="chips cwrap">${sorts.map(([v,t])=>`<button class="chip" aria-pressed="${UI.fdSort===v}" data-act="fdsort" data-c="${v}">${t}</button>`).join('')}</div></div>
     <div id="fdlist">${fdList()}</div>`;
   }
-  return sub('お店を探す',`<p class="small muted" style="margin:0 0 6px">探し方を選べます。登録したお店から点数順に選ぶ、ネットのお店サイトで探す、今いる場所の近くを探す。</p>${body}
+  return sub('お店を探す',`${more('<p>探し方を3つから選べます。</p><ul><li><b>📒 自分の登録から</b>：施設帳に登録したお店を、種類で選んで点数の高い順などに並べます。点数は、お店のページの「直す」で10点満点で付けられます。</li><li><b>🌐 ネットで探す</b>：Googleマップ・食べログなどのサイトが開きます。よかったお店は「＋ 場所を登録」で施設帳に入れておくと、次から「自分の登録から」で出ます。</li><li><b>📍 近くを探す</b>：今いる場所の近くを地図で探します。</li></ul>')}${body}
   <div class="btns"><button class="btn plain" data-go="places">施設帳を開く</button><button class="btn" data-go="pledit/new">＋ 場所を登録</button></div>`,{crumb:'店・利用施設'});
 }
 Object.assign(ACTS,{

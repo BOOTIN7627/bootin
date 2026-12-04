@@ -344,11 +344,11 @@ function placeRow(p){ const b=(p.big||[])[0]||'その他';
   return `<button class="row" data-go="place/${p.id}"><span class="em">${BIG_EMOJI[b]||'📍'}</span><span class="t"><b>${h(p.name)}</b><span>${h([(p.genre||[]).join('・'),[p.pref,p.city].filter(Boolean).join(' ')||p.addr].filter(Boolean).join('　'))}${p._km!=null?`　<b class="km">約${p._km<1?Math.round(p._km*1000)+'m':p._km.toFixed(1)+'km'}</b>`:''}</span></span>${p.silver?'<span class="badge ok">シルバー割</span>':''}<span class="go">›</span></button>`; }
 function vPlaces(){
   const chips=[''].concat(PLACE_BIG).map(b=>`<button class="chip" aria-pressed="${UI.plBig===b}" data-act="plbig" data-c="${b}">${b?BIG_EMOJI[b]+' '+b:'すべて'}</button>`).join('');
-  return sub('施設帳',`<p class="small muted" style="margin:0 0 6px">お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p>
+  return sub('施設帳',`${more('<p>お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p><p>「種類で探す」で種類を押すと、登録したお店がすぐ下に出ます。登録していないお店は「📍 近くの○○を地図で探す」で探せます。</p>')}
   <div class="plsearch"><h3>🔎 お店・施設を探す</h3>
   <div class="pltabs" role="tablist"><button role="tab" aria-selected="${UI.plMode!=='name'}" data-act="plmode" data-c="cat">🗂️ 種類で探す</button><button role="tab" aria-selected="${UI.plMode==='name'}" data-act="plmode" data-c="name">🏷️ 店名で探す</button></div>
   ${UI.plMode==='name'?`${searchBox('plq','店の名前や地名を入れる',UI.plQ)}`
-  :`${plKeyChips()}${plAllGenres()}<p class="small muted" style="margin:4px 0 0">種類を押すと、登録したお店がすぐ下に出ます。登録していないお店は「📍 近くの○○を地図で探す」で探せます。</p>`}</div>
+  :`${plKeyChips()}${plAllGenres()}`}</div>
   ${plRecentRow()}
   <div id="pllist">${placeList()}</div>
   <details class="sec plfilter" ${UI.plBig||UI.plNear||(UI.plArea&&UI.plArea!=='home')?'open':''}><summary><b>地域・分け方で絞り込む</b></summary>
@@ -418,7 +418,7 @@ function plListBody(q,ha){
 function vOften(){
   const L=S.places.filter(p=>p.often).sort((a,b)=>((S.plRecent||[]).indexOf(a.id)+1||99)-((S.plRecent||[]).indexOf(b.id)+1||99)||a.name.localeCompare(b.name,'ja'));
   return sub('よく行く店',`${L.length?`<div class="list">${L.map(p=>placeRow(p)).join('')}</div>`:`<div class="empty">${BOO_IMG}まだありません。<br>施設帳で店を開き、「☆ よく行く店に入れる」を押すと、ここに並びます。</div>`}
-  <p class="small muted" style="margin:8px 0 0">店を押すと、電話・地図・道案内のある店のページが開きます。トップに置くには、設定の「トップに出すもの」のマイボタンで「よく行く店」を選んでください。</p>
+  ${more('<p>店を押すと、電話・地図・道案内のある店のページが開きます。</p><p>トップに置くには、設定の「トップに出すもの」のマイボタンで「よく行く店」を選んでください。</p>')}
   <div class="btns"><button class="btn plain" data-go="places">施設帳を開く</button></div>`,{crumb:'店・利用施設 › 施設帳'});
 }
 function vShops(){
