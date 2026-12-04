@@ -213,6 +213,10 @@ const ACTS={
     if(!exists){ const b=bigs[0]; S.set.genres[b]=S.set.genres[b]||[]; S.set.genres[b].push(v); save(); toast('「'+v+'」を「'+b+'」に足しました'); }
     const sel=[...new Set($$('#pl-genre input:checked').map(x=>x.value).concat(v))]; inp.value=''; $('#pl-genre').innerHTML=genreChips(bigs,sel); },
   plg:(el,d)=>{ UI.plG=d.c; render(); },
+  plk:(el,d)=>{ UI.plK=UI.plK===d.c?'':d.c; render(); },
+  plked:()=>{ UI.plKEd=!UI.plKEd; render(); },
+  plkdel:(el,d)=>{ S.set.plKeys=plKeys().filter(k=>k!==d.c); if(UI.plK===d.c) UI.plK=''; save(); render(); },
+  plkadd:()=>{ const v=(($('#plk-sel')||{}).value||(($('#plk-in')||{}).value||'').trim()); if(!v) return toast('種類を選ぶか、ことばを書いてください'); const ks=plKeys(); if(!ks.includes(v)) S.set.plKeys=[...ks,v]; save(); render(); toast('「'+v+'」を足しました'); },
   opening:()=>playOpening(),
   menu:()=>{ const bg=sheet('MENU',`<div class="grid menu">${menuCells()}</div>
     <div class="btns" style="margin-top:10px"><button class="btn plain" data-go="search/">🔍 探す</button><button class="btn plain" data-go="people">📇 人物帳</button><button class="btn plain" data-go="places">🏢 施設帳</button><button class="btn plain" data-go="settings">⚙️ 設定</button><button class="btn plain" data-go="guide">📖 使い方</button></div>`);
