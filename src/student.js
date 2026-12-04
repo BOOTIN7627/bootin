@@ -47,7 +47,7 @@ function vSchool(k){
   return sub(k?'学生の子':'時間割・テスト',`${k?kidTabs(k,'kidschool')+kidBase(k,'school'):''}
   <form class="sec" data-form="tt" ${kd}><h3>🏫 時間割 ${ed?'':'<button type="button" class="more" data-act="ttedit">✏️ 直す</button>'}</h3>
     <div class="tt">${head}${body}</div>${ed?'<div class="btns"><button class="btn" type="submit">保存する</button></div>':''}</form>
-  <div class="sec"><h3>📝 テストの点</h3>
+  <div class="sec"><h3>📝 テストの点</h3>${testTrend(groups)}
     ${Object.entries(groups).map(([k,xs])=>{const [d,n]=k.split('|');const sum=xs.reduce((a,x)=>a+(+x.score||0),0);return `<div class="tgrp"><b>${h(n||'テスト')}</b> <span class="small muted">${jpDate(d,false)}　合計 ${sum}点</span>
       <div class="tsc">${xs.map(x=>`<span>${h(x.subj)} <b>${h(x.score)}</b>${x.max&&+x.max!==100?`/${h(x.max)}`:''}${x.rank?` <span class="small muted">${h(x.rank)}位${x.of?'/'+h(x.of)+'人':''}</span>`:''}<button class="mini edit" data-act="testedit" data-id="${x.id}">✏️ 直す</button><button class="x" data-act="testdel" data-id="${x.id}" aria-label="消す">×</button></span>`).join('')}</div></div>`;}).join('')||'<p class="small muted" style="margin:0 0 6px">まだありません。</p>'}
     <details class="hadd"><summary>＋ 点数を入れる</summary><form data-form="test" ${kd}>
@@ -61,6 +61,16 @@ function vSchool(k){
     <div class="f"><label for="sc-j">塾・習い事</label><textarea id="sc-j" name="juku" rows="2" placeholder="例：月・水 19時〜">${h(sc.juku||'')}</textarea></div>
     <div class="f"><label for="sc-s">進路のこと</label><textarea id="sc-s" name="shinro" rows="3" placeholder="例：行きたい学校、説明会の日">${h(sc.shinro||'')}</textarea></div>
     <div class="btns"><button class="btn plain" type="submit">保存</button></div></form>`,{crumb:k?'私と家族 › 学生の子':'時間割・テスト'});
+}
+/* 12/4 本人：テストの上がり下がりが見えるように。平均点のグラフと、前回より何点上がった・下がったか */
+function testTrend(groups){
+  const G=Object.entries(groups).map(([k,xs])=>{ const [d,n]=k.split('|'); const pc=xs.map(x=>(+x.score||0)/((+x.max||100))*100); return {d,n,xs,avg:pc.reduce((a,b)=>a+b,0)/pc.length}; }).sort((a,b)=>a.d.localeCompare(b.d));
+  if(G.length<2) return G.length?'<p class="small muted" style="margin:0 0 6px">2回目のテストを入れると、上がり下がりのグラフが出ます。</p>':'';
+  const cur=G[G.length-1], prev=G[G.length-2];
+  const diff=cur.xs.map(x=>{ const p=prev.xs.find(y=>y.subj===x.subj); if(!p) return ''; const dv=(+x.score||0)-(+p.score||0); return `<span class="tdiff ${dv>0?'up':dv<0?'down':''}">${h(x.subj)} ${dv>0?'▲+'+dv:dv<0?'▼'+dv:'±0'}</span>`; }).filter(Boolean).join('');
+  const rk=cur.xs.find(x=>x.rank), rp=prev.xs.find(x=>x.rank);
+  return `<div class="ttrend"><b>平均点の動き</b><span class="small muted">（100点に直して）</span>${lineChart([{name:'平均点',color:'#1565C0',pts:G.map(g=>[g.d,Math.round(g.avg*10)/10])}],{label:'テストの平均点のグラフ',h:110})}
+   ${diff?`<p class="small" style="margin:4px 0 0"><b>前回（${h(prev.n||'テスト')}）より</b></p><div class="tdiffs">${diff}</div>`:''}${rk&&rp?`<p class="small" style="margin:4px 0 0">順位：${h(rp.rank)}位 → <b>${h(rk.rank)}位</b></p>`:''}</div>`;
 }
 /* 脳トレ：かんたん計算10問 */
 let BR=null;
