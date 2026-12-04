@@ -52,7 +52,7 @@ function vProfile(){
 function nextAnniv(a){ const t=today(); let y=+t.slice(0,4); let s=`${y}-${a.date.slice(5)}`; if(s<t){ y++; s=`${y}-${a.date.slice(5)}`; }
   return {s,days:Math.round((parseD(s)-parseD(t))/864e5)}; }
 Object.assign(ACTS,{
-  anndel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.annivs=(S.annivs||[]).filter(a=>a.id!==el.dataset.id); save(); render(); }
+  anndel:el=>{ if(!sure(el)) return; S.annivs=(S.annivs||[]).filter(a=>a.id!==el.dataset.id); save(); render(); }
 });
 FORMS.profile=(f,fd)=>{
   const m=S.set.me;

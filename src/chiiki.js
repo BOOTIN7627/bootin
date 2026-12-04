@@ -85,9 +85,9 @@ function vKairan(){
 Object.assign(ACTS,{
   tbedit:el=>{ UI.tbEdit=el.dataset.id; render(); setTimeout(()=>{const f=$('form[data-form=toban]'); if(f) f.scrollIntoView();},30); },
   tbcancel:()=>{ UI.tbEdit=''; render(); },
-  tbdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.tobans=(S.tobans||[]).filter(x=>x.id!==el.dataset.id); UI.tbEdit=''; save(); render(); },
+  tbdel:el=>{ if(!sure(el)) return; S.tobans=(S.tobans||[]).filter(x=>x.id!==el.dataset.id); UI.tbEdit=''; save(); render(); },
   krck:el=>{ const x=(S.kairan||[]).find(k=>k.id===el.dataset.id); if(x){ x.done=!x.done; save(); render(); } },
-  krdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.kairan=(S.kairan||[]).filter(k=>k.id!==el.dataset.id); save(); render(); },
+  krdel:el=>{ if(!sure(el)) return; S.kairan=(S.kairan||[]).filter(k=>k.id!==el.dataset.id); save(); render(); },
   localevnew:()=>{ UI.evNewCat='local'; go('evnew/'+today()); },
   jichied:()=>{ UI.jichiEd=!UI.jichiEd; render(); },
   yakued:()=>{ UI.yakuEd=!UI.yakuEd; render(); },

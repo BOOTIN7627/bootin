@@ -256,5 +256,5 @@ async function geocode(addr){ try{ const r=await fetch('https://msearch.gsi.go.j
 
 /* 12/4 本人：検索はアプリ中どこでも同じ形。虫眼鏡は欄の外・見本は薄く・入れたらすぐ下に結果が出る */
 function searchBox(id,ph,val,hint,extra){ return `<div class="sbox"><span class="sbi" aria-hidden="true">🔍</span><input class="search" id="${id}" type="search" placeholder="${ph}" value="${h(val||'')}" aria-label="${ph}" ${extra||''}></div>${hint===false?'':`<p class="shint">${hint||'ことばを入れると、すぐ下に出ます。'}</p>`}`; }
-/* 消すときは、どこでも「もう一度押すと削除」で確かめる（12/4 本人：やり方の統一） */
-function sure(el){ if(el.dataset.sure==='1') return true; el.dataset.sure='1'; el.dataset.t0=el.textContent; el.textContent='もう一度押すと削除'; setTimeout(()=>{ if(el.isConnected&&el.dataset.sure==='1'){ el.dataset.sure=''; el.textContent=el.dataset.t0; } },4000); return false; }
+/* 消すときは、どこでも大きな字の確認画面（askDel：削除する／やめる）で確かめる（11/30 本人と決めた形） */
+function sure(el,msg){ if(el.dataset.sure==='1'){ el.dataset.sure=''; return true; } askDel(msg||'これを<br>削除しますか？',()=>{ el.dataset.sure='1'; el.click(); }); return false; }

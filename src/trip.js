@@ -69,7 +69,7 @@ function vTrips(id){
       <div class="f"><label for="tp-n">旅行の名前</label><input id="tp-n" name="name" required value="${h(x.name)}" placeholder="例：京都 紅葉旅行"></div>
       <div class="two"><div class="f"><label for="tp-f">行く日</label><input id="tp-f" type="date" name="from" value="${h(x.from)}"></div><div class="f"><label for="tp-t">帰る日</label><input id="tp-t" type="date" name="to" value="${h(x.to)}"></div></div>
       <div class="f"><label for="tp-s">出発する場所</label><input id="tp-s" name="start" value="${h(x.start||'')}" placeholder="例：自宅、静岡駅"></div>
-      <div class="two"><div class="f"><label for="tp-st">出発の時刻（1日目）</label><input id="tp-st" type="time" name="startTime" value="${h(x.startTime||'08:00')}"></div><div class="f"><label for="tp-ds">2日目からの出発</label><input id="tp-ds" type="time" name="dayStart" value="${h(x.dayStart||'09:00')}"></div></div>
+      <div class="two"><div class="f"><label for="tp-st">出発の時刻（1日目）</label>${timeSel('startTime',x.startTime||'08:00','tp-st')}</div><div class="f"><label for="tp-ds">2日目からの出発</label>${timeSel('dayStart',x.dayStart||'09:00','tp-ds')}</div></div>
       <div class="f"><label for="tp-inn">泊まる所（泊まりのとき）</label><input id="tp-inn" name="inn" value="${h(x.inn||'')}" placeholder="例：京都〇〇ホテル（名前か住所）"></div>
       <div class="f"><label for="tp-mo">主な交通手段</label><select id="tp-mo" name="mode">${MOVES.map(m=>`<option value="${m}" ${m===(x.mode||'')?'selected':''}>${m||'― 選ばない ―'}</option>`).join('')}</select></div>
       <div class="two"><div class="f"><label for="tp-ad">大人の人数</label><input id="tp-ad" name="adults" type="number" min="0" value="${h(x.adults||'')}" placeholder="例：2"></div><div class="f"><label for="tp-ch">子どもの人数</label><input id="tp-ch" name="children" type="number" min="0" value="${h(x.children||'')}" placeholder="例：1"></div></div>
@@ -108,7 +108,7 @@ function vTrips(id){
     <div class="two">${nd>1?`<div class="f"><label for="sp-d">何日目</label><select id="sp-d" name="day">${[...Array(nd)].map((_,i)=>`<option value="${i+1}" ${(+sf.day||1)===i+1?'selected':''}>${i+1}日目</option>`).join('')}</select></div>`:'<input type="hidden" name="day" value="1">'}
       <div class="f"><label for="sp-mv">ここまでの交通手段</label><select id="sp-mv" name="move">${MOVES.map(m=>`<option value="${m}" ${m===(sf.move||'')?'selected':''}>${m||'主な交通手段と同じ'}</option>`).join('')}</select></div></div>
     <div class="two"><div class="f"><label for="sp-st">いる時間（分）</label><input id="sp-st" name="stay" type="number" min="0" step="5" value="${h(sf.stay??60)}"></div><div class="f"><label for="sp-mm">移動時間（分・空なら目安）</label><input id="sp-mm" name="mv" type="number" min="0" step="5" value="${h(sf.mv||'')}"></div></div>
-    <div class="f"><label for="sp-t">着く時間を決める（決まっているときだけ）</label><input id="sp-t" type="time" name="time" value="${h(sf.time||'')}"></div>
+    <div class="f"><label for="sp-t">着く時間を決める（決まっているときだけ）</label>${timeSel('time',sf.time||'','sp-t')}</div>
     <div class="two"><div class="f"><label for="sp-tel">電話</label><input id="sp-tel" name="tel" type="tel" value="${h(sf.tel||'')}"></div><div class="f"><label for="sp-hp">HP</label><input id="sp-hp" name="hp" type="url" placeholder="https://" value="${h(sf.hp||'')}"></div></div>
     <div class="f"><label for="sp-tr">乗り換え・乗る電車やバス（電車・バスのとき）</label><textarea id="sp-tr" name="transit" rows="2" placeholder="例：静岡 8:05 ひかり → 京都 9:50（2号車）／京都 10:02 JR奈良線 → 稲荷">${h(sf.transit||'')}</textarea><span class="small muted">行程の「🚃 乗換案内」で調べて、ここに書いておくとしおりに載ります。</span></div>
     <div class="f"><label for="sp-m">ひとこと（しおりに載ります）</label><input id="sp-m" name="memo" value="${h(sf.memo||'')}" placeholder="例：拝観料 400円、駐車場あり"></div>
@@ -155,8 +155,8 @@ function vTripPrint(id){
 function tripOf(el){ return (S.trips||[]).find(x=>x.id===el.dataset.id); }
 Object.assign(ACTS,{
   tripedit:el=>{ UI.tripEdit=el.dataset.id; render(); },
-  tripdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } S.trips=(S.trips||[]).filter(x=>x.id!==el.dataset.id); UI.tripEdit=''; save(); go('trips',true); },
-  stopdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } const t=tripOf(el); if(t){ t.stops=t.stops.filter(s=>s.id!==el.dataset.s); save(); render(); } },
+  tripdel:el=>{ if(!sure(el)) return; S.trips=(S.trips||[]).filter(x=>x.id!==el.dataset.id); UI.tripEdit=''; save(); go('trips',true); },
+  stopdel:el=>{ if(!sure(el)) return; const t=tripOf(el); if(t){ t.stops=t.stops.filter(s=>s.id!==el.dataset.s); save(); render(); } },
   stopedit:el=>{ UI.stopEdit=el.dataset.s; render(); setTimeout(()=>$('#stopform')?.scrollIntoView({behavior:'smooth'}),50); },
   stopeditno:()=>{ UI.stopEdit=''; render(); },
   stopmv:el=>{ const t=tripOf(el); if(!t) return; const s=t.stops.find(x=>x.id===el.dataset.s); const L=tripStops(t,+s.day||1); L.forEach((x,i)=>x.ord=i);

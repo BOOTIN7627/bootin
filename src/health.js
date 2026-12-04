@@ -54,7 +54,7 @@ function vHealth(){
   <div class="sec"><h3>🏥 通院の予約</h3>
     ${appts.length?`<div class="evs">${appts.map(e=>{const pl=placeOf(e);return `<button class="ev" style="border-left-color:#2E8B57" data-go="ev/${e.id}"><span class="tm">${+e.date.slice(5,7)}/${+e.date.slice(8)}<br><span class="small">${e.time||''}</span></span><span class="bd"><b>${h(e.title)}</b><span>${pl?'📍'+h(pl.name):''}${e.memo?'・'+h(e.memo):''}</span></span></button>`;}).join('')}</div>`:'<p class="small muted" style="margin:0 0 6px">これからの予約はありません。</p>'}
     <details class="hadd"><summary>＋ 予約を入れる</summary><form data-form="appt">
-      <div class="two"><div class="f"><label for="ap-d">日にち</label><input id="ap-d" type="date" name="date" required min="${t}"></div><div class="f"><label for="ap-t">時刻</label><input id="ap-t" type="time" name="time"></div></div>
+      <div class="two"><div class="f"><label for="ap-d">日にち</label><input id="ap-d" type="date" name="date" required min="${t}"></div><div class="f"><label for="ap-t">時刻</label>${timeSel('time','','ap-t')}</div></div>
       <div class="f"><label for="ap-p">病院（施設帳から）</label><select id="ap-p" name="placeId"><option value="">― 選ばない ―</option>${pls.map(p=>`<option value="${p.id}">${h(p.name)}</option>`).join('')}</select></div>
       <div class="f"><label for="ap-n">名前（病院を選ばないとき）</label><input id="ap-n" name="name" placeholder="例：○○内科"></div>
       <div class="f"><label for="ap-m">ひとこと</label><input id="ap-m" name="memo" placeholder="例：血液検査、朝ごはん抜き"></div>
@@ -98,7 +98,7 @@ function vHCheck(){
     <div class="btns"><button class="btn plain" type="submit">＋ 足す</button></div></form>`,{crumb:'健康 › 健康管理'});
 }
 Object.assign(ACTS,{
-  hckdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='もう一度押すと削除'; return; } hck().recs=hck().recs.filter(r=>r.id!==el.dataset.id); save(); render(); }
+  hckdel:el=>{ if(!sure(el)) return; hck().recs=hck().recs.filter(r=>r.id!==el.dataset.id); save(); render(); }
 });
 /* 日を変える前に、書きかけの数字があれば、その日の分として先に保存する（記録が消えないように） */
 function hAutoSave(){ const f=$('form[data-form=hlog]'); if(!f) return; const fd=new FormData(f); const d=fd.get('date'); if(!d) return;
