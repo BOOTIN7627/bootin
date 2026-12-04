@@ -12,8 +12,8 @@ function oshiItemsOn(s){ const out=[]; for(const o of S.oshi||[]){
 function vOshi(id){
   const L=S.oshi||[]; const o=id&&id!=='new'?L.find(x=>x.id===id):null;
   if(!o&&id!=='new') return sub('推しの帳',`${L.length?'':sayBoo('好きな人やチームを登録すると、誕生日や記念日、ライブの日をお知らせするよ。')}
-    <div class="list">${L.map(x=>{const nx=(x.lives||[]).filter(l=>l.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];return `<button class="row" data-go="oshi/${x.id}"><span class="em">💖</span><span class="t"><b>${h(x.name)}</b><span>${h(x.kind||'')}${x.bday?`・誕生日 ${+x.bday.slice(5,7)}/${+x.bday.slice(8)}`:''}${nx?`・次のライブ ${+nx.date.slice(5,7)}/${+nx.date.slice(8)}`:''}</span></span><span class="go">›</span></button>`;}).join('')}</div>
-    <div class="btns"><button class="btn" data-go="oshi/new">＋ 推しを登録</button></div>`,{crumb:'おたのしみ › 推しの帳'});
+    <div class="list">${L.map(x=>{const nx=(x.lives||[]).filter(l=>l.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];return `<button class="row" data-go="oshi/${x.id}"><span class="em">💖</span><span class="t"><b>${h(x.name)}</b><span>${h(x.kind||'')}${x.bday?`・誕生日 ${+x.bday.slice(5,7)}/${+x.bday.slice(8)}`:''}${nx?`・次の予定 ${+nx.date.slice(5,7)}/${+nx.date.slice(8)}`:''}</span></span><span class="go">›</span></button>`;}).join('')}</div>
+    <div class="btns"><button class="btn" data-go="oshi/new">＋ 推しを登録</button></div>${oshiAllYear()}`,{crumb:'おたのしみ › 推しの帳'});
   if(id==='new'||UI.oshiEdit===id){ const x=o||{name:'',kind:'',bday:'',memo:''};
     return sub(o?'推しを直す':'推しを登録',`<form class="sec" data-form="oshi" data-id="${o?o.id:''}">
       <div class="f"><label for="os-n">名前</label><input id="os-n" name="name" required value="${h(x.name)}" placeholder="例：好きな歌手、チーム"></div>
@@ -40,10 +40,16 @@ function vOshi(id){
 /* 12/4 本人：写真2〜3枚・推しの年間スケジュールと自分のスケジュール・チケットの販売先 */
 function oshiPhotos(o){ const P=o.photos||[];
   return `<div class="sec"><h3>📷 写真（3枚まで）</h3><div class="osph">${P.map((p,i)=>`<span class="osp"><img src="${p}" alt="${h(o.name)}の写真${i+1}"><button class="mini del" data-act="oshiphdel" data-id="${o.id}" data-i="${i}" aria-label="この写真を外す">✕</button></span>`).join('')}${P.length<3?`<label class="osp add"><input type="file" accept="image/*" hidden data-oshiph="${o.id}">＋ 写真</label>`:''}</div></div>`; }
+/* 12/4 本人：推しが何人いても、全部の推しの予定と自分の行く日を1つの年間予定表に */
+function oshiAllYear(){ const L0=S.oshi||[]; if(!L0.length) return ''; const y=today().slice(0,4), t=today();
+  const L=L0.flatMap(o=>[...(o.lives||[]).map(l=>({o,d:l.date,who:'推し',t:l.title+(l.place?'（'+l.place+'）':''),em:'🎤'})),...(o.mine||[]).map(m=>({o,d:m.date,who:'自分',t:m.title,em:'🙋'}))]).filter(x=>x.d&&x.d.slice(0,4)>=y).sort((a,b)=>a.d.localeCompare(b.d));
+  let cm=''; const rows=L.map(x=>{ const m=x.d.slice(0,7); const hd=m!==cm?`<h4 class="osm">${+m.slice(5)}月${m.slice(0,4)!==y?'（'+m.slice(0,4)+'年）':''}</h4>`:''; cm=m;
+    return hd+`<button class="kdrow osrow ${x.d<t?'past':''}" data-go="oshi/${x.o.id}"><span>${x.em}</span><span class="t"><span class="small muted">${+x.d.slice(8)}日（${WD[parseD(x.d).getDay()]}）</span> <b>${h(x.o.name)}</b>${x.who==='自分'?'<span class="small"> 自分</span>':''}　${h(x.t)}</span></button>`; }).join('');
+  return `<div class="sec"><h3>📅 ${y}年からの年間予定表（推し全部）</h3>${rows||'<p class="small muted" style="margin:0">推しを開いて、推しの予定や自分の行く日を入れると、ここに全部まとめて並びます。</p>'}<p class="small muted" style="margin:6px 0 0">🎤＝推しの予定　🙋＝自分の予定（観戦・コンサートに行く日など）</p></div>`; }
 function oshiYear(o){ const y=today().slice(0,4); const t=today();
   const L=[...(o.lives||[]).map(l=>({d:l.date,who:'推し',t:l.title+(l.place?'（'+l.place+'）':''),em:'🎤'})),...(o.mine||[]).map((m,i)=>({d:m.date,who:'自分',t:m.title,em:'🙋',i}))].filter(x=>x.d&&x.d.slice(0,4)>=y).sort((a,b)=>a.d.localeCompare(b.d));
   return `<div class="sec"><h3>📅 ${y}年からのスケジュール</h3>${L.length?L.map(x=>`<div class="kdrow ${x.d<t?'past':''}"><span>${x.em}</span><span class="t"><span class="small muted">${+x.d.slice(5,7)}/${+x.d.slice(8)}（${x.who}）</span> ${h(x.t)}</span>${x.who==='自分'?`<button class="mini del" data-act="oshiminedel" data-id="${o.id}" data-i="${x.i}">削除</button>`:''}</div>`).join(''):'<p class="small muted" style="margin:0">推しの予定（下の「推しの予定」）と、自分の予定（チケット申込・遠征など）が日付順に並びます。</p>'}
-   <form data-form="oshimine" data-id="${o.id}" class="anform"><div class="f2"><input type="date" name="date" required aria-label="日付"><input name="title" required placeholder="自分の予定（例：チケット申込の締め切り）" aria-label="自分の予定"></div><button class="btn plain" type="submit">＋ 自分の予定を足す</button></form></div>`; }
+   <form data-form="oshimine" data-id="${o.id}" class="anform"><div class="f2"><input type="date" name="date" required aria-label="日付"><input name="title" required placeholder="自分の予定（例：観戦に行く・チケット申込）" aria-label="自分の予定"></div><button class="btn plain" type="submit">＋ 自分の予定を足す</button></form></div>`; }
 function oshiShops(o){ const L=o.shops||[];
   return `<div class="sec"><h3>🎫 チケットの販売先</h3>${L.map((x,i)=>`<div class="kdlink"><a class="t" href="${/^https?:/.test(x.url)?h(x.url):'#'}" target="_blank" rel="noopener"><b>${h(x.name)}</b></a><span class="kdbtn"><button class="mini del" data-act="oshishopdel" data-id="${o.id}" data-i="${i}">外す</button></span></div>`).join('')||'<p class="small muted" style="margin:0">ファンクラブ・チケットサイトなどを登録すると、ここから1回で開けます。</p>'}
    <form data-form="oshishop" data-id="${o.id}" class="kdadd"><input name="name" required placeholder="名前（例：ファンクラブ、チケットぴあ）"><input name="url" type="url" placeholder="https://…（なくてもよい）"><div class="btns" style="margin:0"><button class="btn plain" type="submit">＋ 販売先を足す</button></div></form></div>`; }
