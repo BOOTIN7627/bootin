@@ -345,10 +345,14 @@ function placeRow(p){ const b=(p.big||[])[0]||'その他';
 function vPlaces(){
   const chips=[''].concat(PLACE_BIG).map(b=>`<button class="chip" aria-pressed="${UI.plBig===b}" data-act="plbig" data-c="${b}">${b?BIG_EMOJI[b]+' '+b:'すべて'}</button>`).join('');
   return sub('施設帳',`<p class="small muted" style="margin:0 0 6px">お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p>
-  <input class="search" id="plq" type="search" placeholder="🔍 ラーメン・店の名前・地名などで探す" value="${h(UI.plQ)}">
-  ${plRecentRow()}${plKeyChips()}
+  <div class="plsearch"><h3>🔎 お店・施設を探す</h3><div class="plqw"><span class="plqi" aria-hidden="true">🔍</span><input class="search" id="plq" type="search" placeholder="例：ラーメン、店の名前、地名" value="${h(UI.plQ)}" aria-label="探したいことば"></div>
+  ${plKeyChips()}
+  <p class="small muted" style="margin:4px 0 0">ことばを入れるか種類を押すと、登録したお店がすぐ下に出ます。登録していないお店は「📍 近くの○○を地図で探す」で探せます。</p></div>
+  ${plRecentRow()}
+  <div id="pllist">${placeList()}</div>
+  <details class="sec plfilter" ${UI.plBig||UI.plNear||(UI.plArea&&UI.plArea!=='home')?'open':''}><summary><b>地域・分け方で絞り込む</b></summary>
   ${plAreaBar()}
-  <div class="chips">${chips}</div>${UI.plBig?plGenreChips():''}<div id="pllist">${placeList()}</div>
+  <div class="chips">${chips}</div>${UI.plBig?plGenreChips():''}</details>
   <div class="btns"><button class="btn" data-go="pledit/new">＋ 場所を登録</button></div>`,{crumb:'店・利用施設'});
 }
 /* 12/4 本人：よく使う種類（居酒屋など）はボタンで最初から用意。押すだけで絞り込める。自分で足す・外すもできる */
@@ -387,7 +391,11 @@ function plAreaBar(){
 }
 function plText(p){ return [p.name,(p.big||[]).join(' '),(p.genre||[]).join(' '),p.addr,p.pref,p.city,p.hours,(p.log||[]).map(x=>x.text).join(' ')].join(' '); }
 function placeList(){
-  const q=UI.plQ.trim(); const ha=homeArea();
+  const q=UI.plQ.trim()||UI.plK||''; const ha=homeArea();
+  const web=q?`<a class="row plweb" href="https://www.google.com/maps/search/${encodeURIComponent(q)}" target="_blank" rel="noopener"><span class="em">📍</span><span class="t"><b>近くの「${h(q)}」を地図で探す</b><span>登録していないお店も、今いる場所の近くから探せます（Googleマップが開きます）</span></span><span class="go">›</span></a>`:'';
+  return plListBody(q,ha)+web;
+}
+function plListBody(q,ha){
   if(!S.places.length) return `<div class="empty">${BOO_IMG}まだ場所が登録されていません。<br>よく行くお店やかかりつけの病院から入れてみよう。<div class="btns"><button class="btn plain" data-act="sample">見本の人とお店を入れてみる</button></div></div>`;
   let list=S.places.filter(p=>(!UI.plK||(p.genre||[]).includes(UI.plK)||plText(p).includes(UI.plK))&&(!UI.plBig||(p.big||[]).includes(UI.plBig))&&(!UI.plG||(p.genre||[]).includes(UI.plG))&&(!q||plText(p).includes(q)));
   list.forEach(p=>{ p._km=(UI.plNear&&p.lat!=null)?kmBetween(UI.plNear.lat,UI.plNear.lon,p.lat,p.lon):null; });
@@ -428,6 +436,8 @@ function vPlace(id){
     <div class="tags">${(p.big||[]).map(b=>`<span class="tag">${h(b)}</span>`).join('')}${(p.genre||[]).map(g=>`<span class="tag">${h(g)}</span>`).join('')}${p.often?'<span class="tag">よく行く</span>':''}${p.want?'<span class="tag">行ってみたい</span>':''}${p.silver?'<span class="tag" style="border-color:var(--ok);color:var(--ok)">シルバー割あり</span>':''}</div>
     <div>${stars(p.score)}</div></div></div>
   <div class="acts">${act('📞','電話',p.tel&&telHref(p.tel))}${act('🗺️','MAP',mapUrl(q),1)}${act('🧭','NAVI',naviUrl(q),1)}</div>
+  ${(()=>{ const ha=(S.set.home&&S.set.home.addr)||(S.set.me&&S.set.me.addr)||''; const pc=matchMedia('(pointer:fine)').matches;
+    return `<p class="small muted naviwhere">🧭 NAVIは「今いる場所」から道案内します。${pc?'パソコンでは今いる場所がずれることがあります（スマホのほうが正確です）。':''}${ha?` <a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(ha)}&destination=${encodeURIComponent(q)}" target="_blank" rel="noopener">🏠 自宅からの道順を見る</a>`:''}</p>`; })()}
   <div class="sec"><dl class="kv">${p.addr?`<dt>住所</dt><dd>${h(p.addr)}</dd>`:''}${p.tel?`<dt>電話</dt><dd><a href="${telHref(p.tel)}">${h(p.tel)}</a></dd>`:''}${p.hours?`<dt>営業時間</dt><dd>${h(p.hours)}</dd>`:''}${p.hp?`<dt>HP</dt><dd><a href="${h(p.hp)}" target="_blank" rel="noopener">${h(p.hp)}</a></dd>`:''}</dl>
   ${!p.addr&&!p.tel&&!p.hours&&!p.hp?'<p class="small muted" style="margin:0">住所や電話はまだ入っていません。</p>':''}</div>
   ${evs.length?`<div class="sec"><h3>ここでの予定</h3><div class="list">${evs.map(e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}${e.time?' '+e.time:''}${e.rep?'・'+REP_LABEL[e.rep]:''}</span></span><span class="go">›</span></button>`).join('')}</div></div>`:''}
