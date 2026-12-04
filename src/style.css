@@ -1526,3 +1526,13 @@ html[data-fx] .chore .cok{color:var(--fxt)}
 .plkadd select,.plkadd input{flex:1 1 140px;min-width:0;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:1rem}
 .plrecent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}.plrecent .chip{margin:0}
 .favchip{font-weight:900}
+/* 12/4 子育て：子どもごとの連絡先とメモ */
+.kdlink{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.kdlink .t{flex:1;min-width:0;display:flex;align-items:center;gap:6px;border:0;background:none;text-align:left;color:var(--ink);padding:0}
+.kdlink .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kdlink .t small{color:var(--sub);white-space:nowrap}
+.kdlink .kdbtn{display:flex;gap:4px;flex:none}.kdlink .kdbtn .mini{text-decoration:none}
+.kdadd{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.kdadd select,.kdadd input{padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:1rem}
+.kdmemo{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:7px 0;color:var(--ink)}
+.kdmemo small{color:var(--sub);margin-right:4px}
+details.kdold>summary{cursor:pointer;padding:4px 0}

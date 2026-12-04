@@ -15,7 +15,9 @@ function vKids(id){
   const g=(k.grow||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
   const ser=(key,name,color,unit)=>{ const pts=g.filter(x=>x[key]!==''&&x[key]!=null&&!isNaN(+x[key])).map(x=>[x.date,+x[key]]); return pts.length?`<div class="hck1"><b>${name}</b><span class="small muted">（${unit}）　最新 ${pts[pts.length-1][1]}${unit}</span>${pts.length>1?lineChart([{name,color,pts}],{label:name+'のグラフ',h:110}):''}</div>`:''; };
   const sh=k.shots||{}; const ck=k.checks||{};
+  const older=kidMonths(k.bday,today())>=72;
   return sub('子育て',`${tabs}
+  ${kidHub(k)}
   <div class="sec"><h3>👶 ${h(k.name)}　<span class="small muted">${jpDate(k.bday,false)}生まれ・${kidAge(k.bday)}</span> <button class="mini edit" data-act="kidedit" data-id="${k.id}">✏️ 直す</button></h3>
     ${g.length?ser('h','身長','#1565C0','cm')+ser('w','体重','#2E8B57','kg')+ser('hd','頭囲','#C07A00','cm'):'<p class="small muted" style="margin:0">まだ記録がありません。</p>'}
     <details class="hadd"><summary>＋ 身長・体重・頭囲を記録する</summary><form data-form="grow" data-id="${k.id}">
@@ -24,10 +26,24 @@ function vKids(id){
       <div class="btns"><button class="btn" type="submit">記録する</button></div></form></details>
     ${g.length?`<details class="hadd"><summary>これまでの記録（${g.length}回）</summary>${g.slice().reverse().map(x=>`<div class="hrow"><span>${jpDate(x.date,false)}<br><span class="small muted">${kidAge(k.bday,x.date)}</span></span><span>${[x.h?'身長'+x.h+'cm':'',x.w?'体重'+x.w+'kg':'',x.hd?'頭囲'+x.hd+'cm':''].filter(Boolean).join('　')} <button class="mini edit" data-act="growedit" data-k="${k.id}" data-d="${x.date}">✏️ 直す</button><button class="mini del" data-act="growdel" data-k="${k.id}" data-d="${x.date}">削除</button></span></div>`).join('')}</details>`:''}
     <p class="small muted" style="margin:6px 0 0">標準の範囲（成長曲線の帯）は、母子手帳のグラフと見比べてください。</p></div>
-  <div class="sec"><h3>🩺 健診</h3>${KID_CHECKS.map(n=>{const c=ck[n]||{};return `<div class="kdrow"><button class="ck ${c.done?'on':''}" data-act="kidck" data-k="${k.id}" data-n="${h(n)}" aria-label="${h(n)} 済み">${c.done?'✓':''}</button><span class="t">${h(n)}</span><input type="date" value="${h(c.date||'')}" data-kdate="check" data-k="${k.id}" data-n="${h(n)}" aria-label="${h(n)}の日"></div>`;}).join('')}</div>
+  ${older?`<details class="sec kdold"><summary><b>🩺 健診・💉 予防接種の記録</b></summary>`:''}<div class="sec"><h3>🩺 健診</h3>${KID_CHECKS.map(n=>{const c=ck[n]||{};return `<div class="kdrow"><button class="ck ${c.done?'on':''}" data-act="kidck" data-k="${k.id}" data-n="${h(n)}" aria-label="${h(n)} 済み">${c.done?'✓':''}</button><span class="t">${h(n)}</span><input type="date" value="${h(c.date||'')}" data-kdate="check" data-k="${k.id}" data-n="${h(n)}" aria-label="${h(n)}の日"></div>`;}).join('')}</div>
   <div class="sec"><h3>💉 予防接種</h3>${KID_SHOTS.map(([n,c])=>{const L=sh[n]||[];return `<div class="kdshot"><b>${h(n)}</b><div class="kdcells">${[...Array(c)].map((_,i)=>{const x=L[i]||{};return `<span class="kdc ${x.done?'on':''}"><button class="ck ${x.done?'on':''}" data-act="shotck" data-k="${k.id}" data-n="${h(n)}" data-i="${i}" aria-label="${h(n)} ${i+1}回目 済み">${x.done?'✓':i+1}</button><input type="date" value="${h(x.date||'')}" data-kdate="shot" data-k="${k.id}" data-n="${h(n)}" data-i="${i}" aria-label="${h(n)} ${i+1}回目の日"></span>`;}).join('')}</div></div>`;}).join('')}
-    <p class="small muted" style="margin:6px 0 0">回数と時期は、母子手帳と市町村のお知らせで確かめてください。日にちを入れると、まだ済んでいないものはカレンダーに「子育て」の色で出ます。</p></div>
+    <p class="small muted" style="margin:6px 0 0">回数と時期は、母子手帳と市町村のお知らせで確かめてください。日にちを入れると、まだ済んでいないものはカレンダーに「子育て」の色で出ます。</p></div>${older?'</details>':''}
   <div class="btns"><button class="btn danger" data-act="kiddel" data-id="${k.id}">${h(k.name)}の記録を削除</button></div>`,{crumb:'私と家族 › 子育て'});
+}
+/* 12/4 本人：子どものことをこのページで一元管理。かかりつけ医・学校などの連絡先（電話・メール・LINE）と、子どもごとのメモ（メモ保管庫と連動） */
+function kidHub(k){
+  const L=(k.links||[]).map(x=>({...x,p:S.places.find(p=>p.id===x.pid)})).filter(x=>x.p);
+  const memos=S.memos.filter(m=>m.kid===k.id).sort((a,b)=>(b.u||b.t).localeCompare(a.u||a.t));
+  const cand=S.places.filter(p=>!(k.links||[]).some(x=>x.pid===p.id)).sort((a,b)=>(+(b.big||[]).some(x=>x==='医療'||x==='学び・子ども'))-(+(a.big||[]).some(x=>x==='医療'||x==='学び・子ども'))||a.name.localeCompare(b.name,'ja'));
+  const ed=UI.kidLinkEd===k.id;
+  return `<div class="sec kidhub"><h3>📇 ${h(k.name)}の連絡先 <button class="mini edit" data-act="kidlinked" data-id="${k.id}">${ed?'できた':'✏️ 直す'}</button></h3>
+   ${L.length?L.map(x=>`<div class="kdlink"><button class="t" data-go="place/${x.p.id}"><span class="em">${BIG_EMOJI[(x.p.big||[])[0]]||'🏢'}</span><b>${h(x.p.name)}</b>${x.role?`<small>${h(x.role)}</small>`:''}</button><span class="kdbtn">${x.p.tel?`<a class="mini" href="${telHref(x.p.tel)}">📞</a>`:''}${x.mail?`<a class="mini" href="mailto:${h(x.mail)}">✉️</a>`:''}${x.line?`<a class="mini" href="${/^https?:/.test(x.line)?h(x.line):'https://line.me/R/'}" target="_blank" rel="noopener">LINE</a>`:''}${ed?`<button class="mini del" data-act="kidlinkdel" data-k="${k.id}" data-id="${x.pid}">外す</button>`:''}</span></div>`).join(''):`<p class="small muted" style="margin:0">かかりつけ医・学校・保育園・塾などを施設帳から選んで並べると、ここから電話・メール・LINE・道案内ができます。</p>`}
+   ${ed||!L.length?`<form class="kdadd" data-form="kidlink" data-id="${k.id}"><select name="pid" aria-label="施設帳から選ぶ"><option value="">施設帳から選ぶ…</option>${cand.map(p=>`<option value="${p.id}">${h(p.name)}</option>`).join('')}</select><input name="role" placeholder="役わり（例：かかりつけ医・担任）"><input name="mail" type="email" placeholder="メール（なくてもよい）"><input name="line" placeholder="LINEのリンク（なくてもよい）"><div class="btns" style="margin:0"><button class="btn" type="submit">＋ 並べる</button><button class="btn plain" type="button" data-go="pledit/new">施設帳に新しく登録</button></div></form>`:''}
+  </div>
+  <div class="sec kidhub"><h3>📝 ${h(k.name)}のメモ <button class="mini" data-act="kidmemo" data-id="${k.id}">＋ 書く</button></h3>
+   ${memos.length?memos.slice(0,5).map(m=>`<button class="kdmemo" data-go="memobox"><small>${h((m.u||m.t).slice(5,10).replace('-','/'))}</small> ${h(m.title||m.text.slice(0,40)||'写真')}</button>`).join('')+(memos.length>5?`<p class="small muted" style="margin:4px 0 0">ほか${memos.length-5}件はメモ保管庫にあります。</p>`:''):'<p class="small muted" style="margin:0">学校からのお知らせ・先生との話・病院で言われたことなどを、この子の分として書いておけます。メモ保管庫にも入ります。</p>'}
+  </div>`;
 }
 /* 健診・接種の日にちをカレンダー（子育ての色）に出す */
 function kidItemsOn(s){ const out=[]; for(const k of S.kids||[]){
@@ -36,6 +52,9 @@ function kidItemsOn(s){ const out=[]; for(const k of S.kids||[]){
  } return out; }
 function kidSave(el,fn){ const k=(S.kids||[]).find(x=>x.id===el.dataset.k); if(!k) return; fn(k); save(); }
 Object.assign(ACTS,{
+  kidlinked:(el,d)=>{ UI.kidLinkEd=UI.kidLinkEd===d.id?'':d.id; render(); },
+  kidlinkdel:(el,d)=>{ const k=(S.kids||[]).find(x=>x.id===d.k); if(!k) return; k.links=(k.links||[]).filter(x=>x.pid!==d.id); save(); render(); },
+  kidmemo:(el,d)=>{ const k=(S.kids||[]).find(x=>x.id===d.id); if(k) quickMemo({from:'子育て：'+k.name,kid:k.id}); },
   kidck:el=>{ kidSave(el,k=>{ k.checks=k.checks||{}; const c=k.checks[el.dataset.n]=k.checks[el.dataset.n]||{}; c.done=!c.done; if(c.done&&!c.date) c.date=today(); }); render(); },
   shotck:el=>{ kidSave(el,k=>{ k.shots=k.shots||{}; const L=k.shots[el.dataset.n]=k.shots[el.dataset.n]||[]; const i=+el.dataset.i; const x=L[i]=L[i]||{}; x.done=!x.done; if(x.done&&!x.date) x.date=today(); }); render(); },
   growdel:el=>{ if(el.dataset.sure!=='1'){ el.dataset.sure='1'; el.textContent='削除？'; return; } kidSave(el,k=>{ k.grow=(k.grow||[]).filter(x=>x.date!==el.dataset.d); }); render(); },
@@ -44,3 +63,5 @@ Object.assign(ACTS,{
 function kidsAfter(){ $$('input[data-kdate]').forEach(i=>i.addEventListener('change',()=>{ kidSave(i,k=>{ if(i.dataset.kdate==='check'){ k.checks=k.checks||{}; (k.checks[i.dataset.n]=k.checks[i.dataset.n]||{}).date=i.value; } else { k.shots=k.shots||{}; const L=k.shots[i.dataset.n]=k.shots[i.dataset.n]||[]; (L[+i.dataset.i]=L[+i.dataset.i]||{}).date=i.value; } }); toast('日にちを入れました'); })); }
 FORMS.kid=(f,fd)=>{ S.kids=S.kids||[]; const k={id:uid(),name:String(fd.get('name')).trim(),bday:fd.get('bday'),grow:[],shots:{},checks:{}}; S.kids.push(k); save(); toast('足しました'); go('kids/'+k.id,true); };
 FORMS.grow=(f,fd)=>{ kidSave({dataset:{k:f.dataset.id}},k=>{ const d=fd.get('date'); const r={date:d}; for(const x of ['h','w','hd']){ const v=String(fd.get(x)||'').trim(); if(v) r[x]=v; } k.grow=(k.grow||[]).filter(g=>g.date!==d); k.grow.push(r); }); toast('記録しました'); render(); };
+FORMS.kidlink=(f,fd)=>{ const k=(S.kids||[]).find(x=>x.id===f.dataset.id); const pid=fd.get('pid'); if(!k) return; if(!pid) return toast('施設帳から選んでください（なければ「施設帳に新しく登録」）');
+  k.links=(k.links||[]).filter(x=>x.pid!==pid); k.links.push({pid,role:String(fd.get('role')||'').trim(),mail:String(fd.get('mail')||'').trim(),line:String(fd.get('line')||'').trim()}); save(); render(); toast('並べました'); };
