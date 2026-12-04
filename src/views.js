@@ -43,6 +43,7 @@ function menuCells(){
   return S.set.grid.slice(0,9).filter(id=>NODES[id]&&!isOff(id)).map(id=>`<button class="cell" data-act="open" data-id="${h(id)}"><span class="em">${emojiOf(id)}</span><span class="nm">${h(shortName(id))}</span></button>`).join('');
 }
 function vHome(){
+  if(S.set.mode==='biz'&&!UI.editGrid) return vBizHome();
   const t=today(); const l=lunar(t); const elder=S.set.mode==='elder'; const stu=S.set.mode==='student';
   const items=itemsOn(t).slice(0,4);
   let grid=S.set.grid.slice(0,9); while(grid.length<9) grid.push('');

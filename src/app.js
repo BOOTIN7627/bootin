@@ -55,6 +55,7 @@ function routeView(r){
     case 'tripprint': return vTripPrint(arg);
     case 'trippaste': return vTripPaste(arg);
     case 'kids': return vKids(arg);
+    case 'bizsoon': return vBizSoon(decodeURIComponent(arg||''));
     case 'kakei': return vKakei(arg);
     case 'chiiki': return vChiiki();
     case 'toban': return vToban();
