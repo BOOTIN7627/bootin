@@ -184,7 +184,7 @@ document.addEventListener('change',ev=>{
   if(el.dataset.act==='setarea'){ S.set.area=S.set.area||{pref:'',city:''}; S.set.area[el.dataset.k]=el.value.trim(); save(); }
   if(el.dataset.act==='setcn'){ S.set.cn=el.checked; save(); }
   if(el.dataset.act==='setlaundry'){ S.set.laundry=el.checked; save(); }
-  if(el.dataset.act==='feat'){ const id=el.dataset.id; const n=NODES[id]; const set=x=>{ if(LOCKED.has(x)) return; if(el.checked) delete S.set.off[x]; else S.set.off[x]=true; };
+  if(el.dataset.act==='feat'){ const id=el.dataset.id; const n=NODES[id]; if(FEM_ONLY.some(p=>id===p||id.startsWith(p+'/'))||FEM_ONLY.some(p=>p.startsWith(id+'/'))){ if(FEM_ONLY.includes(id)) S.set.femOn=el.checked; } const set=x=>{ if(LOCKED.has(x)) return; if(el.checked) delete S.set.off[x]; else S.set.off[x]=true; };
     set(id); if(n&&n.lv!=='y') descOf(id).forEach(set); save(); render(); }
 });
 document.addEventListener('submit',async ev=>{

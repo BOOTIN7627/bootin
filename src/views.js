@@ -687,7 +687,7 @@ function vSettings(){
   <p class="small muted" style="text-align:center">この画面の版：${BUILD}</p>`,{crumb:'設定・機能'});
 }
 function vFeatures(){
-  const sw=(id,cls)=>{const n=NODES[id];const lock=LOCKED.has(id);const on=!S.set.off[id]||lock;
+  const sw=(id,cls)=>{const n=NODES[id];const lock=LOCKED.has(id);const on=(!S.set.off[id]||lock)&&!(FEM_ONLY.includes(id)&&isOff(id));
     return `<div class="tw ${cls} ${on?'lit':'off'}"><span class="nm">${on?'':'<span class="stop">停止中</span>'}${h(n.name)} ${badgeOf(id)}</span>${lock?'<span class="lock">🔒いつもオン</span>':''}<span class="sw"><input type="checkbox" data-act="feat" data-id="${h(id)}" ${on?'checked':''} ${lock?'disabled':''} aria-label="${h(n.name)}"><i></i></span></div>`;};
   return sub('機能のオン・オフ',`<p class="small muted" style="margin:0">赤・青・黄のどの枠も、1つずつオン・オフできます。オフにした枠は灰色になり、トップや一覧に出なくなります（中のデータは消えません）。赤枠をオフにしても、中の青枠・黄枠をオンにすれば、「トップに出すもの」で9マスやマイボタンに置いて使えます。1日のカード・設定・おたすけ・お便りはいつもオンです。</p>
   <div class="btns"><button class="btn plain" data-act="featall">全部出す</button><button class="btn plain" data-act="featimpl">使える機能だけ出す</button></div>
