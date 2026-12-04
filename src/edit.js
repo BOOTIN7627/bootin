@@ -33,7 +33,7 @@ Object.assign(ACTS,{
   kidedit:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.id); if(!k) return;
     recEdit({title:'子どもの名前と生まれた日',val:k,fields:[{k:'name',label:'名前',req:1},{k:'bday',label:'生まれた日',type:'date',req:1}],save:v=>{ Object.assign(k,v); }}); },
   growedit:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.k); const g=k&&(k.grow||[]).find(x=>x.date===el.dataset.d); if(!g) return;
-    recEdit({title:'成長の記録',val:g,fields:[{k:'date',label:'測った日',type:'date',req:1},{k:'h',label:'身長（cm）',type:'num'},{k:'w',label:'体重（kg）',type:'num'},{k:'hd',label:'頭囲（cm）',type:'num'}],
+    recEdit({title:'成長の記録',val:g,fields:[{k:'date',label:'測った日',type:'date',req:1},{k:'h',label:'身長（cm）',type:'num'},{k:'w',label:'体重（kg）',type:'num'}].concat(kidMonths(k.bday,today())<36||g.hd?[{k:'hd',label:'頭囲（cm）',type:'num'}]:[]),
       save:v=>{ k.grow=k.grow.filter(x=>x===g||x.date!==v.date); g.date=v.date; for(const x of ['h','w','hd']){ if(v[x]) g[x]=v[x]; else delete g[x]; } }}); },
   hckedit:el=>{ const c=hck(); const r=c.recs.find(x=>x.id===el.dataset.id); if(!r) return; const val={date:r.date}; c.items.forEach(i=>val['v_'+i.id]=r.v[i.id]??'');
     recEdit({title:'健康診断の結果',val,fields:[{k:'date',label:'受けた日',type:'date',req:1}].concat(c.items.map(i=>({k:'v_'+i.id,label:`${i.name}（${i.unit}）`,type:'num'}))),
