@@ -31,7 +31,7 @@ Object.assign(ACTS,{
   annedit:el=>{ const a=(S.annivs||[]).find(x=>x.id===el.dataset.id); if(!a) return;
     recEdit({title:'記念日',val:a,fields:[{k:'date',label:'日付',type:'date',req:1},{k:'name',label:'名前',req:1},{k:'memo',label:'ひとこと'}],save:v=>{ Object.assign(a,v); }}); },
   kidedit:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.id); if(!k) return;
-    recEdit({title:'子どもの名前と生まれた日',val:k,fields:[{k:'name',label:'名前',req:1},{k:'bday',label:'生まれた日',type:'date',req:1}],save:v=>{ Object.assign(k,v); }}); },
+    recEdit({title:!['elem','teen'].includes(kidStage(k))?'子どもの名前と生まれた日':'名前・生まれた日・携帯',val:k,fields:[{k:'name',label:'名前',req:1},{k:'bday',label:'生まれた日',type:'date',req:1}].concat([{k:'boy',label:'男の子（初節句を5月5日に）',type:'check'}]).concat(['elem','teen'].includes(kidStage(k))?[{k:'tel',label:'本人の携帯の番号（持っていれば）'},{k:'line',label:'LINEのリンク（なくてもよい）'}]:[]),save:v=>{ Object.assign(k,v); }}); },
   growedit:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.k); const g=k&&(k.grow||[]).find(x=>x.date===el.dataset.d); if(!g) return;
     recEdit({title:'成長の記録',val:g,fields:[{k:'date',label:'測った日',type:'date',req:1},{k:'h',label:'身長（cm）',type:'num'},{k:'w',label:'体重（kg）',type:'num'}].concat(kidMonths(k.bday,today())<36||g.hd?[{k:'hd',label:'頭囲（cm）',type:'num'}]:[]),
       save:v=>{ k.grow=k.grow.filter(x=>x===g||x.date!==v.date); g.date=v.date; for(const x of ['h','w','hd']){ if(v[x]) g[x]=v[x]; else delete g[x]; } }}); },
