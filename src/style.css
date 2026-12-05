@@ -1786,3 +1786,7 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .tbpc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;font-size:.85rem}
 .tbpc span{width:44px;height:30px;border-radius:8px;border:2px solid var(--line);background:#fff}
 .tbpc.on{border-color:#1E1B14;box-shadow:0 0 0 2px #1E1B14 inset}
+.menupage .cell[style*="--tbc"]{background:color-mix(in srgb,var(--tbc) 20%,#fff);border-color:color-mix(in srgb,var(--tbc) 55%,#fff)}
+span.tbdot{display:inline-block}
+.tbuni{margin:0 0 6px}.tbuni b{display:block;margin-bottom:4px}
+.tbsw{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid;margin-right:4px;vertical-align:-2px}
