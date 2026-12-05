@@ -1708,3 +1708,13 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .otatile{background:var(--moodbg);border-color:var(--moodln);color:var(--moodtx)}
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .otatile .tnew{background:var(--mood)}
 .bksteps{margin:0 0 4px;padding-left:1.4em;font-size:1.05rem;line-height:1.8}
+/* 12/5 最初の案内：ホームのボタンを決める */
+.tsf{padding:6px 2px 16px}.tsfhd{display:flex;gap:10px;align-items:flex-start}.tsfhd img{width:56px;flex:none}.tsfhd h1{font-size:1.3rem;margin:2px 0 4px}.tsfhd p{margin:0;font-size:.95rem}
+.tsfsteps{margin:10px 0;padding-left:1.3em;font-size:.9rem;line-height:1.6}
+.tsfgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tsfb{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;min-height:66px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-weight:800;font-size:.85rem}
+.tsfb .em{font-size:1.5rem}.tsfb.on{border-color:var(--ink);background:var(--soft)}.tsfb i{position:absolute;top:-7px;left:-5px;background:var(--ink);color:var(--card);font-style:normal;font-size:.75rem;min-width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.tsfcnt{text-align:center;font-weight:700;margin:10px 0 0}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .tsfb{background:var(--moodbg);border-color:var(--moodln);color:var(--moodtx)}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .tsfb.on{border-color:var(--mood)}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .tsfb i{background:var(--mood);color:#fff}
