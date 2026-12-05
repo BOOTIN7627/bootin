@@ -83,9 +83,9 @@ function vHome(){
     <button class="qb q-day" data-go="day/${t}"><span class="em">🗓️</span><span>1日のカード</span></button>
     <button class="qb q-navi ${elder?'nabi':''}" data-go="navi"><span class="em">🧭</span><span>ナビ</span></button></div></div>`}
   ${quickRows()}
-  ${rainNote()}${laundryBar()}${bkBar()}
+  ${nw?miniRowN(tsh,th):''}${rainNote()}${laundryBar()}${nw?'':bkBar()}
   <div class="mobile-only">${todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${nw?'':myBtns()}
-  ${nw?(th?(tsh.mini?`<div class="minirow one">${miniCal()}</div>`:''):`<div class="minirow ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox">${topImgBox()}</div></div>`):`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
+  ${nw?'':`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
   ${nw?`<div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button>${tsh.btns.includes('mail')?'':otaMini()}</div>`:UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・トップに出すもの・データ・使い方</small></span><span class="go">›</span></button><div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button>${otaMini()}</div>`}
   </div><div class="hcol2 pc-only">${todaySec}${topCal()}</div>`;
 }
@@ -867,3 +867,11 @@ function vMenuPage(){
   <button class="btn plain menuedit" data-act="topset">⇄ 9つの入口やトップのボタンを変える</button>`);
 }
 
+
+/* 12/5 本人：バックアップはお知らせの帯でなく、機能ボタンくらいの大きさで常に置く（押せばすぐ保存）。小さいカレンダーは上へ（表のボタンのすぐ下） */
+function bkTile(){ const last=bkDays(S.set.lastBackup); const due=bkDue()||last===null||last>=7;
+  return `<button class="tb bktile ${due?'due':''}" data-act="bkgo" aria-label="バックアップする"><span class="bkt1">💾 バックアップ</span><span class="bkt2">${last===null?'まだしていません':last===0?'今日 済み':last+'日前'}</span></button>`; }
+function miniRowN(tsh,th){
+  const right=th?bkTile():`${topImgBox()}${bkTile()}`;
+  return `<div class="minirow mrn ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${right}</div></div>`;
+}
