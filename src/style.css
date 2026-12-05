@@ -1707,3 +1707,4 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .mrside .bktile{flex:1!important;min-height:0;padding:3px 4px;gap:0}.mrside .bkt1{font-size:.75rem}.mrside .bkt2{font-size:.65rem}
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .otatile{background:var(--moodbg);border-color:var(--moodln);color:var(--moodtx)}
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .otatile .tnew{background:var(--mood)}
+.bksteps{margin:0 0 4px;padding-left:1.4em;font-size:1.05rem;line-height:1.8}

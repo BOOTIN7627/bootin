@@ -36,10 +36,17 @@ async function bkShare(f){
   bkDownload(f); bkReady=null; bkDone(); toast('💾 ファイルに保存しました（ダウンロードを見てください）');
 }
 Object.assign(ACTS,{
-  bkgo:async()=>{ toast('バックアップを作っています…'); try{ const f=await bkFile(); await bkShare(f); }catch(e){ toast('バックアップを作れませんでした'); } },
+  /* 12/5 本人「共有と出るが何？」→ 先に1枚、次の画面で何を押すかを見せる。ファイルはその間に作っておく */
+  bkgo:()=>{ bkReady=null; bkFile().then(f=>{ bkReady=f; }).catch(()=>{});
+    sheet('💾 バックアップ',`<p style="margin:0 0 8px">次に<b>「共有」</b>という画面が出ます。これは<b>保存する場所を選ぶ画面</b>です。</p>
+    <ol class="bksteps"><li><b>「ドライブ」</b>（Googleドライブ）を押す</li><li>右上の<b>「保存」</b>を押す</li></ol>
+    <p class="small muted" style="margin:4px 0 10px">LINEに残す人は「LINE」→「Keepメモ」を押します。</p>
+    <div class="btns"><button class="btn big" data-act="bkgo3">次へ（保存する場所を選ぶ）</button></div>
+    <div class="btns"><button class="btn plain" data-act="bkdl">このスマホに保存</button></div>`); },
+  bkgo3:async()=>{ $('.sheet-bg')?.remove(); try{ const f=bkReady||await bkFile(); await bkShare(f); }catch(e){ toast('バックアップを作れませんでした'); } },
   bkgo2:async()=>{ UI.bkAsk=false; if(bkReady) await bkShare(bkReady); else ACTS.bkgo(); },
   bklater:()=>{ const d=new Date(); d.setDate(d.getDate()+2); S.set.bkSnooze=ymd(d); save(); render(); toast("2日後にまたお知らせします"); },
-  bkdl:async()=>{ try{ const f=await bkFile(); bkDownload(f); bkDone(); toast('💾 ファイルに保存しました（ダウンロードを見てください）'); }catch(e){ toast('保存できませんでした'); } }
+  bkdl:async()=>{ $('.sheet-bg')?.remove(); try{ const f=await bkFile(); bkDownload(f); bkDone(); toast('💾 ファイルに保存しました（ダウンロードを見てください）'); }catch(e){ toast('保存できませんでした'); } }
 });
 /* 読み込み：写真も戻す。戻した枚数を返す */
 async function bkRestorePhotos(list){ let n=0; if(!Array.isArray(list)) return 0; for(const p of list){ if(p&&p.id&&p.img){ try{ await phPut(p); n++; }catch(e){} } } return n; }
