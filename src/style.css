@@ -1774,3 +1774,5 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .tsallb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:1.05rem;padding:12px}
 .tsallb small{font-size:.75rem;font-weight:600;opacity:.8}
 .tsar.favg>summary,.tsao.fav{border-left-color:#8A8A8A}
+
+.tsimg{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.tsimg img{height:40px;width:40px;object-fit:cover;border-radius:8px}
