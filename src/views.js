@@ -837,7 +837,7 @@ function topBtnsN(tsh){
   const mb1=id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
     return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; };
   const mb=my.map(mb1).join('');
-  return `${tsh.wx&&!tsh.th?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns lab-${lab} ${tsh.cool?'cool':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map(id=>mb1(id)).join('')}</div>${extRow()}${otaBar(tsh)}`;
+  return `${tsh.wx&&!tsh.th?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns lab-${lab} ${tsh.cool?'cool':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map(id=>mb1(id)).join('')}</div>${otaBar(tsh)}`;
 }
 
 /* ===== 12/5 本人：外のアプリ（LINE・WeChat・Facebook・Instagram など）を表の下に小さく一列。
@@ -845,19 +845,19 @@ function topBtnsN(tsh){
 const EXTAPPS={
   line:{n:'LINE',ic:'💬',u:'https://line.me/R/'},
   wechat:{n:'WeChat',ic:'🟩',u:'weixin://'},
-  fb:{n:'Facebook',ic:'📘',u:'https://www.facebook.com/'},
-  insta:{n:'Instagram',ic:'📸',u:'https://www.instagram.com/'},
+  fb:{n:'Facebook',s:'FB',ic:'📘',u:'https://www.facebook.com/'},
+  insta:{n:'Instagram',s:'インスタ',ic:'📸',u:'https://www.instagram.com/'},
   x:{n:'X',ic:'✖️',u:'https://x.com/'},
-  yt:{n:'YouTube',ic:'▶️',u:'https://www.youtube.com/'},
+  yt:{n:'YouTube',s:'YouTube',ic:'▶️',u:'https://www.youtube.com/'},
   tiktok:{n:'TikTok',ic:'🎵',u:'https://www.tiktok.com/'},
   gmail:{n:'Gmail',ic:'✉️',u:'https://mail.google.com/'},
-  gmap:{n:'Googleマップ',ic:'🗺️',u:'https://www.google.com/maps'},
-  gphoto:{n:'Googleフォト',ic:'🖼️',u:'https://photos.google.com/'},
+  gmap:{n:'Googleマップ',s:'マップ',ic:'🗺️',u:'https://www.google.com/maps'},
+  gphoto:{n:'Googleフォト',s:'フォト',ic:'🖼️',u:'https://photos.google.com/'},
   tel:{n:'電話',ic:'📞',u:'tel:'}
 };
 const extList=()=>[...(S.set.extApps||['line']).filter(k=>EXTAPPS[k]).map(k=>({k,...EXTAPPS[k]})),...(S.set.extMine||[]).map((m,i)=>({k:'m'+i,n:m.n,ic:'🔗',u:m.u}))];
 function extRow(){ const L=extList(); if(!L.length) return '';
-  return `<div class="extrow" aria-label="外のアプリ">${L.map(a=>`<a class="extb" href="${h(a.u)}" ${/^https?:/.test(a.u)?'target="_blank" rel="noopener"':''}><span>${a.ic}</span>${h(a.n)}</a>`).join('')}</div>`; }
+  return `<div class="extrow" aria-label="外のアプリ">${L.map(a=>`<a class="extb" href="${h(a.u)}" ${/^https?:/.test(a.u)?'target="_blank" rel="noopener"':''} aria-label="${h(a.n)}"><span class="exi">${a.ic}</span><span class="exn">${h(a.s||a.n)}</span></a>`).join('')}<button class="extb extadd" data-act="topset" aria-label="外のアプリを足す"><span class="exi">＋</span><span class="exn">足す</span></button></div>`; }
 
 /* 12/5 本人：MENUを押したら、基本メニューの9つを今までのトップと同じ大きなボタンで1画面に出す */
 function vMenuPage(){
@@ -873,7 +873,7 @@ function bkTile(){ const last=bkDays(S.set.lastBackup); const due=bkDue()||last=
   return `<button class="tb bktile ${due?'due':''}" data-act="bkgo" aria-label="バックアップする"><span class="bkt1">💾 バックアップ</span><span class="bkt2">${last===null?'まだしていません':last===0?'今日 済み':last+'日前'}</span></button>`; }
 function miniRowN(tsh,th){
   const right=th?`${otaTile()}${bkTile()}`:`${topImgBox()}${otaTile()}${bkTile()}`;
-  return `<div class="minirow mrn ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${right}</div></div>`;
+  return `<div class="minirow mrn ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${right}</div></div>${extRow()}`;
 }
 
 /* 12/5 本人：お便りは上のバーから下ろし、バックアップ（半分の大きさ）の上に */
