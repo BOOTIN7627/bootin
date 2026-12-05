@@ -137,3 +137,23 @@ Object.assign(ACTS,{
       ()=>toast('今いる場所を使えませんでした。位置情報をオンにしてください'),{enableHighAccuracy:true,timeout:15000}); },
   parkdel:(el,d)=>{ S.here=hereList().filter(x=>x.id!==d.id); save(); $('.sheet-bg')?.remove(); toast('削除しました'); parkSheet(); }
 });
+
+/* ===== 12/5 本人：最初の案内「ホームのボタンを決めましょう」。登録のあと1回だけ。大事なものから順に押す。
+   高齢者モードは決まった並びなので出さない。「おすすめのまま始める」も置く ===== */
+function vTsFirst(){
+  const t=topShow(); const pick=UI.tsPick=UI.tsPick||[]; const first=S.set.mode==='student'?TOPF_STU:TOPF0; const keys=[...first,...Object.keys(TOPB).filter(k=>!first.includes(k))].filter(k=>!BAR_KEYS.includes(k)&&k!=='cam');
+  const lab=k=>TOPB[k].ja.replace('|','');
+  return `<div class="tsf"><div class="tsfhd"><img src="${BOO_F}" alt=""><div><h1>ホームのボタンを決めましょう</h1><p>BOOTINは、<b>あなたが使いたいものを使う</b>アプリです。ホームに並べるボタンを、あなたが決めてください。</p></div></div>
+  <ol class="tsfsteps"><li>下のボタンを、<b>大事なものから順に</b>押してください（もう一度押すと外れます）。</li>
+  <li>ホームに並ぶのは<b>${t.cool?'6つ':'9つ'}まで</b>です（いつものデザインは9つ、クール系のデザインは6つ）。</li>
+  <li>選ばなかった機能も、右上の<b>「≡ メニュー」</b>から全部使えます。あとで「トップに出すものを変える」で、いつでも変えられます。</li></ol>
+  <div class="tsfgrid">${keys.map(k=>{ const i=pick.indexOf(k); return `<button class="tsfb ${i>=0?'on':''}" data-act="tsfp" data-k="${k}"><span class="em">${TOPB[k].ic}</span><span>${h(lab(k))}</span>${i>=0?`<i>${i+1}</i>`:''}</button>`; }).join('')}</div>
+  <p class="tsfcnt">${pick.length}つ選びました（${t.max}つまで）</p>
+  <div class="btns"><button class="btn big" data-act="tsfok" ${pick.length?'':'disabled'}>これで決める</button></div>
+  <div class="btns"><button class="btn plain" data-act="tsfrec">おまかせ（自動で並べる）</button></div></div>`;
+}
+Object.assign(ACTS,{
+  tsfp:(el,d)=>{ const p=UI.tsPick=UI.tsPick||[]; const i=p.indexOf(d.k); if(i>=0) p.splice(i,1); else { if(p.length>=topShow().max){ toast(topShow().max+'つまでです。先にどれかを外してください'); return; } p.push(d.k); } render(); },
+  tsfok:()=>{ const p=UI.tsPick||[]; if(!p.length) return; S.set[tsKey()]={...(S.set[tsKey()]||{}),btns:p.slice()}; S.set.tsFirst=true; UI.tsPick=null; save(); toast('ホームのボタンを決めました'); stack=['home']; go('home',true); },
+  tsfrec:()=>{ S.set.tsFirst=true; UI.tsPick=null; save(); toast("おまかせの並びで始めます"); stack=['home']; go('home',true); }
+});
