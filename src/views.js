@@ -70,7 +70,7 @@ function vHome(){
     return `${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}<div class="sec t-today tdn"><button class="tdl" data-go="day/${t}"><span class="tdh">今日の予定</span><span class="tdx">${nx?`${nx.time?`<b>${nx.time.replace(/^0/,'')}</b> `:''}${h(nm(nx))}${rest>0?`<small>ほか${rest}件</small>`:''}`:'<span class="muted">なし</span>'}</span><span class="go">›</span></button><button class="tdadd" data-go="evnew/${t}" aria-label="予定を入れる">＋</button></div>${cc?`<div class="btns evaddrow tdcc">${cc}</div>`:''}${tobanTag()}${medLow()}`; })();
   const fav=elder?S.people.filter(p=>p.fav&&p.phones&&p.phones[0]&&p.phones[0].num):[];
   const glow=clockGlowOn();
-  const head0=elder?`<button class="ib hb moshi" data-go="bosai">🚨 もしものとき</button><button class="ib hb help" data-act="otasuke">🆘 おたすけ</button><button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">聞く</button>`
+  const head0=elder?`<button class="ib hb moshi" data-go="moshi">🚨 もしものとき</button><button class="ib hb help" data-act="otasuke">🆘 おたすけ</button><button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">聞く</button>`
     :stu?`<button class="ib hb dic" data-go="dict/kokugo">国語</button><button class="ib hb dic" data-go="dict/kanwa">漢和</button><button class="ib hb dic" data-go="dict/waei">和英</button><button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">聞く</button>`
     :`<button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">クロにゃんに聞く</button>`;
   return `
@@ -820,9 +820,11 @@ function enName(id){ const n=NODES[id]; return n&&EN_NAME[n.name]||shortName(id)
 /* 12/5 本人：クール系（ブラック・レディース・ホワイト・クールファッション）は表のボタンを6つまで（少なめで、すっきり大きく） */
 const TOPB_MAX=9, TOPB_COOLMAX=6;
 const isCoolTop=()=>typeof coolStyle==='function'&&coolStyle()||(typeof fxOn==='function'&&fxOn());
+/* 12/5 本人：表のボタンは全部の機能から選べる。'n:'＋機能の名前（NODES の id）で覚える */
+function tbDef(k){ if(TOPB[k]) return TOPB[k]; if(typeof k==='string'&&k.startsWith('n:')){ const id=k.slice(2); if(NODES[id]&&!isOff(id)) return {ja:shortName(id),en:enName(id),ic:emojiOf(id),node:id}; } return null; }
 function topShow(){ const o=S.set[tsKey()]||{}; const cool=isCoolTop(); const stu=S.set.mode==='student';
   const max=cool?TOPB_COOLMAX:TOPB_MAX;
-  let btns=Array.isArray(o.btns)?o.btns.filter(k=>TOPB[k]&&!BAR_KEYS.includes(k)):(stu?TOPF_STU:TOPF0).slice();
+  let btns=Array.isArray(o.btns)?o.btns.filter(k=>tbDef(k)&&!BAR_KEYS.includes(k)):(stu?TOPF_STU:TOPF0).slice();
   btns=btns.slice(0,max);
   return {clock:o.clock!==false,wx:o.wx!==false,mini:o.mini!==false,cam:!!o.cam,gomi:o.gomi!==false,med:o.med!==false,laundry:S.set.laundry!==false,cool,max,btns}; }
 /* 自動で表に出すお知らせ：新着のお便り（表に「ぶーちんより」ボタンがないとき） */
@@ -832,7 +834,7 @@ function mailBtn(){ const nw=S.set.otaSeen!==otaKey(); return `<button class="ib
 function menuBtn(){ return `<button class="ib hb menub" data-act="menu" aria-label="メニュー（9つの入口）"><span class="mi">≡</span><span class="ml">メニュー</span></button>`; }
 function topBtnsN(tsh){
   const lab=S.set.btnLab||'ja';
-  const b=tsh.btns.map(k=>{ const d=TOPB[k]; const inner=lab==='ic'?`<span class="tic">${d.ic}</span>`:`<span class="ttx">${h(d[lab]||d.ja).replace('|','<br>')}</span>`;
+  const b=tsh.btns.map(k=>{ const d=tbDef(k); const inner=lab==='ic'?`<span class="tic">${d.ic}</span>`:`<span class="ttx">${h(d[lab]||d.ja).replace('|','<br>')}</span>`;
     const isNew=k==='mail'&&S.set.otaSeen!==otaKey()?'<i class="tnew">新着</i>':'';
     if(d.cam) return `<label class="tb" aria-label="${d.ja}"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden>${inner}</label>`;
     const al=h(d.ja.replace('|',''));

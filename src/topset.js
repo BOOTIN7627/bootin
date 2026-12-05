@@ -93,10 +93,10 @@ document.addEventListener('change',ev=>{
 function topSetN(){
   const t=topShow(); const lab=S.set.btnLab||'ja';
   const on=t.btns, off=Object.keys(TOPB).filter(k=>!on.includes(k)&&!BAR_KEYS.includes(k));
-  const row=(k,i)=>`<div class="tsbrow"><label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${k}" ${on.includes(k)?'checked':''}> ${TOPB[k].ic} ${h(TOPB[k].ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`;
+  const row=(k,i)=>{ const D=tbDef(k); if(!D) return ''; return `<div class="tsbrow"><label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${h(k)}" ${on.includes(k)?'checked':''}> ${D.ic} ${h(D.ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`; };
   const sh=(k,n)=>`<label class="ck"><input type="checkbox" data-act="tsshow" data-k="${k}" ${t[k]?'checked':''}> ${n}</label>`;
   return `<div class="sec"><h3>表のボタン</h3><p class="small muted" style="margin:0 0 6px">チェックしたボタンがトップに並びます。▲▼で順番を変えます。9つの入口は、右上の「≡ メニュー」にあります。${t.cool?'<br><b>今のデザイン（クール系）では6つまで</b>です。':'<b>9つまで</b>並びます（マイボタンも合わせて）。'}<br>検索・1日カード・カレンダー・ナビ・メモ・設定は下のバー、お便りとメニューは上のバーにいつもあります。</p>
-    ${on.map((k,i)=>row(k,i)).join('')}${off.map(k=>row(k,null)).join('')}</div>
+    ${on.map((k,i)=>row(k,i)).join('')}<button class="btn tsallb" data-go="tsall">🔍 全部の機能から選ぶ（検索・入口ごと）</button><p class="small muted" style="margin:8px 0 4px">よく使うもの</p>${off.map(k=>row(k,null)).join('')}</div>
   <p class="small muted" style="margin:-4px 2px 8px">下の「マイボタン」で足した機能も、同じボタンの形で表に並びます（字も日本語・English・マークに合わせて変わります）。</p>
   <div class="sec"><h3>ボタンの字</h3><div class="chips">${[['ja','日本語'],['en','English'],['ic','マーク']].map(([k,n])=>`<button class="chip" aria-pressed="${lab===k}" data-act="tslab" data-k="${k}">${n}</button>`).join('')}</div></div>
   <div class="sec"><h3>表に出すもの</h3>${sh('clock','時計・日付')}${sh('wx','天気（気温）')}${sh('mini','小さいカレンダー')}${sh('cam','カメラ（時計の横）')}</div>
@@ -157,3 +157,44 @@ Object.assign(ACTS,{
   tsfok:()=>{ const p=UI.tsPick||[]; if(!p.length) return; S.set[tsKey()]={...(S.set[tsKey()]||{}),btns:p.slice()}; S.set.tsFirst=true; UI.tsPick=null; save(); toast('ホームのボタンを決めました'); stack=['home']; go('home',true); },
   tsfrec:()=>{ S.set.tsFirst=true; UI.tsPick=null; save(); toast("おまかせの並びで始めます"); stack=['home']; go('home',true); }
 });
+
+/* ===== 12/5 本人OK：表のボタンを全部の機能から選ぶ。上に検索、下は赤枠→青枠→黄枠（色の帯） ===== */
+function tsQ(n,q){ return !q||n.toLowerCase().includes(q.toLowerCase()); }
+function vTsAll(){
+  const t=topShow(); const on=t.btns; const q=UI.tsallQ||''; const op=UI.tsallOpen||(UI.tsallOpen=new Set());
+  const opt=(id,lv)=>{ const k='n:'+id; const sel=on.includes(k); const nm=NODES[id].name;
+    return `<button class="tsao l${lv} ${sel?'on':''}" data-act="tsbtn" data-k="${h(k)}" data-q="${h(nm+' '+shortName(id))}" ${q&&!tsQ(nm+' '+shortName(id),q)?'hidden':''}><span class="ck2">${sel?'✓':''}</span><span class="em">${emojiOf(id)}</span><span class="t">${h(nm)}${readyOf(id)?'':' <span class="badge wait">準備中</span>'}</span></button>`; };
+  const reds=ROOTS.filter(r=>!isOff(r)).map(r=>{
+    const kids=NODES[r].kids.filter(b=>!isOff(b)).map(b=>opt(b,1)+NODES[b].kids.filter(y=>!isOff(y)&&NODES[y].name!==NODES[b].name).map(y=>opt(y,2)).join('')).join('');
+    const cnt=on.filter(k=>k.startsWith('n:'+r+'/')||k==='n:'+r).length;
+    return `<details class="tsar" data-r="${h(r)}" ${q||op.has(r)?'open':''}><summary><span class="em">${RED_EMOJI[r]||'📁'}</span><b>${h(r)}</b>${cnt?`<i class="tsac">${cnt}</i>`:''}</summary>${opt(r,0)}${kids}</details>`; }).join('');
+  return sub('ボタンを選ぶ',`<p class="tsacount">選んだ数 <b>${on.length}</b> ／ ${t.max}つまで${t.cool?'（クール系）':''}</p>
+  <input class="tsallq" type="search" placeholder="🔍 機能の名前で探す（例：タイマー）" value="${h(q)}" aria-label="機能を探す">
+  <p class="small muted" style="margin:4px 2px 8px">入口（赤）を押すと中の機能（青・黄）が出ます。押すと表に入り、もう一度押すと外れます。</p>
+  <div class="tsall">${reds}</div><p class="small muted tsnone" ${q&&!ROOTS.some(r=>[r,...allKids(r)].some(id=>tsQ(NODES[id].name+' '+shortName(id),q)))?'':'hidden'}>見つかりませんでした。ちがう言葉で探してください。</p>
+  <div class="btns"><button class="btn" data-go="topset">✓ 決めた（並べかえはこちら）</button></div>`,{crumb:'設定・機能 › トップに出すもの'});
+}
+function allKids(id){ const n=NODES[id]; return n?n.kids.flatMap(k=>[k,...allKids(k)]):[]; }
+document.addEventListener('input',e=>{ const el=e.target; if(!el.matches||!el.matches('.tsallq')) return; const q=UI.tsallQ=el.value.trim(); let any=false;
+  document.querySelectorAll('.tsall .tsar').forEach(d=>{ let hit=false; d.querySelectorAll('.tsao').forEach(b=>{ const m=tsQ(b.dataset.q,q); b.hidden=!m; if(m) hit=true; }); d.hidden=!!q&&!hit; d.open=!!q?hit:(UI.tsallOpen||new Set()).has(d.dataset.r); if(hit) any=true; });
+  const no=document.querySelector('.tsnone'); if(no) no.hidden=!q||any; });
+document.addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('.tsar')||UI.tsallQ) return; const s=UI.tsallOpen||(UI.tsallOpen=new Set()); d.open?s.add(d.dataset.r):s.delete(d.dataset.r); },true);
+
+/* ===== 12/5 本人OK：「もしものとき」の画面（シルバーの🚨ボタン・私と家族のもしものとき） ===== */
+function vMoshi(){
+  const B=(em,t,s,attr,cls='')=>`<button class="bigbtn ${cls}" ${attr}><span class="em">${em}</span><span>${t}<small>${s}</small></span></button>`;
+  const A=(em,t,s,u,cls='')=>`<a class="bigbtn ${cls}" href="${u}" ${/^https?:/.test(u)?'target="_blank" rel="noopener"':''}><span class="em">${em}</span><span>${t}<small>${s}</small></span></a>`;
+  const W=(em,t,s)=>`<div class="bigbtn soon" aria-disabled="true"><span class="em">${em}</span><span>${t} <span class="badge wait">準備中</span><small>${s}</small></span></div>`;
+  return sub('もしものとき',`<div class="list moshi">
+    ${B('🆘','おたすけ','119・110、家族へ電話、自宅へ道案内','data-act="otasuke"','red')}
+    ${B('🪪','「私のこと」カード','まわりの人に見せる（日本語・中国語・英語）','data-go="me"')}
+    ${B('⛑️','防災情報','今の警報・地震・台風','data-go="bosai"')}
+    ${A('🏫','近くの避難所','地図で今いる場所のまわりを探す','https://www.google.com/maps/search/'+encodeURIComponent('避難所'))}
+    ${A('☎️','災害用伝言ダイヤル 171','家族の無事を声で残す・聞く','tel:171')}
+    ${A('🌐','災害用伝言板（web171）','文字で無事を残す・見る','https://www.web171.jp/')}
+    ${W('📓','もしもノート','家族に伝えたいこと、保険やサービスの一覧')}
+    ${W('💌','想いの宝箱','家族へ遺すメッセージ')}
+    ${W('📇','葬儀連絡','知らせてほしい人の一覧')}
+    ${W('🎒','防災グッズ','中身と使用期限のチェック')}
+  </div>`,{crumb:'私と家族 › もしものとき'});
+}

@@ -1750,3 +1750,23 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .tbtns.pick .tb{position:relative}
 .tbtns.pick .tb::after{content:"";position:absolute;top:4px;right:4px;width:0;height:0;border-style:solid;border-width:0 11px 11px 0;border-color:transparent #E53935 transparent transparent;border-radius:0 3px 0 0;pointer-events:none}
 .editbar.end:has(> .ib:only-child){justify-content:center}
+
+/* 12/5 全部の機能から選ぶ（赤→青→黄の帯） */
+.tsallb{width:100%;margin:8px 0 2px}
+.tsacount{margin:0 0 6px;font-weight:700}
+.tsallq{width:100%;box-sizing:border-box;font-size:1rem;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.tsar{margin:0 0 6px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.tsar>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;border-left:8px solid #D84343;font-size:1rem}
+.tsar>summary::-webkit-details-marker{display:none}
+.tsar>summary::after{content:'›';margin-left:auto;font-weight:900;color:var(--sub);transition:transform .15s}
+.tsar[open]>summary::after{transform:rotate(90deg)}
+.tsac{font-style:normal;font-size:.75rem;font-weight:900;background:#D84343;color:#fff;border-radius:999px;padding:0 7px}
+.tsao{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:.92rem;cursor:pointer}
+.tsao.l0{border-left:8px solid #D84343;font-weight:700}
+.tsao.l1{border-left:8px solid #2F6FD6;font-weight:700;padding-left:14px}
+.tsao.l2{border-left:8px solid #E8B820;padding-left:26px}
+.tsao .ck2{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff}
+.tsao.on .ck2{background:#2E9E5B;border-color:#2E9E5B}
+.tsao.on{background:color-mix(in srgb,#2E9E5B 10%,transparent)}
+.tsao[hidden],.tsar[hidden]{display:none}
+.list.moshi .bigbtn.soon{opacity:.6}
