@@ -833,10 +833,15 @@ function otaBar(tsh){ if(S.set.mode==='normal'||S.set.mode==='student') return '
   return `<button class="laundry otabar" data-go="otayori"><span class="em">✉️</span><span class="t"><b>新着のお便りがあります</b><span>${h(OTAYORI[0].t)}</span></span><span class="go">›</span></button>`; }
 function mailBtn(){ const nw=S.set.otaSeen!==otaKey(); return `<button class="ib hb mailb" data-go="otayori" aria-label="${typeof coolStyle==='function'&&coolStyle()?'管理者より':'ぶーちんより'}${nw?'（新着あり）':''}"><span class="mi">✉️</span><span class="ml">お便り</span>${nw?'<i class="tnew">新着</i>':''}</button>`; }
 function menuBtn(){ return `<button class="ib hb menub" data-act="menu" aria-label="メニュー（9つの入口）"><span class="mi">≡</span><span class="ml">メニュー</span></button>`; }
-/* 12/5 本人：BOOTINシアターでは表のボタンをボタンごとに淡い色で塗る（原色にしない）。色は「トップに出すもの」で1つずつ選べる */
-const TBCOL=[['aka','#E06A5A','赤'],['ora','#EE9A45','オレンジ'],['kii','#E6C23A','黄'],['mid','#5DAE72','緑'],['ao','#5A8FDB','青'],['mura','#9A7BD6','紫'],['pink','#E27FA6','ピンク'],['cha','#B08A63','茶']];
-function tbColor(k,i){ const c=(S.set.tbCol||{})[k]; if(c==='none') return ''; const f=TBCOL.find(x=>x[0]===c)||TBCOL[i%TBCOL.length]; return f[1]; }
-function tbStyle(tsh,k,i){ if(!tsh.th) return ''; const c=tbColor(k,i); return c?` style="--tbc:${c}"`:''; }
+/* 12/6 本人：BOOTINシアターのボタンの色は、9つの入口ごとに淡い色を1つ決め、その入口の中の機能は同じ色にする（自動。ボタンごとに選ぶ仕組みはやめた） */
+const RED_COL={'私と家族':'#E27FA6','健康':'#5DAE72','生活管理':'#EE9A45','交友・アドレス':'#5A8FDB','店・利用施設':'#B08A63','おたのしみ':'#E6C23A','NEWS・知識':'#3FA7A8','ビジネス':'#7A86A8','設定・機能':'#9A7BD6'};
+/* 入口を持たない表のボタンが、どの入口の仲間か */
+const TB_RED={day:'生活管理',cal:'生活管理',wx:'生活管理',navi:'店・利用施設',park:'店・利用施設',places:'店・利用施設',shops:'店・利用施設',set:'設定・機能',search:'設定・機能',cam:'設定・機能',memo:'設定・機能',calc:'設定・機能',train:'設定・機能',mail:'おたのしみ',brain:'おたのしみ',game:'おたのしみ',todo:'ビジネス',school:'私と家族',famcall:'私と家族',dict:'NEWS・知識',news:'NEWS・知識',trans:'NEWS・知識',people:'交友・アドレス',circle:'交友・アドレス'};
+function tbRed(k){ if(TB_RED[k]) return TB_RED[k]; const d=tbDef(k); return d&&d.node?redOf(d.node):''; }
+/* 12/6 本人：「ボタンの色を全部そろえる」も選べる（淡い色から1色）。S.set.tbUni＝''なら入口ごと */
+const TBUNI=[['aka','#E06A5A','赤'],['ora','#EE9A45','オレンジ'],['kii','#E6C23A','黄'],['mid','#5DAE72','緑'],['ao','#5A8FDB','青'],['mura','#9A7BD6','紫'],['pink','#E27FA6','ピンク'],['cha','#B08A63','茶'],['none','','白（色なし）']];
+function tbColor(k){ const u=S.set.tbUni&&TBUNI.find(x=>x[0]===S.set.tbUni); if(u) return u[1]; return RED_COL[tbRed(k)]||''; }
+function tbStyle(tsh,k,i){ if(!tsh.th) return ''; const c=tbColor(k); return c?` style="--tbc:${c}"`:''; }
 function topBtnsN(tsh){
   const lab=S.set.btnLab||'ja';
   const b=tsh.btns.map(k=>{ const d=tbDef(k); const inner=lab==='ic'?`<span class="tic">${d.ic}</span>`:`<span class="ttx">${h(d[lab]||d.ja).replace('|','<br>')}</span>`;
@@ -874,7 +879,8 @@ function extRow(){ const L=extList(); if(!L.length) return '';
 
 /* 12/5 本人：MENUを押したら、基本メニューの9つを今までのトップと同じ大きなボタンで1画面に出す */
 function vMenuPage(){
-  const cells=S.set.grid.slice(0,9).filter(id=>NODES[id]&&!isOff(id)).map(id=>`<button class="cell" data-act="open" data-id="${h(id)}"><span class="em">${emojiOf(id)}</span><span class="nm">${h(shortName(id))}</span></button>`).join('');
+  const th=!(typeof isCoolTop==='function'&&isCoolTop());
+  const cells=S.set.grid.slice(0,9).filter(id=>NODES[id]&&!isOff(id)).map(id=>`<button class="cell"${th&&tbColor('n:'+id)?` style="--tbc:${tbColor('n:'+id)}"`:''} data-act="open" data-id="${h(id)}"><span class="em">${emojiOf(id)}</span><span class="nm">${h(shortName(id))}</span></button>`).join('');
   return sub('メニュー',`<div class="grid compact sq menupage">${cells}</div>
   <div class="menuex"><button class="btn plain" data-go="search/">🔍 探す</button><button class="btn plain" data-go="people">📇 人物帳</button><button class="btn plain" data-go="places">🏢 施設帳</button><button class="btn plain" data-go="guide">📖 使い方</button></div>
   <button class="btn plain menuedit" data-act="topset">⇄ 9つの入口やトップのボタンを変える</button>`);

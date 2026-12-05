@@ -94,10 +94,10 @@ function topSetN(){
   const t=topShow(); const lab=S.set.btnLab||'ja';
   const on=t.btns, off=Object.keys(TOPB).filter(k=>!on.includes(k)&&!BAR_KEYS.includes(k));
   const th=!t.cool&&!(typeof fxOn==='function'&&fxOn());
-  const row=(k,i)=>{ const D=tbDef(k); if(!D) return ''; const cc=i!=null&&th?tbColor(k,i):''; return `<div class="tsbrow">${i!=null&&th?`<button class="tbdot ${cc?'':'none'}" style="${cc?`background:color-mix(in srgb,${cc} 30%,#fff);border-color:${cc}`:''}" data-act="tbcol" data-k="${h(k)}" data-i="${i}" aria-label="ボタンの色を選ぶ"></button>`:''}<label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${h(k)}" ${on.includes(k)?'checked':''}> ${D.ic} ${h(D.ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`; };
+  const row=(k,i)=>{ const D=tbDef(k); if(!D) return ''; const cc=i!=null&&th?tbColor(k):''; return `<div class="tsbrow">${i!=null&&th?`<span class="tbdot ${cc?'':'none'}" style="${cc?`background:color-mix(in srgb,${cc} 30%,#fff);border-color:${cc}`:''}" title="${h(tbRed(k))}の色" aria-hidden="true"></span>`:''}<label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${h(k)}" ${on.includes(k)?'checked':''}> ${D.ic} ${h(D.ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`; };
   const sh=(k,n)=>`<label class="ck"><input type="checkbox" data-act="tsshow" data-k="${k}" ${t[k]?'checked':''}> ${n}</label>`;
   return `<div class="sec"><h3>表のボタン</h3><p class="small muted" style="margin:0 0 6px">チェックしたボタンがトップに並びます。▲▼で順番を変えます。9つの入口は、右上の「≡ メニュー」にあります。${t.cool?'<br><b>今のデザイン（クール系）では6つまで</b>です。':'<b>9つまで</b>並びます（マイボタンも合わせて）。'}<br>検索・1日カード・カレンダー・ナビ・メモ・設定は下のバー、お便りとメニューは上のバーにいつもあります。</p>
-    <button class="btn tsallb" data-go="tsall">＋ ボタンを足す・選びなおす<small>全部の機能（170あまり）から。名前で探せます</small></button>${on.map((k,i)=>row(k,i)).join('')}</div>
+    ${th?`<div class="tbuni"><b>ボタンの色</b><div class="chips cwrap">${[['','🎨 入口ごとの色'],...TBUNI.map(([k,c,n])=>[k,n])].map(([k,n])=>{const c=(TBUNI.find(x=>x[0]===k)||[])[1];return `<button class="chip" aria-pressed="${(S.set.tbUni||'')===k}" data-act="tbuni" data-c="${k}">${c?`<i class="tbsw" style="background:color-mix(in srgb,${c} 30%,#fff);border-color:${c}"></i>`:''}${n}</button>`;}).join('')}</div><p class="small muted" style="margin:4px 0 6px">${S.set.tbUni?'全部のボタンを同じ色にそろえています。':'9つの入口ごとに色が決まっていて、その入口の中の機能は同じ色になります（左の丸）。'}</p></div>`:''}<button class="btn tsallb" data-go="tsall">＋ ボタンを足す・選びなおす<small>全部の機能（170あまり）から。名前で探せます</small></button>${on.map((k,i)=>row(k,i)).join('')}</div>
   <p class="small muted" style="margin:-4px 2px 8px">下の「マイボタン」で足した機能も、同じボタンの形で表に並びます（字も日本語・English・マークに合わせて変わります）。</p>
   <div class="sec"><h3>ボタンの字</h3><div class="chips">${[['ja','日本語'],['en','English'],['ic','マーク']].map(([k,n])=>`<button class="chip" aria-pressed="${lab===k}" data-act="tslab" data-k="${k}">${n}</button>`).join('')}</div></div>
   <div class="sec"><h3>表に出すもの</h3>${sh('clock','時計・日付')}${sh('wx','天気（気温）')}${sh('mini','小さいカレンダー')}${sh('cam','カメラ（時計の横）')}
@@ -204,9 +204,5 @@ function vMoshi(){
   </div>`,{crumb:'私と家族 › もしものとき'});
 }
 
-/* 12/5 本人：ボタンごとの色（BOOTINシアターのとき）。淡い8色と「なし」 */
-Object.assign(ACTS,{
-  tbcol:(el,d)=>{ const cur=tbColor(d.k,+d.i); const D=tbDef(d.k);
-    const bg=sheet('ボタンの色：'+(D?D.ja.replace('|',''):''),`<p class="small muted" style="margin:0 0 8px">BOOTINシアターのときに、このボタンだけの色になります。</p><div class="tbpal">${TBCOL.map(([k,c,n])=>`<button class="tbpc ${cur===c?'on':''}" data-act="tbcolset" data-k="${h(d.k)}" data-c="${k}"><span style="background:color-mix(in srgb,${c} 24%,#fff);border-color:color-mix(in srgb,${c} 65%,#fff)"></span>${n}</button>`).join('')}<button class="tbpc ${cur?'':'on'}" data-act="tbcolset" data-k="${h(d.k)}" data-c="none"><span></span>なし（白）</button></div>`); },
-  tbcolset:(el,d)=>{ S.set.tbCol={...(S.set.tbCol||{}),[d.k]:d.c}; save(); $('.sheet-bg')?.remove(); render(); }
-});
+/* 12/6 本人：ボタンの色は入口ごとに自動（views.js RED_COL）。ボタンごとに選ぶ仕組みは外した */
+Object.assign(ACTS,{ tbuni:(el,d)=>{ S.set.tbUni=d.c||''; save(); render(); } });
