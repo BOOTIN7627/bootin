@@ -86,7 +86,7 @@ Object.assign(ACTS,{
   kidlinked:(el,d)=>{ UI.kidLinkEd=UI.kidLinkEd===d.id?'':d.id; render(); },
   kidlinkdel:(el,d)=>{ const k=(S.kids||[]).find(x=>x.id===d.k); if(!k) return; k.links=(k.links||[]).filter(x=>x.pid!==d.id); save(); render(); },
   kidmednew:(el,d)=>{ UI.medWho=d.id; go('medit/new'); },
-  kidmemo:(el,d)=>{ const k=(S.kids||[]).find(x=>x.id===d.id); if(k) quickMemo({from:'子育て：'+k.name,kid:k.id}); },
+  kidmemo:(el,d)=>{ const k=(S.kids||[]).find(x=>x.id===d.id); if(k) quickMemo({from:'子ども：'+k.name,kid:k.id}); },
   kidck:el=>{ kidSave(el,k=>{ k.checks=k.checks||{}; const c=k.checks[el.dataset.n]=k.checks[el.dataset.n]||{}; c.done=!c.done; if(c.done&&!c.date) c.date=today(); }); render(); },
   shotck:el=>{ kidSave(el,k=>{ k.shots=k.shots||{}; const L=k.shots[el.dataset.n]=k.shots[el.dataset.n]||[]; const i=+el.dataset.i; const x=L[i]=L[i]||{}; x.done=!x.done; if(x.done&&!x.date) x.date=today(); }); render(); },
   growdel:el=>{ if(!sure(el)) return; kidSave(el,k=>{ k.grow=(k.grow||[]).filter(x=>x.date!==el.dataset.d); }); render(); },

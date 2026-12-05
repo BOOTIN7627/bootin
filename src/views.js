@@ -658,7 +658,7 @@ function vSettings(){
   <button class="row guiderow" data-go="menumap"><span class="em">🗺️</span><span class="t"><b>メニューの全体図</b><span>どのボタンの中に、どの機能があるかを一覧で見られます</span></span><span class="go">›</span></button>
   <button class="row guiderow" data-go="guide"><span class="em">📖</span><span class="t"><b>使い方・機能の説明</b><span>ライフサポート万能アプリ「BOOTIN」の細かい機能の説明がぜんぶ見られます</span></span><span class="go">›</span></button>
   <div class="list">
-    <button class="row" data-act="topset"><span class="em">⇄</span><span class="t"><b>トップに出すもの</b><span>9つの枠・マイボタン・よく電話する人などを、ここでまとめて決められます</span></span><span class="go">›</span></button>
+    <button class="row" data-act="topset"><span class="em">⇄</span><span class="t"><b>トップに出すもの</b><span>表のボタン・外のアプリ・メニューの9つの入口・よく電話する人などを、ここでまとめて決められます</span></span><span class="go">›</span></button>
     <button class="row" data-go="features"><span class="em">🔌</span><span class="t"><b>機能のオン・オフ</b><span>使わない機能を表示しないようにできます（いつでも戻せます）</span></span><span class="go">›</span></button>
   </div>
   <details class="setgrp" data-g="look" ${UI.setOpen&&UI.setOpen.has('look')?'open':''}><summary><span class="em">🎨</span><span class="t"><b>選択モード・デザイン変更</b><span>モード・デザイン・着せかえ・文字の大きさ・明るさ</span></span></summary><div class="setin">
@@ -685,8 +685,9 @@ function vSettings(){
   <div class="list">    <button class="row" data-go="weather"><span class="em">🌤️</span><span class="t"><b>天気の場所</b><span>${h(s.wx.name)}</span></span><span class="go">›</span></button></div>
   <div class="sec"><div class="sh"><h3>洗濯物のお知らせ</h3>${detBtn('laundry')}</div><label class="ck"><input type="checkbox" data-act="setlaundry" ${s.laundry!==false?'checked':''}> トップに洗濯物のお知らせを出す</label>${detOn('laundry')?`<div class="detbox">・雨が降りそうなとき（朝6時〜夜8時）：赤い「雨危険、洗濯物取り込んで！」。これから3時間の天気（15分ごとの雨の量と、1時間ごとの雨の確率50%以上）で判断します。<br>・日の入りの30分前から1時間半後まで：オレンジの「時間です、洗濯物取り込んで！」。日の入りの時刻は天気の場所に合わせて毎日自動で変わります。<br>アプリを開いたときに出ます。</div>`:''}</div>
   </div></details>
-  <details class="setgrp" data-g="moshi" ${UI.setOpen&&UI.setOpen.has('moshi')?'open':''}><summary><span class="em">🚨</span><span class="t"><b>もしものとき</b><span>おたすけボタンの準備・「私のこと」カード</span></span></summary><div class="setin">
+  <details class="setgrp" data-g="moshi" ${UI.setOpen&&UI.setOpen.has('moshi')?'open':''}><summary><span class="em">🚨</span><span class="t"><b>もしものとき</b><span>もしものときの画面・おたすけボタンの準備・「私のこと」カード</span></span></summary><div class="setin">
   <div class="list">
+    <button class="row" data-go="moshi"><span class="em">🚨</span><span class="t"><b>もしものときの画面を開く</b><span>おたすけ・「私のこと」カード・防災・避難所・171</span></span><span class="go">›</span></button>
     <button class="row" data-go="otasukeset"><span class="em">🆘</span><span class="t"><b>おたすけボタンの準備</b><span>${s.home.addr?'自宅：'+h(s.home.addr):'自宅の住所と家族の電話を入れておきます'}</span></span><span class="go">›</span></button>
     <button class="row" data-go="me"><span class="em">🪪</span><span class="t"><b>「私のこと」カード</b><span>もしものときに見せるカード（日本語・中国語・英語）</span></span><span class="go">›</span></button>
   </div>
