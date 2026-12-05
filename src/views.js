@@ -835,3 +835,11 @@ const EXTAPPS={
 const extList=()=>[...(S.set.extApps||['line']).filter(k=>EXTAPPS[k]).map(k=>({k,...EXTAPPS[k]})),...(S.set.extMine||[]).map((m,i)=>({k:'m'+i,n:m.n,ic:'🔗',u:m.u}))];
 function extRow(){ const L=extList(); if(!L.length) return '';
   return `<div class="extrow" aria-label="外のアプリ">${L.map(a=>`<a class="extb" href="${h(a.u)}" ${/^https?:/.test(a.u)?'target="_blank" rel="noopener"':''}><span>${a.ic}</span>${h(a.n)}</a>`).join('')}</div>`; }
+
+/* 12/5 本人：MENUを押したら、基本メニューの9つを今までのトップと同じ大きなボタンで1画面に出す */
+function vMenuPage(){
+  const cells=S.set.grid.slice(0,9).filter(id=>NODES[id]&&!isOff(id)).map(id=>`<button class="cell" data-act="open" data-id="${h(id)}"><span class="em">${emojiOf(id)}</span><span class="nm">${h(shortName(id))}</span></button>`).join('');
+  return sub('メニュー',`<div class="grid compact sq menupage">${cells}</div>
+  <div class="menuex"><button class="btn plain" data-go="search/">🔍 探す</button><button class="btn plain" data-go="people">📇 人物帳</button><button class="btn plain" data-go="places">🏢 施設帳</button><button class="btn plain" data-go="guide">📖 使い方</button></div>
+  <button class="btn plain menuedit" data-act="topset">⇄ 9つの入口やトップのボタンを変える</button>`);
+}

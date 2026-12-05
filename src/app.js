@@ -37,6 +37,7 @@ function routeView(r){
     case 'gomi': return vGomi();
     case 'otayori': return vOtayori();
     case 'search': return vSearch(arg);
+    case 'menu': return vMenuPage();
     case 'settings': return vSettings();
     case 'features': return vFeatures();
     case 'gridpick': return vTsPick(arg);
@@ -231,7 +232,8 @@ const ACTS={
   plkdel:(el,d)=>{ S.set.plKeys=plKeys().filter(k=>k!==d.c); if(UI.plK===d.c) UI.plK=''; save(); render(); },
   plkadd:()=>{ const v=(($('#plk-sel')||{}).value||(($('#plk-in')||{}).value||'').trim()); if(!v) return toast('種類を選ぶか、ことばを書いてください'); const ks=plKeys(); if(!ks.includes(v)) S.set.plKeys=[...ks,v]; save(); render(); toast('「'+v+'」を足しました'); },
   opening:()=>playOpening(),
-  menu:()=>{ const bg=sheet('MENU',`<div class="grid menu">${menuCells()}</div>
+  menu:()=>{ $('.sheet-bg')?.remove(); go('menu'); },
+  menusheet:()=>{ const bg=sheet('MENU',`<div class="grid menu">${menuCells()}</div>
     <div class="btns" style="margin-top:10px"><button class="btn plain" data-go="search/">🔍 探す</button><button class="btn plain" data-go="people">📇 人物帳</button><button class="btn plain" data-go="places">🏢 施設帳</button><button class="btn plain" data-go="settings">⚙️ 設定</button><button class="btn plain" data-go="guide">📖 使い方</button></div>`);
     bg.querySelectorAll('[data-act=open],[data-go]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>bg.remove(),0))); },
   plall:()=>{ UI.plArea=''; render(); },
