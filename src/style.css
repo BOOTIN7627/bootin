@@ -1660,3 +1660,18 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .bklast{margin:0 0 6px;font-weight:700}.bklast.warn{color:var(--warn)}
 .bksnap{display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}.bksnap .btn{margin:0;flex:none;padding:6px 10px;min-height:0}
 .sec.gdwarn{border:2px solid var(--warn)}.sec.gdwarn h3{color:var(--warn)}
+/* 12/5 通常モードの新しいトップ：右上の≡メニュー、自分で選んだボタン（日本語／英語／マーク） */
+.menub{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px 10px;min-width:56px;line-height:1}
+.menub .mi{font-size:1.5rem;font-weight:900;line-height:1}.menub .ml{font-size:.68rem;font-weight:800}
+.clockrow.nocam{grid-template-columns:1fr}
+.twx{margin-top:8px}.twx .mini-wx{width:100%}
+.tbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
+.tbtns .tb{position:relative;display:flex;align-items:center;justify-content:center;min-height:62px;padding:6px 4px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-weight:900;text-align:center;line-height:1.2;box-shadow:var(--shadow);cursor:pointer}
+.tbtns.lab-ja .ttx{font-size:.88rem}
+.tbtns.lab-en .ttx{font-size:.78rem;letter-spacing:.06em;font-family:var(--f-disp)}
+.tbtns.lab-ic .tic{font-size:1.9rem}
+.tbtns .tnew{position:absolute;top:-6px;right:-4px;background:var(--warn);color:#fff;font-style:normal;font-size:.62rem;padding:1px 5px;border-radius:999px}
+.minirow.one{grid-template-columns:1fr}
+.tsbrow{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:4px 0}.tsbrow .ck{margin:0}.tsmv{display:flex;gap:4px}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .tbtns .tb{background:var(--moodbg);border-color:var(--moodln);color:var(--moodtx)}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .tbtns .tnew{background:var(--mood)}
