@@ -1665,7 +1665,7 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .menub .mi{font-size:1.5rem;font-weight:900;line-height:1}.menub .ml{font-size:.68rem;font-weight:800}
 .clockrow.nocam{grid-template-columns:1fr}
 .twx{margin-top:8px}.twx .mini-wx{width:100%}
-.tbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
+.tbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .tbtns .tb{position:relative;display:flex;align-items:center;justify-content:center;min-height:62px;padding:6px 4px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-weight:900;text-align:center;line-height:1.2;box-shadow:var(--shadow);cursor:pointer}
 .tbtns.lab-ja .ttx{font-size:.88rem}
 .tbtns.lab-en .ttx{font-size:.78rem;letter-spacing:.06em;font-family:var(--f-disp)}
@@ -1686,3 +1686,6 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .grid.menupage{margin-top:4px;gap:10px}.grid.menupage .cell{min-height:110px!important}.grid.menupage .cell .em{font-size:2.6rem!important}.grid.menupage .cell .nm{font-size:1.02rem!important;font-weight:800}
 .menuex{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.menuex .btn{margin:0}.menuedit{width:100%;margin-top:10px}
 .tbtns a.tb{text-decoration:none}
+.mailb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 8px;min-width:50px;line-height:1}.mailb .mi{font-size:1.2rem}.mailb .ml{font-size:.66rem;font-weight:800}
+.mailb .tnew{position:absolute;top:-6px;right:-6px;background:var(--warn);color:#fff;font-style:normal;font-size:.58rem;padding:1px 4px;border-radius:999px}
+.tbtns .tb{min-height:58px}

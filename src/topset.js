@@ -92,10 +92,10 @@ document.addEventListener('change',ev=>{
 /* 12/5 通常モードのトップ：表のボタン・表示・ボタンの字 */
 function topSetN(){
   const t=topShow(); const lab=S.set.btnLab||'ja';
-  const on=t.btns, off=Object.keys(TOPB).filter(k=>!on.includes(k));
+  const on=t.btns, off=Object.keys(TOPB).filter(k=>!on.includes(k)&&!BAR_KEYS.includes(k));
   const row=(k,i)=>`<div class="tsbrow"><label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${k}" ${on.includes(k)?'checked':''}> ${TOPB[k].ic} ${h(TOPB[k].ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`;
   const sh=(k,n)=>`<label class="ck"><input type="checkbox" data-act="tsshow" data-k="${k}" ${t[k]?'checked':''}> ${n}</label>`;
-  return `<div class="sec"><h3>表のボタン</h3><p class="small muted" style="margin:0 0 6px">チェックしたボタンがトップに並びます。▲▼で順番を変えます。9つの入口は、右上の「≡ メニュー」にあります。${t.cool?'<br><b>今のデザイン（クール系）では9つまで</b>です。すっきり大きく並びます。':''}</p>
+  return `<div class="sec"><h3>表のボタン</h3><p class="small muted" style="margin:0 0 6px">チェックしたボタンがトップに並びます。▲▼で順番を変えます。9つの入口は、右上の「≡ メニュー」にあります。${t.cool?'<br><b>今のデザイン（クール系）では6つまで</b>です。':'<b>9つまで</b>並びます（マイボタンも合わせて）。'}<br>検索・1日カード・カレンダー・ナビ・メモ・設定は下のバー、お便りとメニューは上のバーにいつもあります。</p>
     ${on.map((k,i)=>row(k,i)).join('')}${off.map(k=>row(k,null)).join('')}</div>
   <p class="small muted" style="margin:-4px 2px 8px">下の「マイボタン」で足した機能も、同じボタンの形で表に並びます（字も日本語・English・マークに合わせて変わります）。</p>
   <div class="sec"><h3>ボタンの字</h3><div class="chips">${[['ja','日本語'],['en','English'],['ic','マーク']].map(([k,n])=>`<button class="chip" aria-pressed="${lab===k}" data-act="tslab" data-k="${k}">${n}</button>`).join('')}</div></div>
@@ -106,7 +106,7 @@ function topSetN(){
   <div class="sec"><h3>表に出すお知らせ</h3><p class="small muted" style="margin:0 0 6px">大事な予定・雨の注意・新着のお便り・防災は、いつも自動で出ます。下の3つは選べます。</p>${sh('gomi','ゴミの日')}${sh('med','お薬（今日の分）')}${sh('laundry','洗濯物の取り込み')}</div>`;
 }
 Object.assign(ACTS,{
-  tsbtn:(el,d)=>{ const t=topShow(); const a=t.btns; const i=a.indexOf(d.k); if(i>=0) a.splice(i,1); else { if(t.cool&&a.length>=TOPB_COOLMAX){ toast('今のデザインでは9つまでです。先にどれかを外してください'); render(); return; } a.push(d.k); } S.set[tsKey()]={...(S.set[tsKey()]||{}),btns:a}; save(); render(); },
+  tsbtn:(el,d)=>{ const t=topShow(); const a=t.btns; const i=a.indexOf(d.k); if(i>=0) a.splice(i,1); else { if(a.length>=t.max){ toast('表には'+t.max+'つまでです。先にどれかを外してください'); render(); return; } a.push(d.k); } S.set[tsKey()]={...(S.set[tsKey()]||{}),btns:a}; save(); render(); },
   tsbmv:(el,d)=>{ const a=topShow().btns; const i=a.indexOf(d.k), j=i+(+d.d); if(i<0||j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; S.set[tsKey()]={...(S.set[tsKey()]||{}),btns:a}; save(); render(); },
   tsshow:(el,d)=>{ if(d.k==='laundry'){ S.set.laundry=S.set.laundry===false; save(); render(); return; } const o={...(S.set[tsKey()]||{})}; const t=topShow(); o[d.k]=!t[d.k]; S.set[tsKey()]=o; save(); render(); },
   tslab:(el,d)=>{ S.set.btnLab=d.k; save(); render(); }
