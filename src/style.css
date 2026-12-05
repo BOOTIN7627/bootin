@@ -1728,3 +1728,25 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .extb{background:none;color:var(--moodtx)}
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .extb .exi{background:var(--moodbg);border-color:var(--moodln)}
 .extadd{font:inherit;font-weight:700;font-size:.62rem;line-height:normal}
+
+/* 12/5 本人OK：ホームを1画面に詰める */
+.twx .mini-wx{padding:3px 10px;min-height:0;width:100%}
+.twx .mini-wx .big{font-size:1.45rem}
+.twx .mini-wx .t{flex-direction:row;align-items:center;gap:10px}
+.twx .mini-wx b{font-size:1.15rem}
+.tth .twx .mini-wx .t{gap:6px}
+.topimgb.add{border:1.5px dashed var(--line);background:transparent;color:var(--sub);font-size:.72rem;font-weight:600;opacity:.75}
+.tthr .topimgb.add{min-height:0}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .topimgb.add{background:transparent}
+.tdn{display:flex;gap:6px;align-items:stretch;padding:6px 8px!important;margin-top:8px}
+.tdn .tdl{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.tdn .tdh{flex:none;font-weight:900;font-size:.85rem}
+.tdn .tdx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem}
+.tdn .tdx small{margin-left:6px;color:var(--sub);font-size:.75rem}
+.tdn .go{flex:none;font-weight:900;color:var(--sub)}
+.tdn .tdadd{flex:none;width:34px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:900;font-size:1.1rem}
+.tdcc{margin-top:6px}
+/* 12/5 本人：自分で選んだボタンは右肩に赤い三角の目印（どのデザインでも赤） */
+.tbtns.pick .tb{position:relative}
+.tbtns.pick .tb::after{content:"";position:absolute;top:4px;right:4px;width:0;height:0;border-style:solid;border-width:0 11px 11px 0;border-color:transparent #E53935 transparent transparent;border-radius:0 3px 0 0;pointer-events:none}
+.editbar.end:has(> .ib:only-child){justify-content:center}

@@ -62,6 +62,12 @@ function vHome(){
   const todaySec=`${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}<div class="sec t-today"><h2>今日の予定 <button class="detb" data-go="day/${t}">詳細を見る ›</button></h2>${tobanTag()}
     ${items.length?`<div class="evs">${items.map(it=>evRow(it,t,true)).join('')}</div>`:`<p class="muted" style="margin:0">今日の予定はまだありません。</p>`}
     <div class="btns evaddrow">${(()=>{const cc=choreCells();return `<button class="btn evadd" data-go="evnew/${t}">${cc?'＋ 予定':'＋ 予定を入れる'}</button>${cc}`;})()}</div>${medLow()}</div>`;
+  /* 12/5 本人OK：通常・学生のホームでは今日の予定を1行に（次の予定だけ、押すと1日のカード） */
+  const todayN=(()=>{ const all=itemsOn(t); const now=new Date().toTimeString().slice(0,5);
+    const nx=all.find(it=>it.time&&it.time>=now)||all.find(it=>!it.time)||null;
+    const nm=it=>it.k==='ev'?it.e.title:it.k==='bd'?it.p.name+'さんの誕生日':it.a.name;
+    const rest=nx?all.length-1:0; const cc=choreCells();
+    return `${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}<div class="sec t-today tdn"><button class="tdl" data-go="day/${t}"><span class="tdh">今日の予定</span><span class="tdx">${nx?`${nx.time?`<b>${nx.time.replace(/^0/,'')}</b> `:''}${h(nm(nx))}${rest>0?`<small>ほか${rest}件</small>`:''}`:'<span class="muted">なし</span>'}</span><span class="go">›</span></button><button class="tdadd" data-go="evnew/${t}" aria-label="予定を入れる">＋</button></div>${cc?`<div class="btns evaddrow tdcc">${cc}</div>`:''}${tobanTag()}${medLow()}`; })();
   const fav=elder?S.people.filter(p=>p.fav&&p.phones&&p.phones[0]&&p.phones[0].num):[];
   const glow=clockGlowOn();
   const head0=elder?`<button class="ib hb moshi" data-go="bosai">🚨 もしものとき</button><button class="ib hb help" data-act="otasuke">🆘 おたすけ</button><button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">聞く</button>`
@@ -84,9 +90,9 @@ function vHome(){
     <button class="qb q-navi ${elder?'nabi':''}" data-go="navi"><span class="em">🧭</span><span>ナビ</span></button></div></div>`}
   ${quickRows()}
   ${nw?miniRowN(tsh,th):''}${rainNote()}${laundryBar()}${nw?'':bkBar()}
-  <div class="mobile-only">${todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${nw?'':myBtns()}
+  <div class="mobile-only">${nw?todayN:todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${nw?'':myBtns()}
   ${nw?'':`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
-  ${nw?`<div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button>${tsh.btns.includes('mail')?'':otaMini()}</div>`:UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・トップに出すもの・データ・使い方</small></span><span class="go">›</span></button><div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button>${otaMini()}</div>`}
+  ${nw?`<div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button></div>`:UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・トップに出すもの・データ・使い方</small></span><span class="go">›</span></button><div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button>${otaMini()}</div>`}
   </div><div class="hcol2 pc-only">${todaySec}${topCal()}</div>`;
 }
 /* 時計を光らせる：off／night（夜6時〜朝6時）／on */
@@ -837,7 +843,7 @@ function topBtnsN(tsh){
   const mb1=id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
     return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; };
   const mb=my.map(mb1).join('');
-  return `${tsh.wx&&!tsh.th?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns lab-${lab} ${tsh.cool?'cool':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map(id=>mb1(id)).join('')}</div>${otaBar(tsh)}`;
+  return `${tsh.wx&&!tsh.th?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns pick lab-${lab} ${tsh.cool?'cool':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map(id=>mb1(id)).join('')}</div>${otaBar(tsh)}`;
 }
 
 /* ===== 12/5 本人：外のアプリ（LINE・WeChat・Facebook・Instagram など）を表の下に小さく一列。
