@@ -31,7 +31,7 @@ function openNode(id){
 
 const BOO_IMG=`<img src="${BOO_F}" alt="ぶーちん">`;
 function sub(title,body,opt={}){
-  return `<div class="hd"><button class="ib" data-act="back" aria-label="もどる">← もどる</button><div class="grow"><h1>${h(title)}</h1>${opt.crumb?`<div class="small muted">${opt.crumb}</div>`:''}</div><button class="topbtn" data-go="home" aria-label="トップ画面へ">TOPへ</button></div>${body}`;
+  return `<div class="hd"><button class="ib" data-act="back" aria-label="もどる">← もどる</button><div class="grow"><h1>${h(title)}</h1>${opt.crumb?`<div class="small muted">${opt.crumb}</div>`:''}</div><button class="topbtn" data-go="home" aria-label="トップ画面へ">🏠ホーム</button></div>${body}`;
 }
 function crumbOf(id){ const parts=[]; let n=NODES[NODES[id]?.parent]; while(n){parts.unshift(n.name); n=NODES[n.parent];} return parts.map(h).join(' › '); }
 function sayBoo(text){return `<div class="say">${BOO_IMG}<div class="b">${text}</div></div>`;}
@@ -45,6 +45,7 @@ function menuCells(){
 function vHome(){
   if(S.set.mode==='biz'&&!UI.editGrid) return vBizHome();
   const t=today(); const l=lunar(t); const elder=S.set.mode==='elder'; const stu=S.set.mode==='student';
+  const nw=S.set.mode==='normal'&&!UI.editGrid; const tsh=topShow();
   const items=itemsOn(t).slice(0,4);
   let grid=S.set.grid.slice(0,9); while(grid.length<9) grid.push('');
   const show=grid;
@@ -66,24 +67,24 @@ function vHome(){
     :`<button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">クロにゃんに聞く</button>`;
   return `
   <div class="hcol1"><div class="hd hhd"><button class="brand grow" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt=""><span>BOOTIN</span></button>
-    ${elder||stu?'':head0}${elder||stu?'<button class="ib hb gear gtxt" data-go="node/設定・機能" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':'<button class="ib hb ghost icon gear" data-go="node/設定・機能" aria-label="設定・機能">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
-  ${fxOn()?fxHero():''}<div class="clockrow" ${fxOn()?'hidden':''}><div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
+    ${elder||stu?'':head0}${elder||stu?'<button class="ib hb gear gtxt" data-go="node/設定・機能" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':nw?menuBtn():'<button class="ib hb ghost icon gear" data-go="node/設定・機能" aria-label="設定・機能">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
+  ${fxOn()?fxHero():''}<div class="clockrow ${nw&&!tsh.cam?'nocam':''}" ${fxOn()||(nw&&!tsh.clock)?'hidden':''}><div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
     <span class="k">${wareki(t)}${l?`・旧暦${l.leap?'閏':''}${l.m}月${l.d}日・${rokuyo(t)}`:''}${sekki(t)?`・${sekki(t)}`:''}${holJP(t)?`・${holJP(t)}`:''}</span></button>
     <button class="cglow" data-act="cglow" aria-label="時計の光り方を変える（今：${['光らない','夜だけ光る','いつも光る'][['off','night','on'].indexOf(S.set.clockGlow||'off')]}）">${{off:'✨',night:'🌙',on:'💡'}[S.set.clockGlow||'off']}</button></div>
-    <label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>押すとすぐ撮れます</small></label></div>
+    ${nw&&!tsh.cam?'':`<label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>押すとすぐ撮れます</small></label>`}</div>
   ${bosaiBar()}
-  ${UI.editGrid?'':`<div class="topnav top0 ${elder?'elder':''}"><div class="t0l">${wxMini()}<button class="cell srchb" data-go="search/" aria-label="アプリ内検索"><span class="em">🔍</span><span class="nm">アプリ内<br>検索</span></button>
+  ${nw?topBtnsN(tsh):''}${UI.editGrid||nw?'':`<div class="topnav top0 ${elder?'elder':''}"><div class="t0l">${wxMini()}<button class="cell srchb" data-go="search/" aria-label="アプリ内検索"><span class="em">🔍</span><span class="nm">アプリ内<br>検索</span></button>
     ${/* 12/3 本人A案：9つの枠を入れかえて、見えなくなった赤枠の入口がある人にだけ出す */ ROOTS.slice(0,9).some(r=>!(S.set.grid||[]).slice(0,9).includes(r))?`<button class="qb q-menu" data-act="menu" aria-label="基本メニュー（赤枠の入口がいつでも出ます）"><span class="em">▦</span><span>基本MENU</span></button>`:''}</div></div>`}
   ${UI.editGrid?`<div class="editbar edtop"><span><b>ボタンの並べかえ中</b><br><span class="small">◀ ▶ で並べかえ、✎ で中身を変えます</span></span><button class="ib" data-act="gedit">✓ 完了</button></div>`:''}
-  ${UI.editGrid?`<div class="grid">${cells}</div>`:`<div class="topnav ${elder?'elder':''}"><div class="grid compact sq">${stu?stuCells9():cells}</div>
+  ${nw?'':UI.editGrid?`<div class="grid">${cells}</div>`:`<div class="topnav ${elder?'elder':''}"><div class="grid compact sq">${stu?stuCells9():cells}</div>
     <div class="quick"><button class="qb q-cal" data-go="cal/${t.slice(0,7)}"><span class="em">📅</span><span>カレンダー</span></button>
     <button class="qb q-day" data-go="day/${t}"><span class="em">🗓️</span><span>1日のカード</span></button>
     <button class="qb q-navi ${elder?'nabi':''}" data-go="navi"><span class="em">🧭</span><span>ナビ</span></button></div></div>`}
   ${quickRows()}
   ${rainNote()}${laundryBar()}${bkBar()}
-  <div class="mobile-only">${todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${myBtns()}
-  <div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>
-  ${UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・トップに出すもの・データ・使い方</small></span><span class="go">›</span></button><div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button>${otaMini()}</div>`}
+  <div class="mobile-only">${todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${nw?'':myBtns()}
+  ${nw?`<div class="minirow ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox">${topImgBox()}</div></div>`:`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
+  ${nw?`<div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button>${tsh.btns.includes('mail')?'':otaMini()}</div>`:UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・トップに出すもの・データ・使い方</small></span><span class="go">›</span></button><div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button>${otaMini()}</div>`}
   </div><div class="hcol2 pc-only">${todaySec}${topCal()}</div>`;
 }
 /* 時計を光らせる：off／night（夜6時〜朝6時）／on */
@@ -766,4 +767,35 @@ function nextNav(flow,here){
   /* 12/4 本人：ビジネスのページでは、ビジネスの中の項目を9つの入口より先に出す */
   const biz=here&&String(here).startsWith('ビジネス')&&NODES['ビジネス']?NODES['ビジネス'].kids.filter(k=>!isOff(k)&&readyOf(k)&&k!==here&&!String(here).startsWith(k+'/')):[];
   return `<div class="sec nextnav"><h3>つぎへ</h3>${f.length?`<div class="btns" style="margin:0 0 8px">${f.map(([t,id])=>`<button class="btn plain" data-act="open" data-id="${h(id)}">${t}</button>`).join('')}</div>`:''}${biz.length?`<p class="small muted" style="margin:0 0 4px">💼 ビジネスの中</p><div class="dayred bizred" style="margin-bottom:10px">${biz.map(k=>`<button class="rb" data-act="open" data-id="${h(k)}"><span class="em">${emojiOf(k)}</span>${h(NODES[k].name)}</button>`).join('')}</div><p class="small muted" style="margin:0 0 4px">大きな入口</p>`:''}<div class="dayred">${reds.map(r=>`<button class="rb" data-act="open" data-id="${h(r)}"><span class="em">${RED_EMOJI[r]||''}</span>${h(NODES[r].name)}</button>`).join('')}</div></div>`;
+}
+
+/* ===== 12/5 本人：通常モードのトップは「自分で選んだボタン」だけ。9つの入口は右上の「≡ メニュー」へ。
+   ボタンの字は 日本語／英語／マーク から選ぶ（S.set.btnLab）。表に出すものは S.set.topShow ===== */
+const TOPB={
+  menu:{ja:'メニュー',en:'MENU',ic:'≡',act:'menu'},
+  day:{ja:'1日カード',en:'DAY',ic:'🗓️',go:()=>'day/'+today()},
+  cal:{ja:'カレンダー',en:'CALENDAR',ic:'📅',go:()=>'cal/'+today().slice(0,7)},
+  wx:{ja:'天気',en:'WEATHER',ic:'⛅',go:()=>'weather'},
+  navi:{ja:'ナビ',en:'NAVI',ic:'🧭',go:()=>'navi'},
+  set:{ja:'設定・機能',en:'SETTINGS',ic:'⚙️',go:()=>'node/設定・機能'},
+  search:{ja:'アプリ内|検索',en:'SEARCH',ic:'🔍',go:()=>'search/'},
+  mail:{ja:'ぶーちん|より',en:"BOOTIN'S MAIL",ic:'✉️',go:()=>'otayori'},
+  cam:{ja:'カメラ',en:'CAMERA',ic:'📷',cam:true},
+  memo:{ja:'メモ',en:'MEMO',ic:'✏️',go:()=>'memo'}
+};
+const TOPB0=['menu','day','cal','wx','navi','set','search','mail'];
+const EN_NAME={"私と家族": "FAMILY", "プライベート": "PRIVATE", "マイプロフィール": "PROFILE", "ふるさと・ゆかりの地": "HOMETOWN", "大切な書類と期限": "DOCUMENTS", "パスワード金庫": "VAULT", "もしものとき": "EMERGENCY", "家族のプロフィール": "FAMILY", "家族の予定・連絡": "FAMILY PLAN", "サイズ帳（本人と家族ごと）": "SIZES", "子ども": "KIDS", "介護": "CARE", "ペット": "PETS", "美容・おしゃれ": "BEAUTY", "健康": "HEALTH", "健康管理": "HEALTH", "からだと心": "BODY & MIND", "女性の健康": "WOMEN'S HEALTH", "定期点検": "CHECKUP", "心の記録": "MOOD", "挑戦表": "CHALLENGE", "自身の通所介護施設": "DAY CARE", "通所の毎日": "DAY CARE", "助成と手続き": "SUPPORT", "運動管理": "EXERCISE", "トレーニングメニュー": "TRAINING", "自転車の走行記録": "CYCLING", "体育館・スポーツ施設": "GYM", "生活管理": "LIFE", "カレンダー": "CALENDAR", "暦と色": "KOYOMI", "重ねて表示": "OVERLAY", "日常管理": "DAILY", "料理": "COOKING", "マイレシピ": "RECIPES", "掃除・洗濯": "CHORES", "ゴミ出し": "GARBAGE", "地域コミュニティ": "COMMUNITY", "お買い物メモ": "SHOPPING", "家の在庫（ストック）": "STOCK", "家計管理": "BUDGET", "おトク帳": "DEALS", "ローン状況": "LOANS", "天気・防災": "WEATHER", "天気": "WEATHER", "防災情報": "DISASTER", "住まい管理": "HOME", "住まいと物": "HOME", "家電": "APPLIANCES", "引っ越し・リフォーム": "MOVING", "交通（定期券・ICカード）": "TRANSIT", "車両管理": "CAR", "運転免許証": "LICENSE", "探し物": "LOST ITEMS", "仏事": "MEMORIAL", "防犯": "SECURITY", "交友・アドレス": "FRIENDS", "人物帳": "PEOPLE", "交流の輪": "CIRCLES", "輪のページ": "CIRCLES", "連絡（トーク・メール）": "MESSAGES", "集まりとお祝い": "PARTIES", "飲み会・会食の一覧": "DINNERS", "幹事帳": "ORGANIZER", "幹事帳（進行と係）": "ORGANIZER", "店・利用施設": "PLACES", "お店をネットでさがす": "FIND SHOPS", "施設帳": "PLACES", "よく行く店": "FAVORITES", "すべての場所の元": "PLACES", "お店の帳": "SHOPS", "食の記録・利用の記録": "FOOD LOG", "近くを探す": "NEARBY", "おたのしみ": "FUN", "ゲーム": "GAMES", "簡単ゲーム": "GAMES", "アプリ外ゲーム": "GAMES", "ゲームコーナー": "GAMES", "頭と対局": "BRAIN", "TV": "TV", "番組": "TV", "試合": "SPORTS", "旅行": "TRAVEL", "旅行計画": "TRAVEL", "日記・ブログ": "DIARY", "日記": "DIARY", "ぶーちん劇場": "THEATER", "劇場": "THEATER", "趣味": "HOBBIES", "私の利用サイト": "MY SITES", "趣味の記録": "HOBBIES", "園芸": "GARDEN", "習い事・巡り": "LESSONS", "推しの帳": "OSHI", "スポーツ": "SPORTS", "NEWS・知識": "NEWS", "NEWS": "NEWS", "天気の詳細": "WEATHER", "辞書": "DICTIONARY", "翻訳": "TRANSLATE", "教養・知識": "KNOWLEDGE", "すぐ使える知識": "TIPS", "便利豆知識": "TIPS", "学び": "LEARN", "ビジネス": "BUSINESS", "仕事のカレンダー": "WORK CAL", "プロジェクト帳": "PROJECTS", "ビジネス人物帳": "CONTACTS", "商談と取引先": "DEALS", "商談・面談": "MEETINGS", "贈答": "GIFTS", "会議レコーダー": "RECORDER", "会議": "MEETINGS", "出張計画": "BUSINESS TRIP", "書類とメール": "DOCS & MAIL", "仕事の道具": "WORK TOOLS", "やること": "TO DO", "記録と雛形": "TEMPLATES", "飲み会・会食": "DINNERS", "報告と記録": "REPORTS", "設定・機能": "SETTINGS", "マイルームの設定": "MY ROOM", "トップ画面の設定": "HOME SET", "お知らせ": "NOTICES", "共有": "SHARE", "写真管理": "PHOTOS", "写真": "PHOTOS", "その他の機能": "MORE", "さらっとメモ（メモの一元管理）": "MEMO", "便利道具": "TOOLS", "聞く・探す": "ASK"};
+function enName(id){ const n=NODES[id]; return n&&EN_NAME[n.name]||shortName(id); }
+function topShow(){ const o=S.set.topShow||{}; return {clock:o.clock!==false,wx:o.wx!==false,mini:o.mini!==false,cam:!!o.cam,btns:Array.isArray(o.btns)?o.btns.filter(k=>TOPB[k]):TOPB0.slice()}; }
+function menuBtn(){ return `<button class="ib hb menub" data-act="menu" aria-label="メニュー（9つの入口）"><span class="mi">≡</span><span class="ml">メニュー</span></button>`; }
+function topBtnsN(tsh){
+  const lab=S.set.btnLab||'ja';
+  const b=tsh.btns.map(k=>{ const d=TOPB[k]; const inner=lab==='ic'?`<span class="tic">${d.ic}</span>`:`<span class="ttx">${h(d[lab]||d.ja).replace('|','<br>')}</span>`;
+    const isNew=k==='mail'&&S.set.otaSeen!==otaKey()?'<i class="tnew">新着</i>':'';
+    if(d.cam) return `<label class="tb" aria-label="${d.ja}"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden>${inner}</label>`;
+    return `<button class="tb" ${d.act?`data-act="${d.act}"`:`data-go="${h(d.go())}"`} aria-label="${h(d.ja.replace('|',''))}">${inner}${isNew}</button>`; }).join('');
+  const g=S.set.grid||[]; const my=[]; for(let i=9;i<18;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) my.push(g[i]);
+  const mb=my.map(id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
+    return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; }).join('');
+  return `${tsh.wx?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns lab-${lab}">${b}${mb}</div>`;
 }

@@ -22,7 +22,7 @@ function vTopSet(){
   const ppl=S.people.filter(p=>(p.phones||[]).some(x=>x.num));
   const pls=(S.places||[]).filter(p=>p.tel);
   const ck=(kind,id,on,label)=>`<label class="ck"><input type="checkbox" data-act="tspin" data-k="${kind}" data-id="${h(id)}" ${on?'checked':''}> ${h(label)}</label>`;
-  return sub('トップに出すもの',`
+  return sub('トップに出すもの',`${md==='normal'?topSetN():''}
   <div class="sec"><h3>9つの枠</h3><p class="tsguide">${sw!=null?`<b>${sw+1}の枠と場所を取りかえる枠を押してください。</b> <button class="mini" data-act="tsswapoff">やめる</button>`:'変えたい枠を押してください。'}</p>
     <div class="tsgrid">${[...Array(9)].map((_,i)=>cell(i)).join('')}</div></div>
   <div class="sec"><h3>マイボタン（${MYN}つまで）</h3><p class="small muted" style="margin:0 0 6px">9つの枠のほかに、よく使う機能をトップの下のほうに足せます。押すと外せます。</p>
@@ -87,4 +87,23 @@ document.addEventListener('change',ev=>{
   if(el.dataset.act==='tspin'){ const k=el.dataset.k; const arr=k==='fav'?S.people:S.places; const x=arr.find(p=>p.id===el.dataset.id); if(!x) return;
     const n=arr.filter(p=>p[k]).length; if(el.checked&&n>=4){ el.checked=false; toast('4つまでです。どれかを外してください'); return; }
     x[k]=el.checked; save(); }
+});
+
+/* 12/5 通常モードのトップ：表のボタン・表示・ボタンの字 */
+function topSetN(){
+  const t=topShow(); const lab=S.set.btnLab||'ja';
+  const on=t.btns, off=Object.keys(TOPB).filter(k=>!on.includes(k));
+  const row=(k,i)=>`<div class="tsbrow"><label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${k}" ${on.includes(k)?'checked':''}> ${TOPB[k].ic} ${h(TOPB[k].ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`;
+  const sh=(k,n)=>`<label class="ck"><input type="checkbox" data-act="tsshow" data-k="${k}" ${t[k]?'checked':''}> ${n}</label>`;
+  return `<div class="sec"><h3>表のボタン</h3><p class="small muted" style="margin:0 0 6px">チェックしたボタンがトップに並びます。▲▼で順番を変えます。9つの入口は、右上の「≡ メニュー」にあります。</p>
+    ${on.map((k,i)=>row(k,i)).join('')}${off.map(k=>row(k,null)).join('')}</div>
+  <p class="small muted" style="margin:-4px 2px 8px">下の「マイボタン」で足した機能も、同じボタンの形で表に並びます（字も日本語・English・マークに合わせて変わります）。</p>
+  <div class="sec"><h3>ボタンの字</h3><div class="chips">${[['ja','日本語'],['en','English'],['ic','マーク']].map(([k,n])=>`<button class="chip" aria-pressed="${lab===k}" data-act="tslab" data-k="${k}">${n}</button>`).join('')}</div></div>
+  <div class="sec"><h3>表に出すもの</h3>${sh('clock','時計・日付')}${sh('wx','天気（気温）')}${sh('mini','小さいカレンダー')}${sh('cam','カメラ（時計の横）')}</div>`;
+}
+Object.assign(ACTS,{
+  tsbtn:(el,d)=>{ const t=topShow(); const a=t.btns; const i=a.indexOf(d.k); if(i>=0) a.splice(i,1); else a.push(d.k); S.set.topShow={...(S.set.topShow||{}),btns:a}; save(); render(); },
+  tsbmv:(el,d)=>{ const a=topShow().btns; const i=a.indexOf(d.k), j=i+(+d.d); if(i<0||j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; S.set.topShow={...(S.set.topShow||{}),btns:a}; save(); render(); },
+  tsshow:(el,d)=>{ const o={...(S.set.topShow||{})}; const t=topShow(); o[d.k]=!t[d.k]; S.set.topShow=o; save(); render(); },
+  tslab:(el,d)=>{ S.set.btnLab=d.k; save(); render(); }
 });
