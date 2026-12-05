@@ -96,7 +96,7 @@ function topSetN(){
   const row=(k,i)=>{ const D=tbDef(k); if(!D) return ''; return `<div class="tsbrow"><label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${h(k)}" ${on.includes(k)?'checked':''}> ${D.ic} ${h(D.ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`; };
   const sh=(k,n)=>`<label class="ck"><input type="checkbox" data-act="tsshow" data-k="${k}" ${t[k]?'checked':''}> ${n}</label>`;
   return `<div class="sec"><h3>表のボタン</h3><p class="small muted" style="margin:0 0 6px">チェックしたボタンがトップに並びます。▲▼で順番を変えます。9つの入口は、右上の「≡ メニュー」にあります。${t.cool?'<br><b>今のデザイン（クール系）では6つまで</b>です。':'<b>9つまで</b>並びます（マイボタンも合わせて）。'}<br>検索・1日カード・カレンダー・ナビ・メモ・設定は下のバー、お便りとメニューは上のバーにいつもあります。</p>
-    ${on.map((k,i)=>row(k,i)).join('')}<button class="btn tsallb" data-go="tsall">🔍 全部の機能から選ぶ（検索・入口ごと）</button><p class="small muted" style="margin:8px 0 4px">よく使うもの</p>${off.map(k=>row(k,null)).join('')}</div>
+    <button class="btn tsallb" data-go="tsall">＋ ボタンを足す・選びなおす<small>全部の機能（170あまり）から。名前で探せます</small></button>${on.map((k,i)=>row(k,i)).join('')}</div>
   <p class="small muted" style="margin:-4px 2px 8px">下の「マイボタン」で足した機能も、同じボタンの形で表に並びます（字も日本語・English・マークに合わせて変わります）。</p>
   <div class="sec"><h3>ボタンの字</h3><div class="chips">${[['ja','日本語'],['en','English'],['ic','マーク']].map(([k,n])=>`<button class="chip" aria-pressed="${lab===k}" data-act="tslab" data-k="${k}">${n}</button>`).join('')}</div></div>
   <div class="sec"><h3>表に出すもの</h3>${sh('clock','時計・日付')}${sh('wx','天気（気温）')}${sh('mini','小さいカレンダー')}${sh('cam','カメラ（時計の横）')}</div>
@@ -168,17 +168,20 @@ function vTsAll(){
     const kids=NODES[r].kids.filter(b=>!isOff(b)).map(b=>opt(b,1)+NODES[b].kids.filter(y=>!isOff(y)&&NODES[y].name!==NODES[b].name).map(y=>opt(y,2)).join('')).join('');
     const cnt=on.filter(k=>k.startsWith('n:'+r+'/')||k==='n:'+r).length;
     return `<details class="tsar" data-r="${h(r)}" ${q||op.has(r)?'open':''}><summary><span class="em">${RED_EMOJI[r]||'📁'}</span><b>${h(r)}</b>${cnt?`<i class="tsac">${cnt}</i>`:''}</summary>${opt(r,0)}${kids}</details>`; }).join('');
+  const fav=Object.keys(TOPB).filter(k=>!BAR_KEYS.includes(k)).map(k=>{ const D=TOPB[k]; const sel=on.includes(k); const nm=D.ja.replace('|','');
+    return `<button class="tsao l0 fav ${sel?'on':''}" data-act="tsbtn" data-k="${h(k)}" data-q="${h(nm)}" ${q&&!tsQ(nm,q)?'hidden':''}><span class="ck2">${sel?'✓':''}</span><span class="em">${D.ic}</span><span class="t">${h(nm)}</span></button>`; }).join('');
+  const favD=`<details class="tsar favg" data-r="★" ${q||op.has('★o')?'open':''}><summary><span class="em">⭐</span><b>よく使うもの</b></summary>${fav}</details>`;
   return sub('ボタンを選ぶ',`<p class="tsacount">選んだ数 <b>${on.length}</b> ／ ${t.max}つまで${t.cool?'（クール系）':''}</p>
   <input class="tsallq" type="search" placeholder="🔍 機能の名前で探す（例：タイマー）" value="${h(q)}" aria-label="機能を探す">
   <p class="small muted" style="margin:4px 2px 8px">入口（赤）を押すと中の機能（青・黄）が出ます。押すと表に入り、もう一度押すと外れます。</p>
-  <div class="tsall">${reds}</div><p class="small muted tsnone" ${q&&!ROOTS.some(r=>[r,...allKids(r)].some(id=>tsQ(NODES[id].name+' '+shortName(id),q)))?'':'hidden'}>見つかりませんでした。ちがう言葉で探してください。</p>
+  <div class="tsall">${favD}${reds}</div><p class="small muted tsnone" ${q&&!ROOTS.some(r=>[r,...allKids(r)].some(id=>tsQ(NODES[id].name+' '+shortName(id),q)))?'':'hidden'}>見つかりませんでした。ちがう言葉で探してください。</p>
   <div class="btns"><button class="btn" data-go="topset">✓ 決めた（並べかえはこちら）</button></div>`,{crumb:'設定・機能 › トップに出すもの'});
 }
 function allKids(id){ const n=NODES[id]; return n?n.kids.flatMap(k=>[k,...allKids(k)]):[]; }
 document.addEventListener('input',e=>{ const el=e.target; if(!el.matches||!el.matches('.tsallq')) return; const q=UI.tsallQ=el.value.trim(); let any=false;
-  document.querySelectorAll('.tsall .tsar').forEach(d=>{ let hit=false; d.querySelectorAll('.tsao').forEach(b=>{ const m=tsQ(b.dataset.q,q); b.hidden=!m; if(m) hit=true; }); d.hidden=!!q&&!hit; d.open=!!q?hit:(UI.tsallOpen||new Set()).has(d.dataset.r); if(hit) any=true; });
+  document.querySelectorAll('.tsall .tsar').forEach(d=>{ let hit=false; d.querySelectorAll('.tsao').forEach(b=>{ const m=tsQ(b.dataset.q,q); b.hidden=!m; if(m) hit=true; }); d.hidden=!!q&&!hit; const so=UI.tsallOpen||new Set(); d.open=!!q?hit:(d.dataset.r==='★'?so.has('★o'):so.has(d.dataset.r)); if(hit) any=true; });
   const no=document.querySelector('.tsnone'); if(no) no.hidden=!q||any; });
-document.addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('.tsar')||UI.tsallQ) return; const s=UI.tsallOpen||(UI.tsallOpen=new Set()); d.open?s.add(d.dataset.r):s.delete(d.dataset.r); },true);
+document.addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('.tsar')||UI.tsallQ) return; const s=UI.tsallOpen||(UI.tsallOpen=new Set()); if(d.dataset.r==='★'){ d.open?s.add('★o'):s.delete('★o'); return; } d.open?s.add(d.dataset.r):s.delete(d.dataset.r); },true);
 
 /* ===== 12/5 本人OK：「もしものとき」の画面（シルバーの🚨ボタン・私と家族のもしものとき） ===== */
 function vMoshi(){
