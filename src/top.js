@@ -90,8 +90,10 @@ function topImgBox(){ const img=S.set.topImg;
 function medLine(){ return ''; }
 Object.assign(ACTS,{
   gomidone:()=>{ const t=today(); S.gomiDone=S.gomiDone||{}; S.gomiDone={[t]:!S.gomiDone[t]}; save(); render(); toast('🗑️ OK！ゴミ出し完了'); },
-  topimg:()=>{ const f=$('#topimg-f'); if(!f) return; f.onchange=async()=>{ const x=f.files[0]; if(!x) return; try{ S.set.topImg=await readPhoto(x,480); save(); render(); toast('画像を入れました'); }catch(e){ toast('画像を読めませんでした'); } }; f.click(); },
-  topimgoff:()=>{ delete S.set.topImg; save(); render(); toast('画像を外しました'); },
+  topimg:()=>{ const f=$('#topimg-f'); if(!f) return; f.onchange=async()=>{ const x=f.files[0]; if(!x) return; try{ S.set.topImgOrig=await readPhoto(x,480); await topImgTone(S.set.topImgTone||'mono'); topImgPick(); }catch(e){ toast('画像を読めませんでした'); } }; f.click(); },
+  topimgoff:()=>{ delete S.set.topImg; delete S.set.topImgOrig; save(); render(); toast('画像を外しました'); },
+  topimgcol:()=>{ if(!S.set.topImgOrig&&S.set.topImg) S.set.topImgOrig=S.set.topImg; topImgPick(); },
+  topimgtone:async(el,d)=>{ await topImgTone(d.c); $('.sheet-bg')?.remove(); render(); toast('写真の色を変えました'); },
   cglow:()=>{ const o=['off','night','on']; const n=o[(o.indexOf(S.set.clockGlow||'off')+1)%3]; S.set.clockGlow=n; save(); render(); toast({off:'時計：光らない',night:'時計：夜（6時〜朝6時）だけ光る',on:'時計：いつも光る'}[n]); },
   kmic:()=>listen(t=>go('kuro/'+t,true)),
   navimic:()=>listen(t=>{ toast('🧭 「'+t+'」へ案内します'); setTimeout(()=>naviGo(t),600); }),
@@ -251,3 +253,14 @@ function addMics(root){ if(!speechOK()) return;
     w.appendChild(b); }); }
 new MutationObserver(()=>addMics(document.body)).observe(document.body,{childList:true,subtree:true});
 setTimeout(()=>addMics(document.body),0);
+
+/* 12/6 本人：ホームの好きな写真は、入れるときに色を選ぶ（モノクロ・セピア・青・ピンク・緑。はじめはモノクロ）。元の写真も残すので、あとで何度でも変えられる */
+const TOPIMG_TONES=[['none','元の色'],['mono','モノクロ'],['sepia','セピア'],['blue','青'],['pink','ピンク'],['green','緑']];
+function topImgDraw(src,tone){ return new Promise((ok,ng)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const x=c.getContext('2d'); x.drawImage(im,0,0);
+  if(tone!=='none'){ const d=x.getImageData(0,0,c.width,c.height), p=d.data; const T={mono:[1,1,1],sepia:[1.07,.9,.7],blue:[.78,.92,1.12],pink:[1.12,.84,.92],green:[.82,1.05,.84]}[tone]||[1,1,1];
+    for(let i=0;i<p.length;i+=4){ const y=.299*p[i]+.587*p[i+1]+.114*p[i+2]; const v=tone==='mono'?y:y*.9+20; p[i]=Math.min(255,v*T[0]); p[i+1]=Math.min(255,v*T[1]); p[i+2]=Math.min(255,v*T[2]); } x.putImageData(d,0,0); }
+  ok(c.toDataURL('image/jpeg',.85)); }; im.onerror=ng; im.src=src; }); }
+async function topImgTone(t){ const o=S.set.topImgOrig||S.set.topImg; if(!o) return; S.set.topImgTone=t; S.set.topImg=await topImgDraw(o,t); save(); }
+async function topImgPick(){ const o=S.set.topImgOrig; if(!o){ render(); return; } const cur=S.set.topImgTone||'mono';
+  const pv=await Promise.all(TOPIMG_TONES.map(([k])=>topImgDraw(o,k)));
+  sheet('🖼️ 写真の色を選ぶ',`<p class="small muted" style="margin:0 0 8px">トップの雰囲気に合わせて、写真の色を選べます。あとで「色を変える」から何度でも選び直せます。</p><div class="tipal">${TOPIMG_TONES.map(([k,n],i)=>`<button class="tipc ${k===cur?'on':''}" data-act="topimgtone" data-c="${k}"><img src="${pv[i]}" alt="">${n}</button>`).join('')}</div>`); render(); }
