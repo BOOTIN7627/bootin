@@ -1790,3 +1790,4 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 span.tbdot{display:inline-block}
 .tbuni{margin:0 0 6px}.tbuni b{display:block;margin-bottom:4px}
 .tbsw{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid;margin-right:4px;vertical-align:-2px}
+.ev.gomiev{border-left-color:var(--line);opacity:.95}
