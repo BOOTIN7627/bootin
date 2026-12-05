@@ -118,22 +118,22 @@ Object.assign(ACTS,{
 });
 FORMS.extadd=(f,fd)=>{ const n=String(fd.get('n')||'').trim(), u=String(fd.get('u')||'').trim(); if(!n||!/^(https?:|tel:|mailto:|[a-z]+:\/\/)/i.test(u)){ toast('名前と、https:// で始まるアドレスを入れてください'); return; } (S.set.extMine=S.set.extMine||[]).push({n,u}); save(); render(); toast('足しました'); };
 
-/* ===== 12/5 N11「ここに停めた」：今いる場所を1回押して残す → 帰りに道案内（Googleマップ、歩き）。データはスマホの中（S.park） ===== */
+/* ===== 12/5 N11→本人「現在地メモリー」：今いる場所を押して残し、あとで歩いて戻る（車を停めた所、初めての店から人を迎えに出るときなど）。
+   5か所まで、新しい順。データはスマホの中（S.here）。古い S.park は引き継ぐ ===== */
+function hereList(){ if(S.park&&!S.here){ S.here=[{id:uid(),...S.park}]; delete S.park; save(); } return S.here=S.here||[]; }
 function parkSheet(){
-  const p=S.park; const d=p?new Date(p.t):null;
-  const body=p?`<p style="margin:0 0 6px"><b>${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}</b> に停めました</p>
-    <div class="f"><label for="pk-memo">メモ（例：B2 青の3番）</label><input id="pk-memo" value="${h(p.memo||'')}"></div>
-    <div class="btns"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking" target="_blank" rel="noopener">🚗 車に戻る（道案内）</a>
-    <a class="btn plain" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">🗺️ 地図で見る</a></div>
-    <div class="btns"><button class="btn plain" data-act="parkset">🅿️ ここに停め直す</button><button class="btn plain" data-act="parkdel">削除</button></div>`
-   :`<p style="margin:0 0 8px">車を停めたら押してください。今いる場所を残し、帰りに道案内できます。</p><div class="btns"><button class="btn big" data-act="parkset">🅿️ ここに停めた</button></div>`;
-  const bg=sheet('🅿️ ここに停めた',body+`<p class="small muted" style="margin:8px 0 0">場所はこのスマホの中だけに残します。地下や建物の中では、ずれることがあります。</p>`);
-  const m=bg.querySelector('#pk-memo'); if(m) m.addEventListener('change',()=>{ S.park.memo=m.value.trim(); save(); toast('メモを残しました'); });
+  const L=hereList();
+  const row=p=>{ const d=new Date(p.t); return `<div class="herei"><div class="hh"><b>${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}</b><input class="hmemo" data-id="${p.id}" value="${h(p.memo||'')}" placeholder="メモ（例：駐車場B2 青の3、〇〇カフェ）" aria-label="この場所のメモ"></div>
+    <div class="btns"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking" target="_blank" rel="noopener">🚶 ここに戻る（道案内）</a><a class="btn plain" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">🗺️ 地図</a><button class="btn plain" data-act="parkdel" data-id="${p.id}">削除</button></div></div>`; };
+  const bg=sheet('📍 現在地メモリー',`<p style="margin:0 0 8px">今いる場所を覚えておき、あとで歩いて戻れます。車を停めたとき、初めてのお店から人を迎えに出るときなどに。</p>
+    <div class="btns"><button class="btn big" data-act="parkset">📍 今いる場所を覚える</button></div>${L.map(row).join('')}
+    <p class="small muted" style="margin:8px 0 0">5か所まで残ります（古いものから消えます）。場所はこのスマホの中だけに残します。地下や建物の中では、ずれることがあります。</p>`);
+  bg.querySelectorAll('.hmemo').forEach(m=>m.addEventListener('change',()=>{ const p=hereList().find(x=>x.id===m.dataset.id); if(p){ p.memo=m.value.trim(); save(); toast('メモを残しました'); } }));
 }
 Object.assign(ACTS,{
   park:()=>parkSheet(),
   parkset:()=>{ if(!navigator.geolocation){ toast('この画面では今いる場所が使えません'); return; } toast('場所を調べています…');
-    navigator.geolocation.getCurrentPosition(q=>{ S.park={lat:+q.coords.latitude.toFixed(6),lon:+q.coords.longitude.toFixed(6),t:Date.now(),memo:''}; save(); $('.sheet-bg')?.remove(); toast('🅿️ 停めた場所を残しました'); parkSheet(); },
+    navigator.geolocation.getCurrentPosition(q=>{ const L=hereList(); L.unshift({id:uid(),lat:+q.coords.latitude.toFixed(6),lon:+q.coords.longitude.toFixed(6),t:Date.now(),memo:''}); S.here=L.slice(0,5); save(); $('.sheet-bg')?.remove(); toast('📍 今いる場所を覚えました'); parkSheet(); },
       ()=>toast('今いる場所を使えませんでした。位置情報をオンにしてください'),{enableHighAccuracy:true,timeout:15000}); },
-  parkdel:()=>{ delete S.park; save(); $('.sheet-bg')?.remove(); toast('削除しました'); }
+  parkdel:(el,d)=>{ S.here=hereList().filter(x=>x.id!==d.id); save(); $('.sheet-bg')?.remove(); toast('削除しました'); parkSheet(); }
 });

@@ -46,6 +46,8 @@ function vHome(){
   if(S.set.mode==='biz'&&!UI.editGrid) return vBizHome();
   const t=today(); const l=lunar(t); const elder=S.set.mode==='elder'; const stu=S.set.mode==='student';
   const nw=(S.set.mode==='normal'||S.set.mode==='student')&&!UI.editGrid; const tsh=topShow();
+  /* 12/5 本人：BOOTINシアター（キャラありのいつものデザイン）では、好きな画像を時計と天気の右3分の1に */
+  const th=nw&&!(typeof coolStyle==='function'&&coolStyle())&&!fxOn(); tsh.th=th;
   const items=itemsOn(t).slice(0,4);
   let grid=S.set.grid.slice(0,9); while(grid.length<9) grid.push('');
   const show=grid;
@@ -68,10 +70,10 @@ function vHome(){
   return `
   <div class="hcol1"><div class="hd hhd"><button class="brand grow" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt=""><span>BOOTIN</span></button>
     ${elder||stu?'':head0}${stu&&nw?menuBtn():elder||stu?'<button class="ib hb gear gtxt" data-go="node/設定・機能" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':nw?menuBtn():'<button class="ib hb ghost icon gear" data-go="node/設定・機能" aria-label="設定・機能">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
-  ${fxOn()?fxHero():''}<div class="clockrow ${nw&&!tsh.cam?'nocam':''}" ${fxOn()||(nw&&!tsh.clock)?'hidden':''}><div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
+  ${fxOn()?fxHero():''}${th?'<div class="tth"><div class="tthl">':''}<div class="clockrow ${nw&&!tsh.cam?'nocam':''}" ${fxOn()||(nw&&!tsh.clock)?'hidden':''}><div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
     <span class="k">${wareki(t)}${l?`・旧暦${l.leap?'閏':''}${l.m}月${l.d}日・${rokuyo(t)}`:''}${sekki(t)?`・${sekki(t)}`:''}${holJP(t)?`・${holJP(t)}`:''}</span></button>
     <button class="cglow" data-act="cglow" aria-label="時計の光り方を変える（今：${['光らない','夜だけ光る','いつも光る'][['off','night','on'].indexOf(S.set.clockGlow||'off')]}）">${{off:'✨',night:'🌙',on:'💡'}[S.set.clockGlow||'off']}</button></div>
-    ${nw&&!tsh.cam?'':`<label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>押すとすぐ撮れます</small></label>`}</div>
+    ${nw&&!tsh.cam?'':`<label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>押すとすぐ撮れます</small></label>`}</div>${th?`${tsh.wx?`<div class="twx">${wxMini()}</div>`:''}</div><div class="tthr">${topImgBox()}</div></div>`:''}
   ${bosaiBar()}
   ${nw?topBtnsN(tsh):''}${UI.editGrid||nw?'':`<div class="topnav top0 ${elder?'elder':''}"><div class="t0l">${wxMini()}<button class="cell srchb" data-go="search/" aria-label="アプリ内検索"><span class="em">🔍</span><span class="nm">アプリ内<br>検索</span></button>
     ${/* 12/3 本人A案：9つの枠を入れかえて、見えなくなった赤枠の入口がある人にだけ出す */ ROOTS.slice(0,9).some(r=>!(S.set.grid||[]).slice(0,9).includes(r))?`<button class="qb q-menu" data-act="menu" aria-label="基本メニュー（赤枠の入口がいつでも出ます）"><span class="em">▦</span><span>基本MENU</span></button>`:''}</div></div>`}
@@ -83,7 +85,7 @@ function vHome(){
   ${quickRows()}
   ${rainNote()}${laundryBar()}${bkBar()}
   <div class="mobile-only">${todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${nw?'':myBtns()}
-  ${nw?`<div class="minirow ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox">${topImgBox()}</div></div>`:`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
+  ${nw?(th?(tsh.mini?`<div class="minirow one">${miniCal()}</div>`:''):`<div class="minirow ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox">${topImgBox()}</div></div>`):`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
   ${nw?`<div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button>${tsh.btns.includes('mail')?'':otaMini()}</div>`:UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・トップに出すもの・データ・使い方</small></span><span class="go">›</span></button><div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button>${otaMini()}</div>`}
   </div><div class="hcol2 pc-only">${todaySec}${topCal()}</div>`;
 }
@@ -788,7 +790,7 @@ const TOPB={
   dict:{ja:'辞書',en:'DICTIONARY',ic:'📖',go:()=>'dict'},
   famcall:{ja:'家族に|連絡',en:'CALL HOME',ic:'📞',go:()=>'famcall'},
   news:{ja:'ニュース',en:'NEWS',ic:'📰',node:'NEWS・知識/NEWS'},
-  park:{ja:'ここに|停めた',en:'PARKING',ic:'🅿️',act:'park'},
+  park:{ja:'現在地|メモリー',en:'HERE MEMO',ic:'📍',act:'park'},
   people:{ja:'人物帳',en:'PEOPLE',ic:'📇',go:()=>'people'},
   circle:{ja:'交流の輪',en:'CIRCLES',ic:'⭕',node:'交友・アドレス/交流の輪'},
   places:{ja:'施設帳',en:'PLACES',ic:'🏢',go:()=>'places'},
@@ -835,7 +837,7 @@ function topBtnsN(tsh){
   const mb1=id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
     return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; };
   const mb=my.map(mb1).join('');
-  return `${tsh.wx?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns lab-${lab} ${tsh.cool?'cool':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map(id=>mb1(id)).join('')}</div>${extRow()}${otaBar(tsh)}`;
+  return `${tsh.wx&&!tsh.th?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns lab-${lab} ${tsh.cool?'cool':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map(id=>mb1(id)).join('')}</div>${extRow()}${otaBar(tsh)}`;
 }
 
 /* ===== 12/5 本人：外のアプリ（LINE・WeChat・Facebook・Instagram など）を表の下に小さく一列。

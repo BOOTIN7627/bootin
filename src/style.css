@@ -1689,3 +1689,7 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .mailb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 8px;min-width:50px;line-height:1}.mailb .mi{font-size:1.2rem}.mailb .ml{font-size:.66rem;font-weight:800}
 .mailb .tnew{position:absolute;top:-6px;right:-6px;background:var(--warn);color:#fff;font-style:normal;font-size:.58rem;padding:1px 4px;border-radius:999px}
 .tbtns .tb{min-height:58px}
+/* 12/5 BOOTINシアター：好きな画像を時計・天気の右3分の1に */
+.tth{display:grid;grid-template-columns:2fr 1fr;gap:8px;align-items:stretch}.tthl{min-width:0;display:flex;flex-direction:column}.tthl .clockrow{margin-top:0}
+.tthr{display:flex}.tthr .topimgb{min-height:0;height:100%;flex:1}
+.herei{border-top:1px solid var(--line);padding:8px 0 2px;margin-top:8px}.herei .hh{display:flex;align-items:center;gap:8px}.herei .hh input{flex:1;min-width:0}.herei .btns{margin-top:6px}
