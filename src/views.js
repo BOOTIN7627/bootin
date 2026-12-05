@@ -833,6 +833,10 @@ function otaBar(tsh){ if(S.set.mode==='normal'||S.set.mode==='student') return '
   return `<button class="laundry otabar" data-go="otayori"><span class="em">✉️</span><span class="t"><b>新着のお便りがあります</b><span>${h(OTAYORI[0].t)}</span></span><span class="go">›</span></button>`; }
 function mailBtn(){ const nw=S.set.otaSeen!==otaKey(); return `<button class="ib hb mailb" data-go="otayori" aria-label="${typeof coolStyle==='function'&&coolStyle()?'管理者より':'ぶーちんより'}${nw?'（新着あり）':''}"><span class="mi">✉️</span><span class="ml">お便り</span>${nw?'<i class="tnew">新着</i>':''}</button>`; }
 function menuBtn(){ return `<button class="ib hb menub" data-act="menu" aria-label="メニュー（9つの入口）"><span class="mi">≡</span><span class="ml">メニュー</span></button>`; }
+/* 12/5 本人：BOOTINシアターでは表のボタンをボタンごとに淡い色で塗る（原色にしない）。色は「トップに出すもの」で1つずつ選べる */
+const TBCOL=[['aka','#E06A5A','赤'],['ora','#EE9A45','オレンジ'],['kii','#E6C23A','黄'],['mid','#5DAE72','緑'],['ao','#5A8FDB','青'],['mura','#9A7BD6','紫'],['pink','#E27FA6','ピンク'],['cha','#B08A63','茶']];
+function tbColor(k,i){ const c=(S.set.tbCol||{})[k]; if(c==='none') return ''; const f=TBCOL.find(x=>x[0]===c)||TBCOL[i%TBCOL.length]; return f[1]; }
+function tbStyle(tsh,k,i){ if(!tsh.th) return ''; const c=tbColor(k,i); return c?` style="--tbc:${c}"`:''; }
 function topBtnsN(tsh){
   const lab=S.set.btnLab||'ja';
   const b=tsh.btns.map(k=>{ const d=tbDef(k); const inner=lab==='ic'?`<span class="tic">${d.ic}</span>`:`<span class="ttx">${h(d[lab]||d.ja).replace('|','<br>')}</span>`;
@@ -841,12 +845,12 @@ function topBtnsN(tsh){
     const al=h(d.ja.replace('|',''));
     if(d.url) return `<a class="tb" href="${h(d.url)}" target="_blank" rel="noopener" aria-label="${al}">${inner}</a>`;
     if(d.node) return NODES[d.node]&&!isOff(d.node)?`<button class="tb" data-act="open" data-id="${h(d.node)}" aria-label="${al}">${inner}</button>`:'';
-    return `<button class="tb" ${d.act?`data-act="${d.act}"`:`data-go="${h(d.go())}"`} aria-label="${al}">${inner}${isNew}</button>`; }).join('');
+    return `<button class="tb" ${d.act?`data-act="${d.act}"`:`data-go="${h(d.go())}"`} aria-label="${al}">${inner}${isNew}</button>`; }).map((x,i)=>x.replace('class="tb"','class="tb"'+tbStyle(tsh,tsh.btns[i],i))).join('');
   const g=S.set.grid||[]; const my=[]; for(let i=9;i<18;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) my.push(g[i]);
   const mb1=id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
     return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; };
   const mb=my.map(mb1).join('');
-  return `${tsh.wx&&!tsh.th?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns pick lab-${lab} ${tsh.cool?'cool':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map(id=>mb1(id)).join('')}</div>${otaBar(tsh)}`;
+  return `${tsh.wx&&!tsh.th?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns pick lab-${lab} ${tsh.cool?'cool':''} ${tsh.th?'tcol':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map((id,j)=>mb1(id).replace('class="tb"','class="tb"'+tbStyle(tsh,'n:'+id,tsh.btns.length+j))).join('')}</div>${otaBar(tsh)}`;
 }
 
 /* ===== 12/5 本人：外のアプリ（LINE・WeChat・Facebook・Instagram など）を表の下に小さく一列。

@@ -93,7 +93,8 @@ document.addEventListener('change',ev=>{
 function topSetN(){
   const t=topShow(); const lab=S.set.btnLab||'ja';
   const on=t.btns, off=Object.keys(TOPB).filter(k=>!on.includes(k)&&!BAR_KEYS.includes(k));
-  const row=(k,i)=>{ const D=tbDef(k); if(!D) return ''; return `<div class="tsbrow"><label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${h(k)}" ${on.includes(k)?'checked':''}> ${D.ic} ${h(D.ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`; };
+  const th=!t.cool&&!(typeof fxOn==='function'&&fxOn());
+  const row=(k,i)=>{ const D=tbDef(k); if(!D) return ''; const cc=i!=null&&th?tbColor(k,i):''; return `<div class="tsbrow">${i!=null&&th?`<button class="tbdot ${cc?'':'none'}" style="${cc?`background:color-mix(in srgb,${cc} 30%,#fff);border-color:${cc}`:''}" data-act="tbcol" data-k="${h(k)}" data-i="${i}" aria-label="ボタンの色を選ぶ"></button>`:''}<label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${h(k)}" ${on.includes(k)?'checked':''}> ${D.ic} ${h(D.ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`; };
   const sh=(k,n)=>`<label class="ck"><input type="checkbox" data-act="tsshow" data-k="${k}" ${t[k]?'checked':''}> ${n}</label>`;
   return `<div class="sec"><h3>表のボタン</h3><p class="small muted" style="margin:0 0 6px">チェックしたボタンがトップに並びます。▲▼で順番を変えます。9つの入口は、右上の「≡ メニュー」にあります。${t.cool?'<br><b>今のデザイン（クール系）では6つまで</b>です。':'<b>9つまで</b>並びます（マイボタンも合わせて）。'}<br>検索・1日カード・カレンダー・ナビ・メモ・設定は下のバー、お便りとメニューは上のバーにいつもあります。</p>
     <button class="btn tsallb" data-go="tsall">＋ ボタンを足す・選びなおす<small>全部の機能（170あまり）から。名前で探せます</small></button>${on.map((k,i)=>row(k,i)).join('')}</div>
@@ -202,3 +203,10 @@ function vMoshi(){
     ${W('🎒','防災グッズ','中身と使用期限のチェック')}
   </div>`,{crumb:'私と家族 › もしものとき'});
 }
+
+/* 12/5 本人：ボタンごとの色（BOOTINシアターのとき）。淡い8色と「なし」 */
+Object.assign(ACTS,{
+  tbcol:(el,d)=>{ const cur=tbColor(d.k,+d.i); const D=tbDef(d.k);
+    const bg=sheet('ボタンの色：'+(D?D.ja.replace('|',''):''),`<p class="small muted" style="margin:0 0 8px">BOOTINシアターのときに、このボタンだけの色になります。</p><div class="tbpal">${TBCOL.map(([k,c,n])=>`<button class="tbpc ${cur===c?'on':''}" data-act="tbcolset" data-k="${h(d.k)}" data-c="${k}"><span style="background:color-mix(in srgb,${c} 24%,#fff);border-color:color-mix(in srgb,${c} 65%,#fff)"></span>${n}</button>`).join('')}<button class="tbpc ${cur?'':'on'}" data-act="tbcolset" data-k="${h(d.k)}" data-c="none"><span></span>なし（白）</button></div>`); },
+  tbcolset:(el,d)=>{ S.set.tbCol={...(S.set.tbCol||{}),[d.k]:d.c}; save(); $('.sheet-bg')?.remove(); render(); }
+});
