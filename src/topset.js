@@ -95,7 +95,7 @@ function topSetN(){
   const on=t.btns, off=Object.keys(TOPB).filter(k=>!on.includes(k));
   const row=(k,i)=>`<div class="tsbrow"><label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${k}" ${on.includes(k)?'checked':''}> ${TOPB[k].ic} ${h(TOPB[k].ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`;
   const sh=(k,n)=>`<label class="ck"><input type="checkbox" data-act="tsshow" data-k="${k}" ${t[k]?'checked':''}> ${n}</label>`;
-  return `<div class="sec"><h3>表のボタン</h3><p class="small muted" style="margin:0 0 6px">チェックしたボタンがトップに並びます。▲▼で順番を変えます。9つの入口は、右上の「≡ メニュー」にあります。${t.cool?'<br><b>今のデザイン（クール系）では6つまで</b>です。すっきり大きく並びます。':''}</p>
+  return `<div class="sec"><h3>表のボタン</h3><p class="small muted" style="margin:0 0 6px">チェックしたボタンがトップに並びます。▲▼で順番を変えます。9つの入口は、右上の「≡ メニュー」にあります。${t.cool?'<br><b>今のデザイン（クール系）では9つまで</b>です。すっきり大きく並びます。':''}</p>
     ${on.map((k,i)=>row(k,i)).join('')}${off.map(k=>row(k,null)).join('')}</div>
   <p class="small muted" style="margin:-4px 2px 8px">下の「マイボタン」で足した機能も、同じボタンの形で表に並びます（字も日本語・English・マークに合わせて変わります）。</p>
   <div class="sec"><h3>ボタンの字</h3><div class="chips">${[['ja','日本語'],['en','English'],['ic','マーク']].map(([k,n])=>`<button class="chip" aria-pressed="${lab===k}" data-act="tslab" data-k="${k}">${n}</button>`).join('')}</div></div>
@@ -106,7 +106,7 @@ function topSetN(){
   <div class="sec"><h3>表に出すお知らせ</h3><p class="small muted" style="margin:0 0 6px">大事な予定・雨の注意・新着のお便り・防災は、いつも自動で出ます。下の3つは選べます。</p>${sh('gomi','ゴミの日')}${sh('med','お薬（今日の分）')}${sh('laundry','洗濯物の取り込み')}</div>`;
 }
 Object.assign(ACTS,{
-  tsbtn:(el,d)=>{ const t=topShow(); const a=t.btns; const i=a.indexOf(d.k); if(i>=0) a.splice(i,1); else { if(t.cool&&a.length>=TOPB_COOLMAX){ toast('今のデザインでは6つまでです。先にどれかを外してください'); render(); return; } a.push(d.k); } S.set[tsKey()]={...(S.set[tsKey()]||{}),btns:a}; save(); render(); },
+  tsbtn:(el,d)=>{ const t=topShow(); const a=t.btns; const i=a.indexOf(d.k); if(i>=0) a.splice(i,1); else { if(t.cool&&a.length>=TOPB_COOLMAX){ toast('今のデザインでは9つまでです。先にどれかを外してください'); render(); return; } a.push(d.k); } S.set[tsKey()]={...(S.set[tsKey()]||{}),btns:a}; save(); render(); },
   tsbmv:(el,d)=>{ const a=topShow().btns; const i=a.indexOf(d.k), j=i+(+d.d); if(i<0||j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; S.set[tsKey()]={...(S.set[tsKey()]||{}),btns:a}; save(); render(); },
   tsshow:(el,d)=>{ if(d.k==='laundry'){ S.set.laundry=S.set.laundry===false; save(); render(); return; } const o={...(S.set[tsKey()]||{})}; const t=topShow(); o[d.k]=!t[d.k]; S.set[tsKey()]=o; save(); render(); },
   tslab:(el,d)=>{ S.set.btnLab=d.k; save(); render(); }
@@ -117,3 +117,23 @@ Object.assign(ACTS,{
   extdel:(el,d)=>{ (S.set.extMine||[]).splice(+d.i,1); save(); render(); }
 });
 FORMS.extadd=(f,fd)=>{ const n=String(fd.get('n')||'').trim(), u=String(fd.get('u')||'').trim(); if(!n||!/^(https?:|tel:|mailto:|[a-z]+:\/\/)/i.test(u)){ toast('名前と、https:// で始まるアドレスを入れてください'); return; } (S.set.extMine=S.set.extMine||[]).push({n,u}); save(); render(); toast('足しました'); };
+
+/* ===== 12/5 N11「ここに停めた」：今いる場所を1回押して残す → 帰りに道案内（Googleマップ、歩き）。データはスマホの中（S.park） ===== */
+function parkSheet(){
+  const p=S.park; const d=p?new Date(p.t):null;
+  const body=p?`<p style="margin:0 0 6px"><b>${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}</b> に停めました</p>
+    <div class="f"><label for="pk-memo">メモ（例：B2 青の3番）</label><input id="pk-memo" value="${h(p.memo||'')}"></div>
+    <div class="btns"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking" target="_blank" rel="noopener">🚗 車に戻る（道案内）</a>
+    <a class="btn plain" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">🗺️ 地図で見る</a></div>
+    <div class="btns"><button class="btn plain" data-act="parkset">🅿️ ここに停め直す</button><button class="btn plain" data-act="parkdel">削除</button></div>`
+   :`<p style="margin:0 0 8px">車を停めたら押してください。今いる場所を残し、帰りに道案内できます。</p><div class="btns"><button class="btn big" data-act="parkset">🅿️ ここに停めた</button></div>`;
+  const bg=sheet('🅿️ ここに停めた',body+`<p class="small muted" style="margin:8px 0 0">場所はこのスマホの中だけに残します。地下や建物の中では、ずれることがあります。</p>`);
+  const m=bg.querySelector('#pk-memo'); if(m) m.addEventListener('change',()=>{ S.park.memo=m.value.trim(); save(); toast('メモを残しました'); });
+}
+Object.assign(ACTS,{
+  park:()=>parkSheet(),
+  parkset:()=>{ if(!navigator.geolocation){ toast('この画面では今いる場所が使えません'); return; } toast('場所を調べています…');
+    navigator.geolocation.getCurrentPosition(q=>{ S.park={lat:+q.coords.latitude.toFixed(6),lon:+q.coords.longitude.toFixed(6),t:Date.now(),memo:''}; save(); $('.sheet-bg')?.remove(); toast('🅿️ 停めた場所を残しました'); parkSheet(); },
+      ()=>toast('今いる場所を使えませんでした。位置情報をオンにしてください'),{enableHighAccuracy:true,timeout:15000}); },
+  parkdel:()=>{ delete S.park; save(); $('.sheet-bg')?.remove(); toast('削除しました'); }
+});

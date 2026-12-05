@@ -1685,3 +1685,4 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .extadd{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.extadd input{flex:1 1 120px;min-width:0}.extadd .btn{margin:0}
 .grid.menupage{margin-top:4px;gap:10px}.grid.menupage .cell{min-height:110px!important}.grid.menupage .cell .em{font-size:2.6rem!important}.grid.menupage .cell .nm{font-size:1.02rem!important;font-weight:800}
 .menuex{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.menuex .btn{margin:0}.menuedit{width:100%;margin-top:10px}
+.tbtns a.tb{text-decoration:none}
