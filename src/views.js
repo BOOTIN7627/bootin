@@ -800,6 +800,9 @@ const TOPB={
 };
 /* 12/5 本人：はじめに表に置いておく機能（優先順。ボタンが少ないモードは後ろから削る）。選び直すまでの仮置き */
 const TOPF0=['park','news','people','circle','places','shops','calc','train','trans','game'];
+const TOPF_STU=['todo','school','dict','famcall','brain','news','people','calc','trans'];
+/* 12/5 本人：メニュー・検索・設定・1日カード・カレンダー・ナビ・お便りは上下のバーへ。表の数（通常9・クール6）はバーの外のボタンだけ */
+const BAR_KEYS=['menu','day','cal','wx','navi','set','search','mail'];
 const TOPB0_STU=['menu','day','cal','wx','todo','school','dict','famcall'];
 /* 表に出すものはモードごとに覚える（通常＝topShow、学生＝topShowStu）。12/5 本人：高齢者をのぞく全モード */
 const tsKey=()=>S.set.mode==='student'?'topShowStu':'topShow';
@@ -807,16 +810,18 @@ const TOPB0=['menu','day','cal','wx','navi','set','search','mail'];
 const EN_NAME={"私と家族": "FAMILY", "プライベート": "PRIVATE", "マイプロフィール": "PROFILE", "ふるさと・ゆかりの地": "HOMETOWN", "大切な書類と期限": "DOCUMENTS", "パスワード金庫": "VAULT", "もしものとき": "EMERGENCY", "家族のプロフィール": "FAMILY", "家族の予定・連絡": "FAMILY PLAN", "サイズ帳（本人と家族ごと）": "SIZES", "子ども": "KIDS", "介護": "CARE", "ペット": "PETS", "美容・おしゃれ": "BEAUTY", "健康": "HEALTH", "健康管理": "HEALTH", "からだと心": "BODY & MIND", "女性の健康": "WOMEN'S HEALTH", "定期点検": "CHECKUP", "心の記録": "MOOD", "挑戦表": "CHALLENGE", "自身の通所介護施設": "DAY CARE", "通所の毎日": "DAY CARE", "助成と手続き": "SUPPORT", "運動管理": "EXERCISE", "トレーニングメニュー": "TRAINING", "自転車の走行記録": "CYCLING", "体育館・スポーツ施設": "GYM", "生活管理": "LIFE", "カレンダー": "CALENDAR", "暦と色": "KOYOMI", "重ねて表示": "OVERLAY", "日常管理": "DAILY", "料理": "COOKING", "マイレシピ": "RECIPES", "掃除・洗濯": "CHORES", "ゴミ出し": "GARBAGE", "地域コミュニティ": "COMMUNITY", "お買い物メモ": "SHOPPING", "家の在庫（ストック）": "STOCK", "家計管理": "BUDGET", "おトク帳": "DEALS", "ローン状況": "LOANS", "天気・防災": "WEATHER", "天気": "WEATHER", "防災情報": "DISASTER", "住まい管理": "HOME", "住まいと物": "HOME", "家電": "APPLIANCES", "引っ越し・リフォーム": "MOVING", "交通（定期券・ICカード）": "TRANSIT", "車両管理": "CAR", "運転免許証": "LICENSE", "探し物": "LOST ITEMS", "仏事": "MEMORIAL", "防犯": "SECURITY", "交友・アドレス": "FRIENDS", "人物帳": "PEOPLE", "交流の輪": "CIRCLES", "輪のページ": "CIRCLES", "連絡（トーク・メール）": "MESSAGES", "集まりとお祝い": "PARTIES", "飲み会・会食の一覧": "DINNERS", "幹事帳": "ORGANIZER", "幹事帳（進行と係）": "ORGANIZER", "店・利用施設": "PLACES", "お店をネットでさがす": "FIND SHOPS", "施設帳": "PLACES", "よく行く店": "FAVORITES", "すべての場所の元": "PLACES", "お店の帳": "SHOPS", "食の記録・利用の記録": "FOOD LOG", "近くを探す": "NEARBY", "おたのしみ": "FUN", "ゲーム": "GAMES", "簡単ゲーム": "GAMES", "アプリ外ゲーム": "GAMES", "ゲームコーナー": "GAMES", "頭と対局": "BRAIN", "TV": "TV", "番組": "TV", "試合": "SPORTS", "旅行": "TRAVEL", "旅行計画": "TRAVEL", "日記・ブログ": "DIARY", "日記": "DIARY", "ぶーちん劇場": "THEATER", "劇場": "THEATER", "趣味": "HOBBIES", "私の利用サイト": "MY SITES", "趣味の記録": "HOBBIES", "園芸": "GARDEN", "習い事・巡り": "LESSONS", "推しの帳": "OSHI", "スポーツ": "SPORTS", "NEWS・知識": "NEWS", "NEWS": "NEWS", "天気の詳細": "WEATHER", "辞書": "DICTIONARY", "翻訳": "TRANSLATE", "教養・知識": "KNOWLEDGE", "すぐ使える知識": "TIPS", "便利豆知識": "TIPS", "学び": "LEARN", "ビジネス": "BUSINESS", "仕事のカレンダー": "WORK CAL", "プロジェクト帳": "PROJECTS", "ビジネス人物帳": "CONTACTS", "商談と取引先": "DEALS", "商談・面談": "MEETINGS", "贈答": "GIFTS", "会議レコーダー": "RECORDER", "会議": "MEETINGS", "出張計画": "BUSINESS TRIP", "書類とメール": "DOCS & MAIL", "仕事の道具": "WORK TOOLS", "やること": "TO DO", "記録と雛形": "TEMPLATES", "飲み会・会食": "DINNERS", "報告と記録": "REPORTS", "設定・機能": "SETTINGS", "マイルームの設定": "MY ROOM", "トップ画面の設定": "HOME SET", "お知らせ": "NOTICES", "共有": "SHARE", "写真管理": "PHOTOS", "写真": "PHOTOS", "その他の機能": "MORE", "さらっとメモ（メモの一元管理）": "MEMO", "便利道具": "TOOLS", "聞く・探す": "ASK"};
 function enName(id){ const n=NODES[id]; return n&&EN_NAME[n.name]||shortName(id); }
 /* 12/5 本人：クール系（ブラック・レディース・ホワイト・クールファッション）は表のボタンを6つまで（少なめで、すっきり大きく） */
-const TOPB_COOL0=['menu','day','cal','wx','navi','search'], TOPB_COOLMAX=9;
+const TOPB_MAX=9, TOPB_COOLMAX=6;
 const isCoolTop=()=>typeof coolStyle==='function'&&coolStyle()||(typeof fxOn==='function'&&fxOn());
 function topShow(){ const o=S.set[tsKey()]||{}; const cool=isCoolTop(); const stu=S.set.mode==='student';
-  const base=stu?(cool?TOPB0_STU.slice(0,6):TOPB0_STU):cool?TOPB_COOL0:TOPB0, nf=cool?3:stu?4:TOPF0.length;
-  let btns=Array.isArray(o.btns)?o.btns.filter(k=>TOPB[k]):[...base,...TOPF0.slice(0,nf)]; if(cool) btns=btns.slice(0,TOPB_COOLMAX);
-  return {clock:o.clock!==false,wx:o.wx!==false,mini:o.mini!==false,cam:!!o.cam,gomi:o.gomi!==false,med:o.med!==false,laundry:S.set.laundry!==false,cool,btns}; }
+  const max=cool?TOPB_COOLMAX:TOPB_MAX;
+  let btns=Array.isArray(o.btns)?o.btns.filter(k=>TOPB[k]&&!BAR_KEYS.includes(k)):(stu?TOPF_STU:TOPF0).slice();
+  btns=btns.slice(0,max);
+  return {clock:o.clock!==false,wx:o.wx!==false,mini:o.mini!==false,cam:!!o.cam,gomi:o.gomi!==false,med:o.med!==false,laundry:S.set.laundry!==false,cool,max,btns}; }
 /* 自動で表に出すお知らせ：新着のお便り（表に「ぶーちんより」ボタンがないとき） */
-function otaBar(tsh){ if(tsh.btns.includes('mail')||S.set.otaSeen===otaKey()||!OTAYORI.length) return '';
+function otaBar(tsh){ if(S.set.otaSeen===otaKey()||!OTAYORI.length) return '';
   return `<button class="laundry otabar" data-go="otayori"><span class="em">✉️</span><span class="t"><b>新着のお便りがあります</b><span>${h(OTAYORI[0].t)}</span></span><span class="go">›</span></button>`; }
-function menuBtn(){ return `<button class="ib hb menub" data-act="menu" aria-label="メニュー（9つの入口）"><span class="mi">≡</span><span class="ml">メニュー</span></button>`; }
+function mailBtn(){ const nw=S.set.otaSeen!==otaKey(); return `<button class="ib hb mailb" data-go="otayori" aria-label="${typeof coolStyle==='function'&&coolStyle()?'管理者より':'ぶーちんより'}${nw?'（新着あり）':''}"><span class="mi">✉️</span><span class="ml">お便り</span>${nw?'<i class="tnew">新着</i>':''}</button>`; }
+function menuBtn(){ return mailBtn()+`<button class="ib hb menub" data-act="menu" aria-label="メニュー（9つの入口）"><span class="mi">≡</span><span class="ml">メニュー</span></button>`; }
 function topBtnsN(tsh){
   const lab=S.set.btnLab||'ja';
   const b=tsh.btns.map(k=>{ const d=TOPB[k]; const inner=lab==='ic'?`<span class="tic">${d.ic}</span>`:`<span class="ttx">${h(d[lab]||d.ja).replace('|','<br>')}</span>`;
@@ -830,7 +835,7 @@ function topBtnsN(tsh){
   const mb1=id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
     return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; };
   const mb=my.map(mb1).join('');
-  return `${tsh.wx?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns lab-${lab} ${tsh.cool?'cool':''}">${b}${tsh.cool?my.slice(0,Math.max(0,TOPB_COOLMAX-tsh.btns.length)).map(id=>mb1(id)).join(''):mb}</div>${extRow()}${otaBar(tsh)}`;
+  return `${tsh.wx?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns lab-${lab} ${tsh.cool?'cool':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map(id=>mb1(id)).join('')}</div>${extRow()}${otaBar(tsh)}`;
 }
 
 /* ===== 12/5 本人：外のアプリ（LINE・WeChat・Facebook・Instagram など）を表の下に小さく一列。
