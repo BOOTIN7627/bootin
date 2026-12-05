@@ -1678,3 +1678,8 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .tbtns.cool{grid-template-columns:repeat(3,1fr);gap:9px}.tbtns.cool .tb{min-height:66px}
 .laundry.otabar{background:var(--soft);border:1.5px solid var(--line);animation:none}.laundry.otabar b{color:var(--ink);font-size:1rem}
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .twx .mini-wx{background:var(--moodbg);border-color:var(--moodln);color:var(--moodtx)}
+/* 12/5 外のアプリの一列（モードの色になじむ） */
+.extrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.extrow::-webkit-scrollbar{display:none}
+.extb{flex:none;display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:.85rem;text-decoration:none;white-space:nowrap}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .extb{background:var(--moodbg);border-color:var(--moodln);color:var(--moodtx)}
+.extadd{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.extadd input{flex:1 1 120px;min-width:0}.extadd .btn{margin:0}

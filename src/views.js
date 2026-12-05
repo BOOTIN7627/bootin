@@ -815,5 +815,23 @@ function topBtnsN(tsh){
   const mb1=id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
     return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; };
   const mb=my.map(mb1).join('');
-  return `${tsh.wx?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns lab-${lab} ${tsh.cool?'cool':''}">${b}${tsh.cool?my.slice(0,Math.max(0,TOPB_COOLMAX-tsh.btns.length)).map(id=>mb1(id)).join(''):mb}</div>${otaBar(tsh)}`;
+  return `${tsh.wx?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns lab-${lab} ${tsh.cool?'cool':''}">${b}${tsh.cool?my.slice(0,Math.max(0,TOPB_COOLMAX-tsh.btns.length)).map(id=>mb1(id)).join(''):mb}</div>${extRow()}${otaBar(tsh)}`;
 }
+
+/* ===== 12/5 本人：外のアプリ（LINE・WeChat・Facebook・Instagram など）を表の下に小さく一列。
+   押すとそのアプリが開くだけ（中身はBOOTINに映せない）。S.set.extApps＝選んだキー、S.set.extMine＝自分で足したもの ===== */
+const EXTAPPS={
+  line:{n:'LINE',ic:'💬',u:'https://line.me/R/'},
+  wechat:{n:'WeChat',ic:'🟩',u:'weixin://'},
+  fb:{n:'Facebook',ic:'📘',u:'https://www.facebook.com/'},
+  insta:{n:'Instagram',ic:'📸',u:'https://www.instagram.com/'},
+  x:{n:'X',ic:'✖️',u:'https://x.com/'},
+  yt:{n:'YouTube',ic:'▶️',u:'https://www.youtube.com/'},
+  tiktok:{n:'TikTok',ic:'🎵',u:'https://www.tiktok.com/'},
+  gmail:{n:'Gmail',ic:'✉️',u:'https://mail.google.com/'},
+  gmap:{n:'Googleマップ',ic:'🗺️',u:'https://www.google.com/maps'},
+  tel:{n:'電話',ic:'📞',u:'tel:'}
+};
+const extList=()=>[...(S.set.extApps||['line']).filter(k=>EXTAPPS[k]).map(k=>({k,...EXTAPPS[k]})),...(S.set.extMine||[]).map((m,i)=>({k:'m'+i,n:m.n,ic:'🔗',u:m.u}))];
+function extRow(){ const L=extList(); if(!L.length) return '';
+  return `<div class="extrow" aria-label="外のアプリ">${L.map(a=>`<a class="extb" href="${h(a.u)}" ${/^https?:/.test(a.u)?'target="_blank" rel="noopener"':''}><span>${a.ic}</span>${h(a.n)}</a>`).join('')}</div>`; }
