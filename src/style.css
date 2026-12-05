@@ -1698,3 +1698,12 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .minirow.one .mrside{flex-direction:row}.minirow.one .mrside>*{flex:1}
 .mrside .bktile{flex:1}.bkt1{font-size:.85rem}.bkt2{font-size:.72rem;font-weight:700;color:var(--sub)}.bktile.due .bkt2{color:var(--warn)}
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .bktile{background:var(--moodbg);border-color:var(--moodln);color:var(--moodtx)}
+/* 12/5 本人：上のバー＝BOOTIN・（間）・クロにゃん・メニュー。メニューは大きめでモードの色 */
+.hhd .menub{min-width:64px;padding:4px 12px;background:var(--bee);color:var(--beeInk);border-color:var(--beeInk)}.hhd .menub .mi{font-size:1.7rem}.hhd .menub .ml{font-size:.72rem}
+.hhd .kuro{margin-left:auto;margin-right:2px}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .hhd .menub{background:var(--moodbtn);border-color:var(--moodbtn);color:#fff}
+.otatile{position:relative;flex:2!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:70px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-weight:900;box-shadow:var(--shadow)}
+.otatile img{width:34px}.otatile .ot1{font-size:.85rem}.otatile .tnew{position:absolute;top:-6px;right:-4px;background:var(--warn);color:#fff;font-style:normal;font-size:.62rem;padding:1px 5px;border-radius:999px}
+.mrside .bktile{flex:1!important;min-height:0;padding:3px 4px;gap:0}.mrside .bkt1{font-size:.75rem}.mrside .bkt2{font-size:.65rem}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .otatile{background:var(--moodbg);border-color:var(--moodln);color:var(--moodtx)}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .otatile .tnew{background:var(--mood)}

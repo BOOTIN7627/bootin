@@ -820,10 +820,10 @@ function topShow(){ const o=S.set[tsKey()]||{}; const cool=isCoolTop(); const st
   btns=btns.slice(0,max);
   return {clock:o.clock!==false,wx:o.wx!==false,mini:o.mini!==false,cam:!!o.cam,gomi:o.gomi!==false,med:o.med!==false,laundry:S.set.laundry!==false,cool,max,btns}; }
 /* 自動で表に出すお知らせ：新着のお便り（表に「ぶーちんより」ボタンがないとき） */
-function otaBar(tsh){ if(S.set.otaSeen===otaKey()||!OTAYORI.length) return '';
+function otaBar(tsh){ if(S.set.mode==='normal'||S.set.mode==='student') return ''; if(S.set.otaSeen===otaKey()||!OTAYORI.length) return '';
   return `<button class="laundry otabar" data-go="otayori"><span class="em">✉️</span><span class="t"><b>新着のお便りがあります</b><span>${h(OTAYORI[0].t)}</span></span><span class="go">›</span></button>`; }
 function mailBtn(){ const nw=S.set.otaSeen!==otaKey(); return `<button class="ib hb mailb" data-go="otayori" aria-label="${typeof coolStyle==='function'&&coolStyle()?'管理者より':'ぶーちんより'}${nw?'（新着あり）':''}"><span class="mi">✉️</span><span class="ml">お便り</span>${nw?'<i class="tnew">新着</i>':''}</button>`; }
-function menuBtn(){ return mailBtn()+`<button class="ib hb menub" data-act="menu" aria-label="メニュー（9つの入口）"><span class="mi">≡</span><span class="ml">メニュー</span></button>`; }
+function menuBtn(){ return `<button class="ib hb menub" data-act="menu" aria-label="メニュー（9つの入口）"><span class="mi">≡</span><span class="ml">メニュー</span></button>`; }
 function topBtnsN(tsh){
   const lab=S.set.btnLab||'ja';
   const b=tsh.btns.map(k=>{ const d=TOPB[k]; const inner=lab==='ic'?`<span class="tic">${d.ic}</span>`:`<span class="ttx">${h(d[lab]||d.ja).replace('|','<br>')}</span>`;
@@ -872,6 +872,10 @@ function vMenuPage(){
 function bkTile(){ const last=bkDays(S.set.lastBackup); const due=bkDue()||last===null||last>=7;
   return `<button class="tb bktile ${due?'due':''}" data-act="bkgo" aria-label="バックアップする"><span class="bkt1">💾 バックアップ</span><span class="bkt2">${last===null?'まだしていません':last===0?'今日 済み':last+'日前'}</span></button>`; }
 function miniRowN(tsh,th){
-  const right=th?bkTile():`${topImgBox()}${bkTile()}`;
+  const right=th?`${otaTile()}${bkTile()}`:`${topImgBox()}${otaTile()}${bkTile()}`;
   return `<div class="minirow mrn ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${right}</div></div>`;
 }
+
+/* 12/5 本人：お便りは上のバーから下ろし、バックアップ（半分の大きさ）の上に */
+function otaTile(){ const nw=S.set.otaSeen!==otaKey(); const cool=typeof coolStyle==='function'&&coolStyle();
+  return `<button class="tb otatile ${nw?'new':''}" data-go="otayori" aria-label="${cool?'管理者より':'ぶーちんより'}${nw?'（新着あり）':''}">${cool?'':`<img src="${BOO_F}" alt="">`}<span class="ot1">✉️ ${cool?'管理者より':'お便り'}</span>${nw?'<i class="tnew">新着</i>':''}</button>`; }
