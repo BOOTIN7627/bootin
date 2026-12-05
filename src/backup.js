@@ -40,7 +40,7 @@ Object.assign(ACTS,{
   bkgo:()=>{ bkReady=null; bkFile().then(f=>{ bkReady=f; }).catch(()=>{});
     sheet('💾 バックアップ',`<p style="margin:0 0 8px">次に<b>「共有」</b>という画面が出ます。これは<b>保存する場所を選ぶ画面</b>です。</p>
     <ol class="bksteps"><li><b>「ドライブ」</b>（Googleドライブ）を押す</li><li>右上の<b>「保存」</b>を押す</li></ol>
-    <p class="small muted" style="margin:4px 0 10px">LINEに残す人は「LINE」→「Keepメモ」を押します。</p>
+    <p class="small muted" style="margin:4px 0 10px">💡 「ドライブ」を長押しして「固定」を押すと、次から一番上に出ます。<br>iPhoneの人は「"ファイル"に保存」→「iCloud Drive」を選びます。</p>
     <div class="btns"><button class="btn big" data-act="bkgo3">次へ（保存する場所を選ぶ）</button></div>
     <div class="btns"><button class="btn plain" data-act="bkdl">このスマホに保存</button></div>`); },
   bkgo3:async()=>{ $('.sheet-bg')?.remove(); try{ const f=bkReady||await bkFile(); await bkShare(f); }catch(e){ toast('バックアップを作れませんでした'); } },
@@ -56,7 +56,7 @@ function bkSec(){
   <p class="bklast ${last===null||last>=7?'warn':''}">${last===null?'⚠️ まだ一度もバックアップしていません':last===0?'✓ 今日バックアップしました':'最後のバックアップ：'+last+'日前（'+S.set.lastBackup+'）'}</p>
   <div class="btns">${UI.bkAsk?'<button class="btn" data-act="bkgo2">💾 できました。保存先を選ぶ</button>':'<button class="btn" data-act="bkgo">💾 バックアップする</button>'}<button class="btn plain" data-act="bkdl">このスマホに保存</button></div>
   <details class="more"><summary>ℹ️ 説明を見る</summary><div class="morebody small">
-  <p>「バックアップする」を押すと、入れたデータと写真帳の写真が1つのファイルになり、保存先を選べます。<b>Googleドライブ</b>か、<b>LINEの「Keepメモ」</b>がおすすめです（スマホを替えても残ります）。</p>
+  <p>「バックアップする」を押すと、入れたデータと写真帳の写真が1つのファイルになり、<b>Googleドライブ</b>に保存できます（スマホを替えても残ります）。iPhoneの人はiCloud Driveに保存します。</p>
   <p>新しいスマホでは、BOOTINを入れて「設定・機能 → マイルームの設定 → データ → 読み込み」でそのファイルを選ぶと、元に戻ります。</p>
   <p>週に1回、トップに「バックアップしますか」と出ます。パスワード金庫は鍵がかかったまま入ります（戻すときも同じ暗証番号で開きます）。ファイルは人に送らないでください。</p>
   <p>このスマホの中のデータは、${S.set.persisted?'<b>消さないように設定済み</b>です（空き容量が少なくなっても自動では消されません）':'ブラウザが「消さないで」の設定を受け付けていません。ホーム画面のBOOTINから開くと受け付けられることがあります'}。ただし、Chromeの「閲覧データを削除」で「Cookieとサイトデータ」を消すと消えます。</p></div></details></div>`;
