@@ -830,6 +830,7 @@ const EXTAPPS={
   tiktok:{n:'TikTok',ic:'🎵',u:'https://www.tiktok.com/'},
   gmail:{n:'Gmail',ic:'✉️',u:'https://mail.google.com/'},
   gmap:{n:'Googleマップ',ic:'🗺️',u:'https://www.google.com/maps'},
+  gphoto:{n:'Googleフォト',ic:'🖼️',u:'https://photos.google.com/'},
   tel:{n:'電話',ic:'📞',u:'tel:'}
 };
 const extList=()=>[...(S.set.extApps||['line']).filter(k=>EXTAPPS[k]).map(k=>({k,...EXTAPPS[k]})),...(S.set.extMine||[]).map((m,i)=>({k:'m'+i,n:m.n,ic:'🔗',u:m.u}))];
