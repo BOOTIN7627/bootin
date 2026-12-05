@@ -63,7 +63,7 @@ function hereGet(cb){
 /* --- お薬（ふだんのモード）：1行で「今日の分は飲みました」 --- */
 /* 12/4 本人：お薬とゴミ出しは「絵のボタン＋完了」だけのシンプルな形。横に並べ、空いたところには好きな画像を入れられる */
 function medCell(){
-  const t=today(); if(isOff('健康')||isOff('健康/健康管理')) return '';
+  const t=today(); if(isOff('健康')||isOff('健康/健康管理')) return ''; if(S.set.mode!=='elder'&&S.set.mode!=='biz'&&!topShow().med) return '';
   const ds=dosesOn(t); if(!ds.length) return '';
   const now=new Date(), hm=pad(now.getHours())+':'+pad(now.getMinutes());
   const due=ds.filter(d=>!taken(t,d.key)&&d.time<=addMin(hm,60));
@@ -72,6 +72,7 @@ function medCell(){
   return `<div class="chore ${!next?'ok':''} ${due.length?'due':''}"><button class="cic" data-go="meds" aria-label="お薬">💊</button>${!next?'<span class="cok">✓ OK！</span>':due.length?`<button class="cdone" data-act="medtakeg" data-k="${h(keys)}" data-s="${t}">完了</button>`:`<span class="cnx">${ds.some(d=>taken(t,d.key))?'✓ OK！<small>':'<small>'}次は ${next.time}</small></span>`}</div>`;
 }
 function gomiCell(){
+  if(S.set.mode!=='elder'&&S.set.mode!=='biz'&&!topShow().gomi) return '';
   const t=today(); const td=gomiOn(t); const hr=new Date().getHours();
   const tm=hr>=15?gomiOn(addDays(t,1)):[];
   const done=((S.gomiDone||{})[t]);

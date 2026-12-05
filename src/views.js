@@ -45,7 +45,7 @@ function menuCells(){
 function vHome(){
   if(S.set.mode==='biz'&&!UI.editGrid) return vBizHome();
   const t=today(); const l=lunar(t); const elder=S.set.mode==='elder'; const stu=S.set.mode==='student';
-  const nw=S.set.mode==='normal'&&!UI.editGrid; const tsh=topShow();
+  const nw=(S.set.mode==='normal'||S.set.mode==='student')&&!UI.editGrid; const tsh=topShow();
   const items=itemsOn(t).slice(0,4);
   let grid=S.set.grid.slice(0,9); while(grid.length<9) grid.push('');
   const show=grid;
@@ -67,7 +67,7 @@ function vHome(){
     :`<button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">クロにゃんに聞く</button>`;
   return `
   <div class="hcol1"><div class="hd hhd"><button class="brand grow" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt=""><span>BOOTIN</span></button>
-    ${elder||stu?'':head0}${elder||stu?'<button class="ib hb gear gtxt" data-go="node/設定・機能" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':nw?menuBtn():'<button class="ib hb ghost icon gear" data-go="node/設定・機能" aria-label="設定・機能">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
+    ${elder||stu?'':head0}${stu&&nw?menuBtn():elder||stu?'<button class="ib hb gear gtxt" data-go="node/設定・機能" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':nw?menuBtn():'<button class="ib hb ghost icon gear" data-go="node/設定・機能" aria-label="設定・機能">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
   ${fxOn()?fxHero():''}<div class="clockrow ${nw&&!tsh.cam?'nocam':''}" ${fxOn()||(nw&&!tsh.clock)?'hidden':''}><div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
     <span class="k">${wareki(t)}${l?`・旧暦${l.leap?'閏':''}${l.m}月${l.d}日・${rokuyo(t)}`:''}${sekki(t)?`・${sekki(t)}`:''}${holJP(t)?`・${holJP(t)}`:''}</span></button>
     <button class="cglow" data-act="cglow" aria-label="時計の光り方を変える（今：${['光らない','夜だけ光る','いつも光る'][['off','night','on'].indexOf(S.set.clockGlow||'off')]}）">${{off:'✨',night:'🌙',on:'💡'}[S.set.clockGlow||'off']}</button></div>
@@ -781,12 +781,29 @@ const TOPB={
   search:{ja:'アプリ内|検索',en:'SEARCH',ic:'🔍',go:()=>'search/'},
   mail:{ja:'ぶーちん|より',en:"BOOTIN'S MAIL",ic:'✉️',go:()=>'otayori'},
   cam:{ja:'カメラ',en:'CAMERA',ic:'📷',cam:true},
-  memo:{ja:'メモ',en:'MEMO',ic:'✏️',go:()=>'memo'}
+  memo:{ja:'メモ',en:'MEMO',ic:'✏️',go:()=>'memo'},
+  todo:{ja:'やること',en:'TO DO',ic:'✅',go:()=>'todo'},
+  school:{ja:'時間割・|テスト',en:'SCHOOL',ic:'🏫',go:()=>'school'},
+  brain:{ja:'脳トレ',en:'BRAIN',ic:'🧠',go:()=>'brain'},
+  dict:{ja:'辞書',en:'DICTIONARY',ic:'📖',go:()=>'dict'},
+  famcall:{ja:'家族に|連絡',en:'CALL HOME',ic:'📞',go:()=>'famcall'},
+  news:{ja:'ニュース',en:'NEWS',ic:'📰',go:()=>'node/NEWS・知識/NEWS'}
 };
+const TOPB0_STU=['menu','day','cal','wx','todo','school','dict','famcall'];
+/* 表に出すものはモードごとに覚える（通常＝topShow、学生＝topShowStu）。12/5 本人：高齢者をのぞく全モード */
+const tsKey=()=>S.set.mode==='student'?'topShowStu':'topShow';
 const TOPB0=['menu','day','cal','wx','navi','set','search','mail'];
 const EN_NAME={"私と家族": "FAMILY", "プライベート": "PRIVATE", "マイプロフィール": "PROFILE", "ふるさと・ゆかりの地": "HOMETOWN", "大切な書類と期限": "DOCUMENTS", "パスワード金庫": "VAULT", "もしものとき": "EMERGENCY", "家族のプロフィール": "FAMILY", "家族の予定・連絡": "FAMILY PLAN", "サイズ帳（本人と家族ごと）": "SIZES", "子ども": "KIDS", "介護": "CARE", "ペット": "PETS", "美容・おしゃれ": "BEAUTY", "健康": "HEALTH", "健康管理": "HEALTH", "からだと心": "BODY & MIND", "女性の健康": "WOMEN'S HEALTH", "定期点検": "CHECKUP", "心の記録": "MOOD", "挑戦表": "CHALLENGE", "自身の通所介護施設": "DAY CARE", "通所の毎日": "DAY CARE", "助成と手続き": "SUPPORT", "運動管理": "EXERCISE", "トレーニングメニュー": "TRAINING", "自転車の走行記録": "CYCLING", "体育館・スポーツ施設": "GYM", "生活管理": "LIFE", "カレンダー": "CALENDAR", "暦と色": "KOYOMI", "重ねて表示": "OVERLAY", "日常管理": "DAILY", "料理": "COOKING", "マイレシピ": "RECIPES", "掃除・洗濯": "CHORES", "ゴミ出し": "GARBAGE", "地域コミュニティ": "COMMUNITY", "お買い物メモ": "SHOPPING", "家の在庫（ストック）": "STOCK", "家計管理": "BUDGET", "おトク帳": "DEALS", "ローン状況": "LOANS", "天気・防災": "WEATHER", "天気": "WEATHER", "防災情報": "DISASTER", "住まい管理": "HOME", "住まいと物": "HOME", "家電": "APPLIANCES", "引っ越し・リフォーム": "MOVING", "交通（定期券・ICカード）": "TRANSIT", "車両管理": "CAR", "運転免許証": "LICENSE", "探し物": "LOST ITEMS", "仏事": "MEMORIAL", "防犯": "SECURITY", "交友・アドレス": "FRIENDS", "人物帳": "PEOPLE", "交流の輪": "CIRCLES", "輪のページ": "CIRCLES", "連絡（トーク・メール）": "MESSAGES", "集まりとお祝い": "PARTIES", "飲み会・会食の一覧": "DINNERS", "幹事帳": "ORGANIZER", "幹事帳（進行と係）": "ORGANIZER", "店・利用施設": "PLACES", "お店をネットでさがす": "FIND SHOPS", "施設帳": "PLACES", "よく行く店": "FAVORITES", "すべての場所の元": "PLACES", "お店の帳": "SHOPS", "食の記録・利用の記録": "FOOD LOG", "近くを探す": "NEARBY", "おたのしみ": "FUN", "ゲーム": "GAMES", "簡単ゲーム": "GAMES", "アプリ外ゲーム": "GAMES", "ゲームコーナー": "GAMES", "頭と対局": "BRAIN", "TV": "TV", "番組": "TV", "試合": "SPORTS", "旅行": "TRAVEL", "旅行計画": "TRAVEL", "日記・ブログ": "DIARY", "日記": "DIARY", "ぶーちん劇場": "THEATER", "劇場": "THEATER", "趣味": "HOBBIES", "私の利用サイト": "MY SITES", "趣味の記録": "HOBBIES", "園芸": "GARDEN", "習い事・巡り": "LESSONS", "推しの帳": "OSHI", "スポーツ": "SPORTS", "NEWS・知識": "NEWS", "NEWS": "NEWS", "天気の詳細": "WEATHER", "辞書": "DICTIONARY", "翻訳": "TRANSLATE", "教養・知識": "KNOWLEDGE", "すぐ使える知識": "TIPS", "便利豆知識": "TIPS", "学び": "LEARN", "ビジネス": "BUSINESS", "仕事のカレンダー": "WORK CAL", "プロジェクト帳": "PROJECTS", "ビジネス人物帳": "CONTACTS", "商談と取引先": "DEALS", "商談・面談": "MEETINGS", "贈答": "GIFTS", "会議レコーダー": "RECORDER", "会議": "MEETINGS", "出張計画": "BUSINESS TRIP", "書類とメール": "DOCS & MAIL", "仕事の道具": "WORK TOOLS", "やること": "TO DO", "記録と雛形": "TEMPLATES", "飲み会・会食": "DINNERS", "報告と記録": "REPORTS", "設定・機能": "SETTINGS", "マイルームの設定": "MY ROOM", "トップ画面の設定": "HOME SET", "お知らせ": "NOTICES", "共有": "SHARE", "写真管理": "PHOTOS", "写真": "PHOTOS", "その他の機能": "MORE", "さらっとメモ（メモの一元管理）": "MEMO", "便利道具": "TOOLS", "聞く・探す": "ASK"};
 function enName(id){ const n=NODES[id]; return n&&EN_NAME[n.name]||shortName(id); }
-function topShow(){ const o=S.set.topShow||{}; return {clock:o.clock!==false,wx:o.wx!==false,mini:o.mini!==false,cam:!!o.cam,btns:Array.isArray(o.btns)?o.btns.filter(k=>TOPB[k]):TOPB0.slice()}; }
+/* 12/5 本人：クール系（ブラック・レディース・ホワイト・クールファッション）は表のボタンを6つまで（少なめで、すっきり大きく） */
+const TOPB_COOL0=['menu','day','cal','wx','navi','search'], TOPB_COOLMAX=6;
+const isCoolTop=()=>typeof coolStyle==='function'&&coolStyle()||(typeof fxOn==='function'&&fxOn());
+function topShow(){ const o=S.set[tsKey()]||{}; const cool=isCoolTop(); const stu=S.set.mode==='student';
+  let btns=Array.isArray(o.btns)?o.btns.filter(k=>TOPB[k]):(stu?(cool?TOPB0_STU.slice(0,6):TOPB0_STU):cool?TOPB_COOL0:TOPB0).slice(); if(cool) btns=btns.slice(0,TOPB_COOLMAX);
+  return {clock:o.clock!==false,wx:o.wx!==false,mini:o.mini!==false,cam:!!o.cam,gomi:o.gomi!==false,med:o.med!==false,laundry:S.set.laundry!==false,cool,btns}; }
+/* 自動で表に出すお知らせ：新着のお便り（表に「ぶーちんより」ボタンがないとき） */
+function otaBar(tsh){ if(tsh.btns.includes('mail')||S.set.otaSeen===otaKey()||!OTAYORI.length) return '';
+  return `<button class="laundry otabar" data-go="otayori"><span class="em">✉️</span><span class="t"><b>新着のお便りがあります</b><span>${h(OTAYORI[0].t)}</span></span><span class="go">›</span></button>`; }
 function menuBtn(){ return `<button class="ib hb menub" data-act="menu" aria-label="メニュー（9つの入口）"><span class="mi">≡</span><span class="ml">メニュー</span></button>`; }
 function topBtnsN(tsh){
   const lab=S.set.btnLab||'ja';
@@ -795,7 +812,8 @@ function topBtnsN(tsh){
     if(d.cam) return `<label class="tb" aria-label="${d.ja}"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden>${inner}</label>`;
     return `<button class="tb" ${d.act?`data-act="${d.act}"`:`data-go="${h(d.go())}"`} aria-label="${h(d.ja.replace('|',''))}">${inner}${isNew}</button>`; }).join('');
   const g=S.set.grid||[]; const my=[]; for(let i=9;i<18;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) my.push(g[i]);
-  const mb=my.map(id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
-    return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; }).join('');
-  return `${tsh.wx?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns lab-${lab}">${b}${mb}</div>`;
+  const mb1=id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
+    return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; };
+  const mb=my.map(mb1).join('');
+  return `${tsh.wx?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns lab-${lab} ${tsh.cool?'cool':''}">${b}${tsh.cool?my.slice(0,Math.max(0,TOPB_COOLMAX-tsh.btns.length)).map(id=>mb1(id)).join(''):mb}</div>${otaBar(tsh)}`;
 }

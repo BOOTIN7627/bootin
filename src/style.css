@@ -1675,3 +1675,6 @@ details.more{margin:0 0 8px}details.more>summary{display:inline-flex;align-items
 .tsbrow{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:4px 0}.tsbrow .ck{margin:0}.tsmv{display:flex;gap:4px}
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .tbtns .tb{background:var(--moodbg);border-color:var(--moodln);color:var(--moodtx)}
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .tbtns .tnew{background:var(--mood)}
+.tbtns.cool{grid-template-columns:repeat(3,1fr);gap:9px}.tbtns.cool .tb{min-height:66px}
+.laundry.otabar{background:var(--soft);border:1.5px solid var(--line);animation:none}.laundry.otabar b{color:var(--ink);font-size:1rem}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) .twx .mini-wx{background:var(--moodbg);border-color:var(--moodln);color:var(--moodtx)}
