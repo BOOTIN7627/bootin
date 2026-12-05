@@ -26,7 +26,7 @@ function vBizHome(){
   ${td.length?`<div class="bzsec"><h2>やること <button class="bzmore" data-go="todo">一覧 ›</button></h2>${td.map(x=>todoRow(x)).join('')}</div>`:''}
   <div class="bzsec"><h2>仕事の道具</h2><div class="bzgrid">${BIZ_TILES.map(tile).join('')}</div>
     <p class="bzempty" style="margin-top:8px">「公開予定」の道具は準備中です。押すと、何ができるようになるかが見られます。</p></div>
-  <div class="bzfoot"><button class="bzbtn ghost" data-act="bizoff">🏠 ふだんのモードへ</button><button class="bzbtn ghost" data-act="menu">▦ 基本MENU</button></div>
+  <div class="bzfoot"><button class="bzbtn ghost" data-act="bizoff">🏠 通常モードへ</button><button class="bzbtn ghost" data-act="menu">≡ メニュー</button></div>
   </div>`;
 }
 function vBizSoon(name){
@@ -34,4 +34,4 @@ function vBizSoon(name){
   return sub(x[1],`<div class="junbi">${BOO_IMG}<div><span class="stamp">【${x[4]}公開予定】</span></div><p><b>${h(x[3])}</b></p><p style="text-align:left">${h(x[5])}</p></div>
   <div class="btns"><button class="btn plain" data-act="qmemo">✏️ ここに欲しいことをさらっとメモ</button></div>`,{crumb:'ビジネスモード'});
 }
-Object.assign(ACTS,{ bizoff:()=>{ S.set.mode='normal'; save(); go('home'); toast('ふだんのモードに戻しました'); } });
+Object.assign(ACTS,{ bizoff:()=>{ S.set.mode='normal'; save(); go('home'); toast('通常モードに戻しました'); } });

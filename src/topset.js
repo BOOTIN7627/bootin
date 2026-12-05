@@ -23,9 +23,9 @@ function vTopSet(){
   const pls=(S.places||[]).filter(p=>p.tel);
   const ck=(kind,id,on,label)=>`<label class="ck"><input type="checkbox" data-act="tspin" data-k="${kind}" data-id="${h(id)}" ${on?'checked':''}> ${h(label)}</label>`;
   return sub('トップに出すもの',`${md==='normal'||md==='student'?topSetN():''}
-  <div class="sec"><h3>${md==='normal'?'基本メニューの9つ（≡ メニューの中）':'9つの枠'}</h3><p class="tsguide">${sw!=null?`<b>${sw+1}の枠と場所を取りかえる枠を押してください。</b> <button class="mini" data-act="tsswapoff">やめる</button>`:'変えたい枠を押してください。'}</p>
+  <div class="sec"><h3>${md==='normal'||md==='student'?'メニューの9つの入口（≡ メニューの中）':'9つの枠'}</h3><p class="tsguide">${sw!=null?`<b>${sw+1}の枠と場所を取りかえる枠を押してください。</b> <button class="mini" data-act="tsswapoff">やめる</button>`:'変えたい枠を押してください。'}</p>
     <div class="tsgrid">${[...Array(9)].map((_,i)=>cell(i)).join('')}</div></div>
-  <div class="sec"><h3>マイボタン（${MYN}つまで）</h3><p class="small muted" style="margin:0 0 6px">${md==='normal'?'よく使う機能を、表のボタンの後ろに足せます。押すと外せます。':'9つの枠のほかに、よく使う機能をトップの下のほうに足せます。押すと外せます。'}</p>
+  <div class="sec"><h3>マイボタン（${MYN}つまで）</h3><p class="small muted" style="margin:0 0 6px">${md==='normal'||md==='student'?'よく使う機能を、表のボタンの後ろに足せます。押すと外せます。':'9つの枠のほかに、よく使う機能をトップの下のほうに足せます。押すと外せます。'}</p>
     <div class="chips cwrap">${my.map(i=>`<button class="chip" data-act="tsmy" data-i="${i}">${emojiOf(g[i])} ${h(shortName(g[i]))}</button>`).join('')}${free!=null?`<button class="chip add" data-go="tspick/${free}">＋ 足す</button>`:''}</div></div>
   ${md==='elder'||md==='student'?`<div class="sec"><h3>よく電話する人（4人まで）</h3>${ppl.length?ppl.map(p=>ck('fav',p.id,p.fav,p.name)).join(''):'<p class="small muted" style="margin:0">人物帳で電話番号を入れた人が、ここに並びます。</p>'}</div>`:''}
   ${md==='elder'?`<div class="sec"><h3>よく電話する店・施設（4つまで）</h3>${pls.length?pls.map(p=>ck('often',p.id,p.often,p.name)).join(''):'<p class="small muted" style="margin:0">施設帳で電話番号を入れた場所が、ここに並びます。</p>'}</div>`:''}
@@ -145,7 +145,7 @@ function vTsFirst(){
   const lab=k=>TOPB[k].ja.replace('|','');
   return `<div class="tsf"><div class="tsfhd"><img src="${BOO_F}" alt=""><div><h1>ホームのボタンを決めましょう</h1><p>BOOTINは、<b>あなたが使いたいものを使う</b>アプリです。ホームに並べるボタンを、あなたが決めてください。</p></div></div>
   <ol class="tsfsteps"><li>下のボタンを、<b>大事なものから順に</b>押してください（もう一度押すと外れます）。</li>
-  <li>ホームに並ぶのは<b>${t.cool?'6つ':'9つ'}まで</b>です（いつものデザインは9つ、クール系のデザインは6つ）。</li>
+  <li>ホームに並ぶのは<b>${t.cool?'6つ':'9つ'}まで</b>です（BOOTINシアターは9つ、クール系のデザインは6つ）。</li>
   <li>選ばなかった機能も、右上の<b>「≡ メニュー」</b>から全部使えます。あとで「トップに出すものを変える」で、いつでも変えられます。</li></ol>
   <div class="tsfgrid">${keys.map(k=>{ const i=pick.indexOf(k); return `<button class="tsfb ${i>=0?'on':''}" data-act="tsfp" data-k="${k}"><span class="em">${TOPB[k].ic}</span><span>${h(lab(k))}</span>${i>=0?`<i>${i+1}</i>`:''}</button>`; }).join('')}</div>
   <p class="tsfcnt">${pick.length}つ選びました（${t.max}つまで）</p>
