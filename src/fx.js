@@ -46,16 +46,16 @@ function fxToday(){
 function fxHero(){
   const f=fxSet(), t=today(), d=new Date(t+'T00:00'), pic=fxImg('pic');
   const lay2=(fxTone()==='sand'); const gal=fxTone()==='gal'; /* サンドは写真を真ん中にはさむ配置（12/2 本人） */
-  const mid=lay2&&pic?`<div class="fxw fxphoto" style="background-image:url('${pic}')"><span class="fxanaon" data-go="tools/clock" role="button" aria-label="時計">${fxAnaSvg()}</span><span class="fxdd">${pad(d.getDate())}</span><span class="fxmm">${['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][d.getMonth()]}<br>${['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][d.getDay()]}</span></div>`:'';
+  const mid=lay2&&pic?`<div class="fxw fxphoto" data-act="fxpicmenu" style="background-image:url('${pic}')"><span class="fxanaon" data-go="tools/clock" role="button" aria-label="時計">${fxAnaSvg()}</span><span class="fxdd">${pad(d.getDate())}</span><span class="fxmm">${['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][d.getMonth()]}<br>${['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][d.getDay()]}</span></div>`:'';
   const big=lay2||gal?'':pic;
   /* 12/6 本人：COOL GAL は 左に時計・真ん中に正方形のぶーちん（水彩のぼかしの絵）・右に自分の写真の枠 */
   const timg=S.set.topImg;
   const midG=gal?`<div class="galrow">${fxAna()}<div class="fxw fxphoto galpic" style="background-image:url('${pic}')" role="img" aria-label="ぶーちん"></div><button class="fxw galph" data-act="topimg" aria-label="写真の枠（押すと写真を入れられます）">${timg?`<img src="${timg}" alt="">`:'<span class="phtap">📷 枠を押して写真を入れる</span>'}</button></div>`:'';
   return `<div class="fxhero ${lay2?'lay2':''}">
-  <div class="fxw fxbig ${big?'pic':''}" ${big?`style="background-image:url('${big}')"`:''}>
+  <div class="fxw fxbig ${big?'pic':''}" ${big?`data-act="fxpicmenu" style="background-image:url('${big}')"`:''}>
     <button class="fxclock" id="clockBox" data-go="tools/clock"><span class="t" id="clockT">--:--</span><span class="d">${['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${d.getDate()}</span><span class="k">${wareki(t)}・${rokuyo(t)}${holJP(t)?'・'+holJP(t):''}</span></button>
     ${fxCal()}
-    <button class="fxpic" data-go="fxset" aria-label="写真と色合いを変える">🖼️</button>
+    <button class="fxpic" data-act="fxpicmenu2" aria-label="この枠の写真（取り替える・色・外す）">🖼️</button>
   </div>${mid}${midG}
   <div class="fxrow ${mid||gal?'two':''}">${mid||gal?'':fxAna()}${fxToday()}<label class="fxw fxcam" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>CAMERA</b></label></div>
   </div>`;
@@ -74,13 +74,26 @@ function vFxSet(arg){
     ${pv('wall','壁紙','画面全体のうしろに出ます')}
     <label class="ck" style="margin-top:6px"><input type="checkbox" data-act="fxsample" ${f.noSample?'':'checked'}> 自分の写真がないところは、見本の写真を使う</label></div>`,{crumb:'設定 › スタイルモード'});
 }
+/* 12/6 本人：写真の入った枠を押すと「取り替える・色を変える・外す」（ホームの写真の枠と同じ形） */
+function fxPicMenu(){ const T=fxTone(), f=fxSet(), own=f[T+'_pic'], u=fxImg('pic');
+  sheet('🖼️ この枠の写真',`${u?`<img src="${u}" alt="" style="max-height:140px;max-width:100%;border-radius:12px;display:block;margin:0 auto 10px">`:''}${own?'':'<p class="small muted" style="margin:0 0 8px;text-align:center">今は見本の写真です。</p>'}
+  <div class="btns" style="flex-direction:column"><label class="btn">📷 ${own?'ほかの写真に取り替える':'自分の写真を入れる'}<input type="file" accept="image/*" data-act="fxfile" data-k="pic" data-t="${T}" hidden></label>
+  ${own?`<button class="btn plain" data-act="fxpictone">🎨 色を変える</button><button class="btn plain" style="color:var(--warn)" data-act="fxdel" data-k="pic" data-t="${T}">写真を外す（見本にもどす）</button>`:''}
+  <button class="btn plain" data-go="fxset">壁紙も変える（写真の設定へ）</button></div>`); }
+async function fxPicTone(){ const T=fxTone(), f=fxSet(), o=f[T+'_pic_o']||f[T+'_pic']; if(!o) return; f[T+'_pic_o']=o; const cur=f[T+'_pic_t']||'none';
+  const pv=await Promise.all(TOPIMG_TONES.map(([k])=>topImgDraw(o,k)));
+  sheet('🖼️ 写真の色を選ぶ',`<div class="tipal">${TOPIMG_TONES.map(([k,n],i)=>`<button class="tipc ${k===cur?'on':''}" data-act="fxpictc" data-c="${k}"><img src="${pv[i]}" alt="">${n}</button>`).join('')}</div>`); }
 Object.assign(ACTS,{
-  fxdel:(el,d)=>{ fxSet()[(d.t||fxTone())+'_'+d.k]=''; save(); toast('写真を外しました'); render(); },
+  fxpicmenu2:()=>fxPicMenu(),
+  fxpicmenu:(el,d,ev)=>{ if(ev&&ev.target.closest('.fxcal,.fxclock,.fxanaon')) return; fxPicMenu(); },
+  fxpictone:()=>{ $('.sheet-bg')?.remove(); fxPicTone(); },
+  fxpictc:async(el,d)=>{ const T=fxTone(), f=fxSet(), o=f[T+'_pic_o']; if(!o) return; f[T+'_pic']=await topImgDraw(o,d.c); f[T+'_pic_t']=d.c; save(); $('.sheet-bg')?.remove(); render(); toast('写真の色を変えました'); },
+  fxdel:(el,d)=>{ const ff=fxSet(), kk=(d.t||fxTone())+'_'+d.k; ff[kk]=''; delete ff[kk+'_o']; delete ff[kk+'_t']; $('.sheet-bg')?.remove(); save(); toast('写真を外しました'); render(); },
   fxuse:(el,d)=>{ setStyle(['sepia','wafu','gal'].includes(d.c)?d.c:'fashion'); save(); toast(styleName()+'にしました'); render(); }
 });
 document.addEventListener('change',ev=>{ const el=ev.target;
   if(el.dataset.act==='fxsample'){ fxSet().noSample=!el.checked; save(); render(); }
-  if(el.dataset.act==='fxfile'&&el.files&&el.files[0]){ const k=el.dataset.k; fxShrink(el.files[0],k==='wall'?1100:900,u=>{ fxSet()[(el.dataset.t||fxTone())+'_'+k]=u; save(); toast('写真を入れました'); render(); }); }
+  if(el.dataset.act==='fxfile'&&el.files&&el.files[0]){ const k=el.dataset.k; fxShrink(el.files[0],k==='wall'?1100:900,u=>{ const ff=fxSet(), kk=(el.dataset.t||fxTone())+'_'+k; ff[kk]=u; delete ff[kk+'_o']; delete ff[kk+'_t']; $('.sheet-bg')?.remove(); save(); toast('写真を入れました'); render(); }); }
 });
 
 /* ボタンの英語表記（押した先は今までと同じ） */
