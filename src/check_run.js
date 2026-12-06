@@ -87,6 +87,56 @@ function inspect() {
   return out;
 }
 
+/* 押した後の中身（12/6 本人「説明のボタンを押しても文章が出ない」）
+   ・開く部分（details）を全部開いて、中に文章が出るか
+   ・「説明」「読んで」「ℹ️」「詳しく」「とは」「使い方」「？」のボタンを押して、画面に何か増えるか（シートが開くか） */
+async function clickTest(page, route) {
+  const res = [];
+  const n = await page.evaluate(() => {
+    const els = [...document.querySelectorAll('main summary, main [data-act]')].filter(e => !e.closest('[data-go]'));
+    let k = 0;
+    els.forEach(e => {
+      const t = (e.innerText || e.getAttribute('aria-label') || '').trim();
+      if (e.tagName === 'SUMMARY' || (t.length <= 20 && /説明|読んで|ℹ️|詳しく|とは|使い方|？|\?/.test(t))) { e.setAttribute('data-ck', k++); }
+    });
+    return k;
+  });
+  for (let i = 0; i < Math.min(n, 25); i++) {
+    const r = await page.evaluate(async i => {
+      const e = document.querySelector(`[data-ck="${i}"]`); if (!e) return null;
+      const label = (e.innerText || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+      const vis = () => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      if (!vis()) return null;
+      const before = document.body.innerText.length, r0 = cur();
+      const det = e.tagName === 'SUMMARY' ? e.parentElement : null;
+      if (det && det.open) return null;
+      e.click();
+      await new Promise(r => setTimeout(r, 120));
+      let ok, why = '';
+      if (det) {
+        const body = [...det.children].filter(c => c.tagName !== 'SUMMARY');
+        const txt = body.map(c => c.innerText || '').join('').trim();
+        const h = body.reduce((a, c) => a + c.getBoundingClientRect().height, 0);
+        const ctl = body.some(c => c.matches('input,textarea,select,button,img,canvas') || c.querySelector('input,textarea,select,button,img,canvas'));
+        ok = det.open && (txt.length >= 4 || ctl) && h > 8;
+        why = !det.open ? '押しても開きません' : txt.length < 4 ? '開いても中が空です' : '開いても中が見えません（高さ0）';
+        det.open = false;
+      } else {
+        const sheet = document.querySelector('.sheet-bg');
+        ok = !!sheet || cur() !== r0 || document.body.innerText.length > before + 10;
+        why = '押しても説明が出ません（画面が変わりません）';
+        if (sheet) sheet.remove();
+      }
+      return ok ? null : label + '」… ' + why;
+    }, i);
+    if (r) res.push(r);
+    /* 押したことで画面が変わったら元に戻す */
+    await page.evaluate(route => { if (cur() !== route) { stack = route === 'home' ? ['home'] : ['home', route]; } document.querySelectorAll('.sheet-bg').forEach(e => e.remove()); render(); }, route);
+    await page.evaluate(() => { const els = [...document.querySelectorAll('main summary, main [data-act]')].filter(e => !e.closest('[data-go]')); let k = 0; els.forEach(e => { const t = (e.innerText || e.getAttribute('aria-label') || '').trim(); if (e.tagName === 'SUMMARY' || (t.length <= 20 && /説明|読んで|ℹ️|詳しく|とは|使い方|？|\?/.test(t))) e.setAttribute('data-ck', k++); }); });
+  }
+  return res;
+}
+
 (async () => {
   const browser = await chromium.launch();
   const html = fs.readFileSync(file, 'utf8');
@@ -132,6 +182,7 @@ function inspect() {
         await page.evaluate(r => { document.querySelectorAll('#splash,.sheet-bg,.op,#op,.opening').forEach(e => e.remove()); UI.confirm = ''; stack = r === 'home' ? ['home'] : ['home', r]; render(); window.scrollTo(0, 0); }, r);
         await page.waitForTimeout(r === 'home' ? 250 : 40);
         const o = await page.evaluate(inspect);
+        o.click = cb.full ? await clickTest(page, r) : [];
         rec.screens.push({ route: r, ...o });
         if (SHOTS && shotRoutes.includes(r)) {
           const fn = path.join(SHOTS, `${cb.st || 'theater'}_${cb.md}_${shotRoutes.indexOf(r)}.png`);

@@ -118,7 +118,11 @@ def main():
     # 同じ名前の動きが2か所にある（後に書いた方だけが効き、片方を直しても効かない事故のもと）
     defs = {}
     for fn in order:
+        mode = ''  # ACTS の中だけを数える（FORMS に同じ名前があるのは正しい作り）
         for i, line in enumerate(code.get(fn, '').split('\n'), 1):
+            if re.search(r'(const\s+|Object\.assign\()ACTS\b', line): mode = 'A'
+            elif re.search(r'(const\s+|Object\.assign\()FORMS\b|const\s+[A-Z_]+\s*=\s*\{', line): mode = 'F'
+            if mode != 'A': continue
             for m in re.finditer(r'^\s{1,4}([a-zA-Z_]\w*)\s*:\s*(?:async\s*)?(?:\([^)]*\)|[a-z]\w*)\s*=>', line):
                 defs.setdefault(m.group(1), []).append(f'{fn}:{i}')
     for k, v in defs.items():
@@ -133,7 +137,7 @@ def main():
                 if any(o in ctx for o in oks): continue
                 if ctx.strip() in seen_ctx: continue
                 seen_ctx.add(ctx.strip())
-                if re.search(r'[A-Za-z_]' + re.escape(m.group(0)) + r'|' + re.escape(m.group(0)) + r'[A-Za-z_]', ctx) and pat == 'MENU': continue
+                if pat == 'MENU' and re.search(r"en:\s*$", text[max(0, m.start() - 6):m.start()]): continue  # 英語表示の MENU は意図どおり（12/6 試作版スレッド）
                 add('D', f'{label}「…{ctx.strip()}…」 → {right}')
     for fn, c in code.items():
         for i, line in enumerate(c.split('\n'), 1):
@@ -141,6 +145,7 @@ def main():
             # 文字列の中（'...' "..." `...`）の日本語だけを見る
             for s in re.findall(r"'([^'\n]*)'|\"([^\"\n]*)\"|`([^`]*)`", line):
                 t = ''.join(s)
+                if t == 'MENU' and "en:'MENU'" in line: continue  # 英語表示の MENU は意図どおり（12/6）
                 if re.search(r'[぀-ヿ一-鿿]|MENU', t): chk_words(t, f'{fn}:{i}')
     for fn in ['tree.json']:
         p = os.path.join(SRC, fn)
@@ -191,6 +196,7 @@ def main():
                         if m: put('G', '見出し（画面の名前）が細く折れて、1〜3文字ずつ何行にも分かれています（左右の「もどる」「ホーム」に挟まれて）', tag, m.group(1)); continue
                         put('G', re.sub(r'\d+px', '数px', re.sub(r'(はみ出し|画面の外へ) \d+px', r'\1', x)), tag, r)
                     for x in s['deadAct']: put('B', f'ボタン {x} は押しても何も起きません', tag, r)
+                    for x in s.get('click', []): put('B', f'「{x}', tag, r)
                     for x in s['deadForm']: put('B', f'入力欄（{x}）に登録の動きがありません', tag, r)
                     for x in s['deadGo']: put('A', f'ボタンの行き先「{x}」がありません', tag, r)
                     for x in s['loud']: put('F', f'原色の帯: {x}', tag, r)
@@ -217,7 +223,7 @@ def main():
         if c0:
             keep = ('settings', 'features', 'topset', 'data', 'otasukeset', 'node/設定・機能', 'fxset', 'menu', 'tsall')
             settings_lines = sorted({ln.strip() for s in c0['screens'] if s['route'].rstrip('/') in keep
-                                     for ln in s.get('visible', '').split('\n') if 2 <= len(ln.strip()) <= 40 and not re.search(r'\d', ln)})
+                                     for ln in s.get('visible', '').split('\n') if 2 <= len(ln.strip()) <= 40 and not re.search(r'\d', ln) and not ln.strip().startswith('いまいる場所')})
     now = {'routes': sorted(cases)}
     if inv: now.update({'acts': inv['acts'], 'forms': inv['forms'], 'nodes': inv['nodes'], 'guide': inv['guide']})
     if settings_lines is not None: now['settings_lines'] = settings_lines
