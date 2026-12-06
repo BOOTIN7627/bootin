@@ -1856,3 +1856,30 @@ body{min-height:100vh;min-height:100dvh}
 .spsw{width:72px;height:72px;border-radius:12px;border:1px solid rgba(0,0,0,.15)}
 .spn{font-size:.75rem;font-weight:700;line-height:1.25;text-align:center}
 .hhd .hb.kuro{font-size:clamp(.72rem,3.4vw,.9rem);padding-inline:6px}
+/* 12/6 本人：1日のカードの今日の情報・暦を大きく */
+.daykoyo .kk{font-size:1rem;padding:3px 10px;font-weight:700}
+.dinfo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.dinfo .di{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 8px;font-size:.82rem;line-height:1.35;color:var(--ink);text-decoration:none;text-align:left;font-family:inherit;min-width:0}
+.dinfo .di.wide{grid-column:1/-1;font-size:.92rem}
+.dinfo .dii{font-size:1.4rem;flex:none}
+/* 12/6 本人：写真の上の平たいスタイルボタン、名前で選ぶ大きな画面 */
+.minibox{display:flex;flex-direction:column;gap:4px}
+.stylebar{flex:none;width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:5px 6px;font:inherit;font-size:.74rem;font-weight:700;white-space:normal;line-height:1.25;text-align:center}
+.minibox .topimgb{flex:1;min-height:90px}
+.spick2{display:grid;gap:8px}
+.spr{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left}
+.spr.on{border-color:var(--pickc,#E8501E)}
+.spr .spsw{width:48px;height:48px;flex:none}
+.spr .t{display:flex;flex-direction:column;min-width:0;flex:1}.spr .t b{font-size:1.05rem}.spr .t span{font-size:.8rem;color:var(--sub)}
+.spnow{flex:none;font-size:.75rem;font-weight:900;color:var(--pickc,#E8501E)}
+/* 12/6 本人：「クロにゃんに聞く」の字が切れないように */
+.hhd .brand{min-width:0;overflow:hidden}.hhd .hb.kuro{flex:none;white-space:nowrap}
+/* N24 大事なお知らせのライト */
+.implight{flex:none;width:26px;height:26px;border:0;background:none;padding:0;margin-left:-4px;display:grid;place-items:center}
+.implight i{width:12px;height:12px;border-radius:50%;background:var(--pickc,#E8501E);box-shadow:0 0 0 0 var(--pickc,#E8501E);animation:implt 1.4s ease-in-out infinite}
+.implight.off i{animation:none;opacity:.35}
+@keyframes implt{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pickc,#E8501E) 70%,transparent)}50%{box-shadow:0 0 0 7px transparent}}
+@media (prefers-reduced-motion:reduce){.implight i{animation:none}}
+.hacc{display:block;font-size:.78rem;color:#B5480C;font-weight:700}
+.medbook .mbrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.medbook .mbrow img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.kkok{margin:6px 0 0;font-weight:900;color:#1d7a3a}

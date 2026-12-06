@@ -86,7 +86,7 @@ function choreCells(){ return [S.set.mode==='elder'?'':medCell(),gomiCell()].fil
 function medLow(){ return S.set.mode!=='elder'&&!isOff('健康')&&(S.meds||[]).some(lowStock)?`<p class="small" style="margin:6px 0 0;color:var(--warn);font-weight:700">⚠ 残りが少ないお薬があります</p>`:''; }
 /* カレンダーの右の空き：好きな画像（12/4 本人：ぶーちんよりは一番下の右へ） */
 function topImgBox(){ const img=S.set.topImg;
-  return `${img?`<button class="topimgb" data-act="topimg" aria-label="好きな画像（押すと変えられます）"><img src="${img}" alt=""></button>`:`<button class="topimgb smp" data-act="topimg" aria-label="見本の写真（押すと自分の写真を入れられます）"><img src="${TOPIMG_SAMPLE}" alt=""><span class="smpb">見本・押して自分の写真に</span></button>`}<input type="file" id="topimg-f" accept="image/*" hidden>`; }
+  return `<button class="stylebar" data-act="stylepick" aria-label="スタイルモードを変える">🎨 スタイル：${h(styleName())} ›</button>${img?`<button class="topimgb" data-act="topimg" aria-label="好きな画像（押すと変えられます）"><img src="${img}" alt=""></button>`:`<button class="topimgb smp" data-act="topimg" aria-label="見本の写真（押すと自分の写真を入れられます）"><img src="${TOPIMG_SAMPLE}" alt=""><span class="smpb">見本・押して自分の写真に</span></button>`}<input type="file" id="topimg-f" accept="image/*" hidden>`; }
 function medLine(){ return ''; }
 Object.assign(ACTS,{
   gomidone:()=>{ const t=today(); S.gomiDone=S.gomiDone||{}; S.gomiDone={[t]:!S.gomiDone[t]}; save(); render(); toast('🗑️ OK！ゴミ出し完了'); },

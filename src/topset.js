@@ -133,17 +133,17 @@ FORMS.extadd=(f,fd)=>{ const n=String(fd.get('n')||'').trim(), u=String(fd.get('
 function hereList(){ if(S.park&&!S.here){ S.here=[{id:uid(),...S.park}]; delete S.park; save(); } return S.here=S.here||[]; }
 function parkSheet(){
   const L=hereList();
-  const row=p=>{ const d=new Date(p.t); return `<div class="herei"><div class="hh"><b>${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}</b><input class="hmemo" data-id="${p.id}" value="${h(p.memo||'')}" placeholder="メモ（例：駐車場B2 青の3、〇〇カフェ）" aria-label="この場所のメモ"></div>
+  const row=p=>{ const d=new Date(p.t); return `<div class="herei"><div class="hh"><b>${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}</b>${p.acc>300?`<span class="hacc">⚠️ 誤差が大きい（約${p.acc>=1000?(p.acc/1000).toFixed(1)+'km':p.acc+'m'}）</span>`:''}<input class="hmemo" data-id="${p.id}" value="${h(p.memo||'')}" placeholder="メモ（例：駐車場B2 青の3、〇〇カフェ）" aria-label="この場所のメモ"></div>
     <div class="btns"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking" target="_blank" rel="noopener">🚶 ここに戻る（道案内）</a><a class="btn plain" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">🗺️ 地図</a><button class="btn plain" data-act="parkdel" data-id="${p.id}">削除</button></div></div>`; };
   const bg=sheet('📍 現在地メモリー',`<p style="margin:0 0 8px">今いる場所を覚えておき、あとで歩いて戻れます。車を停めたとき、初めてのお店から人を迎えに出るときなどに。</p>
     <div class="btns"><button class="btn big" data-act="parkset">📍 今いる場所を覚える</button></div>${L.map(row).join('')}
-    <p class="small muted" style="margin:8px 0 0">5か所まで残ります（古いものから消えます）。場所はこのスマホの中だけに残します。地下や建物の中では、ずれることがあります。</p>`);
+    <p class="small muted" style="margin:8px 0 0">5か所まで残ります（古いものから消えます）。場所はこのスマホの中だけに残します。地下や建物の中では、ずれることがあります。<b>パソコンはGPSがないため、インターネットの回線の場所から推測して、何十kmもずれることがあります。</b>スマホ（位置情報オン）で使ってください。</p>`);
   bg.querySelectorAll('.hmemo').forEach(m=>m.addEventListener('change',()=>{ const p=hereList().find(x=>x.id===m.dataset.id); if(p){ p.memo=m.value.trim(); save(); toast('メモを残しました'); } }));
 }
 Object.assign(ACTS,{
   park:()=>parkSheet(),
   parkset:()=>{ if(!navigator.geolocation){ toast('この画面では今いる場所が使えません'); return; } toast('場所を調べています…');
-    navigator.geolocation.getCurrentPosition(q=>{ const L=hereList(); L.unshift({id:uid(),lat:+q.coords.latitude.toFixed(6),lon:+q.coords.longitude.toFixed(6),t:Date.now(),memo:''}); S.here=L.slice(0,5); save(); $('.sheet-bg')?.remove(); toast('📍 今いる場所を覚えました'); parkSheet(); },
+    navigator.geolocation.getCurrentPosition(q=>{ const L=hereList(); L.unshift({id:uid(),lat:+q.coords.latitude.toFixed(6),lon:+q.coords.longitude.toFixed(6),acc:Math.round(q.coords.accuracy||0),t:Date.now(),memo:''}); S.here=L.slice(0,5); save(); $('.sheet-bg')?.remove(); toast('📍 今いる場所を覚えました'); parkSheet(); },
       ()=>toast('今いる場所を使えませんでした。位置情報をオンにしてください'),{enableHighAccuracy:true,timeout:15000}); },
   parkdel:(el,d)=>askDel('この場所を<br>削除しますか？',()=>{ S.here=hereList().filter(x=>x.id!==d.id); save(); $('.sheet-bg')?.remove(); toast('削除しました'); parkSheet(); })
 });
@@ -256,9 +256,24 @@ Object.assign(ACTS,{
 });
 /* 12/6 本人S1：ホームの上の小さな🎨。押すとスタイルの見本が横に並び、1回押すだけで変わる */
 const STYLE_SW={'':['#F6C915','#1E1B14','#E0452B'],black:['#101214','#2C3035','#78A6E8'],ladies:['#F6B7BF','#FFF6F9','#A82E45'],white:['#F1F2EC','#FFFFFF','#3E5548'],fashion:['#4FB3C8','#E8F6FA','#0E5F73'],sepia:['#D9CBB7','#F0E4D0','#6B4A2E']};
+const STYLE_DESC={'':'キャラが出て、ボタンはカテゴリーごとの色',black:'黒の地に青く光る、落ち着いた見た目',ladies:'桜色のやさしい見た目',white:'白と緑の、すっきりした見た目',fashion:'海の写真の、さわやかな見た目',sepia:'セピア色の写真の、なつかしい見た目'};
 Object.assign(ACTS,{ stylepick:()=>{ const cur=S.set.style||'';
-  sheet('🎨 スタイルモード',`<p class="small muted" style="margin:0 0 8px">押すと、すぐ見た目が変わります。中身や入れたデータはそのままです。</p>
-  <div class="spick">${STYLE_LIST.map(([k,t])=>{ const c=STYLE_SW[k]||STYLE_SW['']; return `<button class="spb ${cur===k?'on':''}" data-act="stylego" data-k="${k}" aria-pressed="${cur===k}"><span class="spsw" style="background:linear-gradient(135deg,${c[0]} 0 55%,${c[1]} 55% 80%,${c[2]} 80%)"></span><span class="spn">${h(t.replace(/^\S+ /,'').replace(/（.*）/,''))}</span></button>`; }).join('')}</div>
-  <p class="small muted" style="margin:8px 0 0">くわしい設定は「設定・機能 › モード設定」にあります。</p>`); },
+  /* 12/6 本人：色の見本ではなく名前で選ぶ。大きめの画面で */
+  sheet('🎨 スタイルモードを選ぶ',`<p class="small muted" style="margin:0 0 8px">押すと、すぐ見た目が変わります。中身や入れたデータはそのままです。</p>
+  <div class="spick2">${STYLE_LIST.map(([k,t])=>{ const c=STYLE_SW[k]||STYLE_SW['']; return `<button class="spr ${cur===k?'on':''}" data-act="stylego" data-k="${k}" aria-pressed="${cur===k}"><span class="spsw" style="background:linear-gradient(135deg,${c[0]} 0 55%,${c[1]} 55% 80%,${c[2]} 80%)"></span><span class="t"><b>${h(t.replace(/^\S+ /,'').replace(/（.*）/,''))}</b><span>${h(STYLE_DESC[k]||'')}</span></span>${cur===k?'<span class="spnow">今これ</span>':''}</button>`; }).join('')}</div>
+  <p class="small muted" style="margin:8px 0 0">スタイルはこれから増えていきます。くわしい設定は「設定・機能 › モード設定」にあります。</p>`); },
   stylego:(el,d)=>{ S.set.style=d.k||''; save(); $('.sheet-bg')?.remove(); render(); toast('スタイルを「'+styleName()+'」にしました'); }
 });
+/* 12/6 本人（N24）：BOOTINの横に、大事なお知らせのときだけ光るライト。押すと中身と「オフにする」 */
+function impList(){ const L=[]; const t=today();
+  try{ const b=typeof bosaiNow==='function'&&bosaiNow(); if(b){ const big=b.warn&&b.warn.list.filter(x=>x.lv>=2); if(big&&big.length) L.push(['⚠️',big.map(x=>x.name).join('・')+'（'+wxName()+'）','bosai']); const q=(b.quake||[]).find(q=>quakeAge(q)<3*3600e3&&(q.max>=40||q.mine>=30)); if(q) L.push(['🌏','大きな地震がありました','bosai']); } }catch(e){}
+  S.events.filter(e=>e.top&&occurs(e,t)).forEach(e=>L.push(['⭐','今日の大事な予定：'+e.title,'day/'+t]));
+  return L; }
+function impLight(){ const L=impList(); if(!L.length) return ''; const key=t0Key(L); const off=S.set.lightOff===key;
+  return `<button class="implight ${off?'off':''}" data-act="implight" aria-label="大事なお知らせが${L.length}件あります"><i></i></button>`; }
+function t0Key(L){ return today()+':'+L.map(x=>x[1]).join('|'); }
+Object.assign(ACTS,{ implight:()=>{ const L=impList();
+  sheet('💡 大事なお知らせ',`${L.map(([e,t,g])=>`<button class="row" data-go="${g}"><span class="em">${e}</span><span class="t"><b>${h(t)}</b></span><span class="go">›</span></button>`).join('')}
+  <div class="btns"><button class="btn plain" data-act="lightoff">ライトをオフにする（新しいお知らせが来たら、また光ります）</button></div>`); },
+  lightoff:()=>{ S.set.lightOff=t0Key(impList()); save(); $('.sheet-bg')?.remove(); render(); toast('ライトをオフにしました'); } });
+

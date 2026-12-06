@@ -66,7 +66,7 @@ function vMeds(){
   return sub('お薬',`
   ${ds.length?`<div class="sec"><h3>今日の分</h3><div class="evs">${doseGroups(t).map(gr=>doseGroupBtn(gr,t)).join('')}</div></div>`:''}
   <div class="list" style="margin-top:10px">${(S.meds||[]).length?(S.meds||[]).map(x=>`<button class="row" data-go="medit/${x.id}"><span class="em">💊</span><span class="t"><b>${h(x.name)}${x.who?`<small class="muted">（${h(((S.kids||[]).find(k=>k.id===x.who)||{}).name||"子ども")}）</small>`:""}</b><span>${h(medSchedText(x))}</span>${x.left!==''&&x.left!=null?`<span style="${lowStock(x)?'color:var(--warn);font-weight:700':''}">残り ${h(x.left)}${h(x.unit||'')}${lowStock(x)?'（少なくなりました）':''}</span>`:''}</span>${x.freq==='prn'?`<span class="mini navi" data-act="medprn" data-id="${x.id}">飲んだ</span>`:''}<span class="go">›</span></button>`).join(''):`<div class="empty">${BOO_IMG}飲んでいるお薬を登録すると、飲む時刻に合わせてお知らせし、飲んだ印と残りの数を管理できるよ。</div>`}</div>
-  <div class="btns"><button class="btn" data-go="medit/new">＋ お薬を登録</button></div>
+  <div class="btns"><button class="btn" data-go="medit/new">＋ お薬を登録</button>${(S.meds||[]).length?'<button class="btn plain" data-go="medbook">📖 お薬手帳（一覧で見せる）</button>':''}</div>
   <details class="tree" style="margin-top:12px"><summary>⏰ 食事と寝る時刻（お知らせの基準）</summary><form data-form="meal" style="padding:0 12px 12px">
     <p class="small muted" style="margin:0">お知らせの時刻は、この時刻から決まります。食前＝30分前、食直前＝5分前、食直後＝5分後、食後＝30分後、食間＝2時間後、寝る前＝寝る時刻の30分前。</p>
     <div class="two"><div class="f"><label for="ml-b">朝食</label>${timeSel('b',m.b,'ml-b')}</div><div class="f"><label for="ml-l">昼食</label>${timeSel('l',m.l,'ml-l')}</div></div>
@@ -142,3 +142,11 @@ function medCheck(){
   try{ if('Notification' in window&&Notification.permission==='granted') new Notification('BOOTIN お薬の時間',{body,icon:'icon-192.png'}); }catch(e){}
   if(cur()==='home') render();
 }
+
+/* 12/6 本人：「お薬手帳はどこ？」病院・薬局で聞かれたら、この1画面を見せればすぐ答えられる */
+function vMedBook(){ const L=(S.meds||[]); const me=S.set.me||{};
+  const who=x=>x.who?(((S.kids||[]).find(k=>k.id===x.who)||{}).name||''):'';
+  return sub('お薬手帳',`<div class="sec medbook"><p class="small muted" style="margin:0 0 6px">病院や薬局で聞かれたら、この画面を見せてください。</p>
+  ${me.name?`<p style="margin:0 0 6px"><b>${h(me.name)}</b>${me.blood?`　血液型 ${h(me.blood)}`:''}${me.allergy?`<br>アレルギー：${h(me.allergy)}`:''}</p>`:''}
+  ${L.length?L.map(x=>`<div class="mbrow">${x.photo?`<img src="${x.photo}" alt="">`:''}<div><b>💊 ${h(x.name)}</b>${who(x)?`<small>（${h(who(x))}）</small>`:''}<br><span class="small">${[x.dose?h(x.dose)+(h(x.unit||'')):'',x.timing?h(x.timing):'',x.purpose?'用途：'+h(x.purpose):'',x.start?'飲み始め '+jpDate(x.start,false):''].filter(Boolean).join('　')}</span></div></div>`).join(''):'<p class="muted">まだお薬が登録されていません。</p>'}</div>
+  <div class="btns"><button class="btn plain" data-go="meds">お薬の一覧にもどる</button></div>`,{crumb:'健康 › お薬'}); }

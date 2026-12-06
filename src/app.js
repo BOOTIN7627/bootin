@@ -49,6 +49,7 @@ function routeView(r){
     case 'topset': return vTopSet();
     case 'modeset': return vModeSet(arg);
     case 'helpset': return vHelpSet();
+    case 'medbook': return vMedBook();
     case 'reg': return vReg();
     case 'otasukeset': return vOtasukeSet();
     case 'me': return vMe();
