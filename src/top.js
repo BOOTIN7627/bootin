@@ -30,7 +30,7 @@ function vKuro(q){
         <button class="row" data-go="search/${h(q)}"><span class="em">🔍</span><span class="t"><b>アプリ内検索で探す</b><span>人・場所・予定・メモの中から</span></span><span class="go">›</span></button></div></div>`;
   }
   const cool=!!S.set.style;
-  return sub(cool?'AIに聞く':'クロにゃんに聞く',`${cool?`<p class="kuro-cool">${q?`「${h(q)}」について、わかることを並べました。`:'何でも聞いてください。アプリの使い方も、調べものの入口もご案内します。'}</p>`:`<div class="kuro-hero"><img src="${charaImg('kuro')}" alt="クロにゃん"><div class="b">${q?`「${h(q)}」だにゃ。わかることを並べたにゃ。`:'何でも聞いてにゃ。アプリの使い方も、調べものの入口も教えるにゃ。'}</div></div>`}
+  return sub(cool?'AIに聞く':'クロにゃんに聞く',`${cool?`<p class="kuro-cool">${q?`「${h(q)}」について、わかることを並べました。`:'何でも聞いてください。アプリの使い方も、調べものの手がかりもご案内します。'}</p>`:`<div class="kuro-hero"><img src="${charaImg('kuro')}" alt="クロにゃん"><div class="b">${q?`「${h(q)}」だにゃ。わかることを並べたにゃ。`:'何でも聞いてにゃ。アプリの使い方も、調べものの手がかりも教えるにゃ。'}</div></div>`}
    <button class="btn navimic" data-act="kmic"><span class="em">🎤</span><span><b>話して聞く</b><small>押してから質問を話してください。話し終わると答えが出ます</small></span></button>
    <form data-form="kuro" class="kuro-f"><input class="search" id="kq" data-nomic name="q" type="search" value="${h(q)}" placeholder="例：薬の飲み忘れ、ゴミの日、静岡の天気"><button type="button" class="btn mic" data-act="kmic" aria-label="話して聞く">🎤</button><button class="btn">聞く</button></form>
    ${res}<p class="small muted">${cool?'いまは、アプリの説明書と中身から答えます。会話して答える機能は、もう少し先にできる予定です。':'いまのクロにゃんは、アプリの説明書と中身から答えます。会話して答えるクロにゃんは、もう少し先にできる予定です。'}</p>`,{crumb:'設定・機能 › その他の機能'});
@@ -160,7 +160,7 @@ Object.assign(ACTS,{
   calwk:(el,d)=>{ UI.calWk=d.c; const ym=d.c.slice(0,7); go('cal/'+ym,true); }
 });
 /* いまどの段にいるか：1段目（赤）→2段目（青）→3段目（黄） */
-const LVNAME={r:['1段目','大きい入口'],b:['2段目','中の入口'],y:['3段目','機能']};
+const LVNAME={r:['1段目','大カテゴリー'],b:['2段目','中カテゴリー'],y:['3段目','機能']};
 function lvBand(n){ const path=[]; let x=n; while(x){ path.unshift(x); x=NODES[x.parent]; }
   return `<div class="lvband"><span class="small muted">いまいる場所：</span>${path.map(p=>p===n?`<span class="lvchip lv-${p.lv}" aria-current="page"><i>${LVNAME[p.lv][0]}</i>${h(p.name)}</span>`:`<button class="lvchip lv-${p.lv}" data-act="open" data-id="${h(p.id)}" aria-label="${h(p.name)}にもどる"><i>${LVNAME[p.lv][0]}</i>${h(p.name)}</button>`).join('<span class="lvsep">›</span>')}</div>`; }
 /* メニューの全体図：赤→青→黄の一覧 */

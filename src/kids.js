@@ -14,7 +14,7 @@ function vKids(id){
   const tabs=kidTabs(id==='new'?null:k,'kids');
   if(!k||id==='new') return sub('子ども',`${tabs}${K.length?'':sayBoo('お子さんの名前と生まれた日を入れると、成長の記録と、健診・予防接種の表が使えるよ。')}
     <form class="sec" data-form="kid"><h3>子どもを足す</h3><div class="f"><label for="kd-n">名前</label><input id="kd-n" name="name" required placeholder="例：はると"></div>
-    <div class="f"><span class="lb">生まれた日（年・月・日を選ぶ）</span>${ymdSel('bday','',{y0:+today().slice(0,4)-30,y1:+today().slice(0,4),req:true})}</div><div class="btns"><button class="btn" type="submit">足す</button></div></form>`,{crumb:'私と家族 › 子育て'});
+    <div class="f"><span class="lb">生まれた日（年・月・日を選ぶ）</span>${ymdSel('bday','',{y0:+today().slice(0,4)-30,y1:+today().slice(0,4),req:true})}</div><div class="btns"><button class="btn" type="submit">足す</button></div></form>`,{crumb:'私と家族 › 子ども'});
   const g=(k.grow||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
   const ser=(key,name,color,unit)=>{ const pts=g.filter(x=>x[key]!==''&&x[key]!=null&&!isNaN(+x[key])).map(x=>[x.date,+x[key]]); return pts.length?`<div class="hck1"><b>${name}</b><span class="small muted">（${unit}）　最新 ${pts[pts.length-1][1]}${unit}</span>${pts.length>1?lineChart([{name,color,pts}],{label:name+'のグラフ',h:110}):''}</div>`:''; };
   const sh=k.shots||{}; const ck=k.checks||{};
@@ -36,7 +36,7 @@ function vKids(id){
     <p class="small muted" style="margin:6px 0 0">標準の範囲（成長曲線の帯）は、母子手帳のグラフと見比べてください。</p></div>`;
   const checks=`${older?`<details class="sec kdold"><summary><b>🩺 健診・💉 予防接種の記録</b></summary>`:''}<div class="sec"><h3>🩺 健診</h3>${KID_CHECKS.map(n=>{const c=ck[n]||{};return `<div class="kdrow"><button class="ck ${c.done?'on':''}" data-act="kidck" data-k="${k.id}" data-n="${h(n)}" aria-label="${h(n)} 済み">${c.done?'✓':''}</button><span class="t">${h(n)}</span><input type="date" value="${h(c.date||'')}" data-kdate="check" data-k="${k.id}" data-n="${h(n)}" aria-label="${h(n)}の日"></div>`;}).join('')}</div>
   <div class="sec"><h3>💉 予防接種</h3>${KID_SHOTS.map(([n,c])=>{const L=sh[n]||[];return `<div class="kdshot"><b>${h(n)}</b><div class="kdcells">${[...Array(c)].map((_,i)=>{const x=L[i]||{};return `<span class="kdc ${x.done?'on':''}"><button class="ck ${x.done?'on':''}" data-act="shotck" data-k="${k.id}" data-n="${h(n)}" data-i="${i}" aria-label="${h(n)} ${i+1}回目 済み">${x.done?'✓':i+1}</button><input type="date" value="${h(x.date||'')}" data-kdate="shot" data-k="${k.id}" data-n="${h(n)}" data-i="${i}" aria-label="${h(n)} ${i+1}回目の日"></span>`;}).join('')}</div></div>`;}).join('')}
-    <p class="small muted" style="margin:6px 0 0">回数と時期は、母子手帳と市町村のお知らせで確かめてください。日にちを入れると、まだ済んでいないものはカレンダーに「子育て」の色で出ます。</p></div>${older?'</details>':''}`;
+    <p class="small muted" style="margin:6px 0 0">回数と時期は、母子手帳と市町村のお知らせで確かめてください。日にちを入れると、まだ済んでいないものはカレンダーに「子ども」の色で出ます。</p></div>${older?'</details>':''}`;
   const fold=(t,x)=>`<details class="sec kdold"><summary><b>${t}</b></summary>${x.replace(/^<div class="sec">/,'<div>')}</details>`;
   const H=kidHub(k), P=['baby','pre'].includes(stage)?null:schoolParts(k), M=kidMeds(k), EV=kidEvents(k);
   /* 12/4 本人と決めた：子育てと学生の子は1つのページ。年齢で出す項目と並びを変える */
