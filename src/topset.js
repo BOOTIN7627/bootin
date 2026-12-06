@@ -112,7 +112,7 @@ function topSetN(){
     <div class="tsimg"><b>🖼️ 好きな画像</b>${S.set.topImg?`<img src="${S.set.topImg}" alt="">`:''}<button class="mini" data-act="topimg">${S.set.topImg?'変える':'選ぶ'}</button>${S.set.topImg?'<button class="mini" data-act="topimgcol">🎨 色を変える</button><button class="mini" data-act="topimgoff">外す</button>':''}<input type="file" id="topimg-f" accept="image/*" hidden></div></div>
   <div class="sec"><h3>外のアプリ（下に小さく一列）</h3><p class="small muted" style="margin:0 0 6px">押すとそのアプリが開きます（アプリが入っていないときはホームページが開きます）。</p>
     <div class="chips cwrap">${Object.entries(EXTAPPS).map(([k,a])=>`<button class="chip" aria-pressed="${(S.set.extApps||['line']).includes(k)}" data-act="extt" data-k="${k}">${a.ic} ${h(a.n)}</button>`).join('')}${(S.set.extMine||[]).map((m,i)=>`<button class="chip" aria-pressed="true" data-act="extdel" data-i="${i}">🔗 ${h(m.n)} ✕</button>`).join('')}</div>
-    <form class="extadd" data-form="extadd"><input name="n" placeholder="名前（例：楽天）" aria-label="足すアプリの名前"><input name="u" placeholder="アドレス（https://…）" aria-label="足すアプリのアドレス" inputmode="url"><button class="btn plain" type="submit">＋ 足す</button></form></div>
+    <form class="extadd" data-form="extadd"><input name="n" placeholder="名前（例：楽天）" aria-label="足すアプリの名前"><input name="u" placeholder="アドレス（https://…）" aria-label="足すアプリのアドレス" inputmode="url"><button class="btn plain" type="submit">登録する</button></form></div>
   <div class="sec"><h3>表に出すお知らせ</h3><p class="small muted" style="margin:0 0 6px">大事な予定・雨の注意・新着のお便り・防災は、いつも自動で出ます。下の3つは選べます。</p>${sh('gomi','ゴミの日')}${sh('med','お薬（今日の分）')}${sh('laundry','洗濯物の取り込み')}</div>`;
 }
 Object.assign(ACTS,{
@@ -133,17 +133,17 @@ FORMS.extadd=(f,fd)=>{ const n=String(fd.get('n')||'').trim(), u=String(fd.get('
 function hereList(){ if(S.park&&!S.here){ S.here=[{id:uid(),...S.park}]; delete S.park; save(); } return S.here=S.here||[]; }
 function parkSheet(){
   const L=hereList();
-  const row=p=>{ const d=new Date(p.t); return `<div class="herei"><div class="hh"><b>${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}</b><input class="hmemo" data-id="${p.id}" value="${h(p.memo||'')}" placeholder="メモ（例：駐車場B2 青の3、〇〇カフェ）" aria-label="この場所のメモ"></div>
+  const row=p=>{ const d=new Date(p.t); return `<div class="herei"><div class="hh"><b>${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}</b>${p.acc>300?`<span class="hacc">⚠️ 誤差が大きい（約${p.acc>=1000?(p.acc/1000).toFixed(1)+'km':p.acc+'m'}）</span>`:''}<input class="hmemo" data-id="${p.id}" value="${h(p.memo||'')}" placeholder="メモ（例：駐車場B2 青の3、〇〇カフェ）" aria-label="この場所のメモ"></div>
     <div class="btns"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking" target="_blank" rel="noopener">🚶 ここに戻る（道案内）</a><a class="btn plain" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">🗺️ 地図</a><button class="btn plain" data-act="parkdel" data-id="${p.id}">削除</button></div></div>`; };
   const bg=sheet('📍 現在地メモリー',`<p style="margin:0 0 8px">今いる場所を覚えておき、あとで歩いて戻れます。車を停めたとき、初めてのお店から人を迎えに出るときなどに。</p>
     <div class="btns"><button class="btn big" data-act="parkset">📍 今いる場所を覚える</button></div>${L.map(row).join('')}
-    <p class="small muted" style="margin:8px 0 0">5か所まで残ります（古いものから消えます）。場所はこのスマホの中だけに残します。地下や建物の中では、ずれることがあります。</p>`);
+    <p class="small muted" style="margin:8px 0 0">5か所まで残ります（古いものから消えます）。場所はこのスマホの中だけに残します。地下や建物の中では、ずれることがあります。<b>パソコンはGPSがないため、インターネットの回線の場所から推測して、何十kmもずれることがあります。</b>スマホ（位置情報オン）で使ってください。</p>`);
   bg.querySelectorAll('.hmemo').forEach(m=>m.addEventListener('change',()=>{ const p=hereList().find(x=>x.id===m.dataset.id); if(p){ p.memo=m.value.trim(); save(); toast('メモを残しました'); } }));
 }
 Object.assign(ACTS,{
   park:()=>parkSheet(),
   parkset:()=>{ if(!navigator.geolocation){ toast('この画面では今いる場所が使えません'); return; } toast('場所を調べています…');
-    navigator.geolocation.getCurrentPosition(q=>{ const L=hereList(); L.unshift({id:uid(),lat:+q.coords.latitude.toFixed(6),lon:+q.coords.longitude.toFixed(6),t:Date.now(),memo:''}); S.here=L.slice(0,5); save(); $('.sheet-bg')?.remove(); toast('📍 今いる場所を覚えました'); parkSheet(); },
+    navigator.geolocation.getCurrentPosition(q=>{ const L=hereList(); L.unshift({id:uid(),lat:+q.coords.latitude.toFixed(6),lon:+q.coords.longitude.toFixed(6),acc:Math.round(q.coords.accuracy||0),t:Date.now(),memo:''}); S.here=L.slice(0,5); save(); $('.sheet-bg')?.remove(); toast('📍 今いる場所を覚えました'); parkSheet(); },
       ()=>toast('今いる場所を使えませんでした。位置情報をオンにしてください'),{enableHighAccuracy:true,timeout:15000}); },
   parkdel:(el,d)=>askDel('この場所を<br>削除しますか？',()=>{ S.here=hereList().filter(x=>x.id!==d.id); save(); $('.sheet-bg')?.remove(); toast('削除しました'); parkSheet(); })
 });
@@ -221,7 +221,7 @@ Object.assign(ACTS,{ tbuni:(el,d)=>{ S.set.tbUni=d.c||''; save(); render(); }, t
 /* ===== 12/6 本人：設定・機能の柱「モード設定（ホームデザイン）」。
    ① 配置モード（ノーマル・シルバー・ジュニア・ビジネス）→ ② スタイルモード → 「詳細設定へ」「ホームへ戻る」
    詳細設定：ボタンの色（シアターのときだけ）・ホームの写真 → 「ホームに出す機能を選ぶ」でカテゴリーと機能の選択へ ===== */
-const STYLE_LIST=[['','🎭 BOOTINシアター（キャラ・色）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション〈セピア〉']];
+const STYLE_LIST=[['','🎭 BOOTINシアター（キャラ・色）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション〈セピア〉'],['wafu','🎎 クールなでしこ'],['gal','🎀 COOL GAL']];
 function vModeSet(arg){
   const s=S.set; const r=(name,val,cur,label)=>`<label><input type="radio" name="${name}" value="${val}" ${cur===val?'checked':''} data-act="setr">${label}</label>`;
   if(arg==='more'){
@@ -229,7 +229,7 @@ function vModeSet(arg){
     return sub('詳細設定',`${msNow()}
     ${th?`<div class="sec"><h3>🎨 ボタンの色</h3>${tbUniHtml()}</div>`:''}
     <div class="sec"><h3>🖼️ ホームの写真</h3>${s.topImg?`<img src="${s.topImg}" alt="" style="max-height:90px;border-radius:10px;display:block;margin-bottom:6px">`:'<p class="small muted" style="margin:0 0 6px">家族やペットの写真などをホームに飾れます。</p>'}<div class="btns" style="margin:0"><button class="btn plain" data-act="topimg">${s.topImg?'変える':'写真を選ぶ'}</button>${s.topImg?'<button class="btn plain" data-act="topimgcol">🎨 色を変える</button><button class="btn plain" data-act="topimgoff">外す</button>':''}</div><input type="file" id="topimg-f" accept="image/*" hidden>
-    ${s.style==='fashion'||s.style==='sepia'?`<button class="row" data-go="fxset/${s.style==='sepia'?'sand':'aqua'}" style="margin-top:8px"><span class="em">${s.style==='sepia'?'📸':'💎'}</span><span class="t"><b>${s.style==='sepia'?'セピア':'アクア'}の大きな写真・壁紙</b><span>自分の写真に入れかえられます</span></span><span class="go">›</span></button>`:''}</div>
+    ${['fashion','sepia','wafu','gal'].includes(s.style)?`<button class="row" data-go="fxset/${fxTone()}" style="margin-top:8px"><span class="em">${({sepia:'📸',wafu:'🎎',gal:'🎀'})[s.style]||'💎'}</span><span class="t"><b>${styleName()}の大きな写真・壁紙</b><span>自分の写真に入れかえられます</span></span><span class="go">›</span></button>`:''}</div>
     <div class="btns"><button class="btn big" data-act="msnext">${s.mode==='elder'?'次へ：ホームの9つのボタンを入れかえる':'次へ：ホームに出す機能を選ぶ'}</button></div>
     <div class="btns"><button class="btn plain" data-act="msdone">🏠 ホームへ戻る</button></div>`,{crumb:'設定・機能 › モード設定',noHomeEnd:true});
   }
@@ -254,3 +254,26 @@ Object.assign(ACTS,{
   msnext:()=>{ const first=!S.set.msFirst&&!S.set.tsFirst; S.set.msFirst=true; save(); if(first&&(S.set.mode==='normal'||S.set.mode==='student')){ stack=['home']; go('tsfirst',true); return; } if(first){ stack=['home']; go('home',true); return; } go(S.set.mode==='elder'?'topset':'tsall'); },
   msdone:()=>{ S.set.msFirst=true; save(); stack=['home']; go('home',true); }
 });
+/* 12/6 本人S1：ホームの上の小さな🎨。押すとスタイルの見本が横に並び、1回押すだけで変わる */
+const STYLE_SW={'':['#F6C915','#1E1B14','#E0452B'],black:['#101214','#2C3035','#78A6E8'],ladies:['#F6B7BF','#FFF6F9','#A82E45'],white:['#F1F2EC','#FFFFFF','#3E5548'],fashion:['#4FB3C8','#E8F6FA','#0E5F73'],sepia:['#D9CBB7','#F0E4D0','#6B4A2E'],wafu:['#D6382C','#F4EAD3','#C9A04A'],gal:['#F4B6C6','#EADFD3','#B89A86']};
+const STYLE_DESC={'':'キャラが出て、ボタンはカテゴリーごとの色',black:'黒の地に青く光る、落ち着いた見た目',ladies:'桜色のやさしい見た目',white:'白と緑の、すっきりした見た目',fashion:'海の写真の、さわやかな見た目',sepia:'セピア色の写真の、なつかしい見た目',wafu:'赤い青海波と椿の、はなやかな和風',gal:'淡いピンクに、ぶーちんがたたずむおしゃれな見た目'};
+Object.assign(ACTS,{ stylepick:()=>{ const cur=S.set.style||'';
+  /* 12/6 本人：色の見本ではなく名前で選ぶ。大きめの画面で */
+  sheet('🎨 スタイルモードを選ぶ',`<p class="small muted" style="margin:0 0 8px">押すと、すぐ見た目が変わります。中身や入れたデータはそのままです。</p>
+  <div class="spick2">${STYLE_LIST.map(([k,t])=>{ const c=STYLE_SW[k]||STYLE_SW['']; return `<button class="spr ${cur===k?'on':''}" data-act="stylego" data-k="${k}" aria-pressed="${cur===k}"><span class="spsw" style="background:linear-gradient(135deg,${c[0]} 0 55%,${c[1]} 55% 80%,${c[2]} 80%)"></span><span class="t"><b>${h(t.replace(/^\S+ /,'').replace(/（.*）/,''))}</b><span>${h(STYLE_DESC[k]||'')}</span></span>${cur===k?'<span class="spnow">今これ</span>':''}</button>`; }).join('')}</div>
+  <p class="small muted" style="margin:8px 0 0">スタイルはこれから増えていきます。くわしい設定は「設定・機能 › モード設定」にあります。</p>`); },
+  stylego:(el,d)=>{ S.set.style=d.k||''; save(); $('.sheet-bg')?.remove(); render(); toast('スタイルを「'+styleName()+'」にしました'); }
+});
+/* 12/6 本人（N24）：BOOTINの横に、大事なお知らせのときだけ光るライト。押すと中身と「オフにする」 */
+function impList(){ const L=[]; const t=today();
+  try{ const b=typeof bosaiNow==='function'&&bosaiNow(); if(b){ const big=b.warn&&b.warn.list.filter(x=>x.lv>=2); if(big&&big.length) L.push(['⚠️',big.map(x=>x.name).join('・')+'（'+wxName()+'）','bosai']); const q=(b.quake||[]).find(q=>quakeAge(q)<3*3600e3&&(q.max>=40||q.mine>=30)); if(q) L.push(['🌏','大きな地震がありました','bosai']); } }catch(e){}
+  S.events.filter(e=>e.top&&occurs(e,t)).forEach(e=>L.push(['⭐','今日の大事な予定：'+e.title,'day/'+t]));
+  return L; }
+function impLight(){ const L=impList(); if(!L.length) return ''; const key=t0Key(L); const off=S.set.lightOff===key;
+  return `<button class="implight ${off?'off':''}" data-act="implight" aria-label="大事なお知らせが${L.length}件あります"><i></i></button>`; }
+function t0Key(L){ return today()+':'+L.map(x=>x[1]).join('|'); }
+Object.assign(ACTS,{ implight:()=>{ const L=impList();
+  sheet('💡 大事なお知らせ',`${L.map(([e,t,g])=>`<button class="row" data-go="${g}"><span class="em">${e}</span><span class="t"><b>${h(t)}</b></span><span class="go">›</span></button>`).join('')}
+  <div class="btns"><button class="btn plain" data-act="lightoff">ライトをオフにする（新しいお知らせが来たら、また光ります）</button></div>`); },
+  lightoff:()=>{ S.set.lightOff=t0Key(impList()); save(); $('.sheet-bg')?.remove(); render(); toast('ライトをオフにしました'); } });
+

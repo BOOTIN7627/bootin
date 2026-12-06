@@ -1,7 +1,7 @@
 /* ===== 画面 ===== */
 const IN_FRAME=(()=>{try{return window.top!==window;}catch(e){return true;}})();
 let stack=['home'];
-const UI={plArea:'home',plNear:null,editGrid:false,dayCat:'',calCat:'',pCat:'',pQ:'',plBig:'',plQ:'',plK:'',shopTab:'often',memoSrc:'',memoQ:'',toolTab:'clock',openReds:new Set(),confirm:''};
+const UI={plArea:'home',plNear:null,editGrid:false,dayCat:'',calCat:'',pCat:'',pQ:'',plBig:'',plQ:'',plK:'',shopTab:'all',memoSrc:'',memoQ:'',toolTab:'clock',openReds:new Set(),confirm:''};
 const cur=()=>stack[stack.length-1];
 function go(r,replace){
   UI.confirm='';
@@ -31,7 +31,8 @@ function openNode(id){
 
 const BOO_IMG=`<img src="${BOO_F}" alt="ぶーちん">`;
 function sub(title,body,opt={}){
-  return `<div class="hd"><button class="ib" data-act="back" aria-label="もどる">← もどる</button><div class="grow"><h1>${h(title)}</h1>${opt.crumb?`<div class="small muted crumb">いまいる場所：${opt.crumb}</div>`:''}</div><button class="topbtn" data-go="home" aria-label="ホーム画面へ">🏠ホーム</button></div>${body}${/* 12/6 本人U4：設定の画面は一番下に「ホームへ」 */ String(opt.crumb||'').startsWith('設定・機能')&&!opt.noHomeEnd?'<div class="btns sethome"><button class="btn plain" data-go="home">🏠 ホームへ</button></div>':''}`;
+  return `<div class="hd"><button class="ib" data-act="back" aria-label="もどる">← もどる</button><div class="grow"><h1>${h(title)}</h1>${opt.crumb?`<div class="small muted crumb">いまいる場所：${opt.crumb}</div>`:''}</div><button class="topbtn" data-go="home" aria-label="ホーム画面へ">🏠ホーム</button></div>${body}${/* 12/6 本人U4：設定の画面は一番下に「ホームへ」 */ String(opt.crumb||'').startsWith('設定・機能')&&!opt.noHomeEnd?'<div class="btns sethome"><button class="btn plain" data-go="home">🏠 ホームへ</button></div>':''}${/* 12/6 本人U16：「つぎへ」（大カテゴリー9つ）をほかの画面にも。設定・入力の画面と、もう付いている画面は除く */
+  !opt.noNext&&!String(opt.crumb||'').startsWith('設定・機能')&&!body.includes('nextnav')&&!body.includes('<form')&&typeof nextNav==='function'?nextNav([],opt.here||''):''}`;
 }
 /* 12/6 本人U2：設定・機能は5つの柱（スマホの設定アプリと同じ分け方） */
 function setPillars(){ const p=(go,em,t,sub,act)=>`<button class="row pillar" ${act?`data-act="${act}"`:`data-go="${go}"`}><span class="em">${em}</span><span class="t"><b>${t}</b><span>${sub}</span></span><span class="go">›</span></button>`;
@@ -79,12 +80,12 @@ function vHome(){
     :stu?`<button class="ib hb dic" data-go="dict/kokugo">国語</button><button class="ib hb dic" data-go="dict/kanwa">漢和</button><button class="ib hb dic" data-go="dict/waei">和英</button><button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">聞く</button>`
     :`<button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">クロにゃんに聞く</button>`;
   return `
-  <div class="hcol1"><div class="hd hhd"><button class="brand grow" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt=""><span>BOOTIN</span></button>
+  <div class="hcol1"><div class="hd hhd"><button class="brand grow" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt=""><span>BOOTIN</span></button>${impLight()}
     ${elder||stu?'':head0}${stu&&nw?menuBtn():elder||stu?'<button class="ib hb gear gtxt" data-go="node/設定・機能" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':nw?menuBtn():'<button class="ib hb ghost icon gear" data-go="node/設定・機能" aria-label="設定・機能">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
   ${fxOn()?fxHero():''}${th?'<div class="tth"><div class="tthl">':''}<div class="clockrow ${nw&&!tsh.cam?'nocam':''}" ${fxOn()||(nw&&!tsh.clock)?'hidden':''}><div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
     <span class="k">${wareki(t)}${l?`・旧暦${l.leap?'閏':''}${l.m}月${l.d}日・${rokuyo(t)}`:''}${sekki(t)?`・${sekki(t)}`:''}${holJP(t)?`・${holJP(t)}`:''}</span></button>
     <button class="cglow" data-act="cglow" aria-label="時計の光り方を変える（今：${['光らない','夜だけ光る','いつも光る'][['off','night','on'].indexOf(S.set.clockGlow||'off')]}）">${{off:'✨',night:'🌙',on:'💡'}[S.set.clockGlow||'off']}</button></div>
-    ${nw&&!tsh.cam?'':`<label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>押すとすぐ撮れます</small></label>`}</div>${th?`${tsh.wx?`<div class="twx">${wxMini()}</div>`:''}</div><div class="tthr">${topImgBox()}</div></div>`:''}
+    ${nw&&!tsh.cam?'':`<label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>押すとすぐ撮れます</small></label>`}</div>${th?`</div><div class="tthr">${topImgBox(1)}</div></div><div class="tth tth2"><div class="twx">${tsh.wx?wxMini():''}</div>${styleBtn(1)}</div>`:''}
   ${bosaiBar()}
   ${nw?topBtnsN(tsh):''}${UI.editGrid||nw?'':`<div class="topnav top0 ${elder?'elder':''}"><div class="t0l">${wxMini()}<button class="cell srchb" data-go="search/" aria-label="アプリ内検索"><span class="em">🔍</span><span class="nm">アプリ内<br>検索</span></button>
     ${/* 12/3 本人A案：9つの枠を入れかえて、見えなくなった赤枠のカテゴリーがある人にだけ出す */ ROOTS.slice(0,9).some(r=>!(S.set.grid||[]).slice(0,9).includes(r))?`<button class="qb q-menu" data-act="menu" aria-label="基本メニュー（赤枠のカテゴリーがいつでも出ます）"><span class="em">▦</span><span>基本メニュー</span></button>`:''}</div></div>`}
@@ -152,7 +153,7 @@ function vNode(id){
   const rc=redOf(id), mc=S.memos.filter(m=>m.kept&&m.cat===rc).length;
   return sub(n.name,`${lvBand(n)}${/* 12/6 本人U2：設定・機能は5つの柱を上に */ id==='設定・機能'?setPillars():''}<div class="list lvlist lv-${n.lv==='r'?'b':'y'}">${kids.map(k=>{const kn=NODES[k];const ok=readyOf(k);
       return `<button class="row" data-act="open" data-id="${h(k)}"><span class="em">${emojiOf(k)}</span><span class="t"><b>${h(kn.name)}</b><span>${kn.kids.length?kn.kids.map(x=>NODES[x].name).join('・'):(kn.items||[]).slice(0,2).map(x=>x[0]).join('・')}</span></span>${badgeOf(k)}<span class="go">›</span></button>`;}).join('')}</div>
-    ${id==='おたのしみ'&&['black','ladies','white','fashion','sepia'].includes(S.set.style)?`<p class="small" style="margin:6px 0">🎭 ぶーちん劇場（キャラの紹介・4コマ）は、スタイルモードが「BOOTINシアター」のときだけ出ます。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="settings">設定で変える</button></p>`:''}
+    ${id==='おたのしみ'&&['black','ladies','white','fashion','sepia','wafu','gal'].includes(S.set.style)?`<p class="small" style="margin:6px 0">🎭 ぶーちん劇場（キャラの紹介・4コマ）は、スタイルモードが「BOOTINシアター」のときだけ出ます。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="settings">設定で変える</button></p>`:''}
     ${hidden?`<p class="small muted">オフにしている機能が${hidden}個あります。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="features">設定で出す</button></p>`:''}<button class="row memorow" data-go="kiroku/${encodeURIComponent(rc)}"><span class="em">📒</span><span class="t"><b>${h(rc)}記録帳</b><span>${mc?mc+'件あります':'まだありません。押すと直接書けます'}</span></span><span class="go">›</span></button>${id==='設定・機能'?`<button class="row adminrow" data-go="room"><span class="em">🔑</span><span class="t"><b>管理者専用室</b><span>（管理者以外はご遠慮ください）</span></span><span class="go">›</span></button><p class="small muted" style="text-align:center">この画面の版：${BUILD}</p>`:''}${redOf(id)==='ビジネス'&&id!=='ビジネス'?nextNav([],id):''}`,{crumb:crumbOf(id)});
 }
 
@@ -168,9 +169,10 @@ function vDay(s){
   <div class="dayhd"><button class="arrow" data-go-r="day/${addDays(s,-1)}" aria-label="前の日">◀</button>
     <div class="c"><b class="${dayClass(s)}">${jpDate(s)}</b></div>
     <button class="arrow" data-go-r="day/${addDays(s,1)}" aria-label="次の日">▶</button></div>
-  <div class="koyomi"><span class="kk">${wareki(s)}</span>${l?`<span class="kk">旧暦 ${l.leap?'閏':''}${l.m}月${l.d}日</span><span class="kk">${rokuyo(s)}</span>`:''}${sk?`<span class="kk">${sk}</span>`:''}
+  <div class="koyomi daykoyo"><span class="kk">${wareki(s)}</span>${l?`<span class="kk">旧暦 ${l.leap?'閏':''}${l.m}月${l.d}日</span><span class="kk">${rokuyo(s)}</span>`:''}${sk?`<span class="kk">${sk}</span>`:''}
     ${hj?`<button class="kk hol" data-act="explain" data-k="jp" data-n="${h(hj)}">🎌 ${h(hj)} ⓘ</button>`:''}${hc?`<button class="kk cn" data-act="explain" data-k="cn" data-n="${h(hc)}">中国：${h(hc)} ⓘ</button>`:''}
     ${s!==today()?`<button class="kk" data-go-r="day/${today()}">今日へ</button>`:''}</div>
+  ${dayInfo(s)}
   ${items.length||gm.length?`<div class="evs dayevs">${items.map(it=>evRow(it,s,false).replace('<b>',`<b><i class="evdot" style="background:${it.color}"></i>`)).join('')}${gm.length?`<button class="ev gomiev" data-go="gomi"><span class="tm">🗑️</span><span class="bd"><b>ゴミ出し</b><span>${gm.map(g=>`${g.em||''}${h(g.name)}`).join('・')}</span></span></button>`:''}</div>`:`<div class="empty">この日の予定はありません。</div>`}
   ${medDay(s)}
   <div class="btns"><button class="btn" data-go="evnew/${s}">＋ 予定を入れる</button><button class="btn plain" data-go="cal/${s.slice(0,7)}">📅 月のカレンダー</button></div>
@@ -178,6 +180,27 @@ function vDay(s){
   ${nextNav([['❤️ 健康の記録','健康/健康管理/健康管理']])}`);
 }
 
+/* 12/6 本人：1日のカードは「今日はここを見れば全部わかる」。天気・気温・雨・紫外線・日の出入り・月・花粉・星座のひとこと */
+const SEIZA=[['やぎ座',120],['みずがめ座',219],['うお座',321],['おひつじ座',420],['おうし座',521],['ふたご座',622],['かに座',723],['しし座',823],['おとめ座',923],['てんびん座',1024],['さそり座',1123],['いて座',1222],['やぎ座',1232]];
+function seizaOf(bd){ const md=+bd.slice(5,7)*100+ +bd.slice(8,10); return SEIZA.find(x=>md<x[1])[0]; }
+const URANAI=['いつもより少し早く動くと、うれしいことがありそう。','人の話をゆっくり聞くと、いい知らせが届きそう。','小さな片づけが、気分を軽くしてくれる日。','久しぶりの人に連絡してみると、話がはずみそう。','無理をせず、早めに休むのが一番の運気アップ。','新しいお店やメニューを試すと、楽しい発見がありそう。','笑顔のあいさつが、思わぬ助けを呼んでくれそう。','お金の使い方を見直すと、すっきりする日。','外の空気を吸うと、いい考えが浮かびそう。','家族とのおしゃべりが、運を運んでくれそう。','ていねいな字でメモをすると、物事がうまく進みそう。','好きな音楽を聞くと、元気がわいてくる日。'];
+const LUCKY=['赤','オレンジ','黄色','緑','青','紫','ピンク','白','茶色','金色','水色','黒'];
+function uvLv(u){ return u<3?'弱い':u<6?'中くらい':u<8?'強い':u<11?'とても強い':'きわめて強い'; }
+function dayInfo(s){
+  const w=S.cache.wx&&S.cache.wx.data, d=w&&w.daily, i=d?d.time.indexOf(s):-1; const out=[];
+  if(i>=0){ const c=d.weather_code[i];
+    out.push(`<div class="di wide"><span class="dii">${wxt(c)[0]}</span><span><b>${h(wxt(c)[1])}</b>　最高 <b>${Math.round(d.temperature_2m_max[i])}℃</b> ／ 最低 <b>${Math.round(d.temperature_2m_min[i])}℃</b><br><span class="small">☔ 雨の確率 ${d.precipitation_probability_max[i]??'-'}%　📍${h(wxName())}</span></span></div>`);
+    if(d.uv_index_max) out.push(`<div class="di"><span class="dii">🕶️</span><span>紫外線<br><b>${uvLv(d.uv_index_max[i]||0)}</b></span></div>`);
+    if(d.sunrise&&d.sunset) out.push(`<div class="di"><span class="dii">🌅</span><span>日の出 ${d.sunrise[i].slice(11,16)}<br>日の入 ${d.sunset[i].slice(11,16)}</span></div>`);
+  } else out.push(`<div class="di wide"><span class="dii">🌤️</span><span class="small">天気は今日から1週間先まで出ます。<button class="more" data-go="weather" style="background:none;border:0;color:var(--accent);font-weight:700">天気を見る</button></span></div>`);
+  if(typeof moonAge==='function'){ const a=moonAge(new Date(s+'T12:00')); const nm=a<1.5||a>28?'新月':a>13.8&&a<15.8?'満月':a<7.4?'三日月のころ':a<11?'上弦のころ':a<22?'下弦のころ':'有明の月'; out.push(`<div class="di"><span class="dii">🌙</span><span>月齢 ${a.toFixed(1)}<br><b>${nm}</b></span></div>`); }
+  out.push(`<a class="di" href="https://tenki.jp/pollen/" target="_blank" rel="noopener"><span class="dii">🌲</span><span>花粉の量<br><b>tenki.jpで見る ›</b></span></a>`);
+  const bd=(S.set.me||{}).bday;
+  if(/^\d{4}-\d\d-\d\d$/.test(bd||'')){ const z=seizaOf(bd); let hs=0; for(const ch of s+z) hs=(hs*31+ch.charCodeAt(0))>>>0;
+    out.push(`<div class="di wide"><span class="dii">🔮</span><span><b>${z}</b>の今日のひとこと：${URANAI[hs%URANAI.length]}<br><span class="small">ラッキーカラー：${LUCKY[(hs>>4)%LUCKY.length]}（楽しみのための占いです）</span></span></div>`); }
+  else out.push(`<button class="di wide" data-go="me"><span class="dii">🔮</span><span class="small">「私のこと」カードに生年月日を入れると、星座の今日のひとことが出ます ›</span></button>`);
+  return `<div class="dinfo">${out.join('')}</div>`;
+}
 /* ---------- 月のカレンダー ---------- */
 function calGrid(ym,cat){
   const [y,m]=ym.split('-').map(Number); const first=new Date(y,m-1,1); const start=new Date(y,m-1,1-first.getDay());
@@ -276,7 +299,7 @@ function vEvent(id,date){
 function vPeople(){
   const chips=[{id:'',name:'すべて'}].concat(S.set.pcats).map(c=>`<button class="chip" aria-pressed="${UI.pCat===c.id}" data-act="pcat" data-c="${c.id}">${c.color!=null?`<span class="dot" style="background:${COLORS10[c.color]}"></span>`:''}${h(c.name)}</button>`).join('');
   return sub('人物帳',`${searchBox('pq','名前・ふりがな・メモで探す',UI.pQ)}
-  <div class="chips">${chips}</div><div class="gojuon">${GOJU.map(([k])=>`<button aria-pressed="${UI.pRow===k}" data-act="prow" data-c="${k}">${k}</button>`).join('')}</div><div id="plist">${peopleList()}</div>
+  <details class="sec plfilter" ${UI.pCat||UI.pRow?'open':''}><summary><b>細かい条件（カテゴリー・五十音）</b></summary><div class="chips">${chips}</div><div class="gojuon">${GOJU.map(([k])=>`<button aria-pressed="${UI.pRow===k}" data-act="prow" data-c="${k}">${k}</button>`).join('')}</div></details><div id="plist">${peopleList()}</div>
   <div class="btns"><button class="btn" data-go="pedit/new">＋ 人を登録</button><button class="btn plain" data-go="pcats">🎨 カテゴリーと色</button><button class="btn plain" data-go="addrimp">📥 住所録を取り込む</button></div>`,{crumb:'交友・アドレス'});
 }
 function peopleList(){
@@ -328,7 +351,7 @@ function vPEdit(id){
   const ph=[0,1,2,3].map(i=>(p.phones||[])[i]||{label:['携帯','自宅','携帯2','仕事'][i],num:''});
   const noYear=p.bday&&p.bday.startsWith('0000');
   return sub(isNew?'人を登録':'登録内容を直す',`<form data-form="person" data-id="${isNew?'':p.id}">
-  <div class="f"><span class="lb">顔写真</span><div class="photo-pick"><span id="ph-prev">${face(p,72)}</span><input type="file" id="ph-file" accept="image/*"><input type="hidden" name="photo" id="ph-data" value="${h(p.photo||'')}"></div><span class="small muted">写真はこのスマホの中にだけ、小さくして保存します。</span></div>
+  <div class="f"><span class="lb">顔写真</span><div class="photo-pick"><label class="phslot" for="ph-file"><span id="ph-prev">${face(p,72)}</span><span class="phtap">📷 枠を押して写真を入れる</span></label><input type="file" id="ph-file" accept="image/*" hidden><input type="hidden" name="photo" id="ph-data" value="${h(p.photo||'')}"></div><span class="small muted">写真はこのスマホの中にだけ、小さくして保存します。</span></div>
   <div class="two"><div class="f"><label for="p-name">名前</label><input id="p-name" name="name" required value="${h(p.name)}"></div><div class="f"><label for="p-kana">ふりがな</label><input id="p-kana" name="kana" value="${h(p.kana||'')}"></div></div>
   <div class="f"><span class="lb">カテゴリー（いくつでも）</span><div class="choose">${S.set.pcats.map(c=>`<label><input type="checkbox" name="cats" value="${c.id}" ${(p.cats||[]).includes(c.id)?'checked':''}><span class="dot" style="background:${COLORS10[c.color]}"></span>${h(c.name)}</label>`).join('')}</div></div>
   ${ph.map((x,i)=>`<div class="two"><div class="f"><label for="p-pl${i}">電話${i+1}の名前</label><input id="p-pl${i}" name="pl${i}" value="${h(x.label)}"></div><div class="f"><label for="p-pn${i}">番号</label><input id="p-pn${i}" name="pn${i}" type="tel" value="${h(x.num)}"></div></div>`).join('')}
@@ -361,7 +384,7 @@ function vPlaces(){
   return sub('施設帳',`${more('<p>お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p><p>「種類で探す」で種類を押すと、登録したお店がすぐ下に出ます。「細かい条件」でエリアや評価（点数）でもしぼれます。ネットのお店は「お店をネットでさがす」で。</p>')}
   <div class="plsearch"><h3>🔎 自分の帳面から探す</h3>
   <div class="pltabs" role="tablist"><button role="tab" aria-selected="${UI.plMode!=='name'}" data-act="plmode" data-c="cat">🗂️ 種類で探す</button><button role="tab" aria-selected="${UI.plMode==='name'}" data-act="plmode" data-c="name">🏷️ 店名で探す</button></div>
-  ${UI.plMode==='name'?`${searchBox('plq','店の名前や地名を入れる',UI.plQ)}`
+  ${UI.plMode==='name'?`${searchBox('plq','店の名前や地名を入れる',UI.plQ,false)}${plGoRow('plq','pllist')}`
   :`${plKeyChips()}`}</div>
   ${plRecentRow()}
   <div id="pllist">${placeList()}</div>
@@ -442,10 +465,13 @@ function vOften(){
 function vShops(){
   const tabs=[['often','よく行く'],['want','行ってみたい'],['all','すべて']];
   const base=S.places.filter(p=>(p.big||[]).some(b=>b==='食事'||b==='買い物'));
-  const list=base.filter(p=>UI.shopTab==='all'||p[UI.shopTab]).sort((a,b)=>(b.score||0)-(a.score||0));
+  /* 12/6 本人U14：しぼり込みの形をそろえる（上に検索欄、その下に「細かい条件」をたたむ＝施設帳と同じ） */
+  const sq=(UI.shopQ||'').trim();
+  const list=base.filter(p=>(UI.shopTab==='all'||p[UI.shopTab])&&(!sq||plText(p).includes(sq))).sort((a,b)=>(b.score||0)-(a.score||0));
   return sub('お店の帳',`<p class="small muted" style="margin:0">施設帳の「食事」「買い物」のお店を集めて見る帳面です。</p>
-  <div class="chips">${tabs.map(([k,t])=>`<button class="chip" aria-pressed="${UI.shopTab===k}" data-act="shoptab" data-c="${k}">${t}</button>`).join('')}</div>
-  ${list.length?`<div class="list">${list.map(p=>placeRow(p).replace('<span class="go">',`<span class="small">${stars(p.score)}</span><span class="go">`)).join('')}</div>`:'<div class="empty">ここに入るお店はまだありません。お店を登録するときに「よく行く」「行ってみたい」を付けてください。</div>'}
+  ${searchBox('shq','お店の名前・メモで探す',UI.shopQ||'',false)}${plGoRow('shq','shlist')}
+  <details class="sec plfilter" ${UI.shopTab!=='all'?'open':''}><summary><b>細かい条件（よく行く・行ってみたい）</b></summary><div class="chips">${tabs.map(([k,t])=>`<button class="chip" aria-pressed="${UI.shopTab===k}" data-act="shoptab" data-c="${k}">${t}</button>`).join('')}</div></details>
+  ${list.length?`<div class="list" id="shlist">${list.map(p=>placeRow(p).replace('<span class="go">',`<span class="small">${stars(p.score)}</span><span class="go">`)).join('')}</div>`:'<div class="empty">ここに入るお店はまだありません。お店を登録するときに「よく行く」「行ってみたい」を付けてください。</div>'}
   <div class="btns"><button class="btn" data-go="pledit/new">＋ お店を登録</button></div>`,{crumb:'店・利用施設'});
 }
 function vPlace(id){
@@ -478,7 +504,7 @@ function genreChips(bigs,sel,q){
   return out;
 }
 function vPlEdit(id){
-  const isNew=id==='new'; const pf=isNew&&UI.plPrefill||{}; if(isNew) UI.plPrefill=null; const p=isNew?{name:pf.name||'',big:[],genre:[],addr:pf.addr||'',tel:'',hp:pf.hp||'',hours:'',score:0,often:false,want:!!pf.name,silver:false}:S.places.find(x=>x.id===id);
+  const isNew=id==='new'; const pf=isNew&&UI.plPrefill||{}; if(isNew) UI.plPrefill=null; const p=isNew?{name:pf.name||'',big:pf.food?['食事']:[],genre:[],memo:pf.memo||'',addr:pf.addr||'',tel:'',hp:pf.hp||'',hours:'',score:0,often:false,want:!!pf.name,silver:false}:S.places.find(x=>x.id===id);
   if(!p) return sub('施設帳','<p>見つかりませんでした。</p>');
   return sub(isNew?'場所を登録':'登録内容を直す',`<form data-form="place" data-id="${isNew?'':p.id}">
   ${isNew?(pf.name||pf.hp?`<p class="small" style="margin:0 0 6px;font-weight:700">📍 共有で受け取った内容を入れました。大きなジャンルを選んで「登録する」を押してください。</p>`:`<details class="hadd"><summary>📋 Googleマップなどからコピーした文を貼りつける</summary><textarea id="pl-paste" rows="3" placeholder="ここに貼りつけると、名前・住所・地図のリンクを入れます"></textarea></details>`):''}
@@ -503,11 +529,16 @@ function vPlEdit(id){
 /* ---------- さらっとメモ ---------- */
 function allMemos(){
   const out=[];
-  for(const m of S.memos) out.push({src:'さらっとメモ',sub:m.from||'',t:m.t,text:m.text,photo:m.photo,photos:m.photos,id:m.id,go:''});
+  for(const m of S.memos) out.push({src:'さらっとメモ',sub:m.from||'',t:m.t||'',text:m.text||(m.html&&typeof memoPlain==='function'?memoPlain(m):'')||m.title||'',photo:m.photo,photos:m.photos,id:m.id,go:''});
 
   for(const p of S.people) for(const x of p.log||[]) out.push({src:'人物帳',sub:p.name,t:x.d,text:x.text,go:'person/'+p.id});
   for(const p of S.places) for(const x of p.log||[]) out.push({src:'施設帳',sub:p.name,t:x.d,text:x.text,go:'place/'+p.id});
-  return out.sort((a,b)=>b.t.localeCompare(a.t));
+  /* 12/6 本人U12：ほかの画面のメモ（自治会の自由メモ・回覧板・推しのひとこと・子どもの行事のひとこと）も、保管庫とアプリ内検索から探せるように */
+  if(S.jichi&&S.jichi.memo) out.push({src:'自治会',sub:S.jichi.name||'自由メモ',t:S.jichi.u||'',text:S.jichi.memo,go:'jichi'});
+  for(const x of S.kairan||[]) if(x.text) out.push({src:'回覧板',sub:x.kind||'',t:x.date||'',text:x.text,go:'kairan'});
+  for(const o of S.oshi||[]) if(o.memo) out.push({src:'推しの帳',sub:o.name,t:o.u||'',text:o.memo,go:'oshi/'+o.id});
+  for(const k of S.kids||[]) for(const [n,e] of Object.entries(k.evs||{})) if(e&&e.memo) out.push({src:'子ども',sub:k.name+'・'+n,t:e.date||'',text:e.memo,go:'kids/'+k.id});
+  return out.map(m=>(m.t=m.t||'',m.text=m.text||'',m)).sort((a,b)=>b.t.localeCompare(a.t));
 }
 function vMemo(){
   const srcs=['','さらっとメモ','1日のカード','人物帳','施設帳'];
@@ -566,7 +597,7 @@ async function loadWx(force){
   const c=S.cache.wx; if(!force&&c&&c.lat===S.set.wx.lat&&c.lon===S.set.wx.lon&&Date.now()-c.at<30*60e3) return c.data;
   if(wxLoading) return null; wxLoading=true;
   try{
-    const u=`https://api.open-meteo.com/v1/forecast?latitude=${S.set.wx.lat}&longitude=${S.set.wx.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunset&minutely_15=precipitation&forecast_minutely_15=16&timezone=auto&forecast_days=7`;
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${S.set.wx.lat}&longitude=${S.set.wx.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&minutely_15=precipitation&forecast_minutely_15=16&timezone=auto&forecast_days=7`;
     const r=await fetch(u); if(!r.ok) throw 0; const d=await r.json();
     S.cache.wx={at:Date.now(),lat:S.set.wx.lat,lon:S.set.wx.lon,data:d}; save(); return d;
   }catch(e){ S.cache.wxErr=Date.now(); return null; } finally{ wxLoading=false; }
@@ -676,7 +707,7 @@ function vSettings(){
   <p class="small muted" style="margin:6px 0 0">「季節で自動」は、3〜5月は春、6〜8月は夏、9〜11月は秋、12〜2月は冬に自動で変わります。</p>`}
   </div>
   <div class="sec"><h3>文字の大きさ</h3><div class="choose">${r('font',1,s.font,'ふつう')}${r('font',2,s.font,'大きめ')}${r('font',3,s.font,'とても大きい')}</div></div>
-  ${['black','fashion','sepia'].includes(s.style)?'':`<div class="sec"><h3>画面の明るさ</h3><div class="choose">${r('theme','',s.theme==='light'?'':s.theme,'明るさ：明るい')}${r('theme','dark',s.theme,'暗い')}${r('theme','auto',s.theme,'スマホに合わせる（夜やダークモードで暗く）')}</div></div>`}
+  ${['black','fashion','sepia','wafu','gal'].includes(s.style)?'':`<div class="sec"><h3>画面の明るさ</h3><div class="choose">${r('theme','',s.theme==='light'?'':s.theme,'明るさ：明るい')}${r('theme','dark',s.theme,'暗い')}${r('theme','auto',s.theme,'スマホに合わせる（夜やダークモードで暗く）')}</div></div>`}
   </div></details>
   <details class="setgrp" data-g="cal" ${UI.setOpen&&UI.setOpen.has('cal')?'open':''}><summary><span class="em">📅</span><span class="t"><b>予定とカレンダー</b><span>予定の時刻のきざみ・よく使う時間帯・暦</span></span></summary><div class="setin">
   <div class="sec"><h3>予定の時刻</h3><div class="choose">${r('minStep',15,+s.minStep,'15分きざみ')}${r('minStep',10,+s.minStep,'10分きざみ')}${r('minStep',5,+s.minStep,'5分きざみ')}${r('minStep',1,+s.minStep,'1分きざみ')}</div>
@@ -899,10 +930,16 @@ function vMenuPage(){
 function bkTile(){ const last=bkDays(S.set.lastBackup); const due=bkDue()||last===null||last>=7;
   return `<button class="tb bktile ${due?'due':''}" data-act="bkgo" aria-label="バックアップする"><span class="bkt1">💾 バックアップ</span><span class="bkt2">${last===null?'まだしていません':last===0?'今日 済み':last+'日前'}</span></button>`; }
 function miniRowN(tsh,th){
-  const right=th?`${otaTile()}${bkTile()}`:`${topImgBox()}${otaTile()}${bkTile()}`;
+  const right=th?`${otaTile()}${bkTile()}`:typeof fxTone==='function'&&fxOn()&&fxTone()==='gal'?`<input type="file" id="topimg-f" accept="image/*" hidden>${otaTile()}<button class="stylebar galsty" data-act="stylepick" aria-label="スタイルモードを変える">🎨 スタイル ›</button>${bkTile()}`:`${topImgBox()}${otaTile()}${bkTile()}`;
   return `<div class="minirow mrn ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${right}</div></div>${extRow()}`;
 }
 
 /* 12/5 本人：お便りは上のバーから下ろし、バックアップ（半分の大きさ）の上に */
 function otaTile(){ const nw=S.set.otaSeen!==otaKey(); const cool=typeof coolStyle==='function'&&coolStyle();
   return `<button class="tb otatile ${nw?'new':''}" data-go="otayori" aria-label="${cool?'管理者より':'ぶーちんより'}${nw?'（新着あり）':''}">${cool?'':`<img src="${BOO_F}" alt="">`}<span class="ot1">✉️ ${cool?'管理者より':'お便り'}</span>${nw?'<i class="tnew">新着</i>':''}</button>`; }
+
+/* 12/6 お店の帳の検索：入れたらすぐ下に結果（検索欄の共通の動き） */
+document.addEventListener('input',ev=>{ if(ev.target.id==='shq'){ UI.shopQ=ev.target.value; const a=ev.target, pos=a.selectionStart; render(); const b=$('#shq'); if(b){ b.focus(); try{ b.setSelectionRange(pos,pos); }catch(e){} } } });
+
+/* 12/6 本人：施設帳・お店の帳で名前を入れたら「さがす」ボタンと、外のサイト（Googleマップ・食べログ）へ探しに行くボタン */
+function plGoRow(inp,list){ return `<div class="plgo"><button class="btn plgob" data-act="plsgo" data-i="${inp}" data-l="${list}">🔍 さがす</button><span class="small muted">見つからないときは ネットで：</span><button class="mini" data-act="plnet" data-i="${inp}" data-s="map">🗺️ Googleマップ</button><button class="mini" data-act="plnet" data-i="${inp}" data-s="tabelog">🍽️ 食べログ</button></div>`; }

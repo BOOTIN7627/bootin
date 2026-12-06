@@ -1848,3 +1848,129 @@ body{min-height:100vh;min-height:100dvh}
 .msfirst{margin:0 0 8px;font-weight:700;line-height:1.6}
 .btns.sethome{margin-top:14px}
 .row.pillar{min-width:0;box-sizing:border-box;width:100%}.row.pillar .t{min-width:0;flex:1}.row.pillar .t>span{white-space:normal;overflow-wrap:anywhere}
+/* 12/6 本人S1：ホームの小さな🎨とスタイルの見本 */
+.hhd .stylebtn{flex:none;min-width:40px;min-height:40px;padding:4px 6px;font-size:1.15rem;border-width:1.5px;opacity:.9}
+.spick{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}
+.spb{flex:0 0 96px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
+.spb.on{border-color:var(--pickc,#E8501E);box-shadow:0 0 0 2px var(--pickc,#E8501E) inset}
+.spsw{width:72px;height:72px;border-radius:12px;border:1px solid rgba(0,0,0,.15)}
+.spn{font-size:.75rem;font-weight:700;line-height:1.25;text-align:center}
+.hhd .hb.kuro{font-size:clamp(.72rem,3.4vw,.9rem);padding-inline:6px}
+/* 12/6 本人：1日のカードの今日の情報・暦を大きく */
+.daykoyo .kk{font-size:1rem;padding:3px 10px;font-weight:700}
+.dinfo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.dinfo .di{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 8px;font-size:.82rem;line-height:1.35;color:var(--ink);text-decoration:none;text-align:left;font-family:inherit;min-width:0}
+.dinfo .di.wide{grid-column:1/-1;font-size:.92rem}
+.dinfo .dii{font-size:1.4rem;flex:none}
+/* 12/6 本人：写真の上の平たいスタイルボタン、名前で選ぶ大きな画面 */
+.minibox{display:flex;flex-direction:column;gap:4px}
+.stylebar{flex:none;width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:5px 6px;font:inherit;font-size:.74rem;font-weight:700;white-space:normal;line-height:1.25;text-align:center}
+.minibox .topimgb{flex:1;min-height:90px}
+.spick2{display:grid;gap:8px}
+.spr{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left}
+.spr.on{border-color:var(--pickc,#E8501E)}
+.spr .spsw{width:48px;height:48px;flex:none}
+.spr .t{display:flex;flex-direction:column;min-width:0;flex:1}.spr .t b{font-size:1.05rem}.spr .t span{font-size:.8rem;color:var(--sub)}
+.spnow{flex:none;font-size:.75rem;font-weight:900;color:var(--pickc,#E8501E)}
+/* 12/6 本人：「クロにゃんに聞く」の字が切れないように */
+.hhd .brand{min-width:0;overflow:hidden}.hhd .hb.kuro{flex:none;white-space:nowrap}
+/* N24 大事なお知らせのライト */
+.implight{flex:none;width:26px;height:26px;border:0;background:none;padding:0;margin-left:-4px;display:grid;place-items:center}
+.implight i{width:12px;height:12px;border-radius:50%;background:var(--pickc,#E8501E);box-shadow:0 0 0 0 var(--pickc,#E8501E);animation:implt 1.4s ease-in-out infinite}
+.implight.off i{animation:none;opacity:.35}
+@keyframes implt{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pickc,#E8501E) 70%,transparent)}50%{box-shadow:0 0 0 7px transparent}}
+@media (prefers-reduced-motion:reduce){.implight i{animation:none}}
+.hacc{display:block;font-size:.78rem;color:#B5480C;font-weight:700}
+.medbook .mbrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.medbook .mbrow img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.kkok{margin:6px 0 0;font-weight:900;color:#1d7a3a}
+/* 12/6 S1〜S3：お店をネットでさがす 1画面 */
+.fdcond{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.fdh{margin:12px 0 2px;font-size:1rem}
+.fdcatb{width:100%;margin:6px 0}
+/* 12/6 本人U17：写真の入れ方は「点線の枠を押す」にそろえ、枠の中に案内の字 */
+.phslot{display:flex;align-items:center;gap:10px;min-height:76px;padding:6px 10px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;color:var(--sub);font-weight:700;flex:1}
+.phslot img{display:block}
+.phtap{font-size:.85rem;line-height:1.35}
+.osp.add .phtap{font-size:.75rem;text-align:center;padding:4px}
+.mpbar{margin:4px 0 8px}
+/* ===== 12/6 本人：スタイルモード「和風」（data-fx=wa）。桜と和柄の壁紙、ベージュの大きな日付・時計の枠、白い角丸のマスに線の絵 ===== */
+html[data-fx="wa"]{--fxa:#B04A63;--fxb:#FBF1E8;--fxg:rgba(241,234,224,.94);--fxl:rgba(255,255,255,.85);--fxt:#5E4B45;--fxsub:#9A847C;--pickc:#C2185B}
+html[data-fx="wa"] .fxw{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:24px;box-shadow:0 4px 14px rgba(120,60,60,.10)}
+html[data-fx="wa"] .fxbig:not(.pic){background:#EEE8DE}
+html[data-fx="wa"] .fxclock .t,html[data-fx="wa"] .fxcal{color:#6B6560}
+html[data-fx="wa"] .fxcal .ds .td,html[data-fx="wa"] .fxcal .td{background:#6B6560;color:#fff}
+html[data-fx="wa"] #fxHs{stroke:#C2577F}
+html[data-fx="wa"] .sec,html[data-fx="wa"].fxwall .sec{background:rgba(255,253,250,.93)}
+html[data-fx="wa"] .tabbar{background:rgba(251,241,232,.94)}
+html[data-fx="wa"] .cell,html[data-fx="wa"] .qb{background:#fff;border-radius:18px}
+html[data-fx="wa"] .cell .em,html[data-fx="wa"] .qb .em,html[data-fx="wa"] .fxcam .em{filter:grayscale(1) contrast(1.4) brightness(.75)!important;opacity:.85}
+html[data-fx="wa"] .fxrow .fxw{background:#EEE8DE}
+html[data-fx="wa"] .tbtns .tb{background:#fff;border-color:rgba(255,255,255,.9);border-radius:18px;color:#4A3F3B}
+html[data-fx="wa"] .tbtns .tb .em,html[data-fx="wa"] .tbtns .tb .hic{filter:grayscale(1) contrast(1.4) brightness(.7)!important;opacity:.85}
+/* ===== 12/6 本人：スタイルモード「ギャル系」（data-fx=gal）。淡いピンクのぼかし地、真ん中にぶーちん、ベージュの角丸の枠 ===== */
+html[data-fx="gal"]{--fxa:#C9708A;--fxb:#F7EEF0;--fxg:rgba(226,212,200,.92);--fxl:rgba(255,255,255,.75);--fxt:#6E5A4E;--fxsub:#A08E82;--pickc:#D2557D}
+html[data-fx="gal"] .fxw{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:22px;box-shadow:0 4px 14px rgba(150,90,100,.10)}
+html[data-fx="gal"] .fxbig:not(.pic),html[data-fx="gal"] .fxrow .fxw{background:#E6D9CD}
+html[data-fx="gal"] .fxclock .t,html[data-fx="gal"] .fxcal{color:#7A6658}
+html[data-fx="gal"] .fxcal .td{background:#fff;color:#7A6658}
+html[data-fx="gal"] #fxHs{stroke:#D2557D}
+.fxphoto.galpic{min-height:190px;background-size:cover;background-position:center}
+html[data-fx="gal"] .sec,html[data-fx="gal"].fxwall .sec{background:rgba(250,244,240,.93)}
+html[data-fx="gal"] .tabbar{background:rgba(240,228,220,.94)}
+html[data-fx="gal"] .tbtns .tb,html[data-fx="gal"] .cell,html[data-fx="gal"] .qb{background:#E6D9CD;border-color:rgba(255,255,255,.8);border-radius:18px;color:#6E5A4E}
+html[data-fx="gal"] .tbtns .tb .em,html[data-fx="gal"] .cell .em,html[data-fx="gal"] .qb .em,html[data-fx="gal"] .fxcam .em{filter:grayscale(1) sepia(.5) brightness(1.6) contrast(.9)!important;opacity:.95}
+.fxphoto.galpic::before{display:none}.fxphoto.galpic{background-position:center!important;cursor:default}
+/* 12/6 本人：クールなでしこを派手な和風に作り直し（地は赤の青海波、日付の枠は椿・梅・水仙・南天・松の絵） */
+html[data-fx="wa"]{--fxa:#B8202A;--fxb:#D6382C;--fxg:rgba(251,240,220,.95);--fxl:rgba(255,248,232,.9);--fxt:#3A2418;--fxsub:#8A5A44;--pickc:#B8202A}
+html[data-fx="wa"] .fxbig.pic{background-size:cover;background-position:center top;border:3px solid #C9A04A}
+html[data-fx="wa"] .fxbig.pic::before{display:none}
+html[data-fx="wa"] .fxbig.pic .fxclock{background:rgba(250,242,226,.72);border-radius:16px;padding:6px 8px;align-self:end}
+html[data-fx="wa"] .fxbig.pic .fxclock .t,html[data-fx="wa"] .fxbig.pic .fxclock .d,html[data-fx="wa"] .fxbig.pic .fxclock .k{color:#3A2418;text-shadow:none}
+html[data-fx="wa"] .fxbig.pic .fxclock .t{color:#9E1B22}
+html[data-fx="wa"] .fxcal{background:rgba(250,242,226,.82)!important;color:#3A2418}
+html[data-fx="wa"] .fxcal .td{background:#B8202A!important;color:#fff!important}
+html[data-fx="wa"] .fxrow .fxw{background:#FBF0DC;border:2px solid #C9A04A}
+html[data-fx="wa"] .tbtns .tb{background:#FBF0DC;border:2px solid #C9A04A;color:#3A2418}
+html[data-fx="wa"] .sec,html[data-fx="wa"].fxwall .sec{background:rgba(251,242,226,.96)}
+html[data-fx="wa"] .tabbar{background:rgba(251,240,220,.97)}
+html[data-fx="wa"] .hhd .brand,html[data-fx="wa"] .hhd .brand *{color:#FBEBD2}
+html[data-fx="wa"].fxwall .fxw:not(.fxbig):not(.fxphoto),html[data-fx="wa"] .fxrow .fxw{background:#FBF0DC!important;border:2px solid #C9A04A!important}
+html[data-fx="wa"] .hhd .brand span{color:#FBEBD2!important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+html[data-fx="wa"] .fxcal{background:rgba(250,242,226,.92)!important}
+html[data-fx="wa"] .qnote,html[data-fx="wa"] .mini-wx{background:rgba(251,242,226,.95);border-radius:12px;padding:6px 10px;color:#3A2418!important}
+html[data-fx="wa"] .fxbig.pic{padding-top:96px;background-position:center top}
+html[data-fx="wa"] .hhd .brand{background:#B8202A;border-radius:12px;padding:4px 10px}
+html[data-fx="wa"] .hhd .brand span{text-shadow:none}
+/* 12/6 COOL GAL：時計｜ぶーちん（正方形）｜写真の枠 */
+.galrow{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:stretch}
+.galrow .fxana{aspect-ratio:auto}
+.galrow .galpic{aspect-ratio:1;background-size:cover;background-position:center;padding:0}
+.galrow .galph{aspect-ratio:auto;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;border:2px dashed rgba(160,120,110,.45)!important;background:rgba(246,238,234,.85)!important;color:#8A7468;text-align:center}
+.galrow .galph img{width:100%;height:100%;object-fit:cover}
+.galrow .galph .phtap{font-size:.72rem;padding:6px;line-height:1.35}
+.galrow .galpic.fxphoto{min-height:0;padding:0;cursor:default}
+/* COOL GAL 派手め（本人 12/6）：ピンク×黒の市松の縁 */
+html[data-fx="gal"]{--ck:repeating-conic-gradient(#FF8DC0 0 25%,#1B1418 0 50%) 0 0/18px 18px border-box}
+html[data-fx="gal"] .fxbig:not(.pic),html[data-fx="gal"] .galrow .fxana{background:#F3E6EC!important}
+html[data-fx="gal"] .fxbig,html[data-fx="gal"] .galrow .fxana,html[data-fx="gal"] .galrow .galpic,html[data-fx="gal"] .galrow .galph,html[data-fx="gal"] .fxrow .fxw{position:relative}
+html[data-fx="gal"] .fxbig::after,html[data-fx="gal"] .galrow .fxana::after,html[data-fx="gal"] .galrow .galpic::after,html[data-fx="gal"] .fxrow .fxw::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:6px;background:var(--ck);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;z-index:2}
+html[data-fx="gal"] .galrow .galph{border:3px dashed #FF5FA2!important}
+html[data-fx="gal"] .tbtns .tb,html[data-fx="gal"] .cell,html[data-fx="gal"] .qb{border:4px solid transparent!important;background:linear-gradient(#F3E2E8,#F3E2E8) padding-box,repeating-conic-gradient(#FF8DC0 0 25%,#1B1418 0 50%) 0 0/12px 12px border-box!important;color:#3A2A32!important;font-weight:700}
+html[data-fx="gal"] .tbtns .tb .em,html[data-fx="gal"] .cell .em,html[data-fx="gal"] .qb .em,html[data-fx="gal"] .fxcam .em{filter:none!important}
+html[data-fx="gal"] .fxclock .t,html[data-fx="gal"] .fxcal{color:#2A1C24}
+html[data-fx="gal"] .fxana svg *{stroke-width:inherit}
+html[data-fx="gal"] #fxHs{stroke:#FF4F9A}
+html[data-fx="gal"] .brand{color:#1B1418;text-shadow:2px 2px 0 #FF8DC0}
+html[data-fx="gal"] .fxrow .fxw{background:#F3E6EC!important}
+html[data-fx="gal"] .mrside .otatile{flex:0 0 auto;min-height:0;padding:8px 6px}
+html[data-fx="gal"] .galsty{flex:0 0 auto;min-height:0;padding:7px 4px;font-size:.85rem;line-height:1.25;border:3px solid #1B1418;background:#FF8DC0;color:#1B1418;font-weight:800;border-radius:16px}
+html[data-fx="gal"] .minibox.mrside .tb.otatile{min-height:0!important;height:auto!important;flex:0 0 auto!important;padding:6px!important}
+/* 12/6 本人：シアターは 写真＝時計の横、🎨スタイル＝気温の横（小さく） */
+.tth2{margin-top:8px;align-items:center}.tth2 .twx{margin-top:0;min-width:0}
+.stylebar.sm{height:100%;min-height:44px;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.tthr{flex-direction:column}.tthr .topimgb{min-height:120px}
+.plgo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 4px}.plgo .plgob{flex:0 0 auto;padding:8px 18px;font-size:1rem}.plgo .small{flex-basis:100%;margin-top:2px}
+/* 12/6 本人：クールなでしこのBOOTINの枠は文字の長さだけ。空いた所に大事なお知らせのライト（ふだんは空白、お知らせの時だけ点滅） */
+html[data-fx="wa"] .hhd .brand.grow{flex:0 0 auto}
+html[data-fx="wa"] .hhd .implight{margin-left:8px;width:34px;height:34px}
+html[data-fx="wa"] .hhd .implight i{width:16px;height:16px;background:#FFD45A;--pickc:#FFD45A;border:2px solid #FBEBD2}

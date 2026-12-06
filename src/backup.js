@@ -28,8 +28,9 @@ async function bkFile(){
 function bkDone(){ S.set.lastBackup=today(); delete S.set.bkSnooze; save(); render(); }
 function bkDownload(f){ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); }
 let bkReady=null;
+const IS_MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 async function bkShare(f){
-  if(navigator.canShare&&navigator.canShare({files:[f]})){
+  if(IS_MOB&&navigator.canShare&&navigator.canShare({files:[f]})){
     try{ await navigator.share({files:[f],title:'BOOTINのバックアップ',text:'BOOTINのバックアップ（'+today()+'）。新しいスマホのBOOTINで「データ → 読み込み」で選ぶと元に戻ります。'}); bkReady=null; bkDone(); toast('💾 バックアップしました'); return; }
     catch(e){ if(e&&e.name==='AbortError'){ toast('やめました'); return; } if(e&&e.name==='NotAllowedError'){ bkReady=f; UI.bkAsk=true; render(); return; } }
   }
@@ -38,6 +39,7 @@ async function bkShare(f){
 Object.assign(ACTS,{
   /* 12/5 本人「共有と出るが何？」→ 先に1枚、次の画面で何を押すかを見せる。ファイルはその間に作っておく */
   bkgo:()=>{ bkReady=null; bkFile().then(f=>{ bkReady=f; }).catch(()=>{});
+    if(!IS_MOB){ sheet('💾 バックアップ（パソコン）',`<p style="margin:0 0 8px">パソコンでは、バックアップのファイルを<b>「ダウンロード」</b>に保存します。</p><ol class="bksteps"><li>下の「ファイルに保存」を押す</li><li><a href="https://drive.google.com/" target="_blank" rel="noopener">Googleドライブ（drive.google.com）</a>を開く</li><li>ダウンロードした「BOOTIN-backup-日付.txt」を、ドライブの画面に引っぱって入れる</li></ol><p class="small muted">スマホのBOOTINでは「共有」から、そのまま「ドライブ」に保存できます。メール（Outlookなど）は選ばないでください。</p><div class="btns"><button class="btn big" data-act="bkdl">ファイルに保存</button></div>`); return; }
     sheet('💾 バックアップ',`<p style="margin:0 0 8px">次に<b>「共有」</b>という画面が出ます。これは<b>保存する場所を選ぶ画面</b>です。</p>
     <ol class="bksteps"><li><b>「ドライブ」</b>（Googleドライブ）を押す</li><li>右上の<b>「保存」</b>を押す</li></ol>
     <p class="small muted" style="margin:4px 0 10px">💡 「ドライブ」を長押しして「固定」を押すと、次から一番上に出ます。<br>iPhoneの人は「"ファイル"に保存」→「iCloud Drive」を選びます。</p>
