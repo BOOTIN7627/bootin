@@ -260,7 +260,7 @@ Object.assign(ACTS,{
   camboth:()=>{ camToMemo(); camPhone(); }
 });
 
-/* ===== デザインのモード（クールブラック／クールレディース） =====
+/* ===== スタイルモード（クールブラック／クールレディース） =====
    見た目は CSS の [data-style] で切り替える。キャラの絵は、劇場の画面以外では出さない */
 const CHARA_SRC=new Set([BOO_F,OP_BOO,OP_SAD,OP_EN,OP_TON,OP_ERI,OP_AYA,CHARA_OZ]);
 const isChara=u=>CHARA_SRC.has(u)||String(u).startsWith('data:image/svg+xml;charset=utf-8,');
