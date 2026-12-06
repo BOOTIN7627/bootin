@@ -254,3 +254,11 @@ Object.assign(ACTS,{
   msnext:()=>{ const first=!S.set.msFirst&&!S.set.tsFirst; S.set.msFirst=true; save(); if(first&&(S.set.mode==='normal'||S.set.mode==='student')){ stack=['home']; go('tsfirst',true); return; } if(first){ stack=['home']; go('home',true); return; } go(S.set.mode==='elder'?'topset':'tsall'); },
   msdone:()=>{ S.set.msFirst=true; save(); stack=['home']; go('home',true); }
 });
+/* 12/6 本人S1：ホームの上の小さな🎨。押すとスタイルの見本が横に並び、1回押すだけで変わる */
+const STYLE_SW={'':['#F6C915','#1E1B14','#E0452B'],black:['#101214','#2C3035','#78A6E8'],ladies:['#F6B7BF','#FFF6F9','#A82E45'],white:['#F1F2EC','#FFFFFF','#3E5548'],fashion:['#4FB3C8','#E8F6FA','#0E5F73'],sepia:['#D9CBB7','#F0E4D0','#6B4A2E']};
+Object.assign(ACTS,{ stylepick:()=>{ const cur=S.set.style||'';
+  sheet('🎨 スタイルモード',`<p class="small muted" style="margin:0 0 8px">押すと、すぐ見た目が変わります。中身や入れたデータはそのままです。</p>
+  <div class="spick">${STYLE_LIST.map(([k,t])=>{ const c=STYLE_SW[k]||STYLE_SW['']; return `<button class="spb ${cur===k?'on':''}" data-act="stylego" data-k="${k}" aria-pressed="${cur===k}"><span class="spsw" style="background:linear-gradient(135deg,${c[0]} 0 55%,${c[1]} 55% 80%,${c[2]} 80%)"></span><span class="spn">${h(t.replace(/^\S+ /,'').replace(/（.*）/,''))}</span></button>`; }).join('')}</div>
+  <p class="small muted" style="margin:8px 0 0">くわしい設定は「設定・機能 › モード設定」にあります。</p>`); },
+  stylego:(el,d)=>{ S.set.style=d.k||''; save(); $('.sheet-bg')?.remove(); render(); toast('スタイルを「'+styleName()+'」にしました'); }
+});
