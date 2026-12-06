@@ -1893,3 +1893,17 @@ body{min-height:100vh;min-height:100dvh}
 .phtap{font-size:.85rem;line-height:1.35}
 .osp.add .phtap{font-size:.75rem;text-align:center;padding:4px}
 .mpbar{margin:4px 0 8px}
+/* ===== 12/6 本人：スタイルモード「和風」（data-fx=wa）。桜と和柄の壁紙、ベージュの大きな日付・時計の枠、白い角丸のマスに線の絵 ===== */
+html[data-fx="wa"]{--fxa:#B04A63;--fxb:#FBF1E8;--fxg:rgba(241,234,224,.94);--fxl:rgba(255,255,255,.85);--fxt:#5E4B45;--fxsub:#9A847C;--pickc:#C2185B}
+html[data-fx="wa"] .fxw{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:24px;box-shadow:0 4px 14px rgba(120,60,60,.10)}
+html[data-fx="wa"] .fxbig:not(.pic){background:#EEE8DE}
+html[data-fx="wa"] .fxclock .t,html[data-fx="wa"] .fxcal{color:#6B6560}
+html[data-fx="wa"] .fxcal .ds .td,html[data-fx="wa"] .fxcal .td{background:#6B6560;color:#fff}
+html[data-fx="wa"] #fxHs{stroke:#C2577F}
+html[data-fx="wa"] .sec,html[data-fx="wa"].fxwall .sec{background:rgba(255,253,250,.93)}
+html[data-fx="wa"] .tabbar{background:rgba(251,241,232,.94)}
+html[data-fx="wa"] .cell,html[data-fx="wa"] .qb{background:#fff;border-radius:18px}
+html[data-fx="wa"] .cell .em,html[data-fx="wa"] .qb .em,html[data-fx="wa"] .fxcam .em{filter:grayscale(1) contrast(1.4) brightness(.75)!important;opacity:.85}
+html[data-fx="wa"] .fxrow .fxw{background:#EEE8DE}
+html[data-fx="wa"] .tbtns .tb{background:#fff;border-color:rgba(255,255,255,.9);border-radius:18px;color:#4A3F3B}
+html[data-fx="wa"] .tbtns .tb .em,html[data-fx="wa"] .tbtns .tb .hic{filter:grayscale(1) contrast(1.4) brightness(.7)!important;opacity:.85}
