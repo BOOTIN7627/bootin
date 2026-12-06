@@ -1965,3 +1965,12 @@ html[data-fx="gal"] .fxrow .fxw{background:#F3E6EC!important}
 html[data-fx="gal"] .mrside .otatile{flex:0 0 auto;min-height:0;padding:8px 6px}
 html[data-fx="gal"] .galsty{flex:0 0 auto;min-height:0;padding:7px 4px;font-size:.85rem;line-height:1.25;border:3px solid #1B1418;background:#FF8DC0;color:#1B1418;font-weight:800;border-radius:16px}
 html[data-fx="gal"] .minibox.mrside .tb.otatile{min-height:0!important;height:auto!important;flex:0 0 auto!important;padding:6px!important}
+/* 12/6 本人：シアターは 写真＝時計の横、🎨スタイル＝気温の横（小さく） */
+.tth2{margin-top:8px;align-items:center}.tth2 .twx{margin-top:0;min-width:0}
+.stylebar.sm{height:100%;min-height:44px;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.tthr{flex-direction:column}.tthr .topimgb{min-height:120px}
+.plgo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 4px}.plgo .plgob{flex:0 0 auto;padding:8px 18px;font-size:1rem}.plgo .small{flex-basis:100%;margin-top:2px}
+/* 12/6 本人：クールなでしこのBOOTINの枠は文字の長さだけ。空いた所に大事なお知らせのライト（ふだんは空白、お知らせの時だけ点滅） */
+html[data-fx="wa"] .hhd .brand.grow{flex:0 0 auto}
+html[data-fx="wa"] .hhd .implight{margin-left:8px;width:34px;height:34px}
+html[data-fx="wa"] .hhd .implight i{width:16px;height:16px;background:#FFD45A;--pickc:#FFD45A;border:2px solid #FBEBD2}

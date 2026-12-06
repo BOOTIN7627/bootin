@@ -46,7 +46,21 @@ document.addEventListener('input',ev=>{ const t=ev.target;
 });
 document.addEventListener('keydown',ev=>{ if(ev.key==='Enter'&&(ev.target.id==='fdw'||ev.target.id==='fda')){ ev.preventDefault(); ACTS.fdgo(ev.target,{}); } });
 /* Googleマップなどから「共有」→BOOTIN：施設帳の登録画面に名前・住所・地図のリンクを入れて開く */
-function shareParse(txt){ const s=String(txt||''); const url=(s.match(/https?:\/\/\S+/)||[''])[0]; const lines=s.replace(url,'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
-  const addr=lines.find(l=>/[都道府県].*[市区町村]|〒|\d+-\d+/.test(l))||''; const name=lines.find(l=>l!==addr)||''; return {name,addr:addr.replace(/^〒?\d{3}-\d{4}\s*/,''),hp:url}; }
+function shareParse(txt){ const s=String(txt||''); const urls=s.match(/https?:\/\/\S+/g)||[]; const url=urls.find(u=>/tabelog|maps|goo\.gl|hotpepper|retty/.test(u))||urls[0]||'';
+  let lines=s.split(/\n+/).map(x=>urls.reduce((a,u)=>a.replace(u,''),x).trim()).filter(Boolean);
+  const addr=lines.find(l=>/[都道府県].*[市区町村郡]|〒\s*\d|^\d{3}-\d{4}/.test(l))||'';
+  /* 12/6 本人：食べログの共有は「店名 (駅/ジャンル) - 食べログ」「店名 - 駅/ジャンル [食べログ]」の形。店名だけにする */
+  const tl=/tabelog/.test(url)||/食べログ/.test(s);
+  let name=(lines.find(l=>l!==addr&&!/^(食べログ|Google ?マップ)/.test(l))||'');
+  const genre=((name.match(/[（(]([^）)]*)[）)]/)||name.match(/ - ([^\[\]-]+?)\s*\[食べログ\]/)||[])[1]||'').trim();
+  name=name.replace(/\s*\[食べログ\]\s*$/,'').replace(/\s*[-|｜]\s*(食べログ|Retty|ホットペッパー.*|Google ?マップ)\s*$/,'').replace(/\s*[（(][^）)]*[）)]\s*$/,'');
+  if(tl) name=name.replace(/\s+-\s+[^-]*$/,'');
+  return {name:name.trim(),addr:addr.replace(/^〒?\s*\d{3}-\d{4}\s*/,''),hp:url,food:tl||/hotpepper|retty/.test(url),memo:genre}; }
 function shareIn(){ try{ const q=new URLSearchParams(location.search); if(!q.has('share')&&!q.has('text')&&!q.has('url')&&!q.has('title')) return false; const p=shareParse([q.get('title')||'',q.get('text')||'',q.get('url')||''].join('\n'));
   UI.plPrefill=p; history.replaceState(null,'',location.pathname+'#pledit/new'); return true; }catch(e){ return false; } }
+
+/* 施設帳・お店の帳の「さがす」と外のサイト（plGoRow は views.js） */
+Object.assign(ACTS,{
+  plsgo:(el,d)=>{ const i=$('#'+d.i); if(!i) return; if(!i.value.trim()){ toast('名前を入れてから押してください'); i.focus(); return; } i.dispatchEvent(new Event('input',{bubbles:true})); setTimeout(()=>{ const j=$('#'+d.i); j&&j.blur(); const l=$('#'+d.l); if(l) l.scrollIntoView({behavior:'smooth',block:'start'}); else toast('自分の帳面には見つかりませんでした。下の「ネットで」を押してください'); },80); },
+  plnet:(el,d)=>{ const q=(($('#'+d.i)||{}).value||'').trim(); if(!q){ toast('名前を入れてから押してください'); return; } const e=encodeURIComponent; window.open(d.s==='tabelog'?`https://tabelog.com/rst/rstsearch/?sk=${e(q)}`:`https://www.google.com/maps/search/?api=1&query=${e(q)}`,'_blank','noopener'); }
+});

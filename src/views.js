@@ -85,7 +85,7 @@ function vHome(){
   ${fxOn()?fxHero():''}${th?'<div class="tth"><div class="tthl">':''}<div class="clockrow ${nw&&!tsh.cam?'nocam':''}" ${fxOn()||(nw&&!tsh.clock)?'hidden':''}><div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
     <span class="k">${wareki(t)}${l?`・旧暦${l.leap?'閏':''}${l.m}月${l.d}日・${rokuyo(t)}`:''}${sekki(t)?`・${sekki(t)}`:''}${holJP(t)?`・${holJP(t)}`:''}</span></button>
     <button class="cglow" data-act="cglow" aria-label="時計の光り方を変える（今：${['光らない','夜だけ光る','いつも光る'][['off','night','on'].indexOf(S.set.clockGlow||'off')]}）">${{off:'✨',night:'🌙',on:'💡'}[S.set.clockGlow||'off']}</button></div>
-    ${nw&&!tsh.cam?'':`<label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>押すとすぐ撮れます</small></label>`}</div>${th?`${tsh.wx?`<div class="twx">${wxMini()}</div>`:''}</div><div class="tthr">${topImgBox()}</div></div>`:''}
+    ${nw&&!tsh.cam?'':`<label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>押すとすぐ撮れます</small></label>`}</div>${th?`</div><div class="tthr">${topImgBox(1)}</div></div><div class="tth tth2"><div class="twx">${tsh.wx?wxMini():''}</div>${styleBtn(1)}</div>`:''}
   ${bosaiBar()}
   ${nw?topBtnsN(tsh):''}${UI.editGrid||nw?'':`<div class="topnav top0 ${elder?'elder':''}"><div class="t0l">${wxMini()}<button class="cell srchb" data-go="search/" aria-label="アプリ内検索"><span class="em">🔍</span><span class="nm">アプリ内<br>検索</span></button>
     ${/* 12/3 本人A案：9つの枠を入れかえて、見えなくなった赤枠のカテゴリーがある人にだけ出す */ ROOTS.slice(0,9).some(r=>!(S.set.grid||[]).slice(0,9).includes(r))?`<button class="qb q-menu" data-act="menu" aria-label="基本メニュー（赤枠のカテゴリーがいつでも出ます）"><span class="em">▦</span><span>基本メニュー</span></button>`:''}</div></div>`}
@@ -384,7 +384,7 @@ function vPlaces(){
   return sub('施設帳',`${more('<p>お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p><p>「種類で探す」で種類を押すと、登録したお店がすぐ下に出ます。「細かい条件」でエリアや評価（点数）でもしぼれます。ネットのお店は「お店をネットでさがす」で。</p>')}
   <div class="plsearch"><h3>🔎 自分の帳面から探す</h3>
   <div class="pltabs" role="tablist"><button role="tab" aria-selected="${UI.plMode!=='name'}" data-act="plmode" data-c="cat">🗂️ 種類で探す</button><button role="tab" aria-selected="${UI.plMode==='name'}" data-act="plmode" data-c="name">🏷️ 店名で探す</button></div>
-  ${UI.plMode==='name'?`${searchBox('plq','店の名前や地名を入れる',UI.plQ)}`
+  ${UI.plMode==='name'?`${searchBox('plq','店の名前や地名を入れる',UI.plQ,false)}${plGoRow('plq','pllist')}`
   :`${plKeyChips()}`}</div>
   ${plRecentRow()}
   <div id="pllist">${placeList()}</div>
@@ -469,9 +469,9 @@ function vShops(){
   const sq=(UI.shopQ||'').trim();
   const list=base.filter(p=>(UI.shopTab==='all'||p[UI.shopTab])&&(!sq||plText(p).includes(sq))).sort((a,b)=>(b.score||0)-(a.score||0));
   return sub('お店の帳',`<p class="small muted" style="margin:0">施設帳の「食事」「買い物」のお店を集めて見る帳面です。</p>
-  ${searchBox('shq','お店の名前・メモで探す',UI.shopQ||'')}
+  ${searchBox('shq','お店の名前・メモで探す',UI.shopQ||'',false)}${plGoRow('shq','shlist')}
   <details class="sec plfilter" ${UI.shopTab!=='all'?'open':''}><summary><b>細かい条件（よく行く・行ってみたい）</b></summary><div class="chips">${tabs.map(([k,t])=>`<button class="chip" aria-pressed="${UI.shopTab===k}" data-act="shoptab" data-c="${k}">${t}</button>`).join('')}</div></details>
-  ${list.length?`<div class="list">${list.map(p=>placeRow(p).replace('<span class="go">',`<span class="small">${stars(p.score)}</span><span class="go">`)).join('')}</div>`:'<div class="empty">ここに入るお店はまだありません。お店を登録するときに「よく行く」「行ってみたい」を付けてください。</div>'}
+  ${list.length?`<div class="list" id="shlist">${list.map(p=>placeRow(p).replace('<span class="go">',`<span class="small">${stars(p.score)}</span><span class="go">`)).join('')}</div>`:'<div class="empty">ここに入るお店はまだありません。お店を登録するときに「よく行く」「行ってみたい」を付けてください。</div>'}
   <div class="btns"><button class="btn" data-go="pledit/new">＋ お店を登録</button></div>`,{crumb:'店・利用施設'});
 }
 function vPlace(id){
@@ -504,7 +504,7 @@ function genreChips(bigs,sel,q){
   return out;
 }
 function vPlEdit(id){
-  const isNew=id==='new'; const pf=isNew&&UI.plPrefill||{}; if(isNew) UI.plPrefill=null; const p=isNew?{name:pf.name||'',big:[],genre:[],addr:pf.addr||'',tel:'',hp:pf.hp||'',hours:'',score:0,often:false,want:!!pf.name,silver:false}:S.places.find(x=>x.id===id);
+  const isNew=id==='new'; const pf=isNew&&UI.plPrefill||{}; if(isNew) UI.plPrefill=null; const p=isNew?{name:pf.name||'',big:pf.food?['食事']:[],genre:[],memo:pf.memo||'',addr:pf.addr||'',tel:'',hp:pf.hp||'',hours:'',score:0,often:false,want:!!pf.name,silver:false}:S.places.find(x=>x.id===id);
   if(!p) return sub('施設帳','<p>見つかりませんでした。</p>');
   return sub(isNew?'場所を登録':'登録内容を直す',`<form data-form="place" data-id="${isNew?'':p.id}">
   ${isNew?(pf.name||pf.hp?`<p class="small" style="margin:0 0 6px;font-weight:700">📍 共有で受け取った内容を入れました。大きなジャンルを選んで「登録する」を押してください。</p>`:`<details class="hadd"><summary>📋 Googleマップなどからコピーした文を貼りつける</summary><textarea id="pl-paste" rows="3" placeholder="ここに貼りつけると、名前・住所・地図のリンクを入れます"></textarea></details>`):''}
@@ -940,3 +940,6 @@ function otaTile(){ const nw=S.set.otaSeen!==otaKey(); const cool=typeof coolSty
 
 /* 12/6 お店の帳の検索：入れたらすぐ下に結果（検索欄の共通の動き） */
 document.addEventListener('input',ev=>{ if(ev.target.id==='shq'){ UI.shopQ=ev.target.value; const a=ev.target, pos=a.selectionStart; render(); const b=$('#shq'); if(b){ b.focus(); try{ b.setSelectionRange(pos,pos); }catch(e){} } } });
+
+/* 12/6 本人：施設帳・お店の帳で名前を入れたら「さがす」ボタンと、外のサイト（Googleマップ・食べログ）へ探しに行くボタン */
+function plGoRow(inp,list){ return `<div class="plgo"><button class="btn plgob" data-act="plsgo" data-i="${inp}" data-l="${list}">🔍 さがす</button><span class="small muted">見つからないときは ネットで：</span><button class="mini" data-act="plnet" data-i="${inp}" data-s="map">🗺️ Googleマップ</button><button class="mini" data-act="plnet" data-i="${inp}" data-s="tabelog">🍽️ 食べログ</button></div>`; }
