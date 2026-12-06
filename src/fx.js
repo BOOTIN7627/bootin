@@ -1,4 +1,4 @@
-/* ===== デザインのモード「クールファッション」（12/2） =====
+/* ===== スタイルモード「クールファッション」（12/2） =====
    見た目の土台はクラフトホワイト（data-style="white"）を使い、data-fx で色合いを変える。
    ホームの時計とカレンダーを、写真の入れられる大きな「ウィジェット」の形で見せる。写真はスマホの中だけ。 */
 /* 12/3 本人：fashion の表示名は「クールファッション・アクア」（元ブルー）。12/2 本人：「クールファッション ブルー」（style=fashion）と「クールファッション セピア」（style=sepia）の2つに分けた */
@@ -64,11 +64,11 @@ function vFxSet(arg){
   return sub(T==='sand'?'クールファッション〈セピア〉の写真':'クールファッション・アクアの写真',`
   <div class="chips">${[['aqua','💎 アクアの写真'],['sand','📸 セピアの写真']].map(([k,n])=>`<button class="chip" aria-pressed="${T===k}" data-go-r="fxset/${k}">${n}</button>`).join('')}</div>
   ${fxOn()&&fxTone()!==T?`<div class="sec"><p class="small" style="margin:0 0 8px">今の画面は${T==='sand'?'アクア':'セピア'}です。ここでは${T==='sand'?'セピア':'アクア'}の写真を入れかえられます。</p><button class="btn" data-act="fxuse" data-c="${T==='sand'?'sepia':'fashion'}">${T==='sand'?'📸 セピアに切りかえる':'💎 アクアに切りかえる'}</button></div>`:''}
-  ${fxOn()?'':`<div class="sec"><p style="margin:0 0 8px">今はほかのデザインのモードです。</p><div class="btns"><button class="btn" data-act="fxuse" data-c="fashion">💎 アクアに戻る</button><button class="btn" data-act="fxuse" data-c="sepia">📸 セピアに戻る</button></div><p class="small muted" style="margin:6px 0 0">下の写真は、今は${T==='sand'?'セピア':'アクア'}の分です。上で切りかえられます。</p></div>`}
+  ${fxOn()?'':`<div class="sec"><p style="margin:0 0 8px">今はほかのスタイルモードです。</p><div class="btns"><button class="btn" data-act="fxuse" data-c="fashion">💎 アクアに戻る</button><button class="btn" data-act="fxuse" data-c="sepia">📸 セピアに戻る</button></div><p class="small muted" style="margin:6px 0 0">下の写真は、今は${T==='sand'?'セピア':'アクア'}の分です。上で切りかえられます。</p></div>`}
   <div class="sec"><h3>写真</h3><p class="small muted" style="margin:0 0 8px">お気に入りの写真を入れられます。写真はこのスマホの中だけに置かれます。</p>
     ${pv('pic',T==='sand'?'真ん中の写真':'大きい時計の後ろ',T==='sand'?'時計とカレンダーの下の枠に出ます':'ホームのいちばん上の大きな枠に出ます')}
     ${pv('wall','壁紙','画面全体のうしろに出ます')}
-    <label class="ck" style="margin-top:6px"><input type="checkbox" data-act="fxsample" ${f.noSample?'':'checked'}> 自分の写真がないところは、見本の写真を使う</label></div>`,{crumb:'設定 › デザインのモード'});
+    <label class="ck" style="margin-top:6px"><input type="checkbox" data-act="fxsample" ${f.noSample?'':'checked'}> 自分の写真がないところは、見本の写真を使う</label></div>`,{crumb:'設定 › スタイルモード'});
 }
 Object.assign(ACTS,{
   fxdel:(el,d)=>{ fxSet()[(d.t||fxTone())+'_'+d.k]=''; save(); toast('写真を外しました'); render(); },

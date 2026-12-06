@@ -2,7 +2,7 @@
 function routeView(r){
   const [a,...rest]=r.split('/'); const arg=decodeURIComponent(rest.join('/'));
   switch(a){
-    case 'home': return (!S.set.reg&&!IN_FRAME)?vReg():(!S.set.tsFirst&&!IN_FRAME&&(S.set.mode==='normal'||S.set.mode==='student'))?vTsFirst():vHome();
+    case 'home': return (!S.set.reg&&!IN_FRAME)?vReg():(!S.set.msFirst&&!S.set.tsFirst&&!IN_FRAME)?vModeSet():(!S.set.tsFirst&&!IN_FRAME&&(S.set.mode==='normal'||S.set.mode==='student'))?vTsFirst():vHome();
     case 'tsfirst': return vTsFirst();
     case 'day': return vDay(arg);
     case 'cal': return vCal(arg);
@@ -47,6 +47,8 @@ function routeView(r){
     case 'moshi': return vMoshi();
     case 'fxset': return vFxSet(arg);
     case 'topset': return vTopSet();
+    case 'modeset': return vModeSet(arg);
+    case 'helpset': return vHelpSet();
     case 'reg': return vReg();
     case 'otasukeset': return vOtasukeSet();
     case 'me': return vMe();
@@ -98,7 +100,7 @@ function sideNav(){
 }
 function render(){
   const root=document.documentElement;
-  /* シルバーモードは元が大きい（22px）ので、そこから「大きめ」「とても大きい」と段階を上げる */
+  /* シルバーは元が大きい（22px）ので、そこから「大きめ」「とても大きい」と段階を上げる */
   const eld=S.set.mode==='elder', fl=+S.set.font||1; root.classList.toggle('f2',!eld&&fl===2); root.classList.toggle('f3',eld||fl===3); root.classList.toggle('f4',eld&&fl===2); root.classList.toggle('f5',eld&&fl===3);
   /* いつもは明るい画面。スマホのダークモードに合わせるのは「スマホに合わせる」を選んだときだけ */
   if(S.set.theme==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',S.set.theme||'light');
@@ -199,6 +201,7 @@ document.addEventListener('submit',async ev=>{
 });
 
 const ACTS={
+  setdata:()=>{ UI.setOpen=new Set(['data']); go('settings'); setTimeout(()=>{ const d=document.querySelector('details.setgrp[data-g=data]'); if(d){ d.open=true; d.scrollIntoView({block:'start'}); } },60); },
   back:()=>back(),
   open:(el,d)=>openNode(d.id),
   gedit:()=>{UI.editGrid=!UI.editGrid; render();},

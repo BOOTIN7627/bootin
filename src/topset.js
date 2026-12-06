@@ -89,12 +89,12 @@ document.addEventListener('change',ev=>{
     x[k]=el.checked; save(); }
 });
 
-/* 12/5 通常モードのホーム：表のボタン・表示・ボタンの字 */
+/* 12/5 ノーマルのホーム：表のボタン・表示・ボタンの字 */
 function topSetN(){
   const t=topShow(); const lab=S.set.btnLab||'ja';
   const on=t.btns, off=Object.keys(TOPB).filter(k=>!on.includes(k)&&!BAR_KEYS.includes(k));
   const th=!t.cool&&!(typeof fxOn==='function'&&fxOn());
-  const row=(k,i)=>{ const D=tbDef(k); if(!D) return ''; const cc=i!=null&&(th||S.set.tbUni)?tbColor(k):''; return `<div class="tsbrow">${i!=null&&(th||S.set.tbUni)?`<span class="tbdot ${cc?'':'none'}" style="${cc?`background:color-mix(in srgb,${cc} 30%,#fff);border-color:${cc}`:''}" title="${h(tbRed(k))}の色" aria-hidden="true"></span>`:''}<label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${h(k)}" ${on.includes(k)?'checked':''}> ${D.ic} ${h(D.ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`; };
+  const row=(k,i)=>{ const D=tbDef(k); if(!D) return ''; const cc=i!=null&&th?tbColor(k):''; return `<div class="tsbrow">${i!=null&&th?`<span class="tbdot ${cc?'':'none'}" style="${cc?`background:color-mix(in srgb,${cc} 30%,#fff);border-color:${cc}`:''}" title="${h(tbRed(k))}の色" aria-hidden="true"></span>`:''}<label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${h(k)}" ${on.includes(k)?'checked':''}> ${D.ic} ${h(D.ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`; };
   const sh=(k,n)=>`<label class="ck"><input type="checkbox" data-act="tsshow" data-k="${k}" ${t[k]?'checked':''}> ${n}</label>`;
   const nB=ROOTS.reduce((a,r)=>a+NODES[r].kids.length,0), nY=Object.values(NODES).filter(n=>n.lv==='y').length, nI=Object.values(NODES).reduce((a,n)=>a+((n.items||[]).length),0), nI10=Math.floor(nI/10)*10;
   /* 12/6 本人：最初に「まずここを読んで」。①ボタンの色 → ②カテゴリー・機能、の順。長い説明はボタンを押して開く */
@@ -149,7 +149,7 @@ Object.assign(ACTS,{
 });
 
 /* ===== 12/5 本人：最初の案内「ホームのボタンを決めましょう」。登録のあと1回だけ。大事なものから順に押す。
-   高齢者モードは決まった並びなので出さない。「おすすめのまま始める」も置く ===== */
+   シルバーは決まった並びなので出さない。「おすすめのまま始める」も置く ===== */
 function vTsFirst(){
   const t=topShow(); const pick=UI.tsPick=UI.tsPick||[]; const first=S.set.mode==='student'?TOPF_STU:TOPF0; const keys=[...first,...Object.keys(TOPB).filter(k=>!first.includes(k))].filter(k=>!BAR_KEYS.includes(k)&&k!=='cam');
   const lab=k=>TOPB[k].ja.replace('|','');
@@ -217,3 +217,40 @@ function vMoshi(){
 
 /* 12/6 本人：ボタンの色はカテゴリーごとに自動（views.js RED_COL）。ボタンごとに選ぶ仕組みは外した */
 Object.assign(ACTS,{ tbuni:(el,d)=>{ S.set.tbUni=d.c||''; save(); render(); }, tbunick:(el)=>{ S.set.tbUni=el.checked?(S.set.tbUniLast||TBUNI[0][0]):''; if(S.set.tbUni) S.set.tbUniLast=S.set.tbUni; save(); render(); } });
+
+/* ===== 12/6 本人：設定・機能の柱「モード設定（ホームデザイン）」。
+   ① 配置モード（ノーマル・シルバー・ジュニア・ビジネス）→ ② スタイルモード → 「詳細設定へ」「ホームへ戻る」
+   詳細設定：ボタンの色（シアターのときだけ）・ホームの写真 → 「ホームに出す機能を選ぶ」でカテゴリーと機能の選択へ ===== */
+const STYLE_LIST=[['','🎭 BOOTINシアター（キャラ・色）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション〈セピア〉']];
+function vModeSet(arg){
+  const s=S.set; const r=(name,val,cur,label)=>`<label><input type="radio" name="${name}" value="${val}" ${cur===val?'checked':''} data-act="setr">${label}</label>`;
+  if(arg==='more'){
+    const th=!s.style&&(s.mode==='normal'||s.mode==='student'); /* 色つきボタンはシアターのノーマル・ジュニアだけ */
+    return sub('詳細設定',`${msNow()}
+    ${th?`<div class="sec"><h3>🎨 ボタンの色</h3>${tbUniHtml()}</div>`:''}
+    <div class="sec"><h3>🖼️ ホームの写真</h3>${s.topImg?`<img src="${s.topImg}" alt="" style="max-height:90px;border-radius:10px;display:block;margin-bottom:6px">`:'<p class="small muted" style="margin:0 0 6px">家族やペットの写真などをホームに飾れます。</p>'}<div class="btns" style="margin:0"><button class="btn plain" data-act="topimg">${s.topImg?'変える':'写真を選ぶ'}</button>${s.topImg?'<button class="btn plain" data-act="topimgcol">🎨 色を変える</button><button class="btn plain" data-act="topimgoff">外す</button>':''}</div><input type="file" id="topimg-f" accept="image/*" hidden>
+    ${s.style==='fashion'||s.style==='sepia'?`<button class="row" data-go="fxset/${s.style==='sepia'?'sand':'aqua'}" style="margin-top:8px"><span class="em">${s.style==='sepia'?'📸':'💎'}</span><span class="t"><b>${s.style==='sepia'?'セピア':'アクア'}の大きな写真・壁紙</b><span>自分の写真に入れかえられます</span></span><span class="go">›</span></button>`:''}</div>
+    <div class="btns"><button class="btn big" data-act="msnext">${s.mode==='elder'?'次へ：ホームの9つのボタンを入れかえる':'次へ：ホームに出す機能を選ぶ'}</button></div>
+    <div class="btns"><button class="btn plain" data-act="msdone">🏠 ホームへ戻る</button></div>`,{crumb:'設定・機能 › モード設定',noHomeEnd:true});
+  }
+  const locked=s.mode==='student'&&s.parentPin&&!UI.pinOk;
+  const first=!S.set.msFirst&&!S.set.tsFirst;
+  return sub(first?'はじめに：モード設定':'モード設定（ホームデザイン）',`${first?'<p class="msfirst">最初に、ホームの並び方（配置モード）と見た目（スタイルモード）を選びましょう。あとで「設定・機能 › モード設定」から、同じ順番でいつでも変えられます。</p>':''}${msNow()}<div class="sec"><h3><span class="tsno">1</span> 配置モード</h3><p class="small muted" style="margin:0 0 6px">ホームのボタンの並び方が変わります。</p>
+    ${locked?`<p class="small" style="margin:0 0 6px">ジュニアを変えるには、親の合言葉（4けた）を入れてください。</p><div class="two"><input id="pin-in" inputmode="numeric" maxlength="4" aria-label="親の合言葉" class="pinin"><button class="btn plain" data-act="pinunlock">開ける</button></div>`
+    :`<div class="choose">${r('mode','normal',s.mode,'ノーマル（普通）')}${r('mode','elder',s.mode,'シルバー（高齢者向け）')}${r('mode','student',s.mode,'ジュニア（学生向け）')}${r('mode','biz',s.mode,'ビジネス（仕事向け）')}</div>`}
+    ${more('<p>ノーマル（普通）：自分で選んだボタンがホームに並びます。</p><p>シルバー（高齢者向け）：ボタンと字を大きくして、「よく電話する人」やお薬を上に出します。</p><p>ジュニア（学生向け）：カレンダー・やること・時間割とテスト・脳トレ・辞書・家族に連絡などが並びます。ビジネスのカテゴリーは出ません。</p><p>ビジネス（仕事向け）：ホームが仕事用の画面になります（道具の多くは1月公開予定）。</p>','配置モードの説明')}</div>
+  <div class="sec"><h3><span class="tsno">2</span> スタイルモード</h3><p class="small muted" style="margin:0 0 6px">見た目だけが変わります。中身や入れたデータはそのままです。</p>
+    <div class="choose">${STYLE_LIST.map(([k,t])=>r('style',k,s.style||'',t)).join('')}</div>
+    ${more('<p>BOOTINシアターは、キャラが出て、ボタンがカテゴリーごとの色になります。</p><p>クール系（ブラック・レディース・クラフトホワイト・クールファッション）は、キャラは出ず、ボタンはデザインに合った色になります。</p>','スタイルモードの説明')}</div>
+  <div class="btns"><button class="btn big" data-go="modeset/more">詳細設定へ（色・写真・ホームに出す機能）</button></div>
+  <div class="btns"><button class="btn plain" data-act="msdone">🏠 ホームへ戻る</button></div>`,{crumb:'設定・機能',noHomeEnd:true});
+}
+const MODE_NAME={normal:'ノーマル（普通）',elder:'シルバー（高齢者向け）',student:'ジュニア（学生向け）',biz:'ビジネス（仕事向け）'};
+function styleName(){ return (STYLE_LIST.find(x=>x[0]===(S.set.style||''))||STYLE_LIST[0])[1].replace(/^\S+ /,'').replace(/（.*）/,''); }
+/* 12/6 本人U3：今の設定をいつも上に */
+function msNow(){ return `<div class="msnow">今の設定：<b>${h(MODE_NAME[S.set.mode]||MODE_NAME.normal)}</b>・<b>${h(styleName())}</b></div>`; }
+Object.assign(ACTS,{
+  /* はじめの流れ（U1）：登録 → モード設定 → 詳細設定 → ホームのボタン選び（ノーマル・ジュニア）。2回目からは選んだ画面へ */
+  msnext:()=>{ const first=!S.set.msFirst&&!S.set.tsFirst; S.set.msFirst=true; save(); if(first&&(S.set.mode==='normal'||S.set.mode==='student')){ stack=['home']; go('tsfirst',true); return; } if(first){ stack=['home']; go('home',true); return; } go(S.set.mode==='elder'?'topset':'tsall'); },
+  msdone:()=>{ S.set.msFirst=true; save(); stack=['home']; go('home',true); }
+});

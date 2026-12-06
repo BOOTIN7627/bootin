@@ -115,7 +115,7 @@ FORMS.navi=(f,fd)=>{ const d=String(fd.get('dest')||'').trim(); if(!d){ toast('�
 (function smooth(){ const sw=document.getElementById('swT'); if(sw&&T.swRun) sw.textContent=fmtSW(swNow());
   const tm=document.getElementById('tmT'); if(tm&&T.timerRun) tm.textContent=fmtMS(T.timerEnd-Date.now());
   requestAnimationFrame(smooth); })();
-/* 学生モードの9マス */
+/* ジュニアの9マス */
 function stuCells9(){
   const t=today();
   return [['📰','ニュース','node/NEWS・知識/NEWS'],['✅','やること','todo'],['🏫','時間割・テスト','school'],['🧠','脳トレ','brain'],['📖','辞書','dict'],['📞','家族に連絡','famcall'],['🌤️','天気','weather'],['📝','メモ','memo'],['🎈','おたのしみ','node/おたのしみ']]
