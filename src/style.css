@@ -1962,3 +1962,6 @@ html[data-fx="gal"] .fxana svg *{stroke-width:inherit}
 html[data-fx="gal"] #fxHs{stroke:#FF4F9A}
 html[data-fx="gal"] .brand{color:#1B1418;text-shadow:2px 2px 0 #FF8DC0}
 html[data-fx="gal"] .fxrow .fxw{background:#F3E6EC!important}
+html[data-fx="gal"] .mrside .otatile{flex:0 0 auto;min-height:0;padding:8px 6px}
+html[data-fx="gal"] .galsty{flex:0 0 auto;min-height:0;padding:7px 4px;font-size:.85rem;line-height:1.25;border:3px solid #1B1418;background:#FF8DC0;color:#1B1418;font-weight:800;border-radius:16px}
+html[data-fx="gal"] .minibox.mrside .tb.otatile{min-height:0!important;height:auto!important;flex:0 0 auto!important;padding:6px!important}

@@ -930,7 +930,7 @@ function vMenuPage(){
 function bkTile(){ const last=bkDays(S.set.lastBackup); const due=bkDue()||last===null||last>=7;
   return `<button class="tb bktile ${due?'due':''}" data-act="bkgo" aria-label="バックアップする"><span class="bkt1">💾 バックアップ</span><span class="bkt2">${last===null?'まだしていません':last===0?'今日 済み':last+'日前'}</span></button>`; }
 function miniRowN(tsh,th){
-  const right=th?`${otaTile()}${bkTile()}`:typeof fxTone==='function'&&fxOn()&&fxTone()==='gal'?`<input type="file" id="topimg-f" accept="image/*" hidden>${otaTile()}${bkTile()}`:`${topImgBox()}${otaTile()}${bkTile()}`;
+  const right=th?`${otaTile()}${bkTile()}`:typeof fxTone==='function'&&fxOn()&&fxTone()==='gal'?`<input type="file" id="topimg-f" accept="image/*" hidden>${otaTile()}<button class="stylebar galsty" data-act="stylepick" aria-label="スタイルモードを変える">🎨 スタイル ›</button>${bkTile()}`:`${topImgBox()}${otaTile()}${bkTile()}`;
   return `<div class="minirow mrn ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${right}</div></div>${extRow()}`;
 }
 
