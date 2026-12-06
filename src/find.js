@@ -62,5 +62,5 @@ function shareIn(){ try{ const q=new URLSearchParams(location.search); if(!q.has
 /* 施設帳・お店の帳の「さがす」と外のサイト（plGoRow は views.js） */
 Object.assign(ACTS,{
   plsgo:(el,d)=>{ const i=$('#'+d.i); if(!i) return; if(!i.value.trim()){ toast('名前を入れてから押してください'); i.focus(); return; } i.dispatchEvent(new Event('input',{bubbles:true})); setTimeout(()=>{ const j=$('#'+d.i); j&&j.blur(); const l=$('#'+d.l); if(l) l.scrollIntoView({behavior:'smooth',block:'start'}); else toast('自分の帳面には見つかりませんでした。下の「ネットで」を押してください'); },80); },
-  plnet:(el,d)=>{ const q=(($('#'+d.i)||{}).value||'').trim(); if(!q){ toast('名前を入れてから押してください'); return; } const e=encodeURIComponent; window.open(d.s==='tabelog'?`https://tabelog.com/rst/rstsearch/?sk=${e(q)}`:`https://www.google.com/maps/search/?api=1&query=${e(q)}`,'_blank','noopener'); }
+  plnet:(el,d)=>{ const q=(($('#'+d.i)||{}).value||'').trim(); if(!q){ toast('名前を入れてから押してください'); return; } const e=encodeURIComponent; window.open(d.s==='tabelog'?`https://tabelog.com/rst/rstsearch/?sk=${e(q)}`:d.s==='hp'?`https://www.google.com/search?q=${e('site:hotpepper.jp '+q)}`:`https://www.google.com/maps/search/?api=1&query=${e(q)}`,'_blank','noopener'); }
 });
