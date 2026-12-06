@@ -1,6 +1,6 @@
 /* ===== 便利道具（11/30 作り直し）=====
    入口は一覧。時計を押したときは「時間の道具」だけ（時計・世界の時計・タイマー・ストップウォッチ）。
-   計算機・満月カレンダー・潮見表は「暮らしの道具」。どれも1つずつホームの9マスに置ける（core.js の TOOL_LIST）。 */
+   計算機・満月カレンダー・潮見表は「暮らしの道具」。どれも1つずつホームのボタンに置ける（core.js の TOOL_LIST）。 */
 const TIME_TOOLS=['clock','world','timer','sw'];
 const _vToolsOld=vToolsBase;
 function vTools(arg){

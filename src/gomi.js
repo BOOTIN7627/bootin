@@ -39,7 +39,6 @@ function vGomi(){
   <p class="small muted">登録したゴミの日は、ホームの「今日の予定」と1日のカードに出ます。午後3時を過ぎると、明日のゴミも出ます。</p>`,{crumb:'生活管理 › 日常管理'});
 }
 Object.assign(ACTS,{
-  gomied:el=>{ UI.gomiEd=el.dataset.id||null; render(); if(UI.gomiEd) setTimeout(()=>$('form[data-form=gomi]')?.scrollIntoView({behavior:'smooth'}),50); },
   gomipick:el=>{ const m=$('#gm-em'); if(!m) return; m.value=el.dataset.e; $('#gm-name').value=el.dataset.n; },
   gomidel:el=>{ if(!sure(el)) return; S.gomi=(S.gomi||[]).filter(g=>g.id!==el.dataset.id); save(); render(); }
 });

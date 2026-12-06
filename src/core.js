@@ -51,7 +51,7 @@ const NODES={}; const ROOTS=[];
   const lr='生活管理', did=lr+'/1日のカード';
   if(NODES[lr]&&!NODES[did]){ NODES[did]={id:did,name:'1日のカード',lv:'b',kids:[],parent:lr}; const ks=NODES[lr].kids; const ci=ks.indexOf(lr+'/カレンダー'); ks.splice(ci<0?ks.length:ci+1,0,did); IMPL[did]='day';
     const dy=did+'/1日のカード'; NODES[dy]={id:dy,name:'1日のカード',lv:'y',kids:[],parent:did,items:[['その日の予定・天気・暦・お薬・メモを1枚で見る','AA','★★']]}; NODES[did].kids.push(dy); IMPL[dy]='day'; }
-  /* 便利道具の中の道具も、1つずつ9マスやマイボタンに置けるように（11/30） */
+  /* 便利道具の中の道具も、1つずつホームのボタンやマイボタンに置けるように（11/30） */
   const tb='設定・機能/その他の機能';
   if(NODES[tb]) for(const [k,n] of TOOL_LIST){ const id=tb+'/'+n; if(NODES[id]) continue; NODES[id]={id,name:n,lv:'y',kids:[],parent:tb,items:[],tool:k}; NODES[tb].kids.push(id); IMPL[id]='tools/'+k; }
 })();
