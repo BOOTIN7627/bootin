@@ -262,7 +262,7 @@ Object.assign(ACTS,{ stylepick:()=>{ const cur=S.set.style||'';
   sheet('🎨 スタイルモードを選ぶ',`<p class="small muted" style="margin:0 0 8px">押すと、すぐ見た目が変わります。中身や入れたデータはそのままです。</p>
   <div class="spick2">${STYLE_LIST.map(([k,t])=>{ const c=STYLE_SW[k]||STYLE_SW['']; return `<button class="spr ${cur===k?'on':''}" data-act="stylego" data-k="${k}" aria-pressed="${cur===k}"><span class="spsw" style="background:linear-gradient(135deg,${c[0]} 0 55%,${c[1]} 55% 80%,${c[2]} 80%)"></span><span class="t"><b>${h(t.replace(/^\S+ /,'').replace(/（.*）/,''))}</b><span>${h(STYLE_DESC[k]||'')}</span></span>${cur===k?'<span class="spnow">今これ</span>':''}</button>`; }).join('')}</div>
   <p class="small muted" style="margin:8px 0 0">スタイルはこれから増えていきます。くわしい設定は「設定・機能 › モード設定」にあります。</p>`); },
-  stylego:(el,d)=>{ S.set.style=d.k||''; save(); $('.sheet-bg')?.remove(); render(); toast('スタイルを「'+styleName()+'」にしました'); }
+  stylego:(el,d)=>{ setStyle(d.k||''); save(); $('.sheet-bg')?.remove(); render(); toast('スタイルを「'+styleName()+'」にしました'); }
 });
 /* 12/6 本人（N24）：BOOTINの横に、大事なお知らせのときだけ光るライト。押すと中身と「オフにする」 */
 function impList(){ const L=[]; const t=today();
