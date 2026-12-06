@@ -91,9 +91,12 @@ function topImgBox(noSt){ const img=S.set.topImg;
 function medLine(){ return ''; }
 Object.assign(ACTS,{
   gomidone:()=>{ const t=today(); S.gomiDone=S.gomiDone||{}; S.gomiDone={[t]:!S.gomiDone[t]}; save(); render(); toast('🗑️ OK！ゴミ出し完了'); },
-  topimg:()=>{ const f=$('#topimg-f'); if(!f) return; f.onchange=async()=>{ const x=f.files[0]; if(!x) return; try{ S.set.topImgOrig=await readPhoto(x,480); await topImgTone(S.set.topImgTone||'mono'); topImgPick(); }catch(e){ toast('画像を読めませんでした'); } }; f.click(); },
-  topimgoff:()=>{ delete S.set.topImg; delete S.set.topImgOrig; save(); render(); toast('画像を外しました'); },
-  topimgcol:()=>{ if(!S.set.topImgOrig&&S.set.topImg) S.set.topImgOrig=S.set.topImg; topImgPick(); },
+  /* 12/6 本人：写真が入っている枠を押したら「取り替える・色を変える・外す」を選べる（どのスタイルも同じ） */
+  topimg:()=>{ if(!S.set.topImg) return ACTS.topimgnew(); sheet('🖼️ ホームの写真',`<img src="${S.set.topImg}" alt="" style="max-height:140px;max-width:100%;border-radius:12px;display:block;margin:0 auto 10px">
+    <div class="btns" style="flex-direction:column"><button class="btn" data-act="topimgnew">📷 ほかの写真に取り替える</button><button class="btn plain" data-act="topimgcol">🎨 色を変える</button><button class="btn plain" style="color:var(--warn)" data-act="topimgoff">写真を外す（空の枠にもどす）</button></div>`); },
+  topimgnew:()=>{ $('.sheet-bg')?.remove(); const f=$('#topimg-f'); if(!f) return; f.onchange=async()=>{ const x=f.files[0]; if(!x) return; try{ S.set.topImgOrig=await readPhoto(x,480); await topImgTone(S.set.topImgTone||'mono'); topImgPick(); }catch(e){ toast('画像を読めませんでした'); } }; f.click(); },
+  topimgoff:()=>{ delete S.set.topImg; delete S.set.topImgOrig; delete S.set.topImgTone; $('.sheet-bg')?.remove(); save(); render(); toast('写真を外しました'); },
+  topimgcol:()=>{ $('.sheet-bg')?.remove(); if(!S.set.topImgOrig&&S.set.topImg) S.set.topImgOrig=S.set.topImg; topImgPick(); },
   topimgtone:async(el,d)=>{ await topImgTone(d.c); $('.sheet-bg')?.remove(); render(); toast('写真の色を変えました'); },
   cglow:()=>{ const o=['off','night','on']; const n=o[(o.indexOf(S.set.clockGlow||'off')+1)%3]; S.set.clockGlow=n; save(); render(); toast({off:'時計：光らない',night:'時計：夜（6時〜朝6時）だけ光る',on:'時計：いつも光る'}[n]); },
   kmic:()=>listen(t=>go('kuro/'+t,true)),
@@ -257,6 +260,12 @@ setTimeout(()=>addMics(document.body),0);
 
 /* 12/6 本人：ホームの好きな写真は、入れるときに色を選ぶ（モノクロ・セピア・青・ピンク・緑。はじめはモノクロ）。元の写真も残すので、あとで何度でも変えられる */
 const TOPIMG_TONES=[['none','元の色'],['mono','モノクロ'],['sepia','セピア'],['blue','青'],['pink','ピンク'],['green','緑']];
+/* 12/6 本人：写真はスタイルごとに別々（COOL GALに入れた写真がセピアにも出ないように）。色の加工もスタイルごと */
+function setStyle(k){ const s=S.set, old=s.style||'theater', nw=k||'theater'; if(old===nw){ s.style=k; return; }
+  const M=s.topImgs=s.topImgs||{}; if(s.topImg) M[old]={img:s.topImg,orig:s.topImgOrig||'',tone:s.topImgTone||''}; else delete M[old];
+  const n=M[nw]; delete s.topImg; delete s.topImgOrig; delete s.topImgTone;
+  if(n){ s.topImg=n.img; if(n.orig) s.topImgOrig=n.orig; if(n.tone) s.topImgTone=n.tone; }
+  s.style=k; }
 function topImgDraw(src,tone){ return new Promise((ok,ng)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const x=c.getContext('2d'); x.drawImage(im,0,0);
   if(tone!=='none'){ const d=x.getImageData(0,0,c.width,c.height), p=d.data; const T={mono:[1,1,1],sepia:[1.07,.9,.7],blue:[.78,.92,1.12],pink:[1.12,.84,.92],green:[.82,1.05,.84]}[tone]||[1,1,1];
     for(let i=0;i<p.length;i+=4){ const y=.299*p[i]+.587*p[i+1]+.114*p[i+2]; const v=tone==='mono'?y:y*.9+20; p[i]=Math.min(255,v*T[0]); p[i+1]=Math.min(255,v*T[1]); p[i+2]=Math.min(255,v*T[2]); } x.putImageData(d,0,0); }

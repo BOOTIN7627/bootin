@@ -76,7 +76,7 @@ function vFxSet(arg){
 }
 Object.assign(ACTS,{
   fxdel:(el,d)=>{ fxSet()[(d.t||fxTone())+'_'+d.k]=''; save(); toast('写真を外しました'); render(); },
-  fxuse:(el,d)=>{ S.set.style=['sepia','wafu','gal'].includes(d.c)?d.c:'fashion'; save(); toast(styleName()+'にしました'); render(); }
+  fxuse:(el,d)=>{ setStyle(['sepia','wafu','gal'].includes(d.c)?d.c:'fashion'); save(); toast(styleName()+'にしました'); render(); }
 });
 document.addEventListener('change',ev=>{ const el=ev.target;
   if(el.dataset.act==='fxsample'){ fxSet().noSample=!el.checked; save(); render(); }
@@ -87,4 +87,4 @@ document.addEventListener('change',ev=>{ const el=ev.target;
 function fxEnglish(){ if(cur()!=='home') return;
   $$('#app .topnav .grid .cell .nm, #app .quick .qb span:not(.em)').forEach(n=>{ if(n.dataset.en) return; const ja=n.textContent.trim(), en=FX_EN[ja]; if(!en) return; n.dataset.en=1; n.innerHTML=`<b class="fxen">${en}</b><small class="fxja">${h(ja)}</small>`; }); }
 /* 前の形（fashion＋サンド）から移す */
-setTimeout(()=>{ try{ const f=S.set.fx; if(f&&S.set.style==='fashion'&&f.tone==='sand'){ S.set.style='sepia'; save(); render(); } }catch(e){} },0);
+setTimeout(()=>{ try{ const f=S.set.fx; if(f&&S.set.style==='fashion'&&f.tone==='sand'){ setStyle('sepia'); save(); render(); } }catch(e){} },0);
