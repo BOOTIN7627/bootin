@@ -40,3 +40,8 @@ for f in ['icon-192.png','icon-512.png']: shutil.copy(f,'pwa/'+f.replace('icon-'
 for f in ['icon-192.png','icon-512.png']:
     if os.path.exists('pwa/'+f): os.remove('pwa/'+f)
 print(os.path.getsize('bootin-art.html'))
+# 点検役（12/6 本人OK）：組み立てるたびに、行き先・動かないボタン・消えた項目・古い呼び方・共通部品・色・表示崩れを自動で調べる。
+# 結果は「点検の結果.md」。止めたいときは BOOTIN_NOCHECK=1 python3 build.py
+if not os.environ.get('BOOTIN_NOCHECK') and os.path.exists('check.py'):
+    import subprocess, sys
+    subprocess.run([sys.executable, 'check.py'])
