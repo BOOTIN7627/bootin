@@ -1,0 +1,25 @@
+/* 12/6 本人：クールブラックの2本目。闇にメーター→横・正面のバイクとメーターが素早く入れかわる→「There's no need to hurry in life.」→影のようなサングラスのぶーちん→BOOTIN。絵は本人がGeminiで用意 */
+.op-bg.cb2-bg{position:fixed;inset:0;z-index:100;background:#000;overflow:hidden}
+.cb2-cut{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+.cb2-m{width:min(84vw,52vh,440px);border-radius:50%;animation:cb2M 4.6s linear forwards}
+.cb2-m img{width:100%;display:block;border-radius:50%;animation:cb2Shake .07s linear infinite;-webkit-mask:radial-gradient(circle,#000 62%,transparent 71%);mask:radial-gradient(circle,#000 62%,transparent 71%)}
+.cb2-s{width:min(96vw,60vh,560px);animation:cb2S 4.6s linear forwards}
+.cb2-s img{width:100%;display:block;filter:drop-shadow(0 0 6px rgba(140,200,255,.7));animation:cb2Zip .3s linear infinite}
+.cb2-f{width:min(80vw,50vh,420px);animation:cb2F 4.6s linear forwards}
+.cb2-f img{width:100%;display:block;filter:drop-shadow(0 0 6px rgba(140,200,255,.7));animation:cb2Zoom .28s ease-in infinite}
+.cb2-streak{position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(90deg,transparent 0 40px,rgba(150,210,255,.10) 40px 42px,transparent 42px 90px);animation:cb2Str .25s linear infinite,cb2StrOn 4.6s linear forwards}
+.cb2-t{position:absolute;left:6%;right:6%;top:44%;text-align:center;color:#DDE8F2;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:min(5.4vw,30px);letter-spacing:.03em;white-space:nowrap;text-shadow:0 0 12px rgba(150,200,255,.6);opacity:0;animation:cb2Txt 2.4s 4.11s ease-in-out forwards}
+.cb2-boo{top:40%;opacity:0;animation:cb2Boo 1.2s 6.41s ease-out forwards!important}
+.cb2-boo .cb2-col{filter:brightness(.38) contrast(1.3) grayscale(1) drop-shadow(0 0 6px rgba(170,210,255,.7))}
+.cb2-logo{opacity:0;animation:cbBang .5s 7.31s cubic-bezier(.2,1.4,.4,1) forwards,cbGlow 1.6s 7.81s ease-in-out infinite!important}
+.cb2-sub{opacity:0;animation:cbSlide .35s 7.71s cubic-bezier(.2,.9,.3,1) forwards!important}
+@keyframes cb2M{0%{opacity:0}3.25%{opacity:0}3.26%{opacity:1}21.74%{opacity:1}21.75%{opacity:0}28.69%{opacity:0}28.70%{opacity:1}34.35%{opacity:1}34.36%{opacity:0}40.86%{opacity:0}40.87%{opacity:1}46.09%{opacity:1}46.10%{opacity:0}50.86%{opacity:0}50.87%{opacity:1}55.22%{opacity:1}55.23%{opacity:0}59.56%{opacity:0}59.57%{opacity:1}63.48%{opacity:1}63.49%{opacity:0}76.29%{opacity:0}76.30%{opacity:1}82.83%{opacity:1}82.84%{opacity:0}100%{opacity:0}}
+@keyframes cb2S{0%{opacity:0}21.73%{opacity:0}21.74%{opacity:1}28.70%{opacity:1}28.71%{opacity:0}46.08%{opacity:0}46.09%{opacity:1}50.87%{opacity:1}50.88%{opacity:0}63.47%{opacity:0}63.48%{opacity:1}66.96%{opacity:1}66.97%{opacity:0}70.21%{opacity:0}70.22%{opacity:1}73.26%{opacity:1}73.27%{opacity:0}100%{opacity:0}}
+@keyframes cb2F{0%{opacity:0}34.34%{opacity:0}34.35%{opacity:1}40.87%{opacity:1}40.88%{opacity:0}55.21%{opacity:0}55.22%{opacity:1}59.57%{opacity:1}59.58%{opacity:0}66.95%{opacity:0}66.96%{opacity:1}70.22%{opacity:1}70.23%{opacity:0}73.25%{opacity:0}73.26%{opacity:1}76.30%{opacity:1}76.31%{opacity:0}100%{opacity:0}}
+@keyframes cb2StrOn{0%{opacity:0}21.73%{opacity:0}21.74%{opacity:1}82.83%{opacity:1}82.84%{opacity:0}100%{opacity:0}}
+@keyframes cb2Shake{0%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1px,1.5px)}75%{transform:translate(1px,1px)}100%{transform:translate(0,0)}}
+@keyframes cb2Zip{0%{transform:translateX(-6px)}50%{transform:translateX(6px)}100%{transform:translateX(-6px)}}
+@keyframes cb2Zoom{from{transform:scale(.92)}to{transform:scale(1.08)}}
+@keyframes cb2Str{from{background-position:0 0}to{background-position:-180px 0}}
+@keyframes cb2Txt{0%{opacity:0;filter:blur(6px)}30%{opacity:1;filter:blur(0)}75%{opacity:1}100%{opacity:0;filter:blur(4px)}}
+@keyframes cb2Boo{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
