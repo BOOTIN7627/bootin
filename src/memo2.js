@@ -2,7 +2,7 @@
 /* ===== メモ帳（11/28）：メモは1か所に集める。カテゴリーと題名を付けて整理、大きな画面で書式つき編集 =====
    S.memos=[{id,t,text,html?,title?,cat?,kept?,photo?,from?}]  kept=true で「整理済み」、なければ「未整理（とりあえず保管）」 */
 function memoCats(){ return TREE.map(r=>r.name).concat(['その他']); }
-/* いま開いている画面が、どの大きい入口（1段目）の中か */
+/* いま開いている画面が、どの大カテゴリー（1段目）の中か */
 function curCat(){
   const r=cur(); if(r.startsWith('node/')) return redOf(r.slice(5));
   const base=r.split('/')[0]; for(const [id,v] of Object.entries(IMPL)) if(v===base) return redOf(id);
@@ -76,16 +76,16 @@ Object.assign(ACTS,{
   mesave:(el,d)=>{ const b=$('#me-body'); const html=cleanHtml(b.innerHTML); const text=b.innerText.trim(); const phs=(UI.mePh||[]).slice(); if(!text&&!phs.length){ toast('なにか書いてください'); return; }
     if(html.length>200000){ toast('長すぎます。2つに分けてください'); return; }
     const now=new Date(), ts=ymd(now)+'T'+pad(now.getHours())+':'+pad(now.getMinutes());
-    const cat=$('#me-cat').value; if(d.k&&!cat){ toast('記録帳に入れるときは、どの入口か選んでください'); return; }
+    const cat=$('#me-cat').value; if(d.k&&!cat){ toast('記録帳に入れるときは、どのカテゴリーか選んでください'); return; }
     let m=d.id?S.memos.find(x=>x.id===d.id):null; if(!m){ m={id:uid(),t:ts,from:'メモ帳'}; S.memos.push(m); }
     Object.assign(m,{title:$('#me-title').value.trim(),cat,html,text,kept:!!d.k,u:ts,photos:phs}); delete m.photo; UI.mePhFor=''; save(); UI.kNew=''; toast(d.k?cat+'記録帳に保管しました':'メモ保管庫に入れました'); go(d.k?'kiroku/'+encodeURIComponent(cat):'memobox',true); }
 });
 Object.assign(ACTS,{ memoof:(el,d)=>{ UI.memoCat=d.c; UI.memoTab='all'; go('memo'); } });
 
 /* ===== 11/30 メモの整理（本人の案）=====
-   ・メモの入口：さらっとメモ／長いメモ／メモ保管庫、その下に入口ごとの「記録帳」
+   ・メモの入口：さらっとメモ／長いメモ／メモ保管庫、その下にカテゴリーごとの「記録帳」
    ・メモ保管庫＝まだ整理していないメモ（kept なし）。整理したら入口の「記録帳」へ移す（kept=true, cat=入口名）
-   ・記録帳＝入口ごとに残すメモ。直接書くこともできる
+   ・記録帳＝カテゴリーごとに残すメモ。直接書くこともできる
    ・カテゴリーなしは「未分類」。未分類のメモは保管庫にだけ置ける */
 const MISC='未分類';
 function memoCats(){ return TREE.map(r=>r.name); }
@@ -101,9 +101,9 @@ function vMemo(){
     <button class="mhb box" data-go="memobox"><span class="em">🗃️</span><b>メモ保管庫</b><small>まだ整理していないメモ ${box}件</small></button></div>
   ${searchBox('mq','すべてのメモから探す',UI.memoQ)}
   <div id="mlist">${q?memoCards(hits,'search'):''}</div>
-  <div class="sec"><h3>記録帳（入口ごとに残すメモ）</h3><div class="list">${memoCats().filter(c=>!isOff(c)).map(c=>`<button class="row" data-go="kiroku/${encodeURIComponent(c)}"><span class="em">${emojiOf(c)}</span><span class="t"><b>${h(c)}記録帳</b><span>${kirokuCount(c)}件</span></span><span class="go">›</span></button>`).join('')}</div></div>
+  <div class="sec"><h3>記録帳（カテゴリーごとに残すメモ）</h3><div class="list">${memoCats().filter(c=>!isOff(c)).map(c=>`<button class="row" data-go="kiroku/${encodeURIComponent(c)}"><span class="em">${emojiOf(c)}</span><span class="t"><b>${h(c)}記録帳</b><span>${kirokuCount(c)}件</span></span><span class="go">›</span></button>`).join('')}</div></div>
   <div class="sec"><h3>ほかの画面に書いたメモ</h3><button class="row" data-act="memotab" data-c="other"><span class="em">📎</span><span class="t"><b>1日のカード・人物帳・施設帳などのメモ</b><span>書いた所から開けます</span></span><span class="go">›</span></button>${UI.memoTab==='other'?memoOther():''}</div>
-  <p class="small muted">さらっとメモは、まず「メモ保管庫」に入ります。大事なものは保管庫で「記録帳へ移す」を押して、入口ごとの記録帳に整理してください。</p>`,{crumb:'メモ'});
+  <p class="small muted">さらっとメモは、まず「メモ保管庫」に入ります。大事なものは保管庫で「記録帳へ移す」を押して、カテゴリーごとの記録帳に整理してください。</p>`,{crumb:'メモ'});
 }
 function memoOther(){
   const list=allMemos().filter(m=>m.src!=='さらっとメモ');
@@ -142,7 +142,7 @@ vMemoEdit=function(id){
   let html=_vMemoEdit(id);
   html=html.replace('<option value="">カテゴリー（あとで決めてもよい）</option>','<option value="">'+MISC+'（あとで決めてもよい）</option>')
     .replace(/📁 整理して保管/,'📒 記録帳に保管').replace(/>とりあえず保管</,'>🗃️ メモ保管庫に入れる<')
-    .replace(/「整理して保管」は手帳のように取っておくメモ、「とりあえず保管」は未整理のメモです。/,'「記録帳に保管」は入口ごとの記録帳へ、「メモ保管庫に入れる」はあとで整理するメモです。');
+    .replace(/「整理して保管」は手帳のように取っておくメモ、「とりあえず保管」は未整理のメモです。/,'「記録帳に保管」はカテゴリーごとの記録帳へ、「メモ保管庫に入れる」はあとで整理するメモです。');
   if(UI.kNew&&id==='new') html=html.replace(`<option>${h(UI.kNew)}</option>`,`<option selected>${h(UI.kNew)}</option>`);
   return html;
 };

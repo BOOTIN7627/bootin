@@ -61,7 +61,7 @@ Object.assign(ACTS,{
   oshishopdel:el=>{ if(!sure(el)) return; const o=oshiOf(el); if(o){ o.shops.splice(+el.dataset.i,1); save(); render(); } },
   oshiedit:el=>{ UI.oshiEdit=el.dataset.id; render(); },
   oshidel:el=>{ if(!sure(el)) return; S.oshi=(S.oshi||[]).filter(x=>x.id!==el.dataset.id); UI.oshiEdit=''; save(); go('oshi',true); },
-  oshidaydel:el=>{ const o=oshiOf(el); if(o){ o.days.splice(+el.dataset.i,1); save(); render(); } },
+  oshidaydel:el=>{ if(!sure(el,'この記念日を<br>削除しますか？')) return; const o=oshiOf(el); if(o){ o.days.splice(+el.dataset.i,1); save(); render(); } },
   livedel:el=>{ if(!sure(el)) return; const o=oshiOf(el); if(o){ o.lives=o.lives.filter(l=>l.id!==el.dataset.l); save(); render(); } }
 });
 FORMS.oshi=(f,fd)=>{ S.oshi=S.oshi||[]; const id=f.dataset.id; const o=id?S.oshi.find(x=>x.id===id):{id:uid(),days:[],lives:[]};
