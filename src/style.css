@@ -1920,3 +1920,24 @@ html[data-fx="gal"] .tabbar{background:rgba(240,228,220,.94)}
 html[data-fx="gal"] .tbtns .tb,html[data-fx="gal"] .cell,html[data-fx="gal"] .qb{background:#E6D9CD;border-color:rgba(255,255,255,.8);border-radius:18px;color:#6E5A4E}
 html[data-fx="gal"] .tbtns .tb .em,html[data-fx="gal"] .cell .em,html[data-fx="gal"] .qb .em,html[data-fx="gal"] .fxcam .em{filter:grayscale(1) sepia(.5) brightness(1.6) contrast(.9)!important;opacity:.95}
 .fxphoto.galpic::before{display:none}.fxphoto.galpic{background-position:center!important;cursor:default}
+/* 12/6 本人：クールなでしこを派手な和風に作り直し（地は赤の青海波、日付の枠は椿・梅・水仙・南天・松の絵） */
+html[data-fx="wa"]{--fxa:#B8202A;--fxb:#D6382C;--fxg:rgba(251,240,220,.95);--fxl:rgba(255,248,232,.9);--fxt:#3A2418;--fxsub:#8A5A44;--pickc:#B8202A}
+html[data-fx="wa"] .fxbig.pic{background-size:cover;background-position:center top;border:3px solid #C9A04A}
+html[data-fx="wa"] .fxbig.pic::before{display:none}
+html[data-fx="wa"] .fxbig.pic .fxclock{background:rgba(250,242,226,.72);border-radius:16px;padding:6px 8px;align-self:end}
+html[data-fx="wa"] .fxbig.pic .fxclock .t,html[data-fx="wa"] .fxbig.pic .fxclock .d,html[data-fx="wa"] .fxbig.pic .fxclock .k{color:#3A2418;text-shadow:none}
+html[data-fx="wa"] .fxbig.pic .fxclock .t{color:#9E1B22}
+html[data-fx="wa"] .fxcal{background:rgba(250,242,226,.82)!important;color:#3A2418}
+html[data-fx="wa"] .fxcal .td{background:#B8202A!important;color:#fff!important}
+html[data-fx="wa"] .fxrow .fxw{background:#FBF0DC;border:2px solid #C9A04A}
+html[data-fx="wa"] .tbtns .tb{background:#FBF0DC;border:2px solid #C9A04A;color:#3A2418}
+html[data-fx="wa"] .sec,html[data-fx="wa"].fxwall .sec{background:rgba(251,242,226,.96)}
+html[data-fx="wa"] .tabbar{background:rgba(251,240,220,.97)}
+html[data-fx="wa"] .hhd .brand,html[data-fx="wa"] .hhd .brand *{color:#FBEBD2}
+html[data-fx="wa"].fxwall .fxw:not(.fxbig):not(.fxphoto),html[data-fx="wa"] .fxrow .fxw{background:#FBF0DC!important;border:2px solid #C9A04A!important}
+html[data-fx="wa"] .hhd .brand span{color:#FBEBD2!important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+html[data-fx="wa"] .fxcal{background:rgba(250,242,226,.92)!important}
+html[data-fx="wa"] .qnote,html[data-fx="wa"] .mini-wx{background:rgba(251,242,226,.95);border-radius:12px;padding:6px 10px;color:#3A2418!important}
+html[data-fx="wa"] .fxbig.pic{padding-top:96px;background-position:center top}
+html[data-fx="wa"] .hhd .brand{background:#B8202A;border-radius:12px;padding:4px 10px}
+html[data-fx="wa"] .hhd .brand span{text-shadow:none}

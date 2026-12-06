@@ -255,8 +255,8 @@ Object.assign(ACTS,{
   msdone:()=>{ S.set.msFirst=true; save(); stack=['home']; go('home',true); }
 });
 /* 12/6 本人S1：ホームの上の小さな🎨。押すとスタイルの見本が横に並び、1回押すだけで変わる */
-const STYLE_SW={'':['#F6C915','#1E1B14','#E0452B'],black:['#101214','#2C3035','#78A6E8'],ladies:['#F6B7BF','#FFF6F9','#A82E45'],white:['#F1F2EC','#FFFFFF','#3E5548'],fashion:['#4FB3C8','#E8F6FA','#0E5F73'],sepia:['#D9CBB7','#F0E4D0','#6B4A2E'],wafu:['#EE8FA3','#FBF1E4','#D4A574'],gal:['#F4B6C6','#EADFD3','#B89A86']};
-const STYLE_DESC={'':'キャラが出て、ボタンはカテゴリーごとの色',black:'黒の地に青く光る、落ち着いた見た目',ladies:'桜色のやさしい見た目',white:'白と緑の、すっきりした見た目',fashion:'海の写真の、さわやかな見た目',sepia:'セピア色の写真の、なつかしい見た目',wafu:'桜と和柄の、はなやかな見た目',gal:'淡いピンクに、ぶーちんがたたずむおしゃれな見た目'};
+const STYLE_SW={'':['#F6C915','#1E1B14','#E0452B'],black:['#101214','#2C3035','#78A6E8'],ladies:['#F6B7BF','#FFF6F9','#A82E45'],white:['#F1F2EC','#FFFFFF','#3E5548'],fashion:['#4FB3C8','#E8F6FA','#0E5F73'],sepia:['#D9CBB7','#F0E4D0','#6B4A2E'],wafu:['#D6382C','#F4EAD3','#C9A04A'],gal:['#F4B6C6','#EADFD3','#B89A86']};
+const STYLE_DESC={'':'キャラが出て、ボタンはカテゴリーごとの色',black:'黒の地に青く光る、落ち着いた見た目',ladies:'桜色のやさしい見た目',white:'白と緑の、すっきりした見た目',fashion:'海の写真の、さわやかな見た目',sepia:'セピア色の写真の、なつかしい見た目',wafu:'赤い青海波と椿の、はなやかな和風',gal:'淡いピンクに、ぶーちんがたたずむおしゃれな見た目'};
 Object.assign(ACTS,{ stylepick:()=>{ const cur=S.set.style||'';
   /* 12/6 本人：色の見本ではなく名前で選ぶ。大きめの画面で */
   sheet('🎨 スタイルモードを選ぶ',`<p class="small muted" style="margin:0 0 8px">押すと、すぐ見た目が変わります。中身や入れたデータはそのままです。</p>
