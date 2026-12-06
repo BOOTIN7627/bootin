@@ -1907,3 +1907,16 @@ html[data-fx="wa"] .cell .em,html[data-fx="wa"] .qb .em,html[data-fx="wa"] .fxca
 html[data-fx="wa"] .fxrow .fxw{background:#EEE8DE}
 html[data-fx="wa"] .tbtns .tb{background:#fff;border-color:rgba(255,255,255,.9);border-radius:18px;color:#4A3F3B}
 html[data-fx="wa"] .tbtns .tb .em,html[data-fx="wa"] .tbtns .tb .hic{filter:grayscale(1) contrast(1.4) brightness(.7)!important;opacity:.85}
+/* ===== 12/6 本人：スタイルモード「ギャル系」（data-fx=gal）。淡いピンクのぼかし地、真ん中にぶーちん、ベージュの角丸の枠 ===== */
+html[data-fx="gal"]{--fxa:#C9708A;--fxb:#F7EEF0;--fxg:rgba(226,212,200,.92);--fxl:rgba(255,255,255,.75);--fxt:#6E5A4E;--fxsub:#A08E82;--pickc:#D2557D}
+html[data-fx="gal"] .fxw{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:22px;box-shadow:0 4px 14px rgba(150,90,100,.10)}
+html[data-fx="gal"] .fxbig:not(.pic),html[data-fx="gal"] .fxrow .fxw{background:#E6D9CD}
+html[data-fx="gal"] .fxclock .t,html[data-fx="gal"] .fxcal{color:#7A6658}
+html[data-fx="gal"] .fxcal .td{background:#fff;color:#7A6658}
+html[data-fx="gal"] #fxHs{stroke:#D2557D}
+.fxphoto.galpic{min-height:190px;background-size:cover;background-position:center}
+html[data-fx="gal"] .sec,html[data-fx="gal"].fxwall .sec{background:rgba(250,244,240,.93)}
+html[data-fx="gal"] .tabbar{background:rgba(240,228,220,.94)}
+html[data-fx="gal"] .tbtns .tb,html[data-fx="gal"] .cell,html[data-fx="gal"] .qb{background:#E6D9CD;border-color:rgba(255,255,255,.8);border-radius:18px;color:#6E5A4E}
+html[data-fx="gal"] .tbtns .tb .em,html[data-fx="gal"] .cell .em,html[data-fx="gal"] .qb .em,html[data-fx="gal"] .fxcam .em{filter:grayscale(1) sepia(.5) brightness(1.6) contrast(.9)!important;opacity:.95}
+.fxphoto.galpic::before{display:none}.fxphoto.galpic{background-position:center!important;cursor:default}
