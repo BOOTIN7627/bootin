@@ -79,8 +79,8 @@ function vHome(){
     :stu?`<button class="ib hb dic" data-go="dict/kokugo">国語</button><button class="ib hb dic" data-go="dict/kanwa">漢和</button><button class="ib hb dic" data-go="dict/waei">和英</button><button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">聞く</button>`
     :`<button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">クロにゃんに聞く</button>`;
   return `
-  <div class="hcol1"><div class="hd hhd"><button class="brand grow" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt=""><span>BOOTIN</span></button>
-    ${elder||stu?'':head0}<button class="ib hb stylebtn" data-act="stylepick" aria-label="スタイルモード（見た目）を変える">🎨</button>${stu&&nw?menuBtn():elder||stu?'<button class="ib hb gear gtxt" data-go="node/設定・機能" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':nw?menuBtn():'<button class="ib hb ghost icon gear" data-go="node/設定・機能" aria-label="設定・機能">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
+  <div class="hcol1"><div class="hd hhd"><button class="brand grow" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt=""><span>BOOTIN</span></button>${impLight()}
+    ${elder||stu?'':head0}${stu&&nw?menuBtn():elder||stu?'<button class="ib hb gear gtxt" data-go="node/設定・機能" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':nw?menuBtn():'<button class="ib hb ghost icon gear" data-go="node/設定・機能" aria-label="設定・機能">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
   ${fxOn()?fxHero():''}${th?'<div class="tth"><div class="tthl">':''}<div class="clockrow ${nw&&!tsh.cam?'nocam':''}" ${fxOn()||(nw&&!tsh.clock)?'hidden':''}><div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
     <span class="k">${wareki(t)}${l?`・旧暦${l.leap?'閏':''}${l.m}月${l.d}日・${rokuyo(t)}`:''}${sekki(t)?`・${sekki(t)}`:''}${holJP(t)?`・${holJP(t)}`:''}</span></button>
     <button class="cglow" data-act="cglow" aria-label="時計の光り方を変える（今：${['光らない','夜だけ光る','いつも光る'][['off','night','on'].indexOf(S.set.clockGlow||'off')]}）">${{off:'✨',night:'🌙',on:'💡'}[S.set.clockGlow||'off']}</button></div>
@@ -168,9 +168,10 @@ function vDay(s){
   <div class="dayhd"><button class="arrow" data-go-r="day/${addDays(s,-1)}" aria-label="前の日">◀</button>
     <div class="c"><b class="${dayClass(s)}">${jpDate(s)}</b></div>
     <button class="arrow" data-go-r="day/${addDays(s,1)}" aria-label="次の日">▶</button></div>
-  <div class="koyomi"><span class="kk">${wareki(s)}</span>${l?`<span class="kk">旧暦 ${l.leap?'閏':''}${l.m}月${l.d}日</span><span class="kk">${rokuyo(s)}</span>`:''}${sk?`<span class="kk">${sk}</span>`:''}
+  <div class="koyomi daykoyo"><span class="kk">${wareki(s)}</span>${l?`<span class="kk">旧暦 ${l.leap?'閏':''}${l.m}月${l.d}日</span><span class="kk">${rokuyo(s)}</span>`:''}${sk?`<span class="kk">${sk}</span>`:''}
     ${hj?`<button class="kk hol" data-act="explain" data-k="jp" data-n="${h(hj)}">🎌 ${h(hj)} ⓘ</button>`:''}${hc?`<button class="kk cn" data-act="explain" data-k="cn" data-n="${h(hc)}">中国：${h(hc)} ⓘ</button>`:''}
     ${s!==today()?`<button class="kk" data-go-r="day/${today()}">今日へ</button>`:''}</div>
+  ${dayInfo(s)}
   ${items.length||gm.length?`<div class="evs dayevs">${items.map(it=>evRow(it,s,false).replace('<b>',`<b><i class="evdot" style="background:${it.color}"></i>`)).join('')}${gm.length?`<button class="ev gomiev" data-go="gomi"><span class="tm">🗑️</span><span class="bd"><b>ゴミ出し</b><span>${gm.map(g=>`${g.em||''}${h(g.name)}`).join('・')}</span></span></button>`:''}</div>`:`<div class="empty">この日の予定はありません。</div>`}
   ${medDay(s)}
   <div class="btns"><button class="btn" data-go="evnew/${s}">＋ 予定を入れる</button><button class="btn plain" data-go="cal/${s.slice(0,7)}">📅 月のカレンダー</button></div>
@@ -178,6 +179,27 @@ function vDay(s){
   ${nextNav([['❤️ 健康の記録','健康/健康管理/健康管理']])}`);
 }
 
+/* 12/6 本人：1日のカードは「今日はここを見れば全部わかる」。天気・気温・雨・紫外線・日の出入り・月・花粉・星座のひとこと */
+const SEIZA=[['やぎ座',120],['みずがめ座',219],['うお座',321],['おひつじ座',420],['おうし座',521],['ふたご座',622],['かに座',723],['しし座',823],['おとめ座',923],['てんびん座',1024],['さそり座',1123],['いて座',1222],['やぎ座',1232]];
+function seizaOf(bd){ const md=+bd.slice(5,7)*100+ +bd.slice(8,10); return SEIZA.find(x=>md<x[1])[0]; }
+const URANAI=['いつもより少し早く動くと、うれしいことがありそう。','人の話をゆっくり聞くと、いい知らせが届きそう。','小さな片づけが、気分を軽くしてくれる日。','久しぶりの人に連絡してみると、話がはずみそう。','無理をせず、早めに休むのが一番の運気アップ。','新しいお店やメニューを試すと、楽しい発見がありそう。','笑顔のあいさつが、思わぬ助けを呼んでくれそう。','お金の使い方を見直すと、すっきりする日。','外の空気を吸うと、いい考えが浮かびそう。','家族とのおしゃべりが、運を運んでくれそう。','ていねいな字でメモをすると、物事がうまく進みそう。','好きな音楽を聞くと、元気がわいてくる日。'];
+const LUCKY=['赤','オレンジ','黄色','緑','青','紫','ピンク','白','茶色','金色','水色','黒'];
+function uvLv(u){ return u<3?'弱い':u<6?'中くらい':u<8?'強い':u<11?'とても強い':'きわめて強い'; }
+function dayInfo(s){
+  const w=S.cache.wx&&S.cache.wx.data, d=w&&w.daily, i=d?d.time.indexOf(s):-1; const out=[];
+  if(i>=0){ const c=d.weather_code[i];
+    out.push(`<div class="di wide"><span class="dii">${wxt(c)[0]}</span><span><b>${h(wxt(c)[1])}</b>　最高 <b>${Math.round(d.temperature_2m_max[i])}℃</b> ／ 最低 <b>${Math.round(d.temperature_2m_min[i])}℃</b><br><span class="small">☔ 雨の確率 ${d.precipitation_probability_max[i]??'-'}%　📍${h(wxName())}</span></span></div>`);
+    if(d.uv_index_max) out.push(`<div class="di"><span class="dii">🕶️</span><span>紫外線<br><b>${uvLv(d.uv_index_max[i]||0)}</b></span></div>`);
+    if(d.sunrise&&d.sunset) out.push(`<div class="di"><span class="dii">🌅</span><span>日の出 ${d.sunrise[i].slice(11,16)}<br>日の入 ${d.sunset[i].slice(11,16)}</span></div>`);
+  } else out.push(`<div class="di wide"><span class="dii">🌤️</span><span class="small">天気は今日から1週間先まで出ます。<button class="more" data-go="weather" style="background:none;border:0;color:var(--accent);font-weight:700">天気を見る</button></span></div>`);
+  if(typeof moonAge==='function'){ const a=moonAge(new Date(s+'T12:00')); const nm=a<1.5||a>28?'新月':a>13.8&&a<15.8?'満月':a<7.4?'三日月のころ':a<11?'上弦のころ':a<22?'下弦のころ':'有明の月'; out.push(`<div class="di"><span class="dii">🌙</span><span>月齢 ${a.toFixed(1)}<br><b>${nm}</b></span></div>`); }
+  out.push(`<a class="di" href="https://tenki.jp/pollen/" target="_blank" rel="noopener"><span class="dii">🌲</span><span>花粉の量<br><b>tenki.jpで見る ›</b></span></a>`);
+  const bd=(S.set.me||{}).bday;
+  if(/^\d{4}-\d\d-\d\d$/.test(bd||'')){ const z=seizaOf(bd); let hs=0; for(const ch of s+z) hs=(hs*31+ch.charCodeAt(0))>>>0;
+    out.push(`<div class="di wide"><span class="dii">🔮</span><span><b>${z}</b>の今日のひとこと：${URANAI[hs%URANAI.length]}<br><span class="small">ラッキーカラー：${LUCKY[(hs>>4)%LUCKY.length]}（楽しみのための占いです）</span></span></div>`); }
+  else out.push(`<button class="di wide" data-go="me"><span class="dii">🔮</span><span class="small">「私のこと」カードに生年月日を入れると、星座の今日のひとことが出ます ›</span></button>`);
+  return `<div class="dinfo">${out.join('')}</div>`;
+}
 /* ---------- 月のカレンダー ---------- */
 function calGrid(ym,cat){
   const [y,m]=ym.split('-').map(Number); const first=new Date(y,m-1,1); const start=new Date(y,m-1,1-first.getDay());
@@ -566,7 +588,7 @@ async function loadWx(force){
   const c=S.cache.wx; if(!force&&c&&c.lat===S.set.wx.lat&&c.lon===S.set.wx.lon&&Date.now()-c.at<30*60e3) return c.data;
   if(wxLoading) return null; wxLoading=true;
   try{
-    const u=`https://api.open-meteo.com/v1/forecast?latitude=${S.set.wx.lat}&longitude=${S.set.wx.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunset&minutely_15=precipitation&forecast_minutely_15=16&timezone=auto&forecast_days=7`;
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${S.set.wx.lat}&longitude=${S.set.wx.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&minutely_15=precipitation&forecast_minutely_15=16&timezone=auto&forecast_days=7`;
     const r=await fetch(u); if(!r.ok) throw 0; const d=await r.json();
     S.cache.wx={at:Date.now(),lat:S.set.wx.lat,lon:S.set.wx.lon,data:d}; save(); return d;
   }catch(e){ S.cache.wxErr=Date.now(); return null; } finally{ wxLoading=false; }
