@@ -1840,3 +1840,4 @@ body{min-height:100vh;min-height:100dvh}
 /* 12/6 点検F：メニューの全体図の黄色い札も、クール系ではモードの色1つに */
 [data-style="ladies"] .mmy,[data-style="white"] .mmy{background:var(--moodbg);color:var(--moodtx);border-color:var(--moodln)}
 [data-style="ladies"] .mmy.ok,[data-style="white"] .mmy.ok{background:color-mix(in srgb,var(--mood) 22%,#fff);color:var(--moodtx);border-color:var(--mood)}
+.tsexp{background:var(--card);border:2px solid var(--pickc,#E8501E);border-radius:14px;padding:10px 14px;margin:0 0 10px;line-height:1.7}.tsexp p{margin:0 0 6px}.tsexp p:last-child{margin:0}
