@@ -82,7 +82,7 @@ function vHome(){
     ${nw&&!tsh.cam?'':`<label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>押すとすぐ撮れます</small></label>`}</div>${th?`${tsh.wx?`<div class="twx">${wxMini()}</div>`:''}</div><div class="tthr">${topImgBox()}</div></div>`:''}
   ${bosaiBar()}
   ${nw?topBtnsN(tsh):''}${UI.editGrid||nw?'':`<div class="topnav top0 ${elder?'elder':''}"><div class="t0l">${wxMini()}<button class="cell srchb" data-go="search/" aria-label="アプリ内検索"><span class="em">🔍</span><span class="nm">アプリ内<br>検索</span></button>
-    ${/* 12/3 本人A案：9つの枠を入れかえて、見えなくなった赤枠の入口がある人にだけ出す */ ROOTS.slice(0,9).some(r=>!(S.set.grid||[]).slice(0,9).includes(r))?`<button class="qb q-menu" data-act="menu" aria-label="基本メニュー（赤枠の入口がいつでも出ます）"><span class="em">▦</span><span>基本MENU</span></button>`:''}</div></div>`}
+    ${/* 12/3 本人A案：9つの枠を入れかえて、見えなくなった赤枠のカテゴリーがある人にだけ出す */ ROOTS.slice(0,9).some(r=>!(S.set.grid||[]).slice(0,9).includes(r))?`<button class="qb q-menu" data-act="menu" aria-label="基本メニュー（赤枠のカテゴリーがいつでも出ます）"><span class="em">▦</span><span>基本メニュー</span></button>`:''}</div></div>`}
   ${UI.editGrid?`<div class="editbar edtop"><span><b>ボタンの並べかえ中</b><br><span class="small">◀ ▶ で並べかえ、✎ で中身を変えます</span></span><button class="ib" data-act="gedit">✓ 完了</button></div>`:''}
   ${nw?'':UI.editGrid?`<div class="grid">${cells}</div>`:`<div class="topnav ${elder?'elder':''}"><div class="grid compact sq">${stu?stuCells9():cells}</div>
     <div class="quick"><button class="qb q-cal" data-go="cal/${t.slice(0,7)}"><span class="em">📅</span><span>カレンダー</span></button>
@@ -155,7 +155,7 @@ function vNode(id){
 function vDay(s){
   if(!/^\d{4}-\d\d-\d\d$/.test(s)) s=today();
   const l=lunar(s); const hj=holJP(s); const hc=holCN(s); const sk=sekki(s);
-  /* 12/4 本人：色の説明はやめ、色の○だけ。時刻順、時刻のないものは下。ゴミは燃えるゴミ以外だけ脇に小さく。下は大きな入口9つ */
+  /* 12/4 本人：色の説明はやめ、色の○だけ。時刻順、時刻のないものは下。ゴミは燃えるゴミ以外だけ脇に小さく。下は大カテゴリー9つ */
   const items=itemsOn(s,'').slice().sort((a,b)=>(!a.time-!b.time)||a.time.localeCompare(b.time));
   /* 12/6 本人：ゴミ出しは（燃えるゴミも含めて全部）予定のいちばん最後に出す */
   const gm=gomiOn(s);
@@ -648,7 +648,7 @@ function searchRes(q){
 function vSearch(q){
   q=(q||'').trim(); const res=searchRes(q);
   return sub('アプリ内検索',`<form data-form="search">${searchBox('sq','例：歯医者、誕生日、ゴミの日',q,'機能・人・場所・予定・メモを、まとめて探します。入れると、すぐ下に出ます。','name="q" autofocus')}</form>
-  <div id="sex" ${q?'hidden':''}><p class="small" style="margin:8px 0 0;font-weight:700">ことばの例（押すとそのことばで探します）</p><div class="chips cwrap">${['予定','誕生日','メモ','病院','割り勘','天気','子育て','幹事'].map(w=>`<button class="chip" data-go="search/${w}">${w}</button>`).join('')}</div><p class="small muted">まだ準備中の機能も見つかります。</p></div><div id="sres">${res}</div>`);
+  <div id="sex" ${q?'hidden':''}><p class="small" style="margin:8px 0 0;font-weight:700">ことばの例（押すとそのことばで探します）</p><div class="chips cwrap">${['予定','誕生日','メモ','病院','割り勘','天気','子ども','幹事'].map(w=>`<button class="chip" data-go="search/${w}">${w}</button>`).join('')}</div><p class="small muted">まだ準備中の機能も見つかります。</p></div><div id="sres">${res}</div>`);
 }
 
 /* ---------- 設定 ---------- */
@@ -658,15 +658,15 @@ function vSettings(){
   <button class="row guiderow" data-go="menumap"><span class="em">🗺️</span><span class="t"><b>メニューの全体図</b><span>どのボタンの中に、どの機能があるかを一覧で見られます</span></span><span class="go">›</span></button>
   <button class="row guiderow" data-go="guide"><span class="em">📖</span><span class="t"><b>使い方・機能の説明</b><span>ライフサポート万能アプリ「BOOTIN」の細かい機能の説明がぜんぶ見られます</span></span><span class="go">›</span></button>
   <div class="list">
-    <button class="row" data-act="topset"><span class="em">⇄</span><span class="t"><b>ホーム（トップ）に出すもの</b><span>表のボタン・外のアプリ・メニューの9つの入口・よく電話する人などを、ここでまとめて決められます</span></span><span class="go">›</span></button>
+    <button class="row" data-act="topset"><span class="em">⇄</span><span class="t"><b>ホーム（トップ）に出すもの</b><span>表のボタン・外のアプリ・メニューの9つのカテゴリー・よく電話する人などを、ここでまとめて決められます</span></span><span class="go">›</span></button>
     <button class="row" data-go="features"><span class="em">🔌</span><span class="t"><b>機能のオン・オフ</b><span>使わない機能を表示しないようにできます（いつでも戻せます）</span></span><span class="go">›</span></button>
   </div>
   <details class="setgrp" data-g="look" ${UI.setOpen&&UI.setOpen.has('look')?'open':''}><summary><span class="em">🎨</span><span class="t"><b>選択モード・デザイン変更</b><span>モード・デザイン・ボタンの色・好きな画像・着せかえ・文字の大きさ・明るさ</span></span></summary><div class="setin">
   ${modeSec()}
   <div class="sec"><div class="sh"><h3>デザインのモード</h3>${detBtn('style')}</div>${detOn('style')?`<div class="detbox">見た目だけが変わります。中身や入れたデータはそのままです。BOOTINシアター以外（ブラック・レディース・クラフトホワイト・クールファッション）ではキャラは出ません。</div>`:''}<div class="choose">${[['','🎭 BOOTINシアター（キャラあり）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション〈セピア〉']].map(([k,t])=>r('style',k,s.style||'',t)).join('')}</div>${!s.style?tbUniHtml():''}${s.style==='fashion'||s.style==='sepia'?`<button class="row" data-go="fxset/aqua" style="margin-top:8px"><span class="em">💎</span><span class="t"><b>アクアの写真</b><span>自分の写真に入れかえられます（写真・壁紙）</span></span><span class="go">›</span></button><button class="row" data-go="fxset/sand" style="margin-top:6px"><span class="em">📸</span><span class="t"><b>セピアの写真</b><span>自分の写真に入れかえられます（写真・壁紙）</span></span><span class="go">›</span></button>`:''}${s.style?'<p class="small muted" style="margin:6px 0 0">クールのモードでは、下の「着せかえ」の色は使いません。</p>':''}</div>
   <div class="sec"><h3>🖼️ ホームの好きな画像</h3><p class="small muted" style="margin:0 0 6px">BOOTINシアターでは時計と天気の右に、クール系のデザインでは小さいカレンダーの右に出ます（クールファッションは専用の写真の設定があります）。シルバーモードではお薬・ゴミ出しの横に出ます。</p>${s.topImg?`<img src="${s.topImg}" alt="" style="max-height:90px;border-radius:10px;display:block;margin-bottom:6px">`:''}<div class="btns" style="margin:0"><button class="btn plain" data-act="topimg">${s.topImg?'変える':'画像を選ぶ'}</button>${s.topImg?'<button class="btn plain" data-act="topimgcol">🎨 色を変える</button><button class="btn plain" data-act="topimgoff">外す</button>':''}</div><p class="small muted" style="margin:6px 0 0">写真を選ぶと、色（元の色・モノクロ・セピア・青・ピンク・緑）を選ぶ画面が出ます。</p><input type="file" id="topimg-f" accept="image/*" hidden></div>
-  <div class="sec kisewrap ${s.style?'kiseoff':''}"><h3>🎨 着せかえ（BOOTINシアターのときだけ）</h3><p class="small" style="margin:0 0 4px">ここにある「入口の上のライン」「枠の色」「柄のある着せかえ」は、デザインのモードが<b>「BOOTINシアター」のときだけ</b>使えます。${s.style?'<b style="color:#C62828">今はほかのデザインのモードなので、使えません。使うときは、上の「デザインのモード」で「BOOTINシアター」を選んでください。</b>':''}</p>
-  ${s.style?'':`<h3 style="margin-top:12px">ホームの入口の上のライン</h3><div class="choose">${[['r','#E0452B','赤'],['bee','var(--bee)','枠と同じ色'],['ink','#1E1B14','黒'],['b','#3B82D6','青'],['g','#2E9B4F','緑'],['rb','linear-gradient(90deg,#E0452B,#F08A00,#D9B300,#2E9B4F,#2D6CDF,#B94FC8)','にじ'],['none','transparent','なし']].map(([k,c,t])=>r('gline',k,s.gline||'r',`<span class="sw" style="background:${c};width:22px;height:8px;border-radius:4px;display:inline-block;border:1px solid var(--line)"></span>${t}`)).join('')}</div>
+  <div class="sec kisewrap ${s.style?'kiseoff':''}"><h3>🎨 着せかえ（BOOTINシアターのときだけ）</h3><p class="small" style="margin:0 0 4px">ここにある「カテゴリーの上のライン」「枠の色」「柄のある着せかえ」は、デザインのモードが<b>「BOOTINシアター」のときだけ</b>使えます。${s.style?'<b style="color:#C62828">今はほかのデザインのモードなので、使えません。使うときは、上の「デザインのモード」で「BOOTINシアター」を選んでください。</b>':''}</p>
+  ${s.style?'':`<h3 style="margin-top:12px">ホームのカテゴリーの上のライン</h3><div class="choose">${[['r','#E0452B','赤'],['bee','var(--bee)','枠と同じ色'],['ink','#1E1B14','黒'],['b','#3B82D6','青'],['g','#2E9B4F','緑'],['rb','linear-gradient(90deg,#E0452B,#F08A00,#D9B300,#2E9B4F,#2D6CDF,#B94FC8)','にじ'],['none','transparent','なし']].map(([k,c,t])=>r('gline',k,s.gline||'r',`<span class="sw" style="background:${c};width:22px;height:8px;border-radius:4px;display:inline-block;border:1px solid var(--line)"></span>${t}`)).join('')}</div>
   <h3 style="margin-top:12px">着せかえ（枠の色）</h3><p class="small muted" style="margin:0 0 6px">押すとすぐ変わります。気分で変えてください。</p><div class="choose kise">${[['bee','#F6C915','きいろ'],['aka','#D93A2B','あか'],['ao','#2D62C8','あお'],['kuro','#1E1B14','くろ'],['midori','#2E8B4F','みどり'],['orange','#F08A00','オレンジ'],['murasaki','#6B4FC8','むらさき'],['sakura','#F4A7B9','さくら'],['sora','#8CCBF0','そら'],['wakaba','#A8D672','わかば']].map(([k,c,t])=>r('kise',k,s.kise,`<span class="sw" style="background:${c}"></span>${t}`)).join('')}</div>
   <h3 style="margin-top:12px">柄のある着せかえ</h3><div class="choose kise">${[['kisetsu','🍁🌸','季節で自動'],['haru','🌸','春・さくら'],['natsu','🌊','夏・なみ'],['momiji','🍁','秋・もみじ'],['yuki','❄️','冬・ゆき'],['seigaiha','🌀','和・青海波（藍）'],['ichimatsu','◼️','和・市松（渋い緑）']].map(([k,e,t])=>r('kise',k,s.kise,`${e} ${t}`)).join('')}</div>
   <p class="small muted" style="margin:6px 0 0">「季節で自動」は、3〜5月は春、6〜8月は夏、9〜11月は秋、12〜2月は冬に自動で変わります。</p>`}
@@ -704,7 +704,7 @@ function vSettings(){
 function vFeatures(){
   const sw=(id,cls)=>{const n=NODES[id];const lock=LOCKED.has(id);const on=(!S.set.off[id]||lock)&&!(FEM_ONLY.includes(id)&&isOff(id));
     return `<div class="tw ${cls} ${on?'lit':'off'}"><span class="nm">${on?'':'<span class="stop">停止中</span>'}${h(n.name)} ${badgeOf(id)}</span>${lock?'<span class="lock">🔒いつもオン</span>':''}<span class="sw"><input type="checkbox" data-act="feat" data-id="${h(id)}" ${on?'checked':''} ${lock?'disabled':''} aria-label="${h(n.name)}"><i></i></span></div>`;};
-  return sub('機能のオン・オフ',`<p class="small muted" style="margin:0">赤・青・黄のどの枠も、1つずつオン・オフできます。オフにした枠は灰色になり、ホームや一覧に出なくなります（中のデータは消えません）。赤枠をオフにしても、中の青枠・黄枠をオンにすれば、「ホームに出すもの」で9マスやマイボタンに置いて使えます。1日のカード・設定・おたすけ・お便りはいつもオンです。</p>
+  return sub('機能のオン・オフ',`<p class="small muted" style="margin:0">赤・青・黄のどの枠も、1つずつオン・オフできます。オフにした枠は灰色になり、ホームや一覧に出なくなります（中のデータは消えません）。赤枠をオフにしても、中の青枠・黄枠をオンにすれば、「ホームに出すもの」でホームのボタンやマイボタンに置いて使えます。1日のカード・設定・おたすけ・お便りはいつもオンです。</p>
   <div class="btns"><button class="btn plain" data-act="featall">全部出す</button><button class="btn plain" data-act="featimpl">使える機能だけ出す</button></div>
   ${ROOTS.map(rid=>{const r=NODES[rid];return `<details class="tree ftree ${!S.set.off[rid]||LOCKED.has(rid)?'lit':'off'}" ${UI.openReds.has(rid)?'open':''} data-red="${h(rid)}"><summary><span>${RED_EMOJI[rid]}</span><span style="flex:1">${h(rid)}</span><span class="sw" data-act="none"><input type="checkbox" data-act="feat" data-id="${h(rid)}" ${!S.set.off[rid]||LOCKED.has(rid)?'checked':''} ${LOCKED.has(rid)?'disabled':''} aria-label="${h(rid)}"><i></i></span></summary>
     ${r.kids.map(b=>sw(b,'b')+NODES[b].kids.map(y=>sw(y,'y')).join('')).join('')}</details>`;}).join('')}`,{crumb:'設定・機能'});
@@ -712,7 +712,7 @@ function vFeatures(){
 function vGridPick(i){
   i=+i; const curId=S.set.grid[i];
   const btn=(id,cls)=>{const n=NODES[id];return `<div class="tw ${cls}"><span class="nm">${cls==='r'?RED_EMOJI[id]+' ':''}${h(n.name)} ${readyOf(id)?'':'<span class="badge wait">準備中</span>'}</span><button class="mini" data-act="gset" data-i="${i}" data-id="${h(id)}" ${curId===id?'disabled':''}>${curId===id?'置いてある':'ここに置く'}</button></div>`;};
-  return sub(i>=9?'マイボタンに置くもの':`${i+1}番目のマスに置くもの`,`<p class="small muted" style="margin:0">大きな入口（赤枠）だけでなく、中の枠（青・黄）も直接置けます。</p>
+  return sub(i>=9?'マイボタンに置くもの':`${i+1}番目のマスに置くもの`,`<p class="small muted" style="margin:0">大カテゴリー（赤枠）だけでなく、中の枠（青・黄）も直接置けます。</p>
   <div class="btns"><button class="btn plain" data-act="gset" data-i="${i}" data-id="">このマスを空にする</button></div>
   ${ROOTS.filter(r=>!isOff(r)).map(rid=>`<details class="tree"><summary>${RED_EMOJI[rid]} ${h(rid)}</summary>${btn(rid,'b').replace('tw b','tw')}${NODES[rid].kids.filter(b=>!isOff(b)).map(b=>btn(b,'b')+NODES[b].kids.filter(y=>!isOff(y)).map(y=>btn(y,'y')).join('')).join('')}</details>`).join('')}`);
 }
@@ -769,16 +769,16 @@ document.addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matc
 /* 12/3：予定の色「家庭」→「家族」（人物帳の分け方にそろえる） */
 setTimeout(()=>{ try{ const c=(S.set.evcats||[]).find(x=>x.id==='home'&&x.name==='家庭'); if(c){ c.name='家族'; save(); render(); } }catch(e){} },0);
 
-/* 12/4 本人：「つぎへ」はどのページも同じ形に統一。流れから行きたそうな先（使える物だけ）＋大きな入口9つ */
+/* 12/4 本人：「つぎへ」はどのページも同じ形に統一。流れから行きたそうな先（使える物だけ）＋大カテゴリー9つ */
 function nextNav(flow,here){
   const f=(flow||[]).filter(([,id])=>NODES[id]&&!isOff(id)&&readyOf(id)&&id!==here);
   const reds=ROOTS.slice(0,9).filter(r=>!isOff(r));
-  /* 12/4 本人：ビジネスのページでは、ビジネスの中の項目を9つの入口より先に出す */
+  /* 12/4 本人：ビジネスのページでは、ビジネスの中の項目を9つのカテゴリーより先に出す */
   const biz=here&&String(here).startsWith('ビジネス')&&NODES['ビジネス']?NODES['ビジネス'].kids.filter(k=>!isOff(k)&&readyOf(k)&&k!==here&&!String(here).startsWith(k+'/')):[];
-  return `<div class="sec nextnav"><h3>つぎへ</h3>${f.length?`<div class="btns" style="margin:0 0 8px">${f.map(([t,id])=>`<button class="btn plain" data-act="open" data-id="${h(id)}">${t}</button>`).join('')}</div>`:''}${biz.length?`<p class="small muted" style="margin:0 0 4px">💼 ビジネスの中</p><div class="dayred bizred" style="margin-bottom:10px">${biz.map(k=>`<button class="rb" data-act="open" data-id="${h(k)}"><span class="em">${emojiOf(k)}</span>${h(NODES[k].name)}</button>`).join('')}</div><p class="small muted" style="margin:0 0 4px">大きな入口</p>`:''}<div class="dayred">${reds.map(r=>`<button class="rb" data-act="open" data-id="${h(r)}"><span class="em">${RED_EMOJI[r]||''}</span>${h(NODES[r].name)}</button>`).join('')}</div></div>`;
+  return `<div class="sec nextnav"><h3>つぎへ</h3>${f.length?`<div class="btns" style="margin:0 0 8px">${f.map(([t,id])=>`<button class="btn plain" data-act="open" data-id="${h(id)}">${t}</button>`).join('')}</div>`:''}${biz.length?`<p class="small muted" style="margin:0 0 4px">💼 ビジネスの中</p><div class="dayred bizred" style="margin-bottom:10px">${biz.map(k=>`<button class="rb" data-act="open" data-id="${h(k)}"><span class="em">${emojiOf(k)}</span>${h(NODES[k].name)}</button>`).join('')}</div><p class="small muted" style="margin:0 0 4px">大カテゴリー</p>`:''}<div class="dayred">${reds.map(r=>`<button class="rb" data-act="open" data-id="${h(r)}"><span class="em">${RED_EMOJI[r]||''}</span>${h(NODES[r].name)}</button>`).join('')}</div></div>`;
 }
 
-/* ===== 12/5 本人：通常モードのホームは「自分で選んだボタン」だけ。9つの入口は右上の「≡ メニュー」へ。
+/* ===== 12/5 本人：通常モードのホームは「自分で選んだボタン」だけ。9つのカテゴリーは右上の「≡ メニュー」へ。
    ボタンの字は 日本語／英語／マーク から選ぶ（S.set.btnLab）。表に出すものは S.set.topShow ===== */
 const TOPB={
   menu:{ja:'メニュー',en:'MENU',ic:'≡',act:'menu'},
@@ -832,13 +832,13 @@ function topShow(){ const o=S.set[tsKey()]||{}; const cool=isCoolTop(); const st
 function otaBar(tsh){ if(S.set.mode==='normal'||S.set.mode==='student') return ''; if(S.set.otaSeen===otaKey()||!OTAYORI.length) return '';
   return `<button class="laundry otabar" data-go="otayori"><span class="em">✉️</span><span class="t"><b>新着のお便りがあります</b><span>${h(OTAYORI[0].t)}</span></span><span class="go">›</span></button>`; }
 function mailBtn(){ const nw=S.set.otaSeen!==otaKey(); return `<button class="ib hb mailb" data-go="otayori" aria-label="${typeof coolStyle==='function'&&coolStyle()?'管理者より':'ぶーちんより'}${nw?'（新着あり）':''}"><span class="mi">✉️</span><span class="ml">お便り</span>${nw?'<i class="tnew">新着</i>':''}</button>`; }
-function menuBtn(){ return `<button class="ib hb menub" data-act="menu" aria-label="メニュー（9つの入口）"><span class="mi">≡</span><span class="ml">メニュー</span></button>`; }
-/* 12/6 本人：BOOTINシアターのボタンの色は、9つのカテゴリーごとに淡い色を1つ決め、その入口の中の機能は同じ色にする（自動。ボタンごとに選ぶ仕組みはやめた） */
+function menuBtn(){ return `<button class="ib hb menub" data-act="menu" aria-label="メニュー（9つのカテゴリー）"><span class="mi">≡</span><span class="ml">メニュー</span></button>`; }
+/* 12/6 本人：BOOTINシアターのボタンの色は、9つのカテゴリーごとに淡い色を1つ決め、そのカテゴリーの中の機能は同じ色にする（自動。ボタンごとに選ぶ仕組みはやめた） */
 const RED_COL={'私と家族':'#E27FA6','健康':'#5DAE72','生活管理':'#EE9A45','交友・アドレス':'#5A8FDB','店・利用施設':'#B08A63','おたのしみ':'#E6C23A','NEWS・知識':'#3FA7A8','ビジネス':'#7A86A8','設定・機能':'#9A7BD6'};
-/* 入口を持たない表のボタンが、どの入口の仲間か */
+/* 入口を持たない表のボタンが、どのカテゴリーの仲間か */
 const TB_RED={day:'生活管理',cal:'生活管理',wx:'生活管理',navi:'店・利用施設',park:'店・利用施設',places:'店・利用施設',shops:'店・利用施設',set:'設定・機能',search:'設定・機能',cam:'設定・機能',memo:'設定・機能',calc:'設定・機能',train:'設定・機能',mail:'おたのしみ',brain:'おたのしみ',game:'おたのしみ',todo:'ビジネス',school:'私と家族',famcall:'私と家族',dict:'NEWS・知識',news:'NEWS・知識',trans:'NEWS・知識',people:'交友・アドレス',circle:'交友・アドレス'};
 function tbRed(k){ if(TB_RED[k]) return TB_RED[k]; const d=tbDef(k); return d&&d.node?redOf(d.node):''; }
-/* 12/6 本人：「ボタンの色を全部そろえる」も選べる（淡い色から1色）。S.set.tbUni＝''なら入口ごと */
+/* 12/6 本人：「ボタンの色を全部そろえる」も選べる（淡い色から1色）。S.set.tbUni＝''ならカテゴリーごと */
 const TBUNI=[['aka','#E06A5A','赤'],['ora','#EE9A45','オレンジ'],['kii','#E6C23A','黄'],['mid','#5DAE72','緑'],['ao','#5A8FDB','青'],['mura','#9A7BD6','紫'],['pink','#E27FA6','ピンク'],['cha','#B08A63','茶'],['none','','白（色なし）']];
 function tbUniHtml(){ const u=S.set.tbUni||''; /* 12/6 本人：先に「統一したい方はチェック」、その下で色を選ぶ */
   return `<div class="tbuni"><p style="margin:0 0 6px">ふだんは、9つのカテゴリーごとに色が決まっていて、そのカテゴリーの中の機能も同じ色になります。<br><b>ボタンの色を統一したい方は、下にチェックしてください。</b></p>

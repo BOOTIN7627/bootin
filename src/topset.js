@@ -23,7 +23,7 @@ function vTopSet(){
   const pls=(S.places||[]).filter(p=>p.tel);
   const ck=(kind,id,on,label)=>`<label class="ck"><input type="checkbox" data-act="tspin" data-k="${kind}" data-id="${h(id)}" ${on?'checked':''}> ${h(label)}</label>`;
   return sub('ホーム（トップ）に出すもの',`${md==='normal'||md==='student'?topSetN():''}
-  <div class="sec"><h3>${md==='normal'||md==='student'?'メニューの9つの入口（≡ メニューの中）':'9つの枠'}</h3><p class="tsguide">${sw!=null?`<b>${sw+1}の枠と場所を取りかえる枠を押してください。</b> <button class="mini" data-act="tsswapoff">やめる</button>`:'変えたい枠を押してください。'}</p>
+  <div class="sec"><h3>${md==='normal'||md==='student'?'メニューの9つのカテゴリー（≡ メニューの中）':'9つの枠'}</h3><p class="tsguide">${sw!=null?`<b>${sw+1}の枠と場所を取りかえる枠を押してください。</b> <button class="mini" data-act="tsswapoff">やめる</button>`:'変えたい枠を押してください。'}</p>
     <div class="tsgrid">${[...Array(9)].map((_,i)=>cell(i)).join('')}</div></div>
   <div class="sec"><h3>マイボタン（${MYN}つまで）</h3><p class="small muted" style="margin:0 0 6px">${md==='normal'||md==='student'?'よく使う機能を、表のボタンの後ろに足せます。押すと外せます。':'9つの枠のほかに、よく使う機能をホームの下のほうに足せます。押すと外せます。'}</p>
     <div class="chips cwrap">${my.map(i=>`<button class="chip" data-act="tsmy" data-i="${i}">${emojiOf(g[i])} ${h(shortName(g[i]))}</button>`).join('')}${free!=null?`<button class="chip add" data-go="tspick/${free}">＋ 足す</button>`:''}</div></div>
@@ -32,22 +32,22 @@ function vTopSet(){
   ${md==='student'?`<div class="sec"><h3>アプリ外ゲーム</h3><button class="row" data-go="games"><span class="em">🎮</span><span class="t"><b>ゲームを登録する</b><span>4つまで</span></span><span class="go">›</span></button></div>`:''}
   `,{crumb:'設定・機能'});
 }
-/* 選ぶ画面：① 入口（赤）を選ぶ → ② 中の機能（大・中・小）から1つ選ぶ */
+/* 選ぶ画面：① カテゴリー（赤）を選ぶ → ② 中の機能（大・中・小）から1つ選ぶ */
 function vTsPick(arg){
   const [si,rid0]=String(arg||'').split('/'); const i=+si; const rid=rid0?decodeURIComponent(rid0):'';
   const g=S.set.grid||[]; const cur=g[i]&&NODES[g[i]]?g[i]:'';
   const title=`${slotName(i)}に入れる機能を選ぶ`;
   const now=cur?`<p class="tsnow">いま：${emojiOf(cur)} <b>${h(NODES[cur].name)}</b></p>`:'';
   if(!rid||!NODES[rid]){
-    return sub(title,`${now}<p class="tsstep"><span class="sn">1</span> どの入口の中にある機能ですか？　入口を押してください。</p>
-    <div class="tsreds">${ROOTS.filter(r=>!isOff(r)||NODES[r].kids.some(b=>!isOff(b))).map(r=>`<button class="tsred" data-go="tspick/${i}/${encodeURIComponent(r)}"><span class="em">${RED_EMOJI[r]}</span><span>${h(r)}</span></button>`).join('')}</div>`,{crumb:'設定・機能 › ホームに出すもの'});
+    return sub(title,`${now}<p class="tsstep"><span class="sn">1</span> どのカテゴリーの中にある機能ですか？　カテゴリーを押してください。</p>
+    <div class="tsreds">${ROOTS.filter(r=>!isOff(r)||NODES[r].kids.some(b=>!isOff(b))).map(r=>`<button class="tsred" data-go="tspick/${i}/${encodeURIComponent(r)}"><span class="em">${RED_EMOJI[r]}</span><span>${h(r)}</span></button>`).join('')}</div>`,{crumb:'設定・機能 › ホーム（トップ）に出すもの'});
   }
   const row=(id,lv)=>{ const here=g.indexOf(id); const isCur=id===cur;
     return `<button class="tsopt l${lv}" data-act="tsask" data-i="${i}" data-id="${h(id)}" ${isCur?'disabled':''}><span class="lv">${['大','中','小'][lv]}</span><span class="t">${emojiOf(id)} ${h(NODES[id].name)}${readyOf(id)?'':' <span class="badge wait">準備中</span>'}</span><span class="where">${isCur?'いまここ':here>=0?(here<9?`${here+1}の枠にあり`:'マイボタンにあり'):''}</span></button>`; };
   const body=(isOff(rid)?'':row(rid,0))+NODES[rid].kids.filter(b=>!isOff(b)).map(b=>row(b,1)+NODES[b].kids.filter(y=>!isOff(y)&&NODES[y].name!==NODES[b].name).map(y=>row(y,2)).join('')).join('');
-  return sub(title,`${now}<p class="tsstep"><span class="sn">2</span> 入れたい機能を押してください。</p><p class="small muted" style="margin:-4px 0 8px">大＝入口そのもの、中・小＝その中の機能です。</p>
+  return sub(title,`${now}<p class="tsstep"><span class="sn">2</span> 入れたい機能を押してください。</p><p class="small muted" style="margin:-4px 0 8px">大＝カテゴリーそのもの、中・小＝その中の機能です。</p>
   <div class="tsopts">${body}</div>
-  <div class="btns"><button class="btn plain" data-go="tspick/${i}">← ほかの入口を選ぶ</button></div>`,{crumb:'設定・機能 › ホームに出すもの'});
+  <div class="btns"><button class="btn plain" data-go="tspick/${i}">← ほかのカテゴリーを選ぶ</button></div>`,{crumb:'設定・機能 › ホーム（トップ）に出すもの'});
 }
 /* 選ぶ画面（tspick）を閉じて「ホームに出すもの」へ戻る */
 function tsBack(){ let k=0; while(stack.length>1&&String(stack[stack.length-1]).startsWith('tspick')){ stack.pop(); k++; }
@@ -150,7 +150,7 @@ Object.assign(ACTS,{
   parkset:()=>{ if(!navigator.geolocation){ toast('この画面では今いる場所が使えません'); return; } toast('場所を調べています…');
     navigator.geolocation.getCurrentPosition(q=>{ const L=hereList(); L.unshift({id:uid(),lat:+q.coords.latitude.toFixed(6),lon:+q.coords.longitude.toFixed(6),t:Date.now(),memo:''}); S.here=L.slice(0,5); save(); $('.sheet-bg')?.remove(); toast('📍 今いる場所を覚えました'); parkSheet(); },
       ()=>toast('今いる場所を使えませんでした。位置情報をオンにしてください'),{enableHighAccuracy:true,timeout:15000}); },
-  parkdel:(el,d)=>{ S.here=hereList().filter(x=>x.id!==d.id); save(); $('.sheet-bg')?.remove(); toast('削除しました'); parkSheet(); }
+  parkdel:(el,d)=>askDel('この場所を<br>削除しますか？',()=>{ S.here=hereList().filter(x=>x.id!==d.id); save(); $('.sheet-bg')?.remove(); toast('削除しました'); parkSheet(); })
 });
 
 /* ===== 12/5 本人：最初の案内「ホームのボタンを決めましょう」。登録のあと1回だけ。大事なものから順に押す。
@@ -187,10 +187,10 @@ function vTsAll(){
     return `<button class="tsao l0 fav ${sel?'on':''}" data-act="tsbtn" data-k="${h(k)}" data-q="${h(nm)}" ${q&&!tsQ(nm,q)?'hidden':''}><span class="ck2">${sel?'✓':''}</span><span class="em">${D.ic}</span><span class="t">${h(nm)}</span></button>`; }).join('');
   const favD=`<details class="tsar favg" data-r="★" ${q||op.has('★o')?'open':''}><summary><span class="em">⭐</span><b>よく使うもの</b></summary>${fav}</details>`;
   return sub('ボタンを選ぶ',`<p class="tsacount">選んだ数 <b>${on.length}</b> ／ ${t.max}つまで${t.cool?'（クール系）':''}</p>
-  <input class="tsallq" type="search" placeholder="🔍 機能の名前で探す（例：タイマー）" value="${h(q)}" aria-label="機能を探す">
-  <p class="small muted" style="margin:4px 2px 8px">入口（赤）を押すと中の機能（青・黄）が出ます。押すと表に入り、もう一度押すと外れます。</p>
+  ${searchBox('tsall-q','機能の名前で探す（例：タイマー）',q,false,'data-tsq="1"').replace('class="search"','class="search tsallq"')}
+  <p class="small muted" style="margin:4px 2px 8px">カテゴリー（赤）を押すと中の機能（青・黄）が出ます。押すと表に入り、もう一度押すと外れます。</p>
   <div class="tsall">${favD}${reds}</div><p class="small muted tsnone" ${q&&!ROOTS.some(r=>[r,...allKids(r)].some(id=>tsQ(NODES[id].name+' '+shortName(id),q)))?'':'hidden'}>見つかりませんでした。ちがう言葉で探してください。</p>
-  <div class="btns"><button class="btn" data-go="topset">✓ 決めた（並べかえはこちら）</button></div>`,{crumb:'設定・機能 › ホームに出すもの'});
+  <div class="btns"><button class="btn" data-go="topset">✓ 決めた（並べかえはこちら）</button></div>`,{crumb:'設定・機能 › ホーム（トップ）に出すもの'});
 }
 function allKids(id){ const n=NODES[id]; return n?n.kids.flatMap(k=>[k,...allKids(k)]):[]; }
 document.addEventListener('input',e=>{ const el=e.target; if(!el.matches||!el.matches('.tsallq')) return; const q=UI.tsallQ=el.value.trim(); let any=false;
@@ -217,5 +217,5 @@ function vMoshi(){
   </div>`,{crumb:'私と家族 › もしものとき'});
 }
 
-/* 12/6 本人：ボタンの色は入口ごとに自動（views.js RED_COL）。ボタンごとに選ぶ仕組みは外した */
+/* 12/6 本人：ボタンの色はカテゴリーごとに自動（views.js RED_COL）。ボタンごとに選ぶ仕組みは外した */
 Object.assign(ACTS,{ tbuni:(el,d)=>{ S.set.tbUni=d.c||''; save(); render(); }, tbunick:(el)=>{ S.set.tbUni=el.checked?(S.set.tbUniLast||TBUNI[0][0]):''; if(S.set.tbUni) S.set.tbUniLast=S.set.tbUni; save(); render(); } });

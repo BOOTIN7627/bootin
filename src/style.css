@@ -1817,3 +1817,26 @@ span.tbdot{display:inline-block}
 .tsno{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--pickc,#E8501E);color:#fff;font-size:.85em;margin-right:4px;vertical-align:1px}
 .hd .crumb{font-size:.72rem;line-height:1.3}
 .row.homeset{margin:0 0 8px;border:2px solid var(--pickc,#E8501E)}
+/* 12/6 点検K1：下の帯の「ホーム」が「もどる」「メニュー」に重ならないよう、ほかのボタンと同じ「絵の下に字」の形に。字は画面幅で上限 */
+.tabbar button{font-size:clamp(.6rem,3.2vw,.72rem);letter-spacing:-.02em;overflow:hidden}
+.tabbar button span{font-size:clamp(1.1rem,5.6vw,1.35rem)}
+.tabbar button.tb-top .topbtn{flex-direction:column;gap:0;padding:2px 8px 3px;border-radius:12px;font-size:clamp(.6rem,3.2vw,.72rem);letter-spacing:0;line-height:1.15;max-width:100%}
+.tabbar button.tb-top .topbtn .hic{font-size:1.05rem;line-height:1.2;font-weight:400}
+.tabbar button[data-act="back"]{margin-right:2px}
+/* 12/6 点検K2：題名が「もどる」「ホーム」に挟まれて1〜3文字ずつ折れないよう、上の2つのボタンを少し小さく、題名の字は画面幅で上限（シルバーの大きい字でも） */
+.hd{gap:6px}
+.hd>.ib[data-act="back"]{flex:none;font-size:clamp(.78rem,3.6vw,.92rem);padding:7px 9px;min-height:40px;white-space:nowrap}
+.hd>.topbtn{font-size:clamp(.78rem,3.6vw,.92rem);padding:7px 10px;min-height:40px}
+.hd h1{font-size:clamp(1.02rem,4.7vw,1.35rem);word-break:keep-all;overflow-wrap:anywhere}
+.hd .grow{min-width:6em}
+/* 12/6 点検K3：シルバー（大きい字）で健康の記録・健診・お薬の入力欄が右にはみ出さないよう、折り返す・縦に並べる */
+.hrec{grid-template-columns:minmax(0,max-content) minmax(0,1fr)}
+.hrec>span{white-space:normal;display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+.hrec input{max-width:100%;box-sizing:border-box}
+html.f3 .hrec{grid-template-columns:1fr;gap:2px 0}html.f3 .hrec .lb{margin-top:6px}
+html.f3 .two{grid-template-columns:1fr}
+/* 12/6 点検K6：中身が短い画面（検索など）で、下半分にクール系の帯の色が見えないよう、画面の地の色を下まで */
+body{min-height:100vh;min-height:100dvh}
+/* 12/6 点検F：メニューの全体図の黄色い札も、クール系ではモードの色1つに */
+[data-style="ladies"] .mmy,[data-style="white"] .mmy{background:var(--moodbg);color:var(--moodtx);border-color:var(--moodln)}
+[data-style="ladies"] .mmy.ok,[data-style="white"] .mmy.ok{background:color-mix(in srgb,var(--mood) 22%,#fff);color:var(--moodtx);border-color:var(--mood)}
