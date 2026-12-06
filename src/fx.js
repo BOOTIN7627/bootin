@@ -1,6 +1,6 @@
 /* ===== デザインのモード「クールファッション」（12/2） =====
    見た目の土台はクラフトホワイト（data-style="white"）を使い、data-fx で色合いを変える。
-   トップの時計とカレンダーを、写真の入れられる大きな「ウィジェット」の形で見せる。写真はスマホの中だけ。 */
+   ホームの時計とカレンダーを、写真の入れられる大きな「ウィジェット」の形で見せる。写真はスマホの中だけ。 */
 /* 12/3 本人：fashion の表示名は「クールファッション・アクア」（元ブルー）。12/2 本人：「クールファッション ブルー」（style=fashion）と「クールファッション セピア」（style=sepia）の2つに分けた */
 const FX_EN={'私と家族':'FAMILY','健康':'HEALTH','生活管理':'LIFE','交友・アドレス':'FRIENDS','店・利用施設':'PLACES','おたのしみ':'FUN','NEWS・知識':'NEWS','ビジネス':'BUSINESS','設定・機能':'SETTINGS','カレンダー':'CALENDAR','1日のカード':'DAY CARD','ナビ':'NAVI','パスワード金庫':'VAULT','メモ帳':'NOTES','人物帳':'PEOPLE','施設帳':'PLACES','お店の帳':'SHOPS','ゴミ出し':'GARBAGE','天気':'WEATHER','ゲーム':'GAMES','家計管理':'MONEY','お薬':'MEDICINE'};
 function fxSet(){ return S.set.fx=S.set.fx||{tone:'aqua',pic:'',wall:'',noSample:false}; }
@@ -66,7 +66,7 @@ function vFxSet(arg){
   ${fxOn()&&fxTone()!==T?`<div class="sec"><p class="small" style="margin:0 0 8px">今の画面は${T==='sand'?'アクア':'セピア'}です。ここでは${T==='sand'?'セピア':'アクア'}の写真を入れかえられます。</p><button class="btn" data-act="fxuse" data-c="${T==='sand'?'sepia':'fashion'}">${T==='sand'?'📸 セピアに切りかえる':'💎 アクアに切りかえる'}</button></div>`:''}
   ${fxOn()?'':`<div class="sec"><p style="margin:0 0 8px">今はほかのデザインのモードです。</p><div class="btns"><button class="btn" data-act="fxuse" data-c="fashion">💎 アクアに戻る</button><button class="btn" data-act="fxuse" data-c="sepia">📸 セピアに戻る</button></div><p class="small muted" style="margin:6px 0 0">下の写真は、今は${T==='sand'?'セピア':'アクア'}の分です。上で切りかえられます。</p></div>`}
   <div class="sec"><h3>写真</h3><p class="small muted" style="margin:0 0 8px">お気に入りの写真を入れられます。写真はこのスマホの中だけに置かれます。</p>
-    ${pv('pic',T==='sand'?'真ん中の写真':'大きい時計の後ろ',T==='sand'?'時計とカレンダーの下の枠に出ます':'トップのいちばん上の大きな枠に出ます')}
+    ${pv('pic',T==='sand'?'真ん中の写真':'大きい時計の後ろ',T==='sand'?'時計とカレンダーの下の枠に出ます':'ホームのいちばん上の大きな枠に出ます')}
     ${pv('wall','壁紙','画面全体のうしろに出ます')}
     <label class="ck" style="margin-top:6px"><input type="checkbox" data-act="fxsample" ${f.noSample?'':'checked'}> 自分の写真がないところは、見本の写真を使う</label></div>`,{crumb:'設定 › デザインのモード'});
 }

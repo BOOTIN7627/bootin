@@ -47,7 +47,7 @@ async function loadBosai(force){
 }
 function bosaiNow(){ const b=S.cache.bosai, w=S.set.wx; return b&&b.lat===w.lat&&b.lon===w.lon?b:null; }
 const quakeAge=q=>{ const t=Date.parse((q.time||'').replace(/\//g,'-').replace(' ','T')+'+09:00'); return isNaN(t)?1e12:Date.now()-t; };
-/* トップに出す知らせ（警報・大きな地震） */
+/* ホームに出す知らせ（警報・大きな地震） */
 function bosaiBar(){
   const b=bosaiNow(); if(!b) return ''; let out='';
   const big=b.warn&&b.warn.list.filter(x=>x.lv>=2);

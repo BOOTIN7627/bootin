@@ -70,7 +70,7 @@ function vToban(){
       <span class="small muted">何週・何か月ごと：</span><input name="every" type="number" min="1" max="12" value="${h(t.every||1)}" style="width:4em" aria-label="何週・何か月ごと"></div>
     <div class="f"><label for="tb-s">1番目の人の番が始まる日</label><input id="tb-s" type="date" name="start" required value="${h(t.start||today())}"></div>
     <div class="btns"><button class="btn" type="submit">${ed?'保存する':'作る'}</button>${ed?`<button class="btn plain" type="button" data-act="tbcancel">やめる</button><button class="btn danger" type="button" data-act="tbdel" data-id="${ed.id}">削除</button>`:''}</div>
-    <p class="small muted" style="margin:0">自分の番と、その1つ前になると、トップの「今日の予定」にお知らせが出ます。</p></form>`,{crumb:'生活管理 › 地域コミュニティ'});
+    <p class="small muted" style="margin:0">自分の番と、その1つ前になると、ホームの「今日の予定」にお知らせが出ます。</p></form>`,{crumb:'生活管理 › 地域コミュニティ'});
 }
 function vKairan(){
   const L=(S.kairan||[]).slice().sort((a,b)=>(a.done-b.done)||b.date.localeCompare(a.date));

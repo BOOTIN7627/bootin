@@ -1,6 +1,6 @@
 /* ===== 便利道具（11/30 作り直し）=====
    入口は一覧。時計を押したときは「時間の道具」だけ（時計・世界の時計・タイマー・ストップウォッチ）。
-   計算機・満月カレンダー・潮見表は「暮らしの道具」。どれも1つずつトップの9マスに置ける（core.js の TOOL_LIST）。 */
+   計算機・満月カレンダー・潮見表は「暮らしの道具」。どれも1つずつホームの9マスに置ける（core.js の TOOL_LIST）。 */
 const TIME_TOOLS=['clock','world','timer','sw'];
 const _vToolsOld=vToolsBase;
 function vTools(arg){
@@ -9,7 +9,7 @@ function vTools(arg){
     const b=(id,em,n,s)=>`<button class="row" data-go="tools/${id}"><span class="em">${em}</span><span class="t"><b>${n}</b><span>${s}</span></span><span class="go">›</span></button>`;
     return sub('便利道具',`<div class="sec"><h3>時間の道具</h3><div class="list">${b('clock','🕐','時計','数字の時計と、針の時計')}${b('world','🌏','世界の時計','外国の今の時刻')}${b('timer','⏲️','タイマー','1分・3分・5分…')}${b('sw','⏱️','ストップウォッチ','ラップも取れる')}</div></div>
     <div class="sec"><h3>暮らしの道具</h3><div class="list">${b('calc','🧮','計算機','税込み・割り勘も')}${b('moon','🌕','満月カレンダー','満月・新月の日と、毎日の月の形')}${b('tide','🌊','潮見表','今日の潮（大潮・小潮など）と、気象庁の潮位表')}${b('zip','〒','郵便番号帳','〒から住所、住所から〒')}</div></div>
-    <p class="small muted">どの道具も、「トップに出すもの」の「＋ ボタンを足す・選びなおす」で、ホームの表のボタンに置けます。</p>`,{crumb:'設定・機能 › その他の機能'});
+    <p class="small muted">どの道具も、「ホームに出すもの」の「＋ ボタンを足す・選びなおす」で、ホームの表のボタンに置けます。</p>`,{crumb:'設定・機能 › その他の機能'});
   }
   if(k==='moon') return vMoon();
   if(k==='tide') return vTide();

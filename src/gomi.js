@@ -11,7 +11,7 @@ function gomiRule(g){
   const ds=(g.days||[]).slice().sort().map(i=>WD[i]).join('・');
   return g.mode==='nth'?`第${(g.nth||[]).slice().sort().join('・第')} ${ds}曜日`:`毎週 ${ds}曜日`;
 }
-/* トップと1日のカードに出す札 */
+/* ホームと1日のカードに出す札 */
 function gomiTag(s){
   const td=gomiOn(s); const hr=new Date().getHours(); const isToday=s===today();
   const tm=isToday&&hr>=15?gomiOn(addDays(s,1)):[];
@@ -36,7 +36,7 @@ function vGomi(){
     <div class="f"><span class="lb">曜日（いくつでも選べます。週2回なら2つとも押す）</span><div class="choose">${wk}</div></div>
     <div class="btns"><button class="btn" type="submit">${eg?'直して登録する':'登録する'}</button>${eg?'<button class="btn plain" type="button" data-act="gomied" data-id="">やめる</button>':''}</div>
   </form>
-  <p class="small muted">登録したゴミの日は、トップの「今日の予定」と1日のカードに出ます。午後3時を過ぎると、明日のゴミも出ます。</p>`,{crumb:'生活管理 › 日常管理'});
+  <p class="small muted">登録したゴミの日は、ホームの「今日の予定」と1日のカードに出ます。午後3時を過ぎると、明日のゴミも出ます。</p>`,{crumb:'生活管理 › 日常管理'});
 }
 Object.assign(ACTS,{
   gomied:el=>{ UI.gomiEd=el.dataset.id||null; render(); if(UI.gomiEd) setTimeout(()=>$('form[data-form=gomi]')?.scrollIntoView({behavior:'smooth'}),50); },
