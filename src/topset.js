@@ -221,7 +221,7 @@ Object.assign(ACTS,{ tbuni:(el,d)=>{ S.set.tbUni=d.c||''; save(); render(); }, t
 /* ===== 12/6 本人：設定・機能の柱「モード設定（ホームデザイン）」。
    ① 配置モード（ノーマル・シルバー・ジュニア・ビジネス）→ ② スタイルモード → 「詳細設定へ」「ホームへ戻る」
    詳細設定：ボタンの色（シアターのときだけ）・ホームの写真 → 「ホームに出す機能を選ぶ」でカテゴリーと機能の選択へ ===== */
-const STYLE_LIST=[['','🎭 BOOTINシアター（キャラ・色）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション〈セピア〉'],['wafu','🎎 和風']];
+const STYLE_LIST=[['','🎭 BOOTINシアター（キャラ・色）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション〈セピア〉'],['wafu','🎎 和風'],['gal','🎀 ギャル系']];
 function vModeSet(arg){
   const s=S.set; const r=(name,val,cur,label)=>`<label><input type="radio" name="${name}" value="${val}" ${cur===val?'checked':''} data-act="setr">${label}</label>`;
   if(arg==='more'){
@@ -229,7 +229,7 @@ function vModeSet(arg){
     return sub('詳細設定',`${msNow()}
     ${th?`<div class="sec"><h3>🎨 ボタンの色</h3>${tbUniHtml()}</div>`:''}
     <div class="sec"><h3>🖼️ ホームの写真</h3>${s.topImg?`<img src="${s.topImg}" alt="" style="max-height:90px;border-radius:10px;display:block;margin-bottom:6px">`:'<p class="small muted" style="margin:0 0 6px">家族やペットの写真などをホームに飾れます。</p>'}<div class="btns" style="margin:0"><button class="btn plain" data-act="topimg">${s.topImg?'変える':'写真を選ぶ'}</button>${s.topImg?'<button class="btn plain" data-act="topimgcol">🎨 色を変える</button><button class="btn plain" data-act="topimgoff">外す</button>':''}</div><input type="file" id="topimg-f" accept="image/*" hidden>
-    ${['fashion','sepia','wafu'].includes(s.style)?`<button class="row" data-go="fxset/${fxTone()}" style="margin-top:8px"><span class="em">${({sepia:'📸',wafu:'🎎'})[s.style]||'💎'}</span><span class="t"><b>${styleName()}の大きな写真・壁紙</b><span>自分の写真に入れかえられます</span></span><span class="go">›</span></button>`:''}</div>
+    ${['fashion','sepia','wafu','gal'].includes(s.style)?`<button class="row" data-go="fxset/${fxTone()}" style="margin-top:8px"><span class="em">${({sepia:'📸',wafu:'🎎',gal:'🎀'})[s.style]||'💎'}</span><span class="t"><b>${styleName()}の大きな写真・壁紙</b><span>自分の写真に入れかえられます</span></span><span class="go">›</span></button>`:''}</div>
     <div class="btns"><button class="btn big" data-act="msnext">${s.mode==='elder'?'次へ：ホームの9つのボタンを入れかえる':'次へ：ホームに出す機能を選ぶ'}</button></div>
     <div class="btns"><button class="btn plain" data-act="msdone">🏠 ホームへ戻る</button></div>`,{crumb:'設定・機能 › モード設定',noHomeEnd:true});
   }
@@ -255,8 +255,8 @@ Object.assign(ACTS,{
   msdone:()=>{ S.set.msFirst=true; save(); stack=['home']; go('home',true); }
 });
 /* 12/6 本人S1：ホームの上の小さな🎨。押すとスタイルの見本が横に並び、1回押すだけで変わる */
-const STYLE_SW={'':['#F6C915','#1E1B14','#E0452B'],black:['#101214','#2C3035','#78A6E8'],ladies:['#F6B7BF','#FFF6F9','#A82E45'],white:['#F1F2EC','#FFFFFF','#3E5548'],fashion:['#4FB3C8','#E8F6FA','#0E5F73'],sepia:['#D9CBB7','#F0E4D0','#6B4A2E'],wafu:['#EE8FA3','#FBF1E4','#D4A574']};
-const STYLE_DESC={'':'キャラが出て、ボタンはカテゴリーごとの色',black:'黒の地に青く光る、落ち着いた見た目',ladies:'桜色のやさしい見た目',white:'白と緑の、すっきりした見た目',fashion:'海の写真の、さわやかな見た目',sepia:'セピア色の写真の、なつかしい見た目',wafu:'桜と和柄の、はなやかな見た目'};
+const STYLE_SW={'':['#F6C915','#1E1B14','#E0452B'],black:['#101214','#2C3035','#78A6E8'],ladies:['#F6B7BF','#FFF6F9','#A82E45'],white:['#F1F2EC','#FFFFFF','#3E5548'],fashion:['#4FB3C8','#E8F6FA','#0E5F73'],sepia:['#D9CBB7','#F0E4D0','#6B4A2E'],wafu:['#EE8FA3','#FBF1E4','#D4A574'],gal:['#F4B6C6','#EADFD3','#B89A86']};
+const STYLE_DESC={'':'キャラが出て、ボタンはカテゴリーごとの色',black:'黒の地に青く光る、落ち着いた見た目',ladies:'桜色のやさしい見た目',white:'白と緑の、すっきりした見た目',fashion:'海の写真の、さわやかな見た目',sepia:'セピア色の写真の、なつかしい見た目',wafu:'桜と和柄の、はなやかな見た目',gal:'淡いピンクに、ぶーちんがたたずむおしゃれな見た目'};
 Object.assign(ACTS,{ stylepick:()=>{ const cur=S.set.style||'';
   /* 12/6 本人：色の見本ではなく名前で選ぶ。大きめの画面で */
   sheet('🎨 スタイルモードを選ぶ',`<p class="small muted" style="margin:0 0 8px">押すと、すぐ見た目が変わります。中身や入れたデータはそのままです。</p>

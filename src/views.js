@@ -153,7 +153,7 @@ function vNode(id){
   const rc=redOf(id), mc=S.memos.filter(m=>m.kept&&m.cat===rc).length;
   return sub(n.name,`${lvBand(n)}${/* 12/6 本人U2：設定・機能は5つの柱を上に */ id==='設定・機能'?setPillars():''}<div class="list lvlist lv-${n.lv==='r'?'b':'y'}">${kids.map(k=>{const kn=NODES[k];const ok=readyOf(k);
       return `<button class="row" data-act="open" data-id="${h(k)}"><span class="em">${emojiOf(k)}</span><span class="t"><b>${h(kn.name)}</b><span>${kn.kids.length?kn.kids.map(x=>NODES[x].name).join('・'):(kn.items||[]).slice(0,2).map(x=>x[0]).join('・')}</span></span>${badgeOf(k)}<span class="go">›</span></button>`;}).join('')}</div>
-    ${id==='おたのしみ'&&['black','ladies','white','fashion','sepia','wafu'].includes(S.set.style)?`<p class="small" style="margin:6px 0">🎭 ぶーちん劇場（キャラの紹介・4コマ）は、スタイルモードが「BOOTINシアター」のときだけ出ます。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="settings">設定で変える</button></p>`:''}
+    ${id==='おたのしみ'&&['black','ladies','white','fashion','sepia','wafu','gal'].includes(S.set.style)?`<p class="small" style="margin:6px 0">🎭 ぶーちん劇場（キャラの紹介・4コマ）は、スタイルモードが「BOOTINシアター」のときだけ出ます。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="settings">設定で変える</button></p>`:''}
     ${hidden?`<p class="small muted">オフにしている機能が${hidden}個あります。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="features">設定で出す</button></p>`:''}<button class="row memorow" data-go="kiroku/${encodeURIComponent(rc)}"><span class="em">📒</span><span class="t"><b>${h(rc)}記録帳</b><span>${mc?mc+'件あります':'まだありません。押すと直接書けます'}</span></span><span class="go">›</span></button>${id==='設定・機能'?`<button class="row adminrow" data-go="room"><span class="em">🔑</span><span class="t"><b>管理者専用室</b><span>（管理者以外はご遠慮ください）</span></span><span class="go">›</span></button><p class="small muted" style="text-align:center">この画面の版：${BUILD}</p>`:''}${redOf(id)==='ビジネス'&&id!=='ビジネス'?nextNav([],id):''}`,{crumb:crumbOf(id)});
 }
 
@@ -707,7 +707,7 @@ function vSettings(){
   <p class="small muted" style="margin:6px 0 0">「季節で自動」は、3〜5月は春、6〜8月は夏、9〜11月は秋、12〜2月は冬に自動で変わります。</p>`}
   </div>
   <div class="sec"><h3>文字の大きさ</h3><div class="choose">${r('font',1,s.font,'ふつう')}${r('font',2,s.font,'大きめ')}${r('font',3,s.font,'とても大きい')}</div></div>
-  ${['black','fashion','sepia','wafu'].includes(s.style)?'':`<div class="sec"><h3>画面の明るさ</h3><div class="choose">${r('theme','',s.theme==='light'?'':s.theme,'明るさ：明るい')}${r('theme','dark',s.theme,'暗い')}${r('theme','auto',s.theme,'スマホに合わせる（夜やダークモードで暗く）')}</div></div>`}
+  ${['black','fashion','sepia','wafu','gal'].includes(s.style)?'':`<div class="sec"><h3>画面の明るさ</h3><div class="choose">${r('theme','',s.theme==='light'?'':s.theme,'明るさ：明るい')}${r('theme','dark',s.theme,'暗い')}${r('theme','auto',s.theme,'スマホに合わせる（夜やダークモードで暗く）')}</div></div>`}
   </div></details>
   <details class="setgrp" data-g="cal" ${UI.setOpen&&UI.setOpen.has('cal')?'open':''}><summary><span class="em">📅</span><span class="t"><b>予定とカレンダー</b><span>予定の時刻のきざみ・よく使う時間帯・暦</span></span></summary><div class="setin">
   <div class="sec"><h3>予定の時刻</h3><div class="choose">${r('minStep',15,+s.minStep,'15分きざみ')}${r('minStep',10,+s.minStep,'10分きざみ')}${r('minStep',5,+s.minStep,'5分きざみ')}${r('minStep',1,+s.minStep,'1分きざみ')}</div>
