@@ -50,7 +50,7 @@ function vNavi(){
     <p class="small muted" style="margin:4px 0 0">行き先を書いたら、すぐ下の「🧭 この行き先へ案内する」を押します（キーボードの「検索」や「→」でも始まります）。${speechOK()?'書かずに「🎤 話して案内」を押して、行き先を言うこともできます。':''}</p>
     <div class="chips cwrap">${Object.entries(NAVIMODE).map(([k,[em,n]])=>`<button class="chip" aria-pressed="${md===k}" data-act="navimode" data-c="${k}">${em} ${n}</button>`).join('')}</div>
     ${pls.length?`<h3 style="margin:10px 0 4px">よく行く場所</h3><div class="list">${pls.map(p=>`<button class="row" data-act="navito" data-d="${h(p.addr)}"><span class="em">📍</span><span class="t"><b>${h(p.name)}</b><span>${h(p.addr)}</span></span><span class="go">🧭</span></button>`).join('')}</div>`:''}</div>
-   <div class="sec"><h3>近くを探す</h3><div class="qgrid">${[['🚻','トイレ','トイレ'],['🚬','喫煙所','喫煙所 喫煙スペース'],['🏧','ATM','ATM'],['🏪','コンビニ','コンビニ'],['💊','ドラッグストア','ドラッグストア'],['⚕️','調剤薬局','調剤薬局'],['🛍️','100円ショップ','100円ショップ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場']].map(([em,n,q])=>`<a class="qgb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('近くの'+q)}"><span class="em">${em}</span>${n}</a>`).join('')}</div>
+   <div class="sec"><h3>近くを探す</h3><div class="qgrid">${[['🏥','病院','今やっている病院 診療所'],['🚻','トイレ','トイレ'],['🚬','喫煙所','喫煙所 喫煙スペース'],['🏧','ATM','ATM'],['🏪','コンビニ','コンビニ'],['💊','ドラッグストア','ドラッグストア'],['⚕️','調剤薬局','調剤薬局'],['🛍️','100円ショップ','100円ショップ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場']].map(([em,n,q])=>`<a class="qgb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('近くの'+q)}"><span class="em">${em}</span>${n}</a>`).join('')}</div>
     <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。駅の中や駅前の公共の喫煙所は、Googleマップに載っていないことが多く、出ない場合があります。</p></div>
    <div class="sec"><h3>📍 今いる場所</h3><p class="small" style="margin:0 0 8px">「地図で見る」で今いる場所を地図で確かめられます。待ち合わせで「今ここにいるよ」と知らせたいときは「送る」を押すと、今いる場所の地図のリンクを、LINEやメールで送れます。相手が開くと、その場所が拡大された地図で見られます。</p>
     <div class="btns"><button class="btn heremapb" data-act="heremap">🗺️ 地図で見る</button><button class="btn plain" data-act="hereshare">📤 今いる場所を送る</button></div></div>`,{crumb:'店・利用施設 › 近くを探す'});
@@ -86,7 +86,7 @@ function choreCells(){ return [S.set.mode==='elder'?'':medCell(),gomiCell()].fil
 function medLow(){ return S.set.mode!=='elder'&&!isOff('健康')&&(S.meds||[]).some(lowStock)?`<p class="small" style="margin:6px 0 0;color:var(--warn);font-weight:700">⚠ 残りが少ないお薬があります</p>`:''; }
 /* カレンダーの右の空き：好きな画像（12/4 本人：ぶーちんよりは一番下の右へ） */
 function topImgBox(){ const img=S.set.topImg;
-  return `<button class="stylebar" data-act="stylepick" aria-label="スタイルモードを変える">🎨 スタイル：${h(styleName())} ›</button>${img?`<button class="topimgb" data-act="topimg" aria-label="好きな画像（押すと変えられます）"><img src="${img}" alt=""></button>`:`<button class="topimgb smp" data-act="topimg" aria-label="見本の写真（押すと自分の写真を入れられます）"><img src="${TOPIMG_SAMPLE}" alt=""><span class="smpb">見本・押して自分の写真に</span></button>`}<input type="file" id="topimg-f" accept="image/*" hidden>`; }
+  return `<button class="stylebar" data-act="stylepick" aria-label="スタイルモードを変える">🎨 スタイル：${h(styleName())} ›</button>${img?`<button class="topimgb" data-act="topimg" aria-label="好きな画像（押すと変えられます）"><img src="${img}" alt=""></button>`:`<button class="topimgb smp" data-act="topimg" aria-label="見本の写真（押すと自分の写真を入れられます）"><img src="${TOPIMG_SAMPLE}" alt=""><span class="smpb">見本・枠を押して自分の写真に</span></button>`}<input type="file" id="topimg-f" accept="image/*" hidden>`; }
 function medLine(){ return ''; }
 Object.assign(ACTS,{
   gomidone:()=>{ const t=today(); S.gomiDone=S.gomiDone||{}; S.gomiDone={[t]:!S.gomiDone[t]}; save(); render(); toast('🗑️ OK！ゴミ出し完了'); },
@@ -139,7 +139,7 @@ function vGames(){
   return sub('アプリ外ゲーム',`${sayBoo('よく遊ぶゲームのページを8つまで登録できるよ。押すとそのゲームが開くよ。ゲームのページを開いて、上のアドレスを写して貼り付けてね。')}
    <div class="list">${gs.map((g,i)=>`<div class="row"><span class="em">🎮</span><a class="t" target="_blank" rel="noopener" href="${h(g.url)}"><b>${h(g.name)}</b><span>${h(g.url)}</span></a><button class="mini edit" data-act="gameedit" data-i="${i}">✏️ 直す</button><button class="mini del" data-act="gamedel" data-i="${i}">消す</button></div>`).join('')||'<p class="muted">まだありません。</p>'}</div>
    <p class="small muted">BOOTINの中で遊べるゲームは「簡単ゲーム」にあります。${S.set.mode==='student'?'先頭の4つはホームにも並びます。':''}</p>
-   ${gs.length<8?`<form data-form="game" class="sec"><div class="f"><label>名前</label><input name="name" placeholder="例：パズル" required></div><div class="f"><label>アドレス（https://〜）</label><input name="url" type="url" placeholder="https://" required></div><button class="btn">入れる</button></form>`:''}`,{crumb:'おたのしみ › ゲーム'});
+   ${gs.length<8?`<form data-form="game" class="sec"><div class="f"><label>名前</label><input name="name" placeholder="例：パズル" required></div><div class="f"><label>アドレス（https://〜）</label><input name="url" type="url" placeholder="https://" required></div><button class="btn">登録する</button></form>`:''}`,{crumb:'おたのしみ › ゲーム'});
 }
 FORMS.game=(f,fd)=>{ const url=String(fd.get('url')||'').trim(); if(!/^https?:\/\//.test(url)){ toast('https:// で始まるアドレスを入れてください'); return; }
   S.set.games=S.set.games||[]; S.set.games.push({name:String(fd.get('name')).trim(),url}); save(); toast('入れました'); render(); };

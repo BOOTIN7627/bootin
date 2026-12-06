@@ -383,7 +383,7 @@ function quickMemo(o){
   const bg=sheet('✏️ さらっとメモ',`<form data-form="qmemo" data-from="${h(from)}" data-kid="${h(o.kid||'')}">
     <div class="qmrow"><input name="title" placeholder="題名（なくてもよい）" aria-label="題名"><select name="cat" aria-label="カテゴリー"><option value="">未分類</option>${memoCats().map(c=>`<option ${c===cc?'selected':''}>${h(c)}</option>`).join('')}</select></div>
     <textarea class="search" name="text" id="qm-text" style="min-height:150px" placeholder="思いついたことを、なんでも"></textarea>
-    <div class="photo-pick" style="margin-top:8px"><label class="btn plain" for="qm-file" style="flex:none">📷 写真</label><input type="file" id="qm-file" accept="image/*" hidden><input type="hidden" name="photo" id="qm-photo"><span id="qm-prev" class="small muted"></span></div>
+    <div class="photo-pick" style="margin-top:8px"><label class="phslot" for="qm-file" style="min-height:52px"><span class="phtap">📷 枠を押して写真を入れる</span></label><input type="file" id="qm-file" accept="image/*" hidden><input type="hidden" name="photo" id="qm-photo"><span id="qm-prev" class="small muted"></span></div>
     <p class="small muted" style="margin:6px 0 0">「${h(from)}」で書いた印が付きます。急ぐときは題名もカテゴリーもなしで大丈夫。メモは「メモ保管庫」に入ります。あとで記録帳に整理できます。</p>
     <div class="btns"><button class="btn" type="submit">登録する</button></div></form>`);
   const fi=$('#qm-file',bg); fi.addEventListener('change',async()=>{ const f=fi.files[0]; if(!f) return; try{ const d=await readPhoto(f,900); $('#qm-photo',bg).value=d; $('#qm-prev',bg).innerHTML=`<img src="${d}" alt="" style="height:60px;border-radius:8px">`; }catch(e){ toast('写真を読み込めませんでした'); } });

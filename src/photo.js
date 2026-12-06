@@ -53,7 +53,7 @@ async function photoAfter(){
    <div class="f"><label for="ph1-cat">入れる場所</label><select id="ph1-cat">${phCats().map(c=>`<option ${c===p.cat?'selected':''}>${h(c)}</option>`).join('')}</select></div>
    <div class="f"><label for="ph1-memo">ひとこと</label><textarea id="ph1-memo" placeholder="例：〇〇スーパーのレシート、駐車場の場所">${h(p.memo||'')}</textarea></div>
    <div class="btns"><button class="btn plain w" data-act="phedit" data-id="${p.id}">🎨 編集する（色・切り取り・回す・日付）</button></div>
-   <div class="btns"><button class="btn" data-act="phsave" data-id="${p.id}">保存</button>${navigator.share?`<button class="btn plain" data-act="phshare" data-id="${p.id}">📤 共有・送る</button>`:''}<button class="btn danger" data-act="phdel" data-id="${p.id}">削除</button></div>`;
+   <div class="btns"><button class="btn" data-act="phsave" data-id="${p.id}">登録する</button>${navigator.share?`<button class="btn plain" data-act="phshare" data-id="${p.id}">📤 共有・送る</button>`:''}<button class="btn danger" data-act="phdel" data-id="${p.id}">削除</button></div>`;
 }
 Object.assign(ACTS,{
   phcat:(el,d)=>{ UI.phCat=d.c; render(); },
