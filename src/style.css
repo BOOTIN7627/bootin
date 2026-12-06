@@ -1982,3 +1982,5 @@ html[data-fx="gal"] .hhd .brand{background:#FF8DC0;border:3px solid #1B1418;bord
 html[data-fx="gal"] .hhd .brand span{color:#1B1418!important;text-shadow:none}
 html[data-fx="gal"].fxwall .mini-wx,html[data-fx="gal"] #app .mini-wx{background:linear-gradient(270deg,#F27BAA 0%,#F8B9D0 45%,#FDF1F5 100%)!important;border-color:#F27BAA!important}
 html[data-fx="gal"] .fxrow .fxw{min-height:112px}
+/* 12/6 本人：大きい写真の枠も、右上の🖼️（または写真のあいた所）を押すと 取り替える・色・外す */
+.fxbig.pic .fxpic{display:grid;place-items:center;z-index:3;width:38px;height:38px;font-size:1.1rem;box-shadow:0 1px 4px rgba(0,0,0,.25)}
