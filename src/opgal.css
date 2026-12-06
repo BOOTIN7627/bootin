@@ -27,3 +27,20 @@
 @keyframes glWave{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
 .gl-tear{position:absolute;left:35.5%;top:43%;width:5%;height:7%;background:radial-gradient(circle at 40% 35%,#fff 0 18%,#9CC9EC 30%,#7DB3E0 100%);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:0;filter:blur(.4px);animation:glTear 2.2s 8s ease-in infinite}
 @keyframes glTear{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:.9;transform:scale(1)}80%{opacity:.85;transform:translateY(130%)}100%{opacity:0;transform:translateY(170%)}}
+
+/* ===== 12/6 クールなでしこのオープニング（約6秒） ===== */
+.wa-bg{background:#D6382C}
+.wa-wall{position:absolute;inset:0;background-size:cover;background-position:center;animation:glIn .8s ease-out both}
+.wa-wall::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 45%,rgba(255,240,220,.35),transparent 70%)}
+.wa-um{position:absolute;left:50%;top:22%;width:min(78vw,52vh,380px);transform:translateX(-50%);animation:waFloat 3.6s ease-in-out both,waUp .8s 3.6s cubic-bezier(.5,0,.8,.2) forwards;filter:drop-shadow(0 10px 18px rgba(80,10,10,.35))}
+.wa-spin{animation:waSpin 3.2s linear infinite}
+.wa-boo{position:absolute;left:50%;top:34%;width:min(54vw,36vh,260px);transform:translateX(-50%) scale(.6);opacity:0;animation:waBoo .9s 3.7s cubic-bezier(.2,1.4,.4,1) forwards}
+.wa-boo img{width:100%;display:block;filter:drop-shadow(0 6px 12px rgba(80,10,10,.35))}
+.wa-logo{position:absolute;left:0;right:0;bottom:13%;text-align:center;font:700 clamp(2.2rem,11vw,3.2rem)/1.1 "Shippori Mincho B1","Times New Roman",serif;letter-spacing:.16em;color:#FBEBD2;text-shadow:0 2px 8px rgba(90,10,10,.55);opacity:0;animation:glFade 1.4s 4.5s ease-out forwards}
+.wa-logo small{display:block;font-size:.3em;letter-spacing:.4em;color:#F4D9A8}
+.wa-logo span{display:block;font-size:.4em;letter-spacing:.3em;color:#F4D9A8;margin-top:4px}
+@keyframes waSpin{to{transform:rotate(360deg)}}
+@keyframes waFloat{0%{opacity:0;transform:translate(-50%,30px) rotate(-8deg)}15%{opacity:1}40%{transform:translate(-56%,-6px) rotate(6deg)}70%{transform:translate(-46%,8px) rotate(-5deg)}100%{opacity:1;transform:translate(-50%,0) rotate(0)}}
+@keyframes waUp{from{transform:translate(-50%,0)}to{transform:translate(-50%,-130vh) rotate(-14deg)}}
+@keyframes waBoo{to{opacity:1;transform:translateX(-50%) scale(1)}}
+.wa-logo{background:linear-gradient(90deg,transparent,rgba(150,18,24,.88) 15%,rgba(150,18,24,.88) 85%,transparent);padding:10px 0 12px}
