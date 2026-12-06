@@ -221,7 +221,7 @@ Object.assign(ACTS,{ tbuni:(el,d)=>{ S.set.tbUni=d.c||''; save(); render(); }, t
 /* ===== 12/6 本人：設定・機能の柱「モード設定（ホームデザイン）」。
    ① 配置モード（ノーマル・シルバー・ジュニア・ビジネス）→ ② スタイルモード → 「詳細設定へ」「ホームへ戻る」
    詳細設定：ボタンの色（シアターのときだけ）・ホームの写真 → 「ホームに出す機能を選ぶ」でカテゴリーと機能の選択へ ===== */
-const STYLE_LIST=[['','🎭 BOOTINシアター（キャラ・色）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション〈セピア〉'],['wafu','🎎 和風'],['gal','🎀 ギャル系']];
+const STYLE_LIST=[['','🎭 BOOTINシアター（キャラ・色）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション〈セピア〉'],['wafu','🎎 クールなでしこ'],['gal','🎀 COOL GAL']];
 function vModeSet(arg){
   const s=S.set; const r=(name,val,cur,label)=>`<label><input type="radio" name="${name}" value="${val}" ${cur===val?'checked':''} data-act="setr">${label}</label>`;
   if(arg==='more'){

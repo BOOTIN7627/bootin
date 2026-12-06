@@ -62,10 +62,10 @@ function fxHero(){
 function fxShrink(file,max,cb){ const fr=new FileReader(); fr.onload=()=>{ const im=new Image(); im.onload=()=>{ const r=Math.min(1,max/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); c.getContext('2d').drawImage(im,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',.78)); }; im.onerror=()=>toast('この写真は読めませんでした'); im.src=fr.result; }; fr.readAsDataURL(file); }
 function vFxSet(arg){
   const f=fxSet();
-  const T=['sand','aqua','wa','gal'].includes(arg)?arg:fxTone(); const TN={aqua:'クールファッション・アクア',sand:'クールファッション〈セピア〉',wa:'和風',gal:'ギャル系'}; const pv=(k,lab,desc)=>{ const u=fxImg(k,T), fk=f[T+'_'+k]; return `<div class="fxsl"><div class="fxpv ${k}" ${u?`style="background-image:url('${u}')"`:''}>${u?(fk?'':'<span class="smp">見本</span>'):'写真なし'}</div><div class="t"><b>${lab}</b><span class="small muted">${desc}</span>
+  const T=['sand','aqua','wa','gal'].includes(arg)?arg:fxTone(); const TN={aqua:'クールファッション・アクア',sand:'クールファッション〈セピア〉',wa:'クールなでしこ',gal:'COOL GAL'}; const pv=(k,lab,desc)=>{ const u=fxImg(k,T), fk=f[T+'_'+k]; return `<div class="fxsl"><div class="fxpv ${k}" ${u?`style="background-image:url('${u}')"`:''}>${u?(fk?'':'<span class="smp">見本</span>'):'写真なし'}</div><div class="t"><b>${lab}</b><span class="small muted">${desc}</span>
     <div class="btns"><label class="btn">📷 写真を選ぶ<input type="file" accept="image/*" data-act="fxfile" data-k="${k}" data-t="${T}" hidden></label>${fk?`<button class="btn plain" data-act="fxdel" data-k="${k}" data-t="${T}">外す</button>`:''}</div></div></div>` };
   return sub(TN[T]+'の写真',`
-  <div class="chips">${[['aqua','💎 アクアの写真'],['sand','📸 セピアの写真'],['wa','🎎 和風の写真'],['gal','🎀 ギャル系の写真']].map(([k,n])=>`<button class="chip" aria-pressed="${T===k}" data-go-r="fxset/${k}">${n}</button>`).join('')}</div>
+  <div class="chips">${[['aqua','💎 アクアの写真'],['sand','📸 セピアの写真'],['wa','🎎 なでしこの写真'],['gal','🎀 COOL GALの写真']].map(([k,n])=>`<button class="chip" aria-pressed="${T===k}" data-go-r="fxset/${k}">${n}</button>`).join('')}</div>
   ${fxTone()!==T||!fxOn()?`<div class="sec"><p class="small" style="margin:0 0 8px">ここでは「${TN[T]}」の写真を入れかえられます。</p><button class="btn" data-act="fxuse" data-c="${({aqua:'fashion',sand:'sepia',wa:'wafu',gal:'gal'})[T]}">${TN[T]}に切りかえる</button></div>`:''}
   <div class="sec"><h3>写真</h3><p class="small muted" style="margin:0 0 8px">お気に入りの写真を入れられます。写真はこのスマホの中だけに置かれます。</p>
     ${pv('pic',T==='sand'?'真ん中の写真':'大きい時計の後ろ',T==='sand'?'時計とカレンダーの下の枠に出ます':'ホームのいちばん上の大きな枠に出ます')}
