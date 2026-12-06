@@ -23,7 +23,6 @@
 @keyframes glTxt{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes glFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.gl-sc,.gl-s1,.gl-s2{display:none}}
-.gl-arm{transform-box:view-box;transform-origin:262px 186px;animation:glWave .6s 4.8s ease-in-out 4 alternate}
 @keyframes glWave{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
 .gl-tear{position:absolute;left:35.5%;top:43%;width:5%;height:7%;background:radial-gradient(circle at 40% 35%,#fff 0 18%,#9CC9EC 30%,#7DB3E0 100%);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:0;filter:blur(.4px);animation:glTear 2.2s 8s ease-in infinite}
 @keyframes glTear{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:.9;transform:scale(1)}80%{opacity:.85;transform:translateY(130%)}100%{opacity:0;transform:translateY(170%)}}
