@@ -46,7 +46,7 @@ function vHealth(){
     <span class="lb">体重</span><span>${inp('w','例：62.5',5.6,'decimal')} kg</span>
     <span class="lb">睡眠</span><span>${inp('sl','例：7',4.6,'decimal')} 時間</span></div>
     <div class="f" style="margin-top:6px"><input name="memo" value="${h(r.memo||'')}" placeholder="体調のひとこと（例：少し頭が重い）" aria-label="体調のひとこと"></div>
-    <div class="btns"><button class="btn" type="submit">記録する</button><button class="btn plain" type="button" data-go="hlist">これまでの記録とグラフ</button></div></form>
+    <div class="btns"><button class="btn" type="submit">登録する</button><button class="btn plain" type="button" data-go="hlist">これまでの記録とグラフ</button></div></form>
   ${last7.length?`<div class="sec"><h3>この1週間の記録</h3><p class="small muted" style="margin:0 0 6px">押すと、その日の記録を直せます。</p>${last7.map(s=>{const x=hlOf(s);return `<button type="button" class="hcard h1line ${s===ds?'on':''}" data-act="hday" data-d="${s}"><span class="hcd ${dayClass(s)}">${s===t?"今日":`${+s.slice(5,7)}/${+s.slice(8)}${WD[parseD(s).getDay()]}`}</span>
     ${bpText(x.s1,x.d1)?`<span class="hl1 am"><i>朝</i>${bpText(x.s1,x.d1)}</span>`:''}${bpText(x.s2,x.d2)?`<span class="hl1 pm"><i>夜</i>${bpText(x.s2,x.d2)}</span>`:''}
     ${x.w?`<span class="hl1 ot">${h(x.w)}kg</span>`:''}${x.sl?`<span class="hl1 ot">${h(x.sl)}h</span>`:''}${x.memo?`<span class="hl1 mm">${h(x.memo)}</span>`:''}</button>`;}).join('')}</div>`:''}
@@ -58,7 +58,7 @@ function vHealth(){
       <div class="f"><label for="ap-p">病院（施設帳から）</label><select id="ap-p" name="placeId"><option value="">― 選ばない ―</option>${pls.map(p=>`<option value="${p.id}">${h(p.name)}</option>`).join('')}</select></div>
       <div class="f"><label for="ap-n">名前（病院を選ばないとき）</label><input id="ap-n" name="name" placeholder="例：○○内科"></div>
       <div class="f"><label for="ap-m">ひとこと</label><input id="ap-m" name="memo" placeholder="例：血液検査、朝ごはん抜き"></div>
-      <div class="btns"><button class="btn" type="submit">予約を入れる</button></div>
+      <div class="btns"><button class="btn" type="submit">登録する</button></div>
       <p class="small muted" style="margin:0">カレンダーにも「健康」の色で出ます。</p></form></details></div>
   <div class="sec"><h3>🏥 通っている病院</h3>
     ${clinics.length?`<div class="list">${clinics.map(p=>{const nx=S.events.filter(e=>e.placeId===p.id&&e.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];return `<button class="row" data-go="place/${p.id}"><span class="em">🏥</span><span class="t"><b>${h(p.name)}</b><span>${nx?`次の予約 ${+nx.date.slice(5,7)}/${+nx.date.slice(8)}${nx.time?' '+nx.time:''}`:(p.tel?h(p.tel):'')}</span></span><span class="go">›</span></button>`;}).join('')}</div>`:'<p class="small muted" style="margin:0">施設帳で大きなジャンルを「医療」にした病院が、ここに並びます。</p>'}
@@ -93,9 +93,9 @@ function vHCheck(){
     <div class="f"><label for="hc-d">受けた日</label><input id="hc-d" type="date" name="date" required max="${today()}"></div>
     <div class="hrec">${c.items.map(i=>`<span class="lb">${h(i.name)}</span><span><input name="v_${i.id}" inputmode="decimal" style="width:6em" aria-label="${h(i.name)}"> ${h(i.unit)}</span>`).join('')}</div>
     <p class="small muted" style="margin:6px 0">わかる項目だけで大丈夫です。</p>
-    <div class="btns"><button class="btn" type="submit">保存する</button></div></form>
+    <div class="btns"><button class="btn" type="submit">登録する</button></div></form>
   <form class="sec" data-form="hckitem"><h3>項目を足す</h3><div class="two"><div class="f"><label for="hi-n">項目の名前</label><input id="hi-n" name="name" required placeholder="例：γ-GTP"></div><div class="f"><label for="hi-u">単位</label><input id="hi-u" name="unit" placeholder="例：U/L"></div></div>
-    <div class="btns"><button class="btn plain" type="submit">＋ 足す</button></div></form>`,{crumb:'健康 › 健康管理'});
+    <div class="btns"><button class="btn plain" type="submit">登録する</button></div></form>`,{crumb:'健康 › 健康管理'});
 }
 Object.assign(ACTS,{
   hckdel:el=>{ if(!sure(el)) return; hck().recs=hck().recs.filter(r=>r.id!==el.dataset.id); save(); render(); }
@@ -139,6 +139,6 @@ function hBaseBox(b){ const has=!!(b.h||b.w||b.vr||b.vl);
     <span class="lb">体重</span><span><input name="w" inputmode="decimal" value="${h(b.w||'')}" style="width:5.6em" aria-label="体重"> kg${b.h&&b.w?`　<span class="small muted">BMI ${(b.w/((b.h/100)**2)).toFixed(1)}</span>`:''}</span>
     <span class="lb">視力</span><span>右 <input name="vr" inputmode="decimal" value="${h(b.vr||'')}" style="width:4em" aria-label="視力 右">　左 <input name="vl" inputmode="decimal" value="${h(b.vl||'')}" style="width:4em" aria-label="視力 左"></span>
     <span class="lb">測った日</span><span><input type="date" name="date" value="${h(b.date||'')}" aria-label="測った日"></span></div>
-    <div class="btns"><button class="btn" type="submit">基本データを保存</button>${has?`<button class="btn plain" type="button" data-act="hbcancel">やめる</button>`:''}</div></form>`; }
+    <div class="btns"><button class="btn" type="submit">登録する</button>${has?`<button class="btn plain" type="button" data-act="hbcancel">やめる</button>`:''}</div></form>`; }
 ACTS.hbedit=()=>{ UI.hbEdit=true; render(); };
 ACTS.hbcancel=()=>{ UI.hbEdit=false; render(); };

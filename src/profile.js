@@ -47,7 +47,7 @@ function vProfile(){
   <div class="sec"><h3>記念日</h3>
     ${an.length?`<div class="list">${an.map(a=>{const nx=nextAnniv(a);return `<div class="row anrow"><span class="em">💐</span><span class="t"><b>${h(a.name)}</b><span>${+a.date.slice(5,7)}月${+a.date.slice(8)}日${a.date.slice(0,4)!=='0000'?`（${jpDate(a.date,false)}から）`:''}${nx.days===0?'　<b class="today">今日です</b>':`　あと${nx.days}日`}</span>${a.memo?`<span>${h(a.memo)}</span>`:''}</span><button class="mini edit" data-act="annedit" data-id="${a.id}">✏️ 直す</button><button class="mini del" data-act="anndel" data-id="${a.id}">削除</button></div>`;}).join('')}</div>`:'<p class="muted small" style="margin:0 0 6px">まだありません。結婚記念日や、家族の大事な日などを入れておけます。</p>'}
     <form data-form="anniv" class="anform"><div class="f2"><input type="date" name="date" required aria-label="記念日の日付"><input name="name" required placeholder="例：結婚記念日" aria-label="記念日の名前"></div>
-      <input name="memo" placeholder="ひとこと（なくてもよい）" aria-label="メモ"><button class="btn plain" type="submit">＋ 記念日を足す</button></form>
+      <input name="memo" placeholder="ひとこと（なくてもよい）" aria-label="メモ"><button class="btn plain" type="submit">登録する</button></form>
     <p class="small muted" style="margin:6px 0 0">記念日はカレンダーと1日のカードに毎年出ます。</p></div>
 `,{crumb:'私と家族 › プライベート'});
 }

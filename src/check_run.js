@@ -84,6 +84,11 @@ function inspect() {
     }
   }
   out.visible = txt;
+  /* 12/6 本人：配置を変えてホームの部品が消えたら知らせる */
+  if (cur() === 'home') { /* 点検では stack だけを切りかえるので、location.hash ではなく cur() で見る */
+    const P = { 'スタイル切りかえ🎨': '[data-act=stylepick]', '写真の枠': '[data-act=topimg]', 'お便り・管理者より': '[data-go=otayori]', 'バックアップ': '[data-act=bkgo]', 'カメラ': '.camb,.fxcam,[data-act=fxcam]', '天気': '.mini-wx', 'カレンダー': '.minical,.fxcal', '今日の予定': '[data-go^=day],.tday', '設定・機能': '[data-go="node/設定・機能"]', '検索': '[data-go=search]', 'メニュー': '[data-act=menu]' };
+    out.parts = Object.keys(P).filter(k => document.querySelector(P[k]));
+  }
   return out;
 }
 

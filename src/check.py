@@ -232,7 +232,9 @@ def main():
     now = {'routes': sorted(cases)}
     if inv: now.update({'acts': inv['acts'], 'forms': inv['forms'], 'nodes': inv['nodes'], 'guide': inv['guide']})
     if settings_lines is not None: now['settings_lines'] = settings_lines
-    names = {'routes': '画面', 'acts': 'ボタンの動き', 'forms': '登録の動き', 'nodes': '機能（カテゴリーの中の項目）', 'guide': '使い方の説明', 'settings_lines': '設定・メニュー画面の項目'}
+    if html and run:
+        now['home_parts'] = sorted({f'{c["style"] or "シアター"}×{c["mode"]}の「{p}」' for c in run['combos'] for s in c['screens'] if s.get('parts') for p in s['parts']})
+    names = {'routes': '画面', 'acts': 'ボタンの動き', 'forms': '登録の動き', 'nodes': '機能（カテゴリーの中の項目）', 'guide': '使い方の説明', 'settings_lines': '設定・メニュー画面の項目', 'home_parts': 'ホームの部品'}
     prev = base.get('inventory', {})
     for k, v in now.items():
         if k in prev:
