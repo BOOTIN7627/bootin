@@ -31,12 +31,12 @@ function openNode(id){
 
 const BOO_IMG=`<img src="${BOO_F}" alt="ぶーちん">`;
 function sub(title,body,opt={}){
-  return `<div class="hd"><button class="ib" data-act="back" aria-label="もどる">← もどる</button><div class="grow"><h1>${h(title)}</h1>${opt.crumb?`<div class="small muted">${opt.crumb}</div>`:''}</div><button class="topbtn" data-go="home" aria-label="トップ画面へ">🏠ホーム</button></div>${body}`;
+  return `<div class="hd"><button class="ib" data-act="back" aria-label="もどる">← もどる</button><div class="grow"><h1>${h(title)}</h1>${opt.crumb?`<div class="small muted crumb">いまいる場所：${opt.crumb}</div>`:''}</div><button class="topbtn" data-go="home" aria-label="ホーム画面へ">🏠ホーム</button></div>${body}`;
 }
 function crumbOf(id){ const parts=[]; let n=NODES[NODES[id]?.parent]; while(n){parts.unshift(n.name); n=NODES[n.parent];} return parts.map(h).join(' › '); }
 function sayBoo(text){return `<div class="say">${BOO_IMG}<div class="b">${text}</div></div>`;}
 
-/* ---------- トップ画面 ---------- */
+/* ---------- ホーム画面 ---------- */
 const WXT={0:['☀️','晴れ'],1:['🌤️','晴れ'],2:['⛅','くもり時々晴れ'],3:['☁️','くもり'],45:['🌫️','きり'],48:['🌫️','きり'],51:['🌦️','小雨'],53:['🌦️','小雨'],55:['🌧️','雨'],56:['🌧️','冷たい雨'],57:['🌧️','冷たい雨'],61:['🌧️','雨'],63:['🌧️','雨'],65:['🌧️','強い雨'],66:['🌧️','冷たい雨'],67:['🌧️','冷たい雨'],71:['🌨️','雪'],73:['🌨️','雪'],75:['❄️','大雪'],77:['🌨️','雪'],80:['🌦️','にわか雨'],81:['🌧️','にわか雨'],82:['⛈️','激しい雨'],85:['🌨️','にわか雪'],86:['❄️','大雪'],95:['⛈️','雷雨'],96:['⛈️','雷雨'],99:['⛈️','雷雨']};
 const wxt=c=>WXT[c]||['🌡️',''];
 function menuCells(){
@@ -92,12 +92,12 @@ function vHome(){
   ${nw?miniRowN(tsh,th):''}${rainNote()}${laundryBar()}${nw?'':bkBar()}
   <div class="mobile-only">${nw?todayN:todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${nw?'':myBtns()}
   ${nw?'':`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
-  ${nw?`<div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button></div>`:UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・トップに出すもの・データ・使い方</small></span><span class="go">›</span></button><div class="editbar end"><button class="ib ghost" data-act="topset">⇄ トップに出すものを変える</button>${otaMini()}</div>`}
+  ${/* 12/6 本人：「ホームに出すものを変える」はお知らせのように見えるので、ホームからは外し、決まった場所（設定・機能／≡メニューの一番下）に置く */ nw||UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・ホームに出すもの・データ・使い方</small></span><span class="go">›</span></button>${otaMini()?`<div class="editbar end">${otaMini()}</div>`:''}`}
   </div><div class="hcol2 pc-only">${todaySec}${topCal()}</div>`;
 }
 /* 時計を光らせる：off／night（夜6時〜朝6時）／on */
 function clockGlowOn(){ const g=S.set.clockGlow||'off'; if(g==='on') return true; if(g==='night'){ const hr=new Date().getHours(); return hr>=18||hr<6; } return false; }
-/* トップの小さい天気：マークと気温だけ。雨のときだけ「今 雨」 */
+/* ホームの小さい天気：マークと気温だけ。雨のときだけ「今 雨」 */
 function wxName(){ const n=S.set.wx.name||''; return n==='今いる場所'?'現在地':n; }
 function wxMini(){
   const w=S.cache.wx&&S.cache.wx.data;
@@ -251,10 +251,10 @@ function vEvent(id,date){
   <div class="f"><button type="button" class="evspbtn" data-act="evsp"><span class="em">⭐🔔</span><span><b>大事な予定・音で知らせる</b><small id="ev-spsum">${[e.top?'⭐ 大事な予定':'',e.alarm!==''&&e.alarm!=null?'🔔 音で知らせる':''].filter(Boolean).join('・')||'押すと、特別な設定ができます'}</small></span><span class="go">›</span></button></div>
   <div class="evsp" id="ev-sp" hidden><div class="evsp-in"><h2>⭐🔔 特別な設定</h2>
     <p class="small" style="margin:0 0 10px">この予定だけの特別な設定です。使うものに✓を付けて、下の「決めて戻る」を押してください。</p>
-    <div class="evsp-box"><b>⭐ 大事な予定</b><p class="small" style="margin:2px 0 6px">✓を付けると、その日のトップのいちばん上に、目立つ色で出ます。忘れてはいけない予定に。</p></div>
+    <div class="evsp-box"><b>⭐ 大事な予定</b><p class="small" style="margin:2px 0 6px">✓を付けると、その日のホームのいちばん上に、目立つ色で出ます。忘れてはいけない予定に。</p></div>
     <div class="evsp-box"><b>🔔 音で知らせる</b><p class="small" style="margin:2px 0 6px">時刻がある予定だけ使えます。決めた時間になると、アプリを開いている間ピピッと鳴ります（スマホの設定によっては鳴らないことがあります）。</p></div>
 
-    <label class="ck"><input type="checkbox" name="top" ${e.top?'checked':''}> ⭐ 大事な予定にする<span class="small muted">（その日、トップにいちばん目立つように出ます）</span></label>
+    <label class="ck"><input type="checkbox" name="top" ${e.top?'checked':''}> ⭐ 大事な予定にする<span class="small muted">（その日、ホームにいちばん目立つように出ます）</span></label>
     <label class="ck"><input type="checkbox" name="alon" id="ev-alon" ${e.alarm!==''&&e.alarm!=null?'checked':''}> 🔔 音で知らせる<span class="small muted">（時刻がある予定だけ。アプリを開いている間、ピピッと鳴ります）</span></label>
     <div id="ev-alw" class="evalw" ${e.alarm!==''&&e.alarm!=null?'':'hidden'}><label for="ev-al">鳴らす時間</label><select id="ev-al" name="alarm">${[['0','その時刻に'],['5','5分前'],['10','10分前'],['15','15分前'],['30','30分前'],['60','1時間前'],['120','2時間前']].map(([v,n])=>`<option value="${v}" ${String(e.alarm??'10')===v?'selected':''}>${n}</option>`).join('')}</select></div>
     <button type="button" class="btn big" data-act="evspok" style="width:100%;margin-top:14px">✓ 決めて、予定の画面に戻る</button></div></div>
@@ -334,7 +334,7 @@ function vPEdit(id){
   <div class="f"><span class="lb">誕生日（年・月・日を選ぶ）</span>${ymdSel('bday',p.bday&&!noYear?p.bday:p.bday?'2000'+p.bday.slice(4):'',{y0:1910,y1:+today().slice(0,4)})}<label class="ck"><input type="checkbox" name="noyear" ${noYear?'checked':''}> 生まれた年はわからない</label></div>
   <div class="two"><div class="f"><label for="p-line">LINE ID</label><input id="p-line" name="line" value="${h(p.line||'')}"></div><div class="f"><label for="p-wc">WeChat ID</label><input id="p-wc" name="wechat" value="${h(p.wechat||'')}"></div></div>
   <div class="f"><label for="p-fb">Facebook（名前かアドレス）</label><input id="p-fb" name="fb" value="${h(p.fb||'')}"></div>
-  <label class="ck"><input type="checkbox" name="fav" ${p.fav?'checked':''}> よく電話する人（シルバーモードのトップに顔と名前を出す）</label>
+  <label class="ck"><input type="checkbox" name="fav" ${p.fav?'checked':''}> よく電話する人（シルバーモードのホームに顔と名前を出す）</label>
   <div class="btns"><button class="btn" type="submit">登録する</button>${isNew?'':`<button class="btn danger" type="button" data-act="delperson" data-id="${p.id}">${UI.confirm==='p'+p.id?'本当に削除する':'この人を削除'}</button>`}</div></form>`);
 }
 function vPCats(){
@@ -427,11 +427,11 @@ function plListBody(q,ha){
   if(outA.length) html+=q?`<h3 class="small muted" style="margin:10px 0 4px">ほかの地域（${outA.length}件）</h3><div class="list">${outA.map(placeRow).join('')}</div>`:`<p class="small muted" style="margin:8px 0 0">ほかの地域にも${outA.length}件あります。<button class="linkb" data-act="plall">全国で見る</button></p>`;
   return html;
 }
-/* 12/4 本人：施設帳で「よく行く」に印 → トップなどから押すと一覧、押した店は施設帳の店のページ（電話・道案内）へ */
+/* 12/4 本人：施設帳で「よく行く」に印 → ホームなどから押すと一覧、押した店は施設帳の店のページ（電話・道案内）へ */
 function vOften(){
   const L=S.places.filter(p=>p.often).sort((a,b)=>((S.plRecent||[]).indexOf(a.id)+1||99)-((S.plRecent||[]).indexOf(b.id)+1||99)||a.name.localeCompare(b.name,'ja'));
   return sub('よく行く店',`${L.length?`<div class="list">${L.map(p=>placeRow(p)).join('')}</div>`:`<div class="empty">${BOO_IMG}まだありません。<br>施設帳で店を開き、「☆ よく行く店に入れる」を押すと、ここに並びます。</div>`}
-  ${more('<p>店を押すと、電話・地図・道案内のある店のページが開きます。</p><p>トップに置くには、設定の「トップに出すもの」のマイボタンで「よく行く店」を選んでください。</p>')}
+  ${more('<p>店を押すと、電話・地図・道案内のある店のページが開きます。</p><p>ホームに置くには、設定の「ホームに出すもの」のマイボタンで「よく行く店」を選んでください。</p>')}
   <div class="btns"><button class="btn plain" data-go="places">施設帳を開く</button></div>`,{crumb:'店・利用施設 › 施設帳'});
 }
 function vShops(){
@@ -623,7 +623,7 @@ function vWeather(mode){
 /* ---------- お便り ---------- */
 function vOtayori(){
   if(S.set.otaSeen!==otaKey()){ S.set.otaSeen=otaKey(); save(); }
-  return sub('ぶーちんからのお便り',OTAYORI.map(o=>`<div class="sec"><div class="small muted">${jpDate(o.d)}</div><h3 style="margin:2px 0 6px">${h(o.t)}</h3>${sayBoo(h(o.b).replace(/\n/g,'<br>'))}</div>`).join('')+`<p class="small muted">運営からのお知らせは、オフにできません。</p>`,{crumb:'設定・機能 › トップ画面の設定'});
+  return sub('ぶーちんからのお便り',OTAYORI.map(o=>`<div class="sec"><div class="small muted">${jpDate(o.d)}</div><h3 style="margin:2px 0 6px">${h(o.t)}</h3>${sayBoo(h(o.b).replace(/\n/g,'<br>'))}</div>`).join('')+`<p class="small muted">運営からのお知らせは、オフにできません。</p>`,{crumb:'設定・機能 › ホーム画面の設定'});
 }
 
 /* ---------- 探す ---------- */
@@ -658,7 +658,7 @@ function vSettings(){
   <button class="row guiderow" data-go="menumap"><span class="em">🗺️</span><span class="t"><b>メニューの全体図</b><span>どのボタンの中に、どの機能があるかを一覧で見られます</span></span><span class="go">›</span></button>
   <button class="row guiderow" data-go="guide"><span class="em">📖</span><span class="t"><b>使い方・機能の説明</b><span>ライフサポート万能アプリ「BOOTIN」の細かい機能の説明がぜんぶ見られます</span></span><span class="go">›</span></button>
   <div class="list">
-    <button class="row" data-act="topset"><span class="em">⇄</span><span class="t"><b>トップに出すもの</b><span>表のボタン・外のアプリ・メニューの9つの入口・よく電話する人などを、ここでまとめて決められます</span></span><span class="go">›</span></button>
+    <button class="row" data-act="topset"><span class="em">⇄</span><span class="t"><b>ホーム（トップ）に出すもの</b><span>表のボタン・外のアプリ・メニューの9つの入口・よく電話する人などを、ここでまとめて決められます</span></span><span class="go">›</span></button>
     <button class="row" data-go="features"><span class="em">🔌</span><span class="t"><b>機能のオン・オフ</b><span>使わない機能を表示しないようにできます（いつでも戻せます）</span></span><span class="go">›</span></button>
   </div>
   <details class="setgrp" data-g="look" ${UI.setOpen&&UI.setOpen.has('look')?'open':''}><summary><span class="em">🎨</span><span class="t"><b>選択モード・デザイン変更</b><span>モード・デザイン・ボタンの色・好きな画像・着せかえ・文字の大きさ・明るさ</span></span></summary><div class="setin">
@@ -666,7 +666,7 @@ function vSettings(){
   <div class="sec"><div class="sh"><h3>デザインのモード</h3>${detBtn('style')}</div>${detOn('style')?`<div class="detbox">見た目だけが変わります。中身や入れたデータはそのままです。BOOTINシアター以外（ブラック・レディース・クラフトホワイト・クールファッション）ではキャラは出ません。</div>`:''}<div class="choose">${[['','🎭 BOOTINシアター（キャラあり）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション〈セピア〉']].map(([k,t])=>r('style',k,s.style||'',t)).join('')}</div>${!s.style?tbUniHtml():''}${s.style==='fashion'||s.style==='sepia'?`<button class="row" data-go="fxset/aqua" style="margin-top:8px"><span class="em">💎</span><span class="t"><b>アクアの写真</b><span>自分の写真に入れかえられます（写真・壁紙）</span></span><span class="go">›</span></button><button class="row" data-go="fxset/sand" style="margin-top:6px"><span class="em">📸</span><span class="t"><b>セピアの写真</b><span>自分の写真に入れかえられます（写真・壁紙）</span></span><span class="go">›</span></button>`:''}${s.style?'<p class="small muted" style="margin:6px 0 0">クールのモードでは、下の「着せかえ」の色は使いません。</p>':''}</div>
   <div class="sec"><h3>🖼️ ホームの好きな画像</h3><p class="small muted" style="margin:0 0 6px">BOOTINシアターでは時計と天気の右に、クール系のデザインでは小さいカレンダーの右に出ます（クールファッションは専用の写真の設定があります）。シルバーモードではお薬・ゴミ出しの横に出ます。</p>${s.topImg?`<img src="${s.topImg}" alt="" style="max-height:90px;border-radius:10px;display:block;margin-bottom:6px">`:''}<div class="btns" style="margin:0"><button class="btn plain" data-act="topimg">${s.topImg?'変える':'画像を選ぶ'}</button>${s.topImg?'<button class="btn plain" data-act="topimgcol">🎨 色を変える</button><button class="btn plain" data-act="topimgoff">外す</button>':''}</div><p class="small muted" style="margin:6px 0 0">写真を選ぶと、色（元の色・モノクロ・セピア・青・ピンク・緑）を選ぶ画面が出ます。</p><input type="file" id="topimg-f" accept="image/*" hidden></div>
   <div class="sec kisewrap ${s.style?'kiseoff':''}"><h3>🎨 着せかえ（BOOTINシアターのときだけ）</h3><p class="small" style="margin:0 0 4px">ここにある「入口の上のライン」「枠の色」「柄のある着せかえ」は、デザインのモードが<b>「BOOTINシアター」のときだけ</b>使えます。${s.style?'<b style="color:#C62828">今はほかのデザインのモードなので、使えません。使うときは、上の「デザインのモード」で「BOOTINシアター」を選んでください。</b>':''}</p>
-  ${s.style?'':`<h3 style="margin-top:12px">トップの入口の上のライン</h3><div class="choose">${[['r','#E0452B','赤'],['bee','var(--bee)','枠と同じ色'],['ink','#1E1B14','黒'],['b','#3B82D6','青'],['g','#2E9B4F','緑'],['rb','linear-gradient(90deg,#E0452B,#F08A00,#D9B300,#2E9B4F,#2D6CDF,#B94FC8)','にじ'],['none','transparent','なし']].map(([k,c,t])=>r('gline',k,s.gline||'r',`<span class="sw" style="background:${c};width:22px;height:8px;border-radius:4px;display:inline-block;border:1px solid var(--line)"></span>${t}`)).join('')}</div>
+  ${s.style?'':`<h3 style="margin-top:12px">ホームの入口の上のライン</h3><div class="choose">${[['r','#E0452B','赤'],['bee','var(--bee)','枠と同じ色'],['ink','#1E1B14','黒'],['b','#3B82D6','青'],['g','#2E9B4F','緑'],['rb','linear-gradient(90deg,#E0452B,#F08A00,#D9B300,#2E9B4F,#2D6CDF,#B94FC8)','にじ'],['none','transparent','なし']].map(([k,c,t])=>r('gline',k,s.gline||'r',`<span class="sw" style="background:${c};width:22px;height:8px;border-radius:4px;display:inline-block;border:1px solid var(--line)"></span>${t}`)).join('')}</div>
   <h3 style="margin-top:12px">着せかえ（枠の色）</h3><p class="small muted" style="margin:0 0 6px">押すとすぐ変わります。気分で変えてください。</p><div class="choose kise">${[['bee','#F6C915','きいろ'],['aka','#D93A2B','あか'],['ao','#2D62C8','あお'],['kuro','#1E1B14','くろ'],['midori','#2E8B4F','みどり'],['orange','#F08A00','オレンジ'],['murasaki','#6B4FC8','むらさき'],['sakura','#F4A7B9','さくら'],['sora','#8CCBF0','そら'],['wakaba','#A8D672','わかば']].map(([k,c,t])=>r('kise',k,s.kise,`<span class="sw" style="background:${c}"></span>${t}`)).join('')}</div>
   <h3 style="margin-top:12px">柄のある着せかえ</h3><div class="choose kise">${[['kisetsu','🍁🌸','季節で自動'],['haru','🌸','春・さくら'],['natsu','🌊','夏・なみ'],['momiji','🍁','秋・もみじ'],['yuki','❄️','冬・ゆき'],['seigaiha','🌀','和・青海波（藍）'],['ichimatsu','◼️','和・市松（渋い緑）']].map(([k,e,t])=>r('kise',k,s.kise,`${e} ${t}`)).join('')}</div>
   <p class="small muted" style="margin:6px 0 0">「季節で自動」は、3〜5月は春、6〜8月は夏、9〜11月は秋、12〜2月は冬に自動で変わります。</p>`}
@@ -683,7 +683,7 @@ function vSettings(){
   <div class="sec"><h3>ふだんの地域</h3><p class="small muted" style="margin:0 0 6px">施設帳では、ふだんはこの地域の店が先に出ます。空のときは自宅の住所から決めます。</p>
   <div class="two"><select data-act="setarea" data-k="pref" aria-label="都道府県"><option value="">（自宅の住所から）</option>${PREFS.map(x=>`<option ${(s.area||{}).pref===x?'selected':''}>${x}</option>`).join('')}</select><input data-act="setarea" data-k="city" value="${h((s.area||{}).city||'')}" placeholder="市区町村（例：静岡市）" aria-label="市区町村"></div></div>
   <div class="list">    <button class="row" data-go="weather"><span class="em">🌤️</span><span class="t"><b>天気の場所</b><span>${h(s.wx.name)}</span></span><span class="go">›</span></button></div>
-  <div class="sec"><div class="sh"><h3>洗濯物のお知らせ</h3>${detBtn('laundry')}</div><label class="ck"><input type="checkbox" data-act="setlaundry" ${s.laundry!==false?'checked':''}> トップに洗濯物のお知らせを出す</label>${detOn('laundry')?`<div class="detbox">・雨が降りそうなとき（朝6時〜夜8時）：赤い「雨危険、洗濯物取り込んで！」。これから3時間の天気（15分ごとの雨の量と、1時間ごとの雨の確率50%以上）で判断します。<br>・日の入りの30分前から1時間半後まで：オレンジの「時間です、洗濯物取り込んで！」。日の入りの時刻は天気の場所に合わせて毎日自動で変わります。<br>アプリを開いたときに出ます。</div>`:''}</div>
+  <div class="sec"><div class="sh"><h3>洗濯物のお知らせ</h3>${detBtn('laundry')}</div><label class="ck"><input type="checkbox" data-act="setlaundry" ${s.laundry!==false?'checked':''}> ホームに洗濯物のお知らせを出す</label>${detOn('laundry')?`<div class="detbox">・雨が降りそうなとき（朝6時〜夜8時）：赤い「雨危険、洗濯物取り込んで！」。これから3時間の天気（15分ごとの雨の量と、1時間ごとの雨の確率50%以上）で判断します。<br>・日の入りの30分前から1時間半後まで：オレンジの「時間です、洗濯物取り込んで！」。日の入りの時刻は天気の場所に合わせて毎日自動で変わります。<br>アプリを開いたときに出ます。</div>`:''}</div>
   </div></details>
   <details class="setgrp" data-g="moshi" ${UI.setOpen&&UI.setOpen.has('moshi')?'open':''}><summary><span class="em">🚨</span><span class="t"><b>もしものとき</b><span>もしものときの画面・おたすけボタンの準備・「私のこと」カード</span></span></summary><div class="setin">
   <div class="list">
@@ -704,7 +704,7 @@ function vSettings(){
 function vFeatures(){
   const sw=(id,cls)=>{const n=NODES[id];const lock=LOCKED.has(id);const on=(!S.set.off[id]||lock)&&!(FEM_ONLY.includes(id)&&isOff(id));
     return `<div class="tw ${cls} ${on?'lit':'off'}"><span class="nm">${on?'':'<span class="stop">停止中</span>'}${h(n.name)} ${badgeOf(id)}</span>${lock?'<span class="lock">🔒いつもオン</span>':''}<span class="sw"><input type="checkbox" data-act="feat" data-id="${h(id)}" ${on?'checked':''} ${lock?'disabled':''} aria-label="${h(n.name)}"><i></i></span></div>`;};
-  return sub('機能のオン・オフ',`<p class="small muted" style="margin:0">赤・青・黄のどの枠も、1つずつオン・オフできます。オフにした枠は灰色になり、トップや一覧に出なくなります（中のデータは消えません）。赤枠をオフにしても、中の青枠・黄枠をオンにすれば、「トップに出すもの」で9マスやマイボタンに置いて使えます。1日のカード・設定・おたすけ・お便りはいつもオンです。</p>
+  return sub('機能のオン・オフ',`<p class="small muted" style="margin:0">赤・青・黄のどの枠も、1つずつオン・オフできます。オフにした枠は灰色になり、ホームや一覧に出なくなります（中のデータは消えません）。赤枠をオフにしても、中の青枠・黄枠をオンにすれば、「ホームに出すもの」で9マスやマイボタンに置いて使えます。1日のカード・設定・おたすけ・お便りはいつもオンです。</p>
   <div class="btns"><button class="btn plain" data-act="featall">全部出す</button><button class="btn plain" data-act="featimpl">使える機能だけ出す</button></div>
   ${ROOTS.map(rid=>{const r=NODES[rid];return `<details class="tree ftree ${!S.set.off[rid]||LOCKED.has(rid)?'lit':'off'}" ${UI.openReds.has(rid)?'open':''} data-red="${h(rid)}"><summary><span>${RED_EMOJI[rid]}</span><span style="flex:1">${h(rid)}</span><span class="sw" data-act="none"><input type="checkbox" data-act="feat" data-id="${h(rid)}" ${!S.set.off[rid]||LOCKED.has(rid)?'checked':''} ${LOCKED.has(rid)?'disabled':''} aria-label="${h(rid)}"><i></i></span></summary>
     ${r.kids.map(b=>sw(b,'b')+NODES[b].kids.map(y=>sw(y,'y')).join('')).join('')}</details>`;}).join('')}`,{crumb:'設定・機能'});
@@ -778,7 +778,7 @@ function nextNav(flow,here){
   return `<div class="sec nextnav"><h3>つぎへ</h3>${f.length?`<div class="btns" style="margin:0 0 8px">${f.map(([t,id])=>`<button class="btn plain" data-act="open" data-id="${h(id)}">${t}</button>`).join('')}</div>`:''}${biz.length?`<p class="small muted" style="margin:0 0 4px">💼 ビジネスの中</p><div class="dayred bizred" style="margin-bottom:10px">${biz.map(k=>`<button class="rb" data-act="open" data-id="${h(k)}"><span class="em">${emojiOf(k)}</span>${h(NODES[k].name)}</button>`).join('')}</div><p class="small muted" style="margin:0 0 4px">大きな入口</p>`:''}<div class="dayred">${reds.map(r=>`<button class="rb" data-act="open" data-id="${h(r)}"><span class="em">${RED_EMOJI[r]||''}</span>${h(NODES[r].name)}</button>`).join('')}</div></div>`;
 }
 
-/* ===== 12/5 本人：通常モードのトップは「自分で選んだボタン」だけ。9つの入口は右上の「≡ メニュー」へ。
+/* ===== 12/5 本人：通常モードのホームは「自分で選んだボタン」だけ。9つの入口は右上の「≡ メニュー」へ。
    ボタンの字は 日本語／英語／マーク から選ぶ（S.set.btnLab）。表に出すものは S.set.topShow ===== */
 const TOPB={
   menu:{ja:'メニュー',en:'MENU',ic:'≡',act:'menu'},
@@ -816,7 +816,7 @@ const TOPB0_STU=['menu','day','cal','wx','todo','school','dict','famcall'];
 /* 表に出すものはモードごとに覚える（通常＝topShow、学生＝topShowStu）。12/5 本人：高齢者をのぞく全モード */
 const tsKey=()=>S.set.mode==='student'?'topShowStu':'topShow';
 const TOPB0=['menu','day','cal','wx','navi','set','search','mail'];
-const EN_NAME={"私と家族": "FAMILY", "プライベート": "PRIVATE", "マイプロフィール": "PROFILE", "ふるさと・ゆかりの地": "HOMETOWN", "大切な書類と期限": "DOCUMENTS", "パスワード金庫": "VAULT", "もしものとき": "EMERGENCY", "家族のプロフィール": "FAMILY", "家族の予定・連絡": "FAMILY PLAN", "サイズ帳（本人と家族ごと）": "SIZES", "子ども": "KIDS", "介護": "CARE", "ペット": "PETS", "美容・おしゃれ": "BEAUTY", "健康": "HEALTH", "健康管理": "HEALTH", "からだと心": "BODY & MIND", "女性の健康": "WOMEN'S HEALTH", "定期点検": "CHECKUP", "心の記録": "MOOD", "挑戦表": "CHALLENGE", "自身の通所介護施設": "DAY CARE", "通所の毎日": "DAY CARE", "助成と手続き": "SUPPORT", "運動管理": "EXERCISE", "トレーニングメニュー": "TRAINING", "自転車の走行記録": "CYCLING", "体育館・スポーツ施設": "GYM", "生活管理": "LIFE", "カレンダー": "CALENDAR", "暦と色": "KOYOMI", "重ねて表示": "OVERLAY", "日常管理": "DAILY", "料理": "COOKING", "マイレシピ": "RECIPES", "掃除・洗濯": "CHORES", "ゴミ出し": "GARBAGE", "地域コミュニティ": "COMMUNITY", "お買い物メモ": "SHOPPING", "家の在庫（ストック）": "STOCK", "家計管理": "BUDGET", "おトク帳": "DEALS", "ローン状況": "LOANS", "天気・防災": "WEATHER", "天気": "WEATHER", "防災情報": "DISASTER", "住まい管理": "HOME", "住まいと物": "HOME", "家電": "APPLIANCES", "引っ越し・リフォーム": "MOVING", "交通（定期券・ICカード）": "TRANSIT", "車両管理": "CAR", "運転免許証": "LICENSE", "探し物": "LOST ITEMS", "仏事": "MEMORIAL", "防犯": "SECURITY", "交友・アドレス": "FRIENDS", "人物帳": "PEOPLE", "交流の輪": "CIRCLES", "輪のページ": "CIRCLES", "連絡（トーク・メール）": "MESSAGES", "集まりとお祝い": "PARTIES", "飲み会・会食の一覧": "DINNERS", "幹事帳": "ORGANIZER", "幹事帳（進行と係）": "ORGANIZER", "店・利用施設": "PLACES", "お店をネットでさがす": "FIND SHOPS", "施設帳": "PLACES", "よく行く店": "FAVORITES", "すべての場所の元": "PLACES", "お店の帳": "SHOPS", "食の記録・利用の記録": "FOOD LOG", "近くを探す": "NEARBY", "おたのしみ": "FUN", "ゲーム": "GAMES", "簡単ゲーム": "GAMES", "アプリ外ゲーム": "GAMES", "ゲームコーナー": "GAMES", "頭と対局": "BRAIN", "TV": "TV", "番組": "TV", "試合": "SPORTS", "旅行": "TRAVEL", "旅行計画": "TRAVEL", "日記・ブログ": "DIARY", "日記": "DIARY", "ぶーちん劇場": "THEATER", "劇場": "THEATER", "趣味": "HOBBIES", "私の利用サイト": "MY SITES", "趣味の記録": "HOBBIES", "園芸": "GARDEN", "習い事・巡り": "LESSONS", "推しの帳": "OSHI", "スポーツ": "SPORTS", "NEWS・知識": "NEWS", "NEWS": "NEWS", "天気の詳細": "WEATHER", "辞書": "DICTIONARY", "翻訳": "TRANSLATE", "教養・知識": "KNOWLEDGE", "すぐ使える知識": "TIPS", "便利豆知識": "TIPS", "学び": "LEARN", "ビジネス": "BUSINESS", "仕事のカレンダー": "WORK CAL", "プロジェクト帳": "PROJECTS", "ビジネス人物帳": "CONTACTS", "商談と取引先": "DEALS", "商談・面談": "MEETINGS", "贈答": "GIFTS", "会議レコーダー": "RECORDER", "会議": "MEETINGS", "出張計画": "BUSINESS TRIP", "書類とメール": "DOCS & MAIL", "仕事の道具": "WORK TOOLS", "やること": "TO DO", "記録と雛形": "TEMPLATES", "飲み会・会食": "DINNERS", "報告と記録": "REPORTS", "設定・機能": "SETTINGS", "マイルームの設定": "MY ROOM", "トップ画面の設定": "HOME SET", "お知らせ": "NOTICES", "共有": "SHARE", "写真管理": "PHOTOS", "写真": "PHOTOS", "その他の機能": "MORE", "さらっとメモ（メモの一元管理）": "MEMO", "便利道具": "TOOLS", "聞く・探す": "ASK"};
+const EN_NAME={"私と家族": "FAMILY", "プライベート": "PRIVATE", "マイプロフィール": "PROFILE", "ふるさと・ゆかりの地": "HOMETOWN", "大切な書類と期限": "DOCUMENTS", "パスワード金庫": "VAULT", "もしものとき": "EMERGENCY", "家族のプロフィール": "FAMILY", "家族の予定・連絡": "FAMILY PLAN", "サイズ帳（本人と家族ごと）": "SIZES", "子ども": "KIDS", "介護": "CARE", "ペット": "PETS", "美容・おしゃれ": "BEAUTY", "健康": "HEALTH", "健康管理": "HEALTH", "からだと心": "BODY & MIND", "女性の健康": "WOMEN'S HEALTH", "定期点検": "CHECKUP", "心の記録": "MOOD", "挑戦表": "CHALLENGE", "自身の通所介護施設": "DAY CARE", "通所の毎日": "DAY CARE", "助成と手続き": "SUPPORT", "運動管理": "EXERCISE", "トレーニングメニュー": "TRAINING", "自転車の走行記録": "CYCLING", "体育館・スポーツ施設": "GYM", "生活管理": "LIFE", "カレンダー": "CALENDAR", "暦と色": "KOYOMI", "重ねて表示": "OVERLAY", "日常管理": "DAILY", "料理": "COOKING", "マイレシピ": "RECIPES", "掃除・洗濯": "CHORES", "ゴミ出し": "GARBAGE", "地域コミュニティ": "COMMUNITY", "お買い物メモ": "SHOPPING", "家の在庫（ストック）": "STOCK", "家計管理": "BUDGET", "おトク帳": "DEALS", "ローン状況": "LOANS", "天気・防災": "WEATHER", "天気": "WEATHER", "防災情報": "DISASTER", "住まい管理": "HOME", "住まいと物": "HOME", "家電": "APPLIANCES", "引っ越し・リフォーム": "MOVING", "交通（定期券・ICカード）": "TRANSIT", "車両管理": "CAR", "運転免許証": "LICENSE", "探し物": "LOST ITEMS", "仏事": "MEMORIAL", "防犯": "SECURITY", "交友・アドレス": "FRIENDS", "人物帳": "PEOPLE", "交流の輪": "CIRCLES", "輪のページ": "CIRCLES", "連絡（トーク・メール）": "MESSAGES", "集まりとお祝い": "PARTIES", "飲み会・会食の一覧": "DINNERS", "幹事帳": "ORGANIZER", "幹事帳（進行と係）": "ORGANIZER", "店・利用施設": "PLACES", "お店をネットでさがす": "FIND SHOPS", "施設帳": "PLACES", "よく行く店": "FAVORITES", "すべての場所の元": "PLACES", "お店の帳": "SHOPS", "食の記録・利用の記録": "FOOD LOG", "近くを探す": "NEARBY", "おたのしみ": "FUN", "ゲーム": "GAMES", "簡単ゲーム": "GAMES", "アプリ外ゲーム": "GAMES", "ゲームコーナー": "GAMES", "頭と対局": "BRAIN", "TV": "TV", "番組": "TV", "試合": "SPORTS", "旅行": "TRAVEL", "旅行計画": "TRAVEL", "日記・ブログ": "DIARY", "日記": "DIARY", "ぶーちん劇場": "THEATER", "劇場": "THEATER", "趣味": "HOBBIES", "私の利用サイト": "MY SITES", "趣味の記録": "HOBBIES", "園芸": "GARDEN", "習い事・巡り": "LESSONS", "推しの帳": "OSHI", "スポーツ": "SPORTS", "NEWS・知識": "NEWS", "NEWS": "NEWS", "天気の詳細": "WEATHER", "辞書": "DICTIONARY", "翻訳": "TRANSLATE", "教養・知識": "KNOWLEDGE", "すぐ使える知識": "TIPS", "便利豆知識": "TIPS", "学び": "LEARN", "ビジネス": "BUSINESS", "仕事のカレンダー": "WORK CAL", "プロジェクト帳": "PROJECTS", "ビジネス人物帳": "CONTACTS", "商談と取引先": "DEALS", "商談・面談": "MEETINGS", "贈答": "GIFTS", "会議レコーダー": "RECORDER", "会議": "MEETINGS", "出張計画": "BUSINESS TRIP", "書類とメール": "DOCS & MAIL", "仕事の道具": "WORK TOOLS", "やること": "TO DO", "記録と雛形": "TEMPLATES", "飲み会・会食": "DINNERS", "報告と記録": "REPORTS", "設定・機能": "SETTINGS", "マイルームの設定": "MY ROOM", "ホーム画面の設定": "HOME SET", "お知らせ": "NOTICES", "共有": "SHARE", "写真管理": "PHOTOS", "写真": "PHOTOS", "その他の機能": "MORE", "さらっとメモ（メモの一元管理）": "MEMO", "便利道具": "TOOLS", "聞く・探す": "ASK"};
 function enName(id){ const n=NODES[id]; return n&&EN_NAME[n.name]||shortName(id); }
 /* 12/5 本人：クール系（ブラック・レディース・ホワイト・クールファッション）は表のボタンを6つまで（少なめで、すっきり大きく） */
 const TOPB_MAX=9, TOPB_COOLMAX=6;
@@ -840,7 +840,10 @@ const TB_RED={day:'生活管理',cal:'生活管理',wx:'生活管理',navi:'店�
 function tbRed(k){ if(TB_RED[k]) return TB_RED[k]; const d=tbDef(k); return d&&d.node?redOf(d.node):''; }
 /* 12/6 本人：「ボタンの色を全部そろえる」も選べる（淡い色から1色）。S.set.tbUni＝''なら入口ごと */
 const TBUNI=[['aka','#E06A5A','赤'],['ora','#EE9A45','オレンジ'],['kii','#E6C23A','黄'],['mid','#5DAE72','緑'],['ao','#5A8FDB','青'],['mura','#9A7BD6','紫'],['pink','#E27FA6','ピンク'],['cha','#B08A63','茶'],['none','','白（色なし）']];
-function tbUniHtml(){ return `<div class="tbuni"><b>🎨 ボタンの色</b><div class="chips cwrap">${[['','カテゴリーごとの色'],...TBUNI.map(([k,c,n])=>[k,n])].map(([k,n])=>{const c=(TBUNI.find(x=>x[0]===k)||[])[1];return `<button class="chip" aria-pressed="${(S.set.tbUni||'')===k}" data-act="tbuni" data-c="${k}">${c?`<i class="tbsw" style="background:color-mix(in srgb,${c} 30%,#fff);border-color:${c}"></i>`:''}${n}</button>`;}).join('')}</div><p class="small muted" style="margin:4px 0 6px">${S.set.tbUni?'全部のボタンを同じ色にそろえています。「カテゴリーごとの色」で元に戻ります。':'9つのカテゴリーごとに色が決まっていて、そのカテゴリーの中の機能も同じ色になります。全部を同じ色にそろえたいときは、色を1つ押してください。'}</p></div>`; }
+function tbUniHtml(){ const u=S.set.tbUni||''; /* 12/6 本人：先に「統一したい方はチェック」、その下で色を選ぶ */
+  return `<div class="tbuni"><p style="margin:0 0 6px">ふだんは、9つのカテゴリーごとに色が決まっていて、そのカテゴリーの中の機能も同じ色になります。<br><b>ボタンの色を統一したい方は、下にチェックしてください。</b></p>
+  <label class="ck"><input type="checkbox" data-act="tbunick" ${u?'checked':''}> ボタンの色を全部同じ色にそろえる</label>
+  ${u?`<p class="small" style="margin:6px 0 4px">そろえる色を選んでください。</p><div class="chips cwrap">${TBUNI.map(([k,c,n])=>`<button class="chip" aria-pressed="${u===k}" data-act="tbuni" data-c="${k}"><i class="tbsw" style="background:color-mix(in srgb,${c} 30%,#fff);border-color:${c}"></i>${n}</button>`).join('')}</div>`:''}</div>`; }
 function tbColor(k){ const u=S.set.tbUni&&TBUNI.find(x=>x[0]===S.set.tbUni); if(u) return u[1]; return RED_COL[tbRed(k)]||''; }
 function tbStyle(tsh,k,i){ if(!tsh.th) return ''; const c=tbColor(k); return c?` style="--tbc:${c}"`:''; }
 function topBtnsN(tsh){
@@ -878,13 +881,13 @@ const extList=()=>[...(S.set.extApps||['line']).filter(k=>EXTAPPS[k]).map(k=>({k
 function extRow(){ const L=extList(); if(!L.length) return '';
   return `<div class="extrow" aria-label="外のアプリ">${L.map(a=>`<a class="extb" href="${h(a.u)}" ${/^https?:/.test(a.u)?'target="_blank" rel="noopener"':''} aria-label="${h(a.n)}"><span class="exi">${a.ic}</span><span class="exn">${h(a.s||a.n)}</span></a>`).join('')}<button class="extb extadd" data-act="topset" aria-label="外のアプリを足す"><span class="exi">＋</span><span class="exn">足す</span></button></div>`; }
 
-/* 12/5 本人：MENUを押したら、基本メニューの9つを今までのトップと同じ大きなボタンで1画面に出す */
+/* 12/5 本人：MENUを押したら、基本メニューの9つを今までのホームと同じ大きなボタンで1画面に出す */
 function vMenuPage(){
   const th=!(typeof isCoolTop==='function'&&isCoolTop());
   const cells=S.set.grid.slice(0,9).filter(id=>NODES[id]&&!isOff(id)).map(id=>`<button class="cell"${th&&tbColor('n:'+id)?` style="--tbc:${tbColor('n:'+id)}"`:''} data-act="open" data-id="${h(id)}"><span class="em">${emojiOf(id)}</span><span class="nm">${h(shortName(id))}</span></button>`).join('');
   return sub('メニュー',`<div class="grid compact sq menupage">${cells}</div>
   <div class="menuex"><button class="btn plain" data-go="search/">🔍 探す</button><button class="btn plain" data-go="people">📇 人物帳</button><button class="btn plain" data-go="places">🏢 施設帳</button><button class="btn plain" data-go="guide">📖 使い方</button></div>
-  <button class="btn plain menuedit" data-act="topset">⇄ 9つの入口やトップのボタンを変える</button>`);
+  <button class="btn plain menuedit" data-act="topset">⇄ ホーム（トップ）に出すもの（ボタンの色・ボタン選び）</button>`);
 }
 
 

@@ -373,7 +373,7 @@ function sheet(title,body){
   bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); });
   document.body.appendChild(bg); return bg;
 }
-function pageTitle(){ const h1=$('main h1'); return h1?h1.textContent:'トップ'; }
+function pageTitle(){ const h1=$('main h1'); return h1?h1.textContent:'ホーム'; }
 function quickMemo(o){
   o=o||{}; const from=o.from||pageTitle();
   const cc=curCat();
@@ -421,7 +421,7 @@ function addSample(){
     E({title:'一郎さんと昼ごはん（見本）',date:addDays(t,2),time:'12:00',cat:'hobby',placeId:s3.id,people:[b.id]}),
     E({title:'会議（見本）',date:addDays(t,1),time:'14:00',etime:'15:00',cat:'work'}));
   S.meds=S.meds||[]; S.meds.push({id:uid(),sample:true,name:'血圧の薬（見本）',purpose:'血圧を下げる',dose:'1',unit:'錠',freq:'daily',days:[],every:2,slots:['b'],timing:'after',times:[],start:t,end:'',left:20,low:5,placeId:s2.id,photo:'',memo:''});
-  S.memos.push({id:uid(),sample:true,t:t+'T08:00',text:'見本のメモ：牛乳と卵を買う',from:'トップ'});
+  S.memos.push({id:uid(),sample:true,t:t+'T08:00',text:'見本のメモ：牛乳と卵を買う',from:'ホーム'});
   save();
 }
 

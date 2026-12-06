@@ -1,7 +1,7 @@
 /* ===== 12/5 データの守り（N20）：本人「機種変更で消えるなら誰も使わない」
    1) ブラウザに「このデータは消さないで」と頼む（容量不足での自動削除を防ぐ）
    2) バックアップ＝写真帳の写真も入れた1つのファイル。共有でGoogleドライブ・LINEなどに保存
-   3) 週1回（12/5 本人：月1→週1）トップに「バックアップしますか」。色はモードになじむ .laundry の形 ===== */
+   3) 週1回（12/5 本人：月1→週1）ホームに「バックアップしますか」。色はモードになじむ .laundry の形 ===== */
 function bkPersist(){ try{ if(navigator.storage&&navigator.storage.persist){ navigator.storage.persisted().then(p=>p||navigator.storage.persist()).then(ok=>{ if(S.set.persisted!==!!ok){ S.set.persisted=!!ok; save(); } }).catch(()=>{}); } }catch(e){} }
 const bkDays=d=>d?Math.floor((new Date(today())-new Date(d))/864e5):null;
 function bkDue(){
@@ -58,7 +58,7 @@ function bkSec(){
   <details class="more"><summary>ℹ️ 説明を見る</summary><div class="morebody small">
   <p>「バックアップする」を押すと、入れたデータと写真帳の写真が1つのファイルになり、<b>Googleドライブ</b>に保存できます（スマホを替えても残ります）。iPhoneの人はiCloud Driveに保存します。</p>
   <p>新しいスマホでは、BOOTINを入れて「設定・機能 → マイルームの設定 → データ → 読み込み」でそのファイルを選ぶと、元に戻ります。</p>
-  <p>週に1回、トップに「バックアップしますか」と出ます。パスワード金庫は鍵がかかったまま入ります（戻すときも同じ暗証番号で開きます）。ファイルは人に送らないでください。</p>
+  <p>週に1回、ホームに「バックアップしますか」と出ます。パスワード金庫は鍵がかかったまま入ります（戻すときも同じ暗証番号で開きます）。ファイルは人に送らないでください。</p>
   <p>このスマホの中のデータは、${S.set.persisted?'<b>消さないように設定済み</b>です（空き容量が少なくなっても自動では消されません）':'ブラウザが「消さないで」の設定を受け付けていません。ホーム画面のBOOTINから開くと受け付けられることがあります'}。ただし、Chromeの「閲覧データを削除」で「Cookieとサイトデータ」を消すと消えます。</p></div></details></div>`;
 }
 setTimeout(()=>{ try{ bkPersist(); }catch(e){} },1500);

@@ -1,5 +1,5 @@
 
-/* ===== トップ画面まわり（11/28）：クロにゃんに聞く・ナビ・時計の光・お薬1行 ===== */
+/* ===== ホーム画面まわり（11/28）：クロにゃんに聞く・ナビ・時計の光・お薬1行 ===== */
 function speechOK(){ return !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
 /* マイクで話した言葉を入れる（Chromeの音声入力。使えないときはキーボードのマイクを案内） */
 function listen(cb){
@@ -138,7 +138,7 @@ function vGames(){
   const gs=S.set.games||[];
   return sub('アプリ外ゲーム',`${sayBoo('よく遊ぶゲームのページを8つまで登録できるよ。押すとそのゲームが開くよ。ゲームのページを開いて、上のアドレスを写して貼り付けてね。')}
    <div class="list">${gs.map((g,i)=>`<div class="row"><span class="em">🎮</span><a class="t" target="_blank" rel="noopener" href="${h(g.url)}"><b>${h(g.name)}</b><span>${h(g.url)}</span></a><button class="mini edit" data-act="gameedit" data-i="${i}">✏️ 直す</button><button class="mini del" data-act="gamedel" data-i="${i}">消す</button></div>`).join('')||'<p class="muted">まだありません。</p>'}</div>
-   <p class="small muted">BOOTINの中で遊べるゲームは「簡単ゲーム」にあります。${S.set.mode==='student'?'先頭の4つはトップにも並びます。':''}</p>
+   <p class="small muted">BOOTINの中で遊べるゲームは「簡単ゲーム」にあります。${S.set.mode==='student'?'先頭の4つはホームにも並びます。':''}</p>
    ${gs.length<8?`<form data-form="game" class="sec"><div class="f"><label>名前</label><input name="name" placeholder="例：パズル" required></div><div class="f"><label>アドレス（https://〜）</label><input name="url" type="url" placeholder="https://" required></div><button class="btn">入れる</button></form>`:''}`,{crumb:'おたのしみ › ゲーム'});
 }
 FORMS.game=(f,fd)=>{ const url=String(fd.get('url')||'').trim(); if(!/^https?:\/\//.test(url)){ toast('https:// で始まるアドレスを入れてください'); return; }
@@ -218,10 +218,10 @@ document.addEventListener('change',e=>{ const w=e.target.closest&&e.target.close
   const y=w.querySelector('.ymd-y').value, m=w.querySelector('.ymd-m').value, d=w.querySelector('.ymd-d').value;
   w.querySelector('input[type=hidden]').value=y&&m&&d?`${y}-${m}-${d}`:''; });
 
-/* マイボタン：好きな機能（青・黄の枠も）を、トップに9つまで足せる（S.set.grid の10番目から） */
-/* 「よく使う機能をトップに足す」：並べかえボタンの横に置く（マイボタンがまだ無いときだけ） */
+/* マイボタン：好きな機能（青・黄の枠も）を、ホームに9つまで足せる（S.set.grid の10番目から） */
+/* 「よく使う機能をホームに足す」：並べかえボタンの横に置く（マイボタンがまだ無いときだけ） */
 function myAddBtn(){ const g=S.set.grid||[]; const my=[]; for(let i=9;i<18;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) my.push(i);
-  const free=[...Array(9)].map((_,k)=>k+9).find(i=>!g[i]); return !my.length&&free!=null?`<button class="ib ghost" data-act="topset">＋ よく使う機能をトップに足す</button>`:''; }
+  const free=[...Array(9)].map((_,k)=>k+9).find(i=>!g[i]); return !my.length&&free!=null?`<button class="ib ghost" data-act="topset">＋ よく使う機能をホームに足す</button>`:''; }
 function myBtns(){
   const g=S.set.grid||[]; const my=[]; for(let i=9;i<18;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) my.push(i);
   const free=[...Array(9)].map((_,k)=>k+9).find(i=>!g[i]);
@@ -263,4 +263,4 @@ function topImgDraw(src,tone){ return new Promise((ok,ng)=>{ const im=new Image(
 async function topImgTone(t){ const o=S.set.topImgOrig||S.set.topImg; if(!o) return; S.set.topImgTone=t; S.set.topImg=await topImgDraw(o,t); save(); }
 async function topImgPick(){ const o=S.set.topImgOrig; if(!o){ render(); return; } const cur=S.set.topImgTone||'mono';
   const pv=await Promise.all(TOPIMG_TONES.map(([k])=>topImgDraw(o,k)));
-  sheet('🖼️ 写真の色を選ぶ',`<p class="small muted" style="margin:0 0 8px">トップの雰囲気に合わせて、写真の色を選べます。あとで「色を変える」から何度でも選び直せます。</p><div class="tipal">${TOPIMG_TONES.map(([k,n],i)=>`<button class="tipc ${k===cur?'on':''}" data-act="topimgtone" data-c="${k}"><img src="${pv[i]}" alt="">${n}</button>`).join('')}</div>`); render(); }
+  sheet('🖼️ 写真の色を選ぶ',`<p class="small muted" style="margin:0 0 8px">ホームの雰囲気に合わせて、写真の色を選べます。あとで「色を変える」から何度でも選び直せます。</p><div class="tipal">${TOPIMG_TONES.map(([k,n],i)=>`<button class="tipc ${k===cur?'on':''}" data-act="topimgtone" data-c="${k}"><img src="${pv[i]}" alt="">${n}</button>`).join('')}</div>`); render(); }
