@@ -1841,3 +1841,10 @@ body{min-height:100vh;min-height:100dvh}
 [data-style="ladies"] .mmy,[data-style="white"] .mmy{background:var(--moodbg);color:var(--moodtx);border-color:var(--moodln)}
 [data-style="ladies"] .mmy.ok,[data-style="white"] .mmy.ok{background:color-mix(in srgb,var(--mood) 22%,#fff);color:var(--moodtx);border-color:var(--mood)}
 .tsexp{background:var(--card);border:2px solid var(--pickc,#E8501E);border-radius:14px;padding:10px 14px;margin:0 0 10px;line-height:1.7}.tsexp p{margin:0 0 6px}.tsexp p:last-child{margin:0}
+/* 12/6 本人U2・U3・U4 */
+.pillars{display:grid;gap:6px;margin:0 0 6px}.row.pillar{border:2px solid var(--pickc,#E8501E)}
+.pilsub{margin:12px 2px 4px;font-size:.95rem;color:var(--sub)}
+.msnow{background:var(--card);border:2px dashed var(--pickc,#E8501E);border-radius:12px;padding:6px 12px;margin:0 0 8px;font-size:.92rem}
+.msfirst{margin:0 0 8px;font-weight:700;line-height:1.6}
+.btns.sethome{margin-top:14px}
+.row.pillar{min-width:0;box-sizing:border-box;width:100%}.row.pillar .t{min-width:0;flex:1}.row.pillar .t>span{white-space:normal;overflow-wrap:anywhere}

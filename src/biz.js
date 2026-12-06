@@ -1,4 +1,4 @@
-/* ===== ビジネスモード（12/5 本人：ホーム画面のデザインだけ先に。中身は準備中で「これができるんだ」と見せる）=====
+/* ===== ビジネス（12/5 本人：ホーム画面のデザインだけ先に。中身は準備中で「これができるんだ」と見せる）=====
    配置2〜3種・色の選択と中身は1月。使えるもの（仕事のカレンダー・やること・ビジネス人物帳）はそのまま開く */
 const BIZ_TILES=[
   ['📒','営業台帳','soon','相手の会社と人・案件・見積・受注を1か所で','1月','取引先（組織と人・決定権者の印）、案件ごとの段階、見積の回数と金額、受注金額と条件、折衝の経緯をまとめて記録します。次の一手はカレンダーとやることへ自動で入ります。'],
@@ -26,12 +26,12 @@ function vBizHome(){
   ${td.length?`<div class="bzsec"><h2>やること <button class="bzmore" data-go="todo">一覧 ›</button></h2>${td.map(x=>todoRow(x)).join('')}</div>`:''}
   <div class="bzsec"><h2>仕事の道具</h2><div class="bzgrid">${BIZ_TILES.map(tile).join('')}</div>
     <p class="bzempty" style="margin-top:8px">「公開予定」の道具は準備中です。押すと、何ができるようになるかが見られます。</p></div>
-  <div class="bzfoot"><button class="bzbtn ghost" data-act="bizoff">🏠 通常モードへ</button><button class="bzbtn ghost" data-act="menu">≡ メニュー</button></div>
+  <div class="bzfoot"><button class="bzbtn ghost" data-act="bizoff">🏠 ノーマルへ</button><button class="bzbtn ghost" data-act="menu">≡ メニュー</button></div>
   </div>`;
 }
 function vBizSoon(name){
   const x=BIZ_TILES.find(y=>y[1]===name); if(!x) return sub('ビジネス','<p>見つかりませんでした。</p>');
   return sub(x[1],`<div class="junbi">${BOO_IMG}<div><span class="stamp">【${x[4]}公開予定】</span></div><p><b>${h(x[3])}</b></p><p style="text-align:left">${h(x[5])}</p></div>
-  <div class="btns"><button class="btn plain" data-act="qmemo">✏️ ここに欲しいことをさらっとメモ</button></div>`,{crumb:'ビジネスモード'});
+  <div class="btns"><button class="btn plain" data-act="qmemo">✏️ ここに欲しいことをさらっとメモ</button></div>`,{crumb:'ビジネス'});
 }
-Object.assign(ACTS,{ bizoff:()=>{ S.set.mode='normal'; save(); go('home'); toast('通常モードに戻しました'); } });
+Object.assign(ACTS,{ bizoff:()=>{ S.set.mode='normal'; save(); go('home'); toast('ノーマルに戻しました'); } });

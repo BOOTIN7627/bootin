@@ -1,7 +1,7 @@
 
-/* ===== 学生モード（T10・★132）と学生の子（時間割・部活・塾・テストの点・進路メモ）=====
+/* ===== ジュニア（T10・★132）と学生の子（時間割・部活・塾・テストの点・進路メモ）=====
    ホームを大きな6マス（カレンダー・やること・時間割とテスト・脳トレ・辞書・家族に連絡）にする。
-   親の合言葉（4けた）を決めておくと、学生モードから戻すときに聞く。ビジネスのカテゴリーは出さない。
+   親の合言葉（4けた）を決めておくと、ジュニアから戻すときに聞く。ビジネスのカテゴリーは出さない。
    S.todos=[{id,t,due,done}]  S.school={tt:{'曜-時限':'科目'},club,juku,shinro}  S.tests=[{id,date,name,subj,score,max}]  S.brain={best} */
 const STU_DAYS=['月','火','水','木','金','土'];
 function stuCells(){
@@ -26,13 +26,13 @@ function vTodo(){
   return sub('やること',`<form class="sec" data-form="todo"><div class="f"><input name="t" required placeholder="例：数学のプリント" aria-label="やること"></div>
     <div class="two"><div class="f"><label for="td-d">いつまで（なくてもよい）</label><input id="td-d" type="date" name="due"></div><div class="f" style="align-self:end"><button class="btn" type="submit">＋ 足す</button></div></div></form>
     <div class="sec">${L.length?L.map(todoRow).join(''):'<p class="muted" style="margin:0">まだありません。</p>'}
-    ${done?`<div class="btns"><button class="btn plain" data-act="tododone">できたもの（${done}件）を消す</button></div>`:''}</div>${S.set.mode==='student'?'':nextNav([],'ビジネス/仕事の道具/やること')}`,{crumb:S.set.mode==='student'?'学生モード':'ビジネス › 仕事の道具'});
+    ${done?`<div class="btns"><button class="btn plain" data-act="tododone">できたもの（${done}件）を消す</button></div>`:''}</div>${S.set.mode==='student'?'':nextNav([],'ビジネス/仕事の道具/やること')}`,{crumb:S.set.mode==='student'?'ジュニア':'ビジネス › 仕事の道具'});
 }
-/* 12/4 本人：学生の子（親が見る）は子どもごと。一番上に子どもの名前、2人以上ならボタンで切りかえ。学生モード（本人が使う）は自分の分 */
+/* 12/4 本人：学生の子（親が見る）は子どもごと。一番上に子どもの名前、2人以上ならボタンで切りかえ。ジュニア（本人が使う）は自分の分 */
 function vKidSchool(id){
   const K=S.kids||[]; const k=K.find(x=>x.id===id)||K.find(x=>kidGrade(x.bday))||K[0];
   if(!k) return sub('子ども',`<div class="empty">${BOO_IMG}まだ子どもが登録されていません。<br>名前と生まれた日を入れると、子どもごとに時間割・テストの点・部活や塾の記録をつけられます。</div><div class="btns"><button class="btn" data-go-r="kids/new">＋ 子どもを登録</button></div>`,{crumb:'私と家族 › 学生の子'});
-  /* 前に「学生の子」に入れた分（子ども分けの前）は、最初に開いた子に移す。学生モードの人の分は動かさない */
+  /* 前に「学生の子」に入れた分（子ども分けの前）は、最初に開いた子に移す。ジュニアの人の分は動かさない */
   if(S.set.mode!=='student'&&!S.set.schoolMoved){ S.set.schoolMoved=true; const sc=S.school||{};
     if(Object.keys(sc.tt||{}).length||sc.club||sc.juku||sc.shinro||(S.tests||[]).some(x=>!x.kid)){ k.school=k.school||sc; S.school={}; (S.tests||[]).forEach(x=>{ if(!x.kid) x.kid=k.id; }); }
     save(); }
@@ -135,10 +135,10 @@ FORMS.pin=(f,fd)=>{ const v=String(fd.get('pin')||'').trim(); if(v&&!/^\d{4}$/.t
 function modeSec(){
   const s=S.set; const r=(val,label)=>`<label><input type="radio" name="mode" value="${val}" ${s.mode===val?'checked':''} data-act="setr">${label}</label>`;
   const locked=s.mode==='student'&&s.parentPin&&!UI.pinOk;
-  return `<div class="sec"><div class="sh"><h3>使う人のモード</h3>${detBtn('mode')}</div>${detOn('mode')?`<div class="detbox">ボタンの標準配置が違います。モードを変えると、ホームのボタンの並び方が変わります。黒・ピンクなどの見た目は、すぐ下の「デザインのモード」で変えます。<br>シルバーモード：ホームのボタンを大きくして、「よく電話する人」を上に出します。<br>学生モード：ホームを「カレンダー・やること・時間割とテスト・脳トレ・辞書・家族に連絡」などにします。ビジネスのカテゴリーは出しません。</div>`:''}
-    ${locked?`<p class="small" style="margin:0 0 6px">学生モードを変えるには、親の合言葉（4けた）を入れてください。</p><div class="two"><input id="pin-in" inputmode="numeric" maxlength="4" aria-label="親の合言葉" class="pinin"><button class="btn plain" data-act="pinunlock">開ける</button></div>`
-      :`<div class="choose">${r('normal','通常')}${r('elder','シルバー')}${r('student','学生')}${r('biz','ビジネス')}</div>${s.mode==='biz'?'<p class="small muted" style="margin:6px 0 0">ビジネスモード：ホームが仕事用の画面になります（道具の多くは1月公開予定）。</p>':''}`}
-    ${s.mode==='student'&&!locked?`<form data-form="pin" class="two" style="margin-top:8px"><div class="f"><label for="pin-set">親の合言葉（4けた・なくてもよい）</label><input id="pin-set" name="pin" inputmode="numeric" maxlength="4" value="${h(s.parentPin||'')}"></div><div class="f" style="align-self:end"><button class="btn plain" type="submit">決める</button></div></form><p class="small muted" style="margin:0">決めておくと、学生モードから戻すときに聞きます。</p>`:''}</div>`;
+  return `<div class="sec"><div class="sh"><h3>配置モード</h3>${detBtn('mode')}</div>${detOn('mode')?`<div class="detbox">ボタンの標準配置が違います。モードを変えると、ホームのボタンの並び方が変わります。黒・ピンクなどの見た目は、すぐ下の「スタイルモード」で変えます。<br>シルバー：ホームのボタンを大きくして、「よく電話する人」を上に出します。<br>ジュニア：ホームを「カレンダー・やること・時間割とテスト・脳トレ・辞書・家族に連絡」などにします。ビジネスのカテゴリーは出しません。</div>`:''}
+    ${locked?`<p class="small" style="margin:0 0 6px">ジュニアを変えるには、親の合言葉（4けた）を入れてください。</p><div class="two"><input id="pin-in" inputmode="numeric" maxlength="4" aria-label="親の合言葉" class="pinin"><button class="btn plain" data-act="pinunlock">開ける</button></div>`
+      :`<div class="choose">${r('normal','ノーマル（普通）')}${r('elder','シルバー（高齢者向け）')}${r('student','ジュニア（学生向け）')}${r('biz','ビジネス（仕事向け）')}</div>${s.mode==='biz'?'<p class="small muted" style="margin:6px 0 0">ビジネス：ホームが仕事用の画面になります（道具の多くは1月公開予定）。</p>':''}`}
+    ${s.mode==='student'&&!locked?`<form data-form="pin" class="two" style="margin-top:8px"><div class="f"><label for="pin-set">親の合言葉（4けた・なくてもよい）</label><input id="pin-set" name="pin" inputmode="numeric" maxlength="4" value="${h(s.parentPin||'')}"></div><div class="f" style="align-self:end"><button class="btn plain" type="submit">決める</button></div></form><p class="small muted" style="margin:0">決めておくと、ジュニアから戻すときに聞きます。</p>`:''}</div>`;
 }
 
 /* ===== はじめのゲーム（12/1）：脳トレ（計算）・数字タッチ・絵合わせ。外の素材なし、スマホの中だけ ===== */
