@@ -1949,3 +1949,16 @@ html[data-fx="wa"] .hhd .brand span{text-shadow:none}
 .galrow .galph img{width:100%;height:100%;object-fit:cover}
 .galrow .galph .phtap{font-size:.72rem;padding:6px;line-height:1.35}
 .galrow .galpic.fxphoto{min-height:0;padding:0;cursor:default}
+/* COOL GAL 派手め（本人 12/6）：ピンク×黒の市松の縁 */
+html[data-fx="gal"]{--ck:repeating-conic-gradient(#FF8DC0 0 25%,#1B1418 0 50%) 0 0/18px 18px border-box}
+html[data-fx="gal"] .fxbig:not(.pic),html[data-fx="gal"] .galrow .fxana{background:#F3E6EC!important}
+html[data-fx="gal"] .fxbig,html[data-fx="gal"] .galrow .fxana,html[data-fx="gal"] .galrow .galpic,html[data-fx="gal"] .galrow .galph,html[data-fx="gal"] .fxrow .fxw{position:relative}
+html[data-fx="gal"] .fxbig::after,html[data-fx="gal"] .galrow .fxana::after,html[data-fx="gal"] .galrow .galpic::after,html[data-fx="gal"] .fxrow .fxw::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:6px;background:var(--ck);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;z-index:2}
+html[data-fx="gal"] .galrow .galph{border:3px dashed #FF5FA2!important}
+html[data-fx="gal"] .tbtns .tb,html[data-fx="gal"] .cell,html[data-fx="gal"] .qb{border:4px solid transparent!important;background:linear-gradient(#F3E2E8,#F3E2E8) padding-box,repeating-conic-gradient(#FF8DC0 0 25%,#1B1418 0 50%) 0 0/12px 12px border-box!important;color:#3A2A32!important;font-weight:700}
+html[data-fx="gal"] .tbtns .tb .em,html[data-fx="gal"] .cell .em,html[data-fx="gal"] .qb .em,html[data-fx="gal"] .fxcam .em{filter:none!important}
+html[data-fx="gal"] .fxclock .t,html[data-fx="gal"] .fxcal{color:#2A1C24}
+html[data-fx="gal"] .fxana svg *{stroke-width:inherit}
+html[data-fx="gal"] #fxHs{stroke:#FF4F9A}
+html[data-fx="gal"] .brand{color:#1B1418;text-shadow:2px 2px 0 #FF8DC0}
+html[data-fx="gal"] .fxrow .fxw{background:#F3E6EC!important}
