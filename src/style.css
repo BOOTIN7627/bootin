@@ -1984,3 +1984,9 @@ html[data-fx="gal"].fxwall .mini-wx,html[data-fx="gal"] #app .mini-wx{background
 html[data-fx="gal"] .fxrow .fxw{min-height:112px}
 /* 12/6 本人：大きい写真の枠も、右上の🖼️（または写真のあいた所）を押すと 取り替える・色・外す */
 .fxbig.pic .fxpic{display:grid;place-items:center;z-index:3;width:38px;height:38px;font-size:1.1rem;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+/* 12/6 本人：写真の長押しでコピー・ダウンロードが出ないように。どの写真にも「✏️ 写真」を見せ、押すと 取り替える・色・外す */
+.topimgb,.topimgb img,.galph,.galph img,.fxbig.pic,.fxphoto{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.topimgb,.galph,.fxphoto[data-act]{position:relative}
+.phedit{position:absolute;right:5px;bottom:5px;z-index:3;background:rgba(255,255,255,.92);color:#333;border-radius:999px;padding:2px 8px;font-size:.72rem;font-weight:800;line-height:1.5;box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
+.fxbig.pic .fxpic{width:auto;height:auto;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800;color:#333;background:rgba(255,255,255,.92)}
+.topimgb.smp .smpb{bottom:4px}

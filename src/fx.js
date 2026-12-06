@@ -46,16 +46,16 @@ function fxToday(){
 function fxHero(){
   const f=fxSet(), t=today(), d=new Date(t+'T00:00'), pic=fxImg('pic');
   const lay2=(fxTone()==='sand'); const gal=fxTone()==='gal'; /* サンドは写真を真ん中にはさむ配置（12/2 本人） */
-  const mid=lay2&&pic?`<div class="fxw fxphoto" data-act="fxpicmenu" style="background-image:url('${pic}')"><span class="fxanaon" data-go="tools/clock" role="button" aria-label="時計">${fxAnaSvg()}</span><span class="fxdd">${pad(d.getDate())}</span><span class="fxmm">${['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][d.getMonth()]}<br>${['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][d.getDay()]}</span></div>`:'';
+  const mid=lay2&&pic?`<div class="fxw fxphoto" data-act="fxpicmenu" style="background-image:url('${pic}')"><span class="phedit">✏️ 写真</span><span class="fxanaon" data-go="tools/clock" role="button" aria-label="時計">${fxAnaSvg()}</span><span class="fxdd">${pad(d.getDate())}</span><span class="fxmm">${['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][d.getMonth()]}<br>${['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][d.getDay()]}</span></div>`:'';
   const big=lay2||gal?'':pic;
   /* 12/6 本人：COOL GAL は 左に時計・真ん中に正方形のぶーちん（水彩のぼかしの絵）・右に自分の写真の枠 */
   const timg=S.set.topImg;
-  const midG=gal?`<div class="galrow">${fxAna()}<div class="fxw fxphoto galpic" style="background-image:url('${pic}')" role="img" aria-label="ぶーちん"></div><button class="fxw galph" data-act="topimg" aria-label="写真の枠（押すと写真を入れられます）">${timg?`<img src="${timg}" alt="">`:'<span class="phtap">📷 枠を押して写真を入れる</span>'}</button></div>`:'';
+  const midG=gal?`<div class="galrow">${fxAna()}<div class="fxw fxphoto galpic" style="background-image:url('${pic}')" role="img" aria-label="ぶーちん"></div><button class="fxw galph" data-act="topimg" aria-label="写真の枠（押すと写真を入れられます）">${timg?`<img src="${timg}" alt=""><span class="phedit">✏️ 写真</span>`:'<span class="phtap">📷 枠を押して写真を入れる</span>'}</button></div>`:'';
   return `<div class="fxhero ${lay2?'lay2':''}">
   <div class="fxw fxbig ${big?'pic':''}" ${big?`data-act="fxpicmenu" style="background-image:url('${big}')"`:''}>
     <button class="fxclock" id="clockBox" data-go="tools/clock"><span class="t" id="clockT">--:--</span><span class="d">${['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${d.getDate()}</span><span class="k">${wareki(t)}・${rokuyo(t)}${holJP(t)?'・'+holJP(t):''}</span></button>
     ${fxCal()}
-    <button class="fxpic" data-act="fxpicmenu2" aria-label="この枠の写真（取り替える・色・外す）">🖼️</button>
+    <button class="fxpic" data-act="fxpicmenu2" aria-label="この枠の写真（取り替える・色・外す）">✏️ 写真</button>
   </div>${mid}${midG}
   <div class="fxrow ${mid||gal?'two':''}">${mid||gal?'':fxAna()}${fxToday()}<label class="fxw fxcam" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>CAMERA</b></label></div>
   </div>`;

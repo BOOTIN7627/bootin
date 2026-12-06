@@ -433,3 +433,5 @@ let DELFN=null;
 function askDel(msg,fn){ DELFN=fn;
   sheet('🗑️ 削除の確認',`<div class="emconf"><p class="emq">${msg}</p><p class="small muted" style="margin:-6px 0 14px">削除すると元に戻せません。</p><div class="btns" style="justify-content:center"><button class="btn big red" data-act="delyes">削除する</button><button class="btn plain big" data-act="closesheet">やめる</button></div></div>`); }
 Object.assign(ACTS,{ delyes:()=>{ $('.sheet-bg')?.remove(); const f=DELFN; DELFN=null; if(f) f(); } });
+/* 12/6 本人：ホームの写真は長押しでブラウザのメニュー（コピー・ダウンロード）を出さない */
+document.addEventListener('contextmenu',ev=>{ if(ev.target.closest('.topimgb,.galph,.fxbig.pic,.fxphoto')) ev.preventDefault(); });

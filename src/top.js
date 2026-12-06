@@ -87,7 +87,7 @@ function medLow(){ return S.set.mode!=='elder'&&!isOff('健康')&&(S.meds||[]).s
 /* カレンダーの右の空き：好きな画像（12/4 本人：ぶーちんよりは一番下の右へ） */
 function styleBtn(sm){ return `<button class="stylebar${sm?' sm':''}" data-act="stylepick" aria-label="スタイルモードを変える（今：${h(styleName())}）">🎨 ${sm?'スタイル':'スタイル：'+h(styleName())} ›</button>`; }
 function topImgBox(noSt){ const img=S.set.topImg;
-  return `${noSt?'':styleBtn()}${img?`<button class="topimgb" data-act="topimg" aria-label="好きな画像（押すと変えられます）"><img src="${img}" alt=""></button>`:`<button class="topimgb smp" data-act="topimg" aria-label="見本の写真（押すと自分の写真を入れられます）"><img src="${TOPIMG_SAMPLE}" alt=""><span class="smpb">見本・枠を押して自分の写真に</span></button>`}<input type="file" id="topimg-f" accept="image/*" hidden>`; }
+  return `${noSt?'':styleBtn()}${img?`<button class="topimgb" data-act="topimg" aria-label="写真（押すと 取り替える・色・外す）"><img src="${img}" alt=""><span class="phedit">✏️ 写真</span></button>`:`<button class="topimgb smp" data-act="topimg" aria-label="見本の写真（押すと自分の写真を入れられます）"><img src="${TOPIMG_SAMPLE}" alt=""><span class="smpb">見本・枠を押して自分の写真に</span></button>`}<input type="file" id="topimg-f" accept="image/*" hidden>`; }
 function medLine(){ return ''; }
 Object.assign(ACTS,{
   gomidone:()=>{ const t=today(); S.gomiDone=S.gomiDone||{}; S.gomiDone={[t]:!S.gomiDone[t]}; save(); render(); toast('🗑️ OK！ゴミ出し完了'); },
