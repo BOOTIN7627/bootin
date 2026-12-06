@@ -94,7 +94,7 @@ function topSetN(){
   const t=topShow(); const lab=S.set.btnLab||'ja';
   const on=t.btns, off=Object.keys(TOPB).filter(k=>!on.includes(k)&&!BAR_KEYS.includes(k));
   const th=!t.cool&&!(typeof fxOn==='function'&&fxOn());
-  const row=(k,i)=>{ const D=tbDef(k); if(!D) return ''; const cc=i!=null&&th?tbColor(k):''; return `<div class="tsbrow">${i!=null&&th?`<span class="tbdot ${cc?'':'none'}" style="${cc?`background:color-mix(in srgb,${cc} 30%,#fff);border-color:${cc}`:''}" title="${h(tbRed(k))}の色" aria-hidden="true"></span>`:''}<label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${h(k)}" ${on.includes(k)?'checked':''}> ${D.ic} ${h(D.ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`; };
+  const row=(k,i)=>{ const D=tbDef(k); if(!D) return ''; const cc=i!=null&&(th||S.set.tbUni)?tbColor(k):''; return `<div class="tsbrow">${i!=null&&(th||S.set.tbUni)?`<span class="tbdot ${cc?'':'none'}" style="${cc?`background:color-mix(in srgb,${cc} 30%,#fff);border-color:${cc}`:''}" title="${h(tbRed(k))}の色" aria-hidden="true"></span>`:''}<label class="ck"><input type="checkbox" data-act="tsbtn" data-k="${h(k)}" ${on.includes(k)?'checked':''}> ${D.ic} ${h(D.ja.replace('|',''))}</label>${i!=null?`<span class="tsmv"><button class="mini" data-act="tsbmv" data-k="${k}" data-d="-1" aria-label="前へ" ${i===0?'disabled':''}>▲</button><button class="mini" data-act="tsbmv" data-k="${k}" data-d="1" aria-label="後ろへ" ${i===on.length-1?'disabled':''}>▼</button></span>`:''}</div>`; };
   const sh=(k,n)=>`<label class="ck"><input type="checkbox" data-act="tsshow" data-k="${k}" ${t[k]?'checked':''}> ${n}</label>`;
   const nB=ROOTS.reduce((a,r)=>a+NODES[r].kids.length,0), nY=Object.values(NODES).filter(n=>n.lv==='y').length, nI=Object.values(NODES).reduce((a,n)=>a+((n.items||[]).length),0), nI10=Math.floor(nI/10)*10;
   /* 12/6 本人：最初に「まずここを読んで」。①ボタンの色 → ②カテゴリー・機能、の順。長い説明はボタンを押して開く */
@@ -102,7 +102,7 @@ function topSetN(){
     <p>このアプリには、「ライフサポート万能アプリ」の名前の通り、さまざまな<b>${nI10}種類以上</b>の機能が詰まっています。その中から、皆さんがご自分で使いたい機能を、自由に選んでいただけるようになっています。</p>
     <p>ホーム（トップ）画面の自由選択ボタンは、カテゴリーとその中の機能が選べて、ボタンの色も自由に変更できます。</p>
     <p><b>まずは ① ボタンの色、② カテゴリー・機能 の順に設定してください。</b></p></div></details>
-  <div class="sec"><h3><span class="tsno">1</span> ボタンの色</h3>${th?tbUniHtml():`<p style="margin:0">今のデザイン（${t.cool?'クール系':'写真のデザイン'}）では、ボタンの色はデザインに合わせて自動で決まります。色を選べるのは「BOOTINシアター」のときです（設定・機能 › デザインのモード）。</p>`}</div>
+  <div class="sec"><h3><span class="tsno">1</span> ボタンの色</h3>${tbUniHtml()}</div>
   <div class="sec"><h3><span class="tsno">2</span> ボタンのカテゴリーや機能を選ぶ</h3>
     <p style="margin:0 0 6px">次に、ボタンのカテゴリーや機能を選んでください。<b>下のボタンを押してください。</b>押すと、くわしい説明と選ぶ画面が出ます。</p>
     <button class="btn tsallb" data-go="tsall">＋ ボタンを足す・選びなおす<small>全部の機能から。名前で探せます</small></button><p class="small muted" style="margin:6px 0 4px">いまホームに並んでいるボタン（${on.length}／${t.max}）</p>${on.map((k,i)=>row(k,i)).join('')}</div>

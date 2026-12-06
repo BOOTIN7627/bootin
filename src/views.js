@@ -663,7 +663,7 @@ function vSettings(){
   </div>
   <details class="setgrp" data-g="look" ${UI.setOpen&&UI.setOpen.has('look')?'open':''}><summary><span class="em">🎨</span><span class="t"><b>選択モード・デザイン変更</b><span>モード・デザイン・ボタンの色・好きな画像・着せかえ・文字の大きさ・明るさ</span></span></summary><div class="setin">
   ${modeSec()}
-  <div class="sec"><div class="sh"><h3>デザインのモード</h3>${detBtn('style')}</div>${detOn('style')?`<div class="detbox">見た目だけが変わります。中身や入れたデータはそのままです。BOOTINシアター以外（ブラック・レディース・クラフトホワイト・クールファッション）ではキャラは出ません。</div>`:''}<div class="choose">${[['','🎭 BOOTINシアター（キャラあり）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション〈セピア〉']].map(([k,t])=>r('style',k,s.style||'',t)).join('')}</div>${!s.style?tbUniHtml():''}${s.style==='fashion'||s.style==='sepia'?`<button class="row" data-go="fxset/aqua" style="margin-top:8px"><span class="em">💎</span><span class="t"><b>アクアの写真</b><span>自分の写真に入れかえられます（写真・壁紙）</span></span><span class="go">›</span></button><button class="row" data-go="fxset/sand" style="margin-top:6px"><span class="em">📸</span><span class="t"><b>セピアの写真</b><span>自分の写真に入れかえられます（写真・壁紙）</span></span><span class="go">›</span></button>`:''}${s.style?'<p class="small muted" style="margin:6px 0 0">クールのモードでは、下の「着せかえ」の色は使いません。</p>':''}</div>
+  <div class="sec"><div class="sh"><h3>デザインのモード</h3>${detBtn('style')}</div>${detOn('style')?`<div class="detbox">見た目だけが変わります。中身や入れたデータはそのままです。BOOTINシアター以外（ブラック・レディース・クラフトホワイト・クールファッション）ではキャラは出ません。</div>`:''}<div class="choose">${[['','🎭 BOOTINシアター（キャラあり）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション〈セピア〉']].map(([k,t])=>r('style',k,s.style||'',t)).join('')}</div>${tbUniHtml()}${s.style==='fashion'||s.style==='sepia'?`<button class="row" data-go="fxset/aqua" style="margin-top:8px"><span class="em">💎</span><span class="t"><b>アクアの写真</b><span>自分の写真に入れかえられます（写真・壁紙）</span></span><span class="go">›</span></button><button class="row" data-go="fxset/sand" style="margin-top:6px"><span class="em">📸</span><span class="t"><b>セピアの写真</b><span>自分の写真に入れかえられます（写真・壁紙）</span></span><span class="go">›</span></button>`:''}${s.style?'<p class="small muted" style="margin:6px 0 0">クールのモードでは、下の「着せかえ」の色は使いません。</p>':''}</div>
   <div class="sec"><h3>🖼️ ホームの好きな画像</h3><p class="small muted" style="margin:0 0 6px">BOOTINシアターでは時計と天気の右に、クール系のデザインでは小さいカレンダーの右に出ます（クールファッションは専用の写真の設定があります）。シルバーモードではお薬・ゴミ出しの横に出ます。</p>${s.topImg?`<img src="${s.topImg}" alt="" style="max-height:90px;border-radius:10px;display:block;margin-bottom:6px">`:''}<div class="btns" style="margin:0"><button class="btn plain" data-act="topimg">${s.topImg?'変える':'画像を選ぶ'}</button>${s.topImg?'<button class="btn plain" data-act="topimgcol">🎨 色を変える</button><button class="btn plain" data-act="topimgoff">外す</button>':''}</div><p class="small muted" style="margin:6px 0 0">写真を選ぶと、色（元の色・モノクロ・セピア・青・ピンク・緑）を選ぶ画面が出ます。</p><input type="file" id="topimg-f" accept="image/*" hidden></div>
   <div class="sec kisewrap ${s.style?'kiseoff':''}"><h3>🎨 着せかえ（BOOTINシアターのときだけ）</h3><p class="small" style="margin:0 0 4px">ここにある「カテゴリーの上のライン」「枠の色」「柄のある着せかえ」は、デザインのモードが<b>「BOOTINシアター」のときだけ</b>使えます。${s.style?'<b style="color:#C62828">今はほかのデザインのモードなので、使えません。使うときは、上の「デザインのモード」で「BOOTINシアター」を選んでください。</b>':''}</p>
   ${s.style?'':`<h3 style="margin-top:12px">ホームのカテゴリーの上のライン</h3><div class="choose">${[['r','#E0452B','赤'],['bee','var(--bee)','枠と同じ色'],['ink','#1E1B14','黒'],['b','#3B82D6','青'],['g','#2E9B4F','緑'],['rb','linear-gradient(90deg,#E0452B,#F08A00,#D9B300,#2E9B4F,#2D6CDF,#B94FC8)','にじ'],['none','transparent','なし']].map(([k,c,t])=>r('gline',k,s.gline||'r',`<span class="sw" style="background:${c};width:22px;height:8px;border-radius:4px;display:inline-block;border:1px solid var(--line)"></span>${t}`)).join('')}</div>
@@ -840,12 +840,12 @@ const TB_RED={day:'生活管理',cal:'生活管理',wx:'生活管理',navi:'店�
 function tbRed(k){ if(TB_RED[k]) return TB_RED[k]; const d=tbDef(k); return d&&d.node?redOf(d.node):''; }
 /* 12/6 本人：「ボタンの色を全部そろえる」も選べる（淡い色から1色）。S.set.tbUni＝''ならカテゴリーごと */
 const TBUNI=[['aka','#E06A5A','赤'],['ora','#EE9A45','オレンジ'],['kii','#E6C23A','黄'],['mid','#5DAE72','緑'],['ao','#5A8FDB','青'],['mura','#9A7BD6','紫'],['pink','#E27FA6','ピンク'],['cha','#B08A63','茶'],['none','','白（色なし）']];
-function tbUniHtml(){ const u=S.set.tbUni||''; /* 12/6 本人：先に「統一したい方はチェック」、その下で色を選ぶ */
-  return `<div class="tbuni"><p style="margin:0 0 6px">ふだんは、9つのカテゴリーごとに色が決まっていて、そのカテゴリーの中の機能も同じ色になります。<br><b>ボタンの色を統一したい方は、下にチェックしてください。</b></p>
+function tbUniHtml(){ const u=S.set.tbUni||''; const th=!(typeof isCoolTop==='function'&&isCoolTop()); /* 12/6 本人：先に「統一したい方はチェック」、その下で色を選ぶ。クール系でも選べる */
+  return `<div class="tbuni"><p style="margin:0 0 6px">${th?'ふだんは、9つのカテゴリーごとに色が決まっていて、そのカテゴリーの中の機能も同じ色になります。<br><b>ボタンの色を統一したい方は、下にチェックしてください。</b>':'今のデザインでは、ふだんボタンはデザインに合った色です。<br><b>ボタンに色を付けたい方は、下にチェックしてください。</b>（全部のボタンが選んだ色になります）'}</p>
   <label class="ck"><input type="checkbox" data-act="tbunick" ${u?'checked':''}> ボタンの色を全部同じ色にそろえる</label>
   ${u?`<p class="small" style="margin:6px 0 4px">そろえる色を選んでください。</p><div class="chips cwrap">${TBUNI.map(([k,c,n])=>`<button class="chip" aria-pressed="${u===k}" data-act="tbuni" data-c="${k}"><i class="tbsw" style="background:color-mix(in srgb,${c} 30%,#fff);border-color:${c}"></i>${n}</button>`).join('')}</div>`:''}</div>`; }
 function tbColor(k){ const u=S.set.tbUni&&TBUNI.find(x=>x[0]===S.set.tbUni); if(u) return u[1]; return RED_COL[tbRed(k)]||''; }
-function tbStyle(tsh,k,i){ if(!tsh.th) return ''; const c=tbColor(k); return c?` style="--tbc:${c}"`:''; }
+function tbStyle(tsh,k,i){ if(!tsh.th&&!S.set.tbUni) return ''; const c=tbColor(k); /* 12/6 本人：クール系でも「全部同じ色」を選べば色が付く */ return c?` style="--tbc:${c}"`:''; }
 function topBtnsN(tsh){
   const lab=S.set.btnLab||'ja';
   const b=tsh.btns.map(k=>{ const d=tbDef(k); const inner=lab==='ic'?`<span class="tic">${d.ic}</span>`:`<span class="ttx">${h(d[lab]||d.ja).replace('|','<br>')}</span>`;
@@ -859,7 +859,7 @@ function topBtnsN(tsh){
   const mb1=id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
     return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; };
   const mb=my.map(mb1).join('');
-  return `${tsh.wx&&!tsh.th?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns pick lab-${lab} ${tsh.cool?'cool':''} ${tsh.th?'tcol':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map((id,j)=>mb1(id).replace('class="tb"','class="tb"'+tbStyle(tsh,'n:'+id,tsh.btns.length+j))).join('')}</div>${otaBar(tsh)}`;
+  return `${tsh.wx&&!tsh.th?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns pick lab-${lab} ${tsh.cool?'cool':''} ${tsh.th||S.set.tbUni?'tcol':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map((id,j)=>mb1(id).replace('class="tb"','class="tb"'+tbStyle(tsh,'n:'+id,tsh.btns.length+j))).join('')}</div>${otaBar(tsh)}`;
 }
 
 /* ===== 12/5 本人：外のアプリ（LINE・WeChat・Facebook・Instagram など）を表の下に小さく一列。
@@ -883,7 +883,7 @@ function extRow(){ const L=extList(); if(!L.length) return '';
 
 /* 12/5 本人：MENUを押したら、基本メニューの9つを今までのホームと同じ大きなボタンで1画面に出す */
 function vMenuPage(){
-  const th=!(typeof isCoolTop==='function'&&isCoolTop());
+  const th=!(typeof isCoolTop==='function'&&isCoolTop())||!!S.set.tbUni;
   const cells=S.set.grid.slice(0,9).filter(id=>NODES[id]&&!isOff(id)).map(id=>`<button class="cell"${th&&tbColor('n:'+id)?` style="--tbc:${tbColor('n:'+id)}"`:''} data-act="open" data-id="${h(id)}"><span class="em">${emojiOf(id)}</span><span class="nm">${h(shortName(id))}</span></button>`).join('');
   return sub('メニュー',`<div class="grid compact sq menupage">${cells}</div>
   <div class="menuex"><button class="btn plain" data-go="search/">🔍 探す</button><button class="btn plain" data-go="people">📇 人物帳</button><button class="btn plain" data-go="places">🏢 施設帳</button><button class="btn plain" data-go="guide">📖 使い方</button></div>
