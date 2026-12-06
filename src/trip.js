@@ -76,7 +76,7 @@ function vTrips(id){
       <div class="f"><label for="tp-kd">小さい子ども</label><select id="tp-kd" name="kids">${KIDS.map(([k,n])=>`<option value="${k}" ${k===(x.kids||'')?'selected':''}>${n}</option>`).join('')}</select><span class="small muted">子ども連れだと、休憩を多めに・見学の時間を長めにして組み立て、持ち物の例も変わります。</span></div>
       <div class="f"><label for="tp-mb">行く人（しおりに載ります）</label><input id="tp-mb" name="members" value="${h(x.members||'')}" placeholder="例：父・母・ゆうた"></div>
       <div class="f"><label for="tp-m">持ち物・ひとこと（しおりに載ります）</label><textarea id="tp-m" name="memo" rows="3" placeholder="例：保険証、充電器、雨具">${h(x.memo||'')}</textarea></div>
-      <div class="btns"><button class="btn" type="submit">保存する</button>${tr?`<button class="btn danger" type="button" data-act="tripdel" data-id="${tr.id}">削除</button>`:''}</div></form>`,{crumb:'おたのしみ › 旅行'}); }
+      <div class="btns"><button class="btn" type="submit">登録する</button>${tr?`<button class="btn danger" type="button" data-act="tripdel" data-id="${tr.id}">削除</button>`:''}</div></form>`,{crumb:'おたのしみ › 旅行'}); }
   if(!tr) return sub('旅行計画',`${L.length?'':sayBoo('行きたい場所と交通手段を入れると、時間の目安を組み立てて「旅のしおり」にするよ。車なら運行計画表も作るよ。A4で印刷やPDFにもできるよ。')}
     <div class="list">${L.slice().sort((a,b)=>(b.from||'').localeCompare(a.from||'')).map(x=>`<button class="row" data-go="trips/${x.id}"><span class="em">🧳</span><span class="t"><b>${h(x.name)}</b><span>${x.from?jpDate(x.from,false)+(x.to&&x.to!==x.from?'〜'+(+x.to.slice(5,7))+'/'+(+x.to.slice(8)):''):'日にち未定'}・行き先${(x.stops||[]).length}か所</span></span><span class="go">›</span></button>`).join('')}</div>
     <div class="btns">${L.length<10?'<button class="btn" data-go="trips/new">＋ 旅行を作る</button><button class="btn plain" data-act="trippastenew">📋 ジェミニなどで作った計画を貼り付けて作る</button>':''}</div><p class="small muted">${L.length}/10件</p>`,{crumb:'おたのしみ › 旅行'});
@@ -112,7 +112,7 @@ function vTrips(id){
     <div class="two"><div class="f"><label for="sp-tel">電話</label><input id="sp-tel" name="tel" type="tel" value="${h(sf.tel||'')}"></div><div class="f"><label for="sp-hp">HP</label><input id="sp-hp" name="hp" type="url" placeholder="https://" value="${h(sf.hp||'')}"></div></div>
     <div class="f"><label for="sp-tr">乗り換え・乗る電車やバス（電車・バスのとき）</label><textarea id="sp-tr" name="transit" rows="2" placeholder="例：静岡 8:05 ひかり → 京都 9:50（2号車）／京都 10:02 JR奈良線 → 稲荷">${h(sf.transit||'')}</textarea><span class="small muted">行程の「🚃 乗換案内」で調べて、ここに書いておくとしおりに載ります。</span></div>
     <div class="f"><label for="sp-m">ひとこと（しおりに載ります）</label><input id="sp-m" name="memo" value="${h(sf.memo||'')}" placeholder="例：拝観料 400円、駐車場あり"></div>
-    <div class="btns"><button class="btn" type="submit">${ed?'直す':'足す'}</button>${ed?'<button class="btn plain" type="button" data-act="stopeditno">やめる</button>':''}</div></form>`,{crumb:'おたのしみ › 旅行'});
+    <div class="btns"><button class="btn" type="submit">登録する</button>${ed?'<button class="btn plain" type="button" data-act="stopeditno">やめる</button>':''}</div></form>`,{crumb:'おたのしみ › 旅行'});
 }
 /* ===== 旅のしおり・運行計画表（A4縦） ===== */
 function tripSheet(tr){

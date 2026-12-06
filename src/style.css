@@ -1883,3 +1883,13 @@ body{min-height:100vh;min-height:100dvh}
 .hacc{display:block;font-size:.78rem;color:#B5480C;font-weight:700}
 .medbook .mbrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.medbook .mbrow img{width:64px;height:64px;object-fit:cover;border-radius:8px}
 .kkok{margin:6px 0 0;font-weight:900;color:#1d7a3a}
+/* 12/6 S1〜S3：お店をネットでさがす 1画面 */
+.fdcond{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.fdh{margin:12px 0 2px;font-size:1rem}
+.fdcatb{width:100%;margin:6px 0}
+/* 12/6 本人U17：写真の入れ方は「点線の枠を押す」にそろえ、枠の中に案内の字 */
+.phslot{display:flex;align-items:center;gap:10px;min-height:76px;padding:6px 10px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;color:var(--sub);font-weight:700;flex:1}
+.phslot img{display:block}
+.phtap{font-size:.85rem;line-height:1.35}
+.osp.add .phtap{font-size:.75rem;text-align:center;padding:4px}
+.mpbar{margin:4px 0 8px}

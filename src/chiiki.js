@@ -30,17 +30,17 @@ function vJichi(){
   ${ed?'':yakuSec()}
   ${JICHI_F.slice(1).map(box).join('')}
   <div class="sec"><h3>📝 自由メモ</h3>${ed?`<textarea name="memo" rows="6" style="width:100%" placeholder="例：総会で決まったこと、規約の要点、回覧板で大事だったこと、子ども会・老人会の連絡先など">${h(j.memo||'')}</textarea>`:(j.memo?`<p style="margin:0;white-space:pre-wrap">${linkify(j.memo)}</p>`:'<p class="small muted" style="margin:0">総会の決定・規約の要点・回覧板で大事だったことなどを書いておけます。</p>')}</div>
-  ${ed?'<div class="btns"><button class="btn" type="submit">保存する</button><button class="btn plain" type="button" data-act="jichied">やめる</button></div></form>':''}
+  ${ed?'<div class="btns"><button class="btn" type="submit">登録する</button><button class="btn plain" type="button" data-act="jichied">やめる</button></div></form>':''}
   ${ed?'':`<div class="list" style="margin-top:10px"><button class="row" data-go="toban"><span class="em">🔁</span><span class="t"><b>当番の順番表</b><span>${tb?tb+'つ':'班長の輪番・集積所の掃除・回覧板の順番など'}</span></span><span class="go">›</span></button><button class="row" data-go="kairan"><span class="em">💴</span><span class="t"><b>会費を払った記録・回覧板</b><span>${kr?'会費の記録 '+kr+'件':'払った日と金額を残せます'}</span></span><span class="go">›</span></button><button class="row" data-act="localevnew"><span class="em">📅</span><span class="t"><b>地域の行事を入れる</b><span>総会・清掃・防災訓練など（「地域」の色でカレンダーへ）</span></span><span class="go">›</span></button></div>`}`,{crumb:'生活管理 › 地域コミュニティ'});
 }
-FORMS.jichi=(f,fd)=>{ const j=S.jichi=S.jichi||{}; for(const [,,fs] of JICHI_F) for(const [k] of fs) j[k]=String(fd.get(k)||'').trim(); j.memo=String(fd.get('memo')||'').trim(); UI.jichiEd=false; save(); render(); toast('保存しました'); };
+FORMS.jichi=(f,fd)=>{ const j=S.jichi=S.jichi||{}; for(const [,,fs] of JICHI_F) for(const [k] of fs) j[k]=String(fd.get(k)||'').trim(); j.memo=String(fd.get('memo')||'').trim(); j.u=new Date().toISOString().slice(0,16); UI.jichiEd=false; save(); render(); toast('保存しました'); };
 /* 12/4 本人：自治会長・役員の名前くらいは入れられるように */
 const YAKU0=['自治会長','副会長','会計','書記','班長','組長','防犯部長','環境部長','子ども会','老人会','民生委員','監事'];
 function yakuSec(){
   const L=S.yaku||[]; const ed=UI.yakuEd;
   return `<div class="sec"><h3>👥 組織と役員 <button class="mini edit" data-act="yakued">${ed?'できた':'✏️ 直す'}</button></h3>
    ${L.length?L.map((x,i)=>`<div class="kdlink"><span class="t"><b>${h(x.role)}</b>&nbsp;${h(x.name)}</span><span class="kdbtn">${x.tel?`<a class="mini" href="${telHref(x.tel)}">📞</a>`:''}${ed?`<button class="mini del" data-act="yakudel" data-i="${i}">外す</button>`:''}</span></div>`).join(''):'<p class="small muted" style="margin:0">自治会長・班長などの名前と電話を入れておくと、ここからすぐ電話できます。</p>'}
-   ${ed||!L.length?`<form class="kdadd" data-form="yaku"><input name="role" list="yaku-l" required placeholder="役（例：自治会長）"><datalist id="yaku-l">${YAKU0.map(r=>`<option value="${r}">`).join('')}</datalist><input name="name" required placeholder="名前"><input name="tel" type="tel" placeholder="電話（なくてもよい）"><div class="btns" style="margin:0"><button class="btn" type="submit">＋ 入れる</button></div></form>`:''}
+   ${ed||!L.length?`<form class="kdadd" data-form="yaku"><input name="role" list="yaku-l" required placeholder="役（例：自治会長）"><datalist id="yaku-l">${YAKU0.map(r=>`<option value="${r}">`).join('')}</datalist><input name="name" required placeholder="名前"><input name="tel" type="tel" placeholder="電話（なくてもよい）"><div class="btns" style="margin:0"><button class="btn" type="submit">登録する</button></div></form>`:''}
    <p class="small muted" style="margin:6px 0 0">毎年かわる役は、ここを直すだけで大丈夫です。</p></div>`;
 }
 FORMS.yaku=(f,fd)=>{ S.yaku=S.yaku||[]; S.yaku.push({role:String(fd.get('role')).trim(),name:String(fd.get('name')).trim(),tel:String(fd.get('tel')||'').trim()}); save(); render(); toast('入れました'); };
@@ -69,7 +69,7 @@ function vToban(){
     <div class="f"><span class="lb">交代するのは</span><div class="choose"><label><input type="radio" name="unit" value="w" ${t.unit!=='m'?'checked':''}>週ごと</label><label><input type="radio" name="unit" value="m" ${t.unit==='m'?'checked':''}>月ごと</label></div>
       <span class="small muted">何週・何か月ごと：</span><input name="every" type="number" min="1" max="12" value="${h(t.every||1)}" style="width:4em" aria-label="何週・何か月ごと"></div>
     <div class="f"><label for="tb-s">1番目の人の番が始まる日</label><input id="tb-s" type="date" name="start" required value="${h(t.start||today())}"></div>
-    <div class="btns"><button class="btn" type="submit">${ed?'保存する':'作る'}</button>${ed?`<button class="btn plain" type="button" data-act="tbcancel">やめる</button><button class="btn danger" type="button" data-act="tbdel" data-id="${ed.id}">削除</button>`:''}</div>
+    <div class="btns"><button class="btn" type="submit">登録する</button>${ed?`<button class="btn plain" type="button" data-act="tbcancel">やめる</button><button class="btn danger" type="button" data-act="tbdel" data-id="${ed.id}">削除</button>`:''}</div>
     <p class="small muted" style="margin:0">自分の番と、その1つ前になると、ホームの「今日の予定」にお知らせが出ます。</p></form>`,{crumb:'生活管理 › 地域コミュニティ'});
 }
 function vKairan(){
@@ -78,7 +78,7 @@ function vKairan(){
     <div class="f"><div class="choose"><label><input type="radio" name="kind" value="回覧板" checked>📋 回覧板</label><label><input type="radio" name="kind" value="会費">💴 会費</label><label><input type="radio" name="kind" value="メモ">📝 そのほか</label></div></div>
     <div class="two"><div class="f"><label for="kr-d">日にち</label><input id="kr-d" type="date" name="date" value="${today()}"></div><div class="f"><label for="kr-a">金額（会費のとき）</label><input id="kr-a" name="amount" inputmode="numeric" placeholder="例：3000"></div></div>
     <div class="f"><input name="text" required placeholder="例：回覧板が来た（次は佐藤さんへ）" aria-label="内容"></div>
-    <div class="btns"><button class="btn" type="submit">＋ 書いておく</button></div></form>
+    <div class="btns"><button class="btn" type="submit">登録する</button></div></form>
   <div class="sec">${L.length?L.map(x=>`<div class="todo ${x.done?'done':''}"><button class="ck" data-act="krck" data-id="${x.id}" aria-label="${x.done?'済んでいないに戻す':'済んだ'}">${x.done?'✓':''}</button><span class="tdt">${x.kind==='会費'?'💴':x.kind==='回覧板'?'📋':'📝'} ${h(x.text)}${x.amount?`　<b>${(+x.amount).toLocaleString()}円</b>`:''}<small>${jpDate(x.date,false)}</small></span><button class="mini edit" data-act="kredit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="krdel" data-id="${x.id}">削除</button></div>`).join(''):'<p class="muted" style="margin:0">まだありません。</p>'}
   <p class="small muted" style="margin:6px 0 0">回した・払ったら、左の四角を押して印を付けます。</p></div>`,{crumb:'生活管理 › 地域コミュニティ'});
 }

@@ -58,7 +58,7 @@ function vMemoEdit(id){
    <div class="metb">${TB.map(([k,l,a])=>`<button type="button" data-act="mefmt" data-c="${k}" aria-label="${a}">${l}</button>`).join('')}</div>
    <div id="me-body" class="mebody" contenteditable="true" aria-label="メモの中身">${body}</div>
    <div class="mephotos" id="me-photos">${mePhotosHtml(UI.mePhFor===(m.id||'new')?UI.mePh:(UI.mePhFor=(m.id||'new'),UI.mePh=(m.photos||(m.photo?[m.photo]:[])).slice()))}</div>
-   <label class="btn plain" style="margin-top:6px">📷 写真を貼る（4枚まで）<input type="file" accept="image/*" id="me-file" hidden></label>
+   <label class="phslot" style="margin-top:6px;min-height:52px"><span class="phtap">📷 枠を押して写真を入れる（4枚まで）</span><input type="file" accept="image/*" id="me-file" hidden></label>
    <div class="btns"><button class="btn" data-act="mesave" data-id="${isNew?'':m.id}" data-k="1">📁 整理して保管</button><button class="btn plain" data-act="mesave" data-id="${isNew?'':m.id}" data-k="">とりあえず保管</button></div>
    <p class="small muted">「整理して保管」は手帳のように取っておくメモ、「とりあえず保管」は未整理のメモです。いらなくなったら一覧の「削除」で消せます。ワード10枚分くらいまで書けます。</p>`,{crumb:'メモ帳'});
 }
@@ -100,7 +100,7 @@ function vMemo(){
     <button class="mhb" data-go="memoedit/new"><span class="em">📝</span><b>長いメモ</b><small>大きい画面で、太字や色を付けて書く</small></button>
     <button class="mhb box" data-go="memobox"><span class="em">🗃️</span><b>メモ保管庫</b><small>まだ整理していないメモ ${box}件</small></button></div>
   ${searchBox('mq','すべてのメモから探す',UI.memoQ)}
-  <div id="mlist">${q?memoCards(hits,'search'):''}</div>
+  <div id="mlist">${q?memoCards(hits,'search')+memoOtherHits(q):''}</div>
   <div class="sec"><h3>記録帳（カテゴリーごとに残すメモ）</h3><div class="list">${memoCats().filter(c=>!isOff(c)).map(c=>`<button class="row" data-go="kiroku/${encodeURIComponent(c)}"><span class="em">${emojiOf(c)}</span><span class="t"><b>${h(c)}記録帳</b><span>${kirokuCount(c)}件</span></span><span class="go">›</span></button>`).join('')}</div></div>
   <div class="sec"><h3>ほかの画面に書いたメモ</h3><button class="row" data-act="memotab" data-c="other"><span class="em">📎</span><span class="t"><b>1日のカード・人物帳・施設帳などのメモ</b><span>書いた所から開けます</span></span><span class="go">›</span></button>${UI.memoTab==='other'?memoOther():''}</div>
   <p class="small muted">さらっとメモは、まず「メモ保管庫」に入ります。大事なものは保管庫で「記録帳へ移す」を押して、カテゴリーごとの記録帳に整理してください。</p>`,{crumb:'メモ'});
@@ -110,24 +110,35 @@ function memoOther(){
   if(!list.length) return `<div class="empty">まだありません。</div>`;
   return `<div class="list">${list.map(m=>`<div class="sec mcard"><div class="small"><span class="src">${h(m.src)}</span>${h(m.sub)}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${h(m.text)}</div><div class="minis"><button class="mini edit" data-go="${m.go}">書いた所を開く ›</button></div></div>`).join('')}</div>`;
 }
-function memoList(){ const q=UI.memoQ.trim(); return q?memoCards(S.memos.filter(m=>(memoPlain(m)+(m.title||'')+(m.from||'')).includes(q)),'search'):''; }
+function memoList(){ const q=UI.memoQ.trim(); if(cur()==='memobox') return memoCards(boxList(),'box'); return q?memoCards(S.memos.filter(m=>(memoPlain(m)+(m.title||'')+(m.from||'')).includes(q)),'search')+memoOtherHits(q):''; }
+/* 12/6 本人U12：ほかの画面に書いたメモも、ここの検索で一緒に出す */
+function memoOtherHits(q){ const L=allMemos().filter(m=>m.src!=='さらっとメモ'&&(m.text+m.sub).includes(q)); if(!L.length) return '';
+  return `<h3 class="moh">ほかの画面に書いたメモ（${L.length}件）</h3><div class="list">${L.map(m=>`<div class="sec mcard"><div class="small"><span class="src">${h(m.src)}</span>${h(m.sub)}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${h(m.text)}</div><div class="minis"><button class="mini edit" data-go="${m.go}">書いた所を開く ›</button></div></div>`).join('')}</div>`; }
 /* メモのカード。where＝box（保管庫）/kiroku（記録帳）/search */
 function memoCards(list,where){
   list=list.slice().sort((a,b)=>(b.u||b.t).localeCompare(a.u||a.t));
   if(!list.length) return `<div class="empty">${BOO_IMG}${where==='box'?'保管庫は空っぽです。':where==='kiroku'?'まだありません。上の「＋ 書く」で書けます。':'見つかりませんでした。'}</div>`;
   return `<div class="list">${list.map(m=>`<div class="sec mcard ${m.kept?'kept':''}">
     ${where==='box'?`<label class="mpick"><input type="checkbox" data-act="mpick" data-id="${m.id}" ${UI.mpick&&UI.mpick.has(m.id)?'checked':''}> 選ぶ</label>`:''}
-    <div class="mhead"><b>${h(m.title||'無題')}</b><span class="mcat">${m.cat?emojiOf(m.cat)+' ':''}${h(catName(m.cat))}</span><span class="mstate">${m.kept?'記録帳':'保管庫'}</span></div>
+    <div class="mhead"><b>${h(m.title||'無題')}</b><span class="mcat">${m.cat?emojiOf(m.cat)+' ':''}${h(catName(m.cat))}</span><span class="mstate">${m.kept?'記録帳':'保管庫'+(m.folder?'・📁'+h(m.folder):'')}</span></div>
     <div class="small muted">${jpDate(m.t.slice(0,10),false)} ${m.t.slice(11,16)}${m.from?'　'+h(m.from)+'で':''}</div>
     <div class="mprev">${memoBody(m)}</div>${[m.photo,...(m.photos||[])].filter(Boolean).map(u=>`<img class="memoimg" src="${u}" alt="メモの写真">`).join('')}
     <div class="minis"><button class="mini edit" data-go="memoedit/${m.id}">✏️ 直す</button>
-      ${m.kept?`<button class="mini move" data-act="mtobox" data-id="${m.id}">🗃️ 保管庫へ戻す</button>`:`<button class="mini move" data-act="mtokiroku" data-id="${m.id}">📒 記録帳へ移す</button>`}
+      ${m.kept?`<button class="mini move" data-act="mtobox" data-id="${m.id}">🗃️ 保管庫へ戻す</button>`:`<button class="mini move" data-act="mtokiroku" data-id="${m.id}">📒 記録帳へ移す</button><button class="mini move" data-act="mtofold" data-id="${m.id}">📁 ${m.folder?h(m.folder):'フォルダーへ'}</button>`}
       <button class="mini del" data-act="delmemo" data-id="${m.id}">🗑️ 削除</button></div></div>`).join('')}</div>`;
 }
+/* 12/6 本人N5・U12：メモ保管庫にフォルダー（自分で作って名前を付ける）。S.set.mfolders＝名前の一覧、メモの folder＝入っているフォルダー */
+function mFolders(){ return S.set.mfolders=S.set.mfolders||[]; }
+function boxList(){ const f=UI.mFold||''; const q=(UI.mbq||'').trim(); return S.memos.filter(m=>!m.kept&&(f===''||(f==='-'?!m.folder:m.folder===f))&&(!q||(memoPlain(m)+(m.title||'')).includes(q))); }
 function vMemoBox(){
-  const list=S.memos.filter(m=>!m.kept); const n=UI.mpick?UI.mpick.size:0;
-  return sub('メモ保管庫',`<p class="small muted" style="margin:0">まだ整理していないメモです。大事なものは「記録帳へ移す」、おぼえ書きや分けられないメモはこのまま置いておけます。</p>
-  ${list.length?`<div class="btns">`:''}${list.length?`<button class="btn plain" data-act="mpickall">${n===list.length?'選ぶのをやめる':'全部選ぶ'}</button><button class="btn danger" data-act="mdelpicked" ${n?'':'disabled'}>選んだメモを削除（${n}件）</button></div>`:''}
+  const F=mFolders(); if(UI.mFold&&UI.mFold!=='-'&&!F.includes(UI.mFold)) UI.mFold='';
+  const all=S.memos.filter(m=>!m.kept); const list=boxList(); const n=UI.mpick?UI.mpick.size:0; const f=UI.mFold||'';
+  const cnt=x=>all.filter(m=>x==='-'?!m.folder:m.folder===x).length;
+  return sub('メモ保管庫',`<p class="small muted" style="margin:0">まだ整理していないメモです。フォルダーに分けたり、「記録帳へ移す」で整理できます。</p>
+  ${searchBox('mbq','保管庫のメモから探す',UI.mbq||'')}
+  <div class="chips cwrap mfolds"><button class="chip" aria-pressed="${f===''}" data-act="mfold" data-c="">すべて（${all.length}）</button>${F.map(x=>`<button class="chip" aria-pressed="${f===x}" data-act="mfold" data-c="${h(x)}">📁 ${h(x)}（${cnt(x)}）</button>`).join('')}${F.length?`<button class="chip" aria-pressed="${f==='-'}" data-act="mfold" data-c="-">フォルダーなし（${cnt('-')}）</button>`:''}<button class="chip" data-act="mfnew">＋ フォルダーを作る</button></div>
+  ${f&&f!=='-'?`<div class="minis" style="margin:0 0 6px"><button class="mini edit" data-act="mfren" data-c="${h(f)}">✏️ 「${h(f)}」の名前を変える</button><button class="mini del" data-act="mfdel" data-c="${h(f)}">🗑️ フォルダーを削除</button></div>`:''}
+  ${list.length?`<div class="minis mpbar"><button class="mini" data-act="mpickall">${n&&n===list.length?'選ぶのをやめる':'☑ 全部選ぶ'}</button>${n?`${mFolders().length?`<button class="mini move" data-act="mpickfold">📁 選んだ${n}件をフォルダーへ</button>`:''}<button class="mini del" data-act="mdelpicked">🗑️ 選んだ${n}件を削除</button>`:''}</div>`:''}
   <div id="mlist">${memoCards(list,'box')}</div>`,{crumb:'メモ'});
 }
 function vKiroku(c){
@@ -152,7 +163,7 @@ Object.assign(ACTS,{
   mtokiroku:(el,d)=>{ const m=S.memos.find(x=>x.id===d.id); if(!m) return;
     sheet('📒 どの記録帳へ移しますか',`<div class="list">${memoCats().filter(c=>!isOff(c)).map(c=>`<button class="row" data-act="mtok2" data-id="${m.id}" data-c="${h(c)}"><span class="em">${emojiOf(c)}</span><span class="t"><b>${h(c)}記録帳</b></span><span class="go">›</span></button>`).join('')}</div>`); },
   mtok2:(el,d)=>{ const m=S.memos.find(x=>x.id===d.id); if(!m) return; m.kept=true; m.cat=d.c; save(); $('.sheet-bg')?.remove(); toast(d.c+'記録帳へ移しました'); render(); },
-  mpickall:()=>{ const ids=S.memos.filter(m=>!m.kept).map(m=>m.id); UI.mpick=UI.mpick&&UI.mpick.size===ids.length?new Set():new Set(ids); render(); },
+  mpickall:()=>{ const ids=boxList().map(m=>m.id); UI.mpick=UI.mpick&&UI.mpick.size===ids.length?new Set():new Set(ids); render(); },
   mdelpicked:()=>{ const n=UI.mpick?UI.mpick.size:0; if(!n) return;
     askDel(`選んだメモ ${n}件を<br>削除しますか？`,()=>{ S.memos=S.memos.filter(m=>!UI.mpick.has(m.id)); UI.mpick=new Set(); save(); toast(n+'件を削除しました'); render(); }); },
   delmemo:(el,d)=>{ const m=S.memos.find(x=>x.id===d.id); askDel(`メモ「${h(m&&m.title||'無題')}」を<br>削除しますか？`,()=>{ S.memos=S.memos.filter(x=>x.id!==d.id); save(); toast('削除しました'); if(cur().startsWith('memoedit')) go('memo',true); else render(); }); }
@@ -166,3 +177,18 @@ function dayMemos(s){ const list=S.memos.filter(m=>(m.t||'').slice(0,10)===s);
 function dayMemoMigrate(){ const dm=S.daymemo||{}; let n=0;
   for(const [d,txt] of Object.entries(dm)){ if(txt&&txt.trim()){ S.memos.push({id:uid(),t:d+'T00:00',text:txt,from:'1日のカード',title:(+d.slice(5,7))+'/'+(+d.slice(8,10))+' の1日のカードのメモ',cat:''}); n++; } }
   if(n||Object.keys(dm).length){ S.daymemo={}; save(); } }
+
+/* 12/6 フォルダーの操作 */
+function mFoldSheet(title,ids){ const F=mFolders();
+  sheet(title,`<div class="list">${F.map(x=>`<button class="row" data-act="mtof2" data-ids="${ids.join(',')}" data-c="${h(x)}"><span class="em">📁</span><span class="t"><b>${h(x)}</b></span><span class="go">›</span></button>`).join('')}<button class="row" data-act="mtof2" data-ids="${ids.join(',')}" data-c=""><span class="em">🗃️</span><span class="t"><b>フォルダーから出す</b></span><span class="go">›</span></button><button class="row" data-act="mfnew" data-ids="${ids.join(',')}"><span class="em">＋</span><span class="t"><b>新しいフォルダーを作って入れる</b></span><span class="go">›</span></button></div>`); }
+Object.assign(ACTS,{
+  mfold:(el,d)=>{ UI.mFold=d.c; UI.mpick=new Set(); render(); },
+  mfnew:(el,d)=>{ const ids=d.ids?d.ids.split(','):[]; $('.sheet-bg')?.remove();
+    recEdit({title:'フォルダーを作る',isNew:true,doneMsg:'フォルダーを作りました',val:{t:''},fields:[{k:'t',label:'フォルダーの名前（例：レシピ、旅行、仕事）',req:1}],save:v=>{ const t=String(v.t).trim(); if(!t) return; if(!mFolders().includes(t)) mFolders().push(t); ids.forEach(id=>{ const m=S.memos.find(x=>x.id===id); if(m) m.folder=t; }); UI.mFold=t; }}); },
+  mfren:(el,d)=>{ const o=d.c; recEdit({title:'フォルダーの名前を変える',val:{t:o},fields:[{k:'t',label:'新しい名前',req:1}],save:v=>{ const t=String(v.t).trim(); if(!t||t===o) return; const F=mFolders(); F[F.indexOf(o)]=t; S.memos.forEach(m=>{ if(m.folder===o) m.folder=t; }); UI.mFold=t; }}); },
+  mfdel:(el,d)=>{ askDel(`フォルダー「${h(d.c)}」を<br>削除しますか？<br><small>中のメモは消えずに「フォルダーなし」に戻ります</small>`,()=>{ S.set.mfolders=mFolders().filter(x=>x!==d.c); S.memos.forEach(m=>{ if(m.folder===d.c) delete m.folder; }); UI.mFold=''; save(); toast('フォルダーを削除しました'); render(); }); },
+  mtofold:(el,d)=>{ mFolders().length?mFoldSheet('📁 どのフォルダーに入れますか',[d.id]):ACTS.mfnew(el,{ids:d.id}); },
+  mpickfold:()=>{ const ids=[...(UI.mpick||[])]; if(ids.length) mFoldSheet('📁 選んだ'+ids.length+'件をどのフォルダーに入れますか',ids); },
+  mtof2:(el,d)=>{ d.ids.split(',').forEach(id=>{ const m=S.memos.find(x=>x.id===id); if(m){ if(d.c) m.folder=d.c; else delete m.folder; } }); UI.mpick=new Set(); save(); $('.sheet-bg')?.remove(); toast(d.c?'「'+d.c+'」に入れました':'フォルダーから出しました'); render(); }
+});
+document.addEventListener('input',ev=>{ if(ev.target.id==='mbq'){ UI.mbq=ev.target.value; const L=$('#mlist'); if(L) L.innerHTML=memoCards(boxList(),'box'); } });

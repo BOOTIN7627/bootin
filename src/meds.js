@@ -97,7 +97,7 @@ function vMedEdit(id){
   </div>
   <div class="two"><div class="f"><label for="md-left">いま残っている数</label><input id="md-left" name="left" type="number" min="0" step="0.5" value="${h(m.left??'')}" placeholder="例：28"></div><div class="f"><label for="md-low">この数以下で知らせる</label><input id="md-low" name="low" type="number" min="0" value="${h(m.low??'')}" placeholder="例：7"></div></div>
   <div class="f"><label for="md-pl">もらっている病院・薬局（施設帳から）</label><select id="md-pl" name="placeId"><option value="">― 選ばない ―</option>${pls.map(p=>`<option value="${p.id}" ${m.placeId===p.id?'selected':''}>${h(p.name)}</option>`).join('')}</select></div>
-  <div class="f"><span class="lb">お薬手帳・袋の写真</span><div class="photo-pick"><span id="md-prev">${m.photo?`<img src="${m.photo}" alt="" style="height:70px;border-radius:8px">`:''}</span><input type="file" id="md-file" accept="image/*"><input type="hidden" name="photo" id="md-photo" value="${h(m.photo||'')}"></div></div>
+  <div class="f"><span class="lb">お薬手帳・袋の写真</span><div class="photo-pick"><label class="phslot" for="md-file"><span id="md-prev">${m.photo?`<img src="${m.photo}" alt="" style="height:70px;border-radius:8px">`:''}</span><span class="phtap">📷 枠を押して写真を入れる</span></label><input type="file" id="md-file" accept="image/*" hidden><input type="hidden" name="photo" id="md-photo" value="${h(m.photo||'')}"></div></div>
   <div class="f"><label for="md-memo">ひとこと</label><textarea id="md-memo" name="memo" placeholder="飲み合わせの注意など">${h(m.memo||'')}</textarea></div>
   <div class="btns"><button class="btn" type="submit">登録する</button>${isNew?'':`<button class="btn danger" type="button" data-act="delmed" data-id="${m.id}">${UI.confirm==='md'+m.id?'本当に削除する':'このお薬を削除'}</button>`}</div></form>`,{crumb:'健康 › 健康管理 › お薬'});
 }
