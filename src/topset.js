@@ -104,12 +104,7 @@ function topSetN(){
     <p><b>まずは ① ボタンの色、② カテゴリー・機能 の順に設定してください。</b></p></div></details>
   <div class="sec"><h3><span class="tsno">1</span> ボタンの色</h3>${th?tbUniHtml():`<p style="margin:0">今のデザイン（${t.cool?'クール系':'写真のデザイン'}）では、ボタンの色はデザインに合わせて自動で決まります。色を選べるのは「BOOTINシアター」のときです（設定・機能 › デザインのモード）。</p>`}</div>
   <div class="sec"><h3><span class="tsno">2</span> ボタンのカテゴリーや機能を選ぶ</h3>
-    <p style="margin:0 0 6px">次に、ボタンのカテゴリーや機能を選んでください。くわしい説明は、下のボタンを押すと出ます。</p>
-    <details class="tsread sm"><summary>📖 カテゴリーと機能の説明</summary><div class="tsreadb">
-    <p>大きなカテゴリーでボタンを設定いただいても、よく使う具体的な機能を設定していただいても構いません。</p>
-    <p>大カテゴリーは<b>${ROOTS.length}つ</b>、中カテゴリーは<b>${nB}</b>あります。さらにその下に、たくさんの小カテゴリー（${nY}）や便利機能があり、機能は管理者の開発によって増えたりもします。</p>
-    <p>チェックしたボタンがホームに並びます。▲▼で順番を変えます。${t.cool?'今のデザイン（クール系）では<b>6つまで</b>です。':'<b>9つまで</b>並びます（マイボタンも合わせて）。'}</p>
-    <p>検索・1日カード・カレンダー・ナビ・メモ・設定は下のバー、お便りとメニューは上のバーにいつもあります。9つのカテゴリーは、右上の「≡ メニュー」から全部使えます。</p></div></details>
+    <p style="margin:0 0 6px">次に、ボタンのカテゴリーや機能を選んでください。<b>下のボタンを押してください。</b>押すと、くわしい説明と選ぶ画面が出ます。</p>
     <button class="btn tsallb" data-go="tsall">＋ ボタンを足す・選びなおす<small>全部の機能から。名前で探せます</small></button><p class="small muted" style="margin:6px 0 4px">いまホームに並んでいるボタン（${on.length}／${t.max}）</p>${on.map((k,i)=>row(k,i)).join('')}</div>
   <p class="small muted" style="margin:-4px 2px 8px">下の「マイボタン」で足した機能も、同じボタンの形で表に並びます（字も日本語・English・マークに合わせて変わります）。</p>
   <div class="sec"><h3>ボタンの字</h3><div class="chips">${[['ja','日本語'],['en','English'],['ic','マーク']].map(([k,n])=>`<button class="chip" aria-pressed="${lab===k}" data-act="tslab" data-k="${k}">${n}</button>`).join('')}</div></div>
@@ -186,9 +181,12 @@ function vTsAll(){
   const fav=Object.keys(TOPB).filter(k=>!BAR_KEYS.includes(k)).map(k=>{ const D=TOPB[k]; const sel=on.includes(k); const nm=D.ja.replace('|','');
     return `<button class="tsao l0 fav ${sel?'on':''}" data-act="tsbtn" data-k="${h(k)}" data-q="${h(nm)}" ${q&&!tsQ(nm,q)?'hidden':''}><span class="ck2">${sel?'✓':''}</span><span class="em">${D.ic}</span><span class="t">${h(nm)}</span></button>`; }).join('');
   const favD=`<details class="tsar favg" data-r="★" ${q||op.has('★o')?'open':''}><summary><span class="em">⭐</span><b>よく使うもの</b></summary>${fav}</details>`;
-  return sub('ボタンを選ぶ',`<p class="tsacount">選んだ数 <b>${on.length}</b> ／ ${t.max}つまで${t.cool?'（クール系）':''}</p>
+  const nB=ROOTS.reduce((a,r)=>a+NODES[r].kids.length,0), nY=Object.values(NODES).filter(n=>n.lv==='y').length;
+  /* 12/6 本人：「ボタンを押すと説明の文章が出る」。この画面のいちばん上に本人の文章 */
+  return sub('ボタンを選ぶ',`<div class="tsexp"><p>大きなカテゴリーでボタンを設定いただいても、よく使う具体的な機能を設定していただいても構いません。</p>
+  <p>大カテゴリーは<b>${ROOTS.length}つ</b>、中カテゴリーは<b>${nB}</b>あります。さらにその下に、たくさんの小カテゴリー（${nY}）や便利機能があり、機能は管理者の開発によって増えたりもします。</p>
+  <p class="small">下の色の帯（カテゴリー）を押すと、中の機能が出ます。機能を押すとホームに入り、もう一度押すと外れます。並べる順番は、選んだあと「✓ 決めた」の先で▲▼で変えられます。</p></div><p class="tsacount">選んだ数 <b>${on.length}</b> ／ ${t.max}つまで${t.cool?'（クール系）':''}</p>
   ${searchBox('tsall-q','機能の名前で探す（例：タイマー）',q,false,'data-tsq="1"').replace('class="search"','class="search tsallq"')}
-  <p class="small muted" style="margin:4px 2px 8px">カテゴリー（赤）を押すと中の機能（青・黄）が出ます。押すと表に入り、もう一度押すと外れます。</p>
   <div class="tsall">${favD}${reds}</div><p class="small muted tsnone" ${q&&!ROOTS.some(r=>[r,...allKids(r)].some(id=>tsQ(NODES[id].name+' '+shortName(id),q)))?'':'hidden'}>見つかりませんでした。ちがう言葉で探してください。</p>
   <div class="btns"><button class="btn" data-go="topset">✓ 決めた（並べかえはこちら）</button></div>`,{crumb:'設定・機能 › ホーム（トップ）に出すもの'});
 }
