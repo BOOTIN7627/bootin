@@ -99,11 +99,11 @@ function opWa(){ const wall=(typeof FX_IMG!=='undefined'&&FX_IMG.wa_wall)||'';
   return `<div class="wa-wall" style="background-image:url('${wall}')"></div><div class="wa-boo"><img src="${OP_BOO}" alt="ぶーちん"></div>
   <div class="wa-um"><img class="wa-spin" src="${WA_UM}" alt=""></div>
   <div class="wa-logo"><small>LIFE SUPPORT APP</small>BOOTIN<span>クールなでしこ</span></div>`; }
-/* 12/6 本人：クールなでしこの2本目。和室の女性の絵に、右上のガラス戸のあたりへ毛筆で「艶姿　紅葉と猫ぞ　匂い合い」→ 同じ部屋の奥から茶碗を持ったぶーちんがひょこっと覗く絵に「しかしながら…」→ すべて消えて悲しそうなぶーちん → BOOTIN。絵は本人がGeminiで用意（2枚目はその絵にぶーちんを合成） */
+/* 12/6 本人：クールなでしこの2本目。和室の女性の絵に、右上のガラス戸のあたりへ毛筆で「艶姿　紅葉と猫ぞ　匂い合う」→ 同じ部屋の奥から茶碗を持ったぶーちんがひょこっと覗く絵に「しかしながら…」→ すべて消えて悲しそうなぶーちん → BOOTIN。絵は本人がGeminiで用意（2枚目はその絵にぶーちんを合成） */
 function opWa2(){ const sad=(typeof CHARA_SVG!=='undefined'&&CHARA_SVG.boo_sad)||`<img src="${OP_SAD}" alt="">`;
   return `<style>@font-face{font-family:"BtBrush";src:url(${OP_BRUSH}) format("truetype")}</style>
   <div class="wa2-bg" style="background-image:url('${WA2_A}')"></div>
-  <div class="wa2-fr wa2-a"><img src="${WA2_A}" alt=""><div class="wa2-haiku"><span>艶姿</span><span>紅葉と猫ぞ</span><span>匂い合い</span></div></div>
+  <div class="wa2-fr wa2-a"><img src="${WA2_A}" alt=""><div class="wa2-haiku"><span>艶姿</span><span>紅葉と猫ぞ</span><span>匂い合う</span></div></div>
   <div class="wa2-fr wa2-b"><img src="${WA2_B}" alt=""><div class="wa2-but">しかしながら…</div></div>
   <div class="wa2-sad">${sad}</div>
   <div class="wa-logo wa2-logo"><small>LIFE SUPPORT APP</small>BOOTIN<span>クールなでしこ</span></div>`; }
