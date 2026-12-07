@@ -2029,3 +2029,9 @@ html[data-fx] .tsf h1,html[data-fx] .tsf p,html[data-fx] .tsf li{color:#2A2220}
 .plfoot{margin:8px 0 0}
 .pldup{display:block;width:100%;text-align:left;margin-top:6px;padding:9px 12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--ok) 60%,var(--line));background:color-mix(in srgb,var(--ok) 10%,var(--card));color:var(--ink);font:inherit;cursor:pointer}
 .fdwh{margin:4px 0 6px}
+
+/* 12/7 本人：探す欄のすぐ右に「さがす」ボタン（どの画面も同じ） */
+.sbrow{display:flex;gap:6px;align-items:center;margin:0 0 2px}
+.sbrow .sbox{flex:1;min-width:0;margin:0}
+.sbrow .sgo{flex:none;padding:10px 14px;font-size:1rem;margin:0;white-space:nowrap}
+.fdwh{margin:6px 0 4px;align-items:center}

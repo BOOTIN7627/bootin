@@ -961,7 +961,7 @@ function otaTile(){ const nw=S.set.otaSeen!==otaKey(); const cool=typeof coolSty
 function plDupNote(name,self){ const n=plNorm(name); if(!n) return ''; const x=S.places.find(o=>o.id!==self&&plNorm(o.name)===n); return x?`<button type="button" class="pldup" data-go="place/${x.id}">📒 <b>同じ名前がもうあります</b>「${h(x.name)}」 › 開く</button>`:''; }
 function plNorm(s){ return String(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/\s+/g,''); }
 function plHit(p,q){ const n=plNorm(q); return !n||plNorm(plText(p)+' '+(p.memo||'')).includes(n); }
-function plFindBox(id,val,wrap){ return `<div class="plfind"><div class="plfrow">${searchBox(id,'店の名前や種類（例：かず）',val,false,'enterkeyhint="search" autocomplete="off" data-wrap="'+wrap+'"')}<button class="btn plfgo" data-act="plfgo" data-i="${id}" data-l="${wrap}">さがす</button></div></div>`; }
+function plFindBox(id,val,wrap){ return `<div class="plfind">${searchBox(id,'例：かず、歯医者',val,false,'autocomplete="off" data-wrap="'+wrap+'"','data-act="plfgo" data-l="'+wrap+'"')}</div>`; }
 function plNetBar(id,q,n){ const e=h(q);
   return `<div class="plnet ${n?'':'none'}">${n?'':`<p class="plhit">📒 ${id==='shq'?'お店の帳':'施設帳'}には「${e}」はありません</p>`}
   <button class="btn ${n?'plain':''} plnetgo" data-act="plnet" data-q="${e}" data-s="map">🌐 ネットで探す「${e}」<small>Googleマップ（今いる場所のまわり）</small></button>
