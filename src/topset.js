@@ -75,7 +75,7 @@ Object.assign(ACTS,{
     if(here>=0&&here!==i) g[here]=(here<9&&i<9)?cur:'';
     g[i]=id; save(); toast(`${slotName(i)}に「${shortName(id)}」を入れました`); tsBack(); },
   tsclear:(el,d)=>{ $('.sheet-bg')?.remove(); S.set.grid[+d.i]=''; UI.tsSel=null; save(); toast('空にしました'); render(); },
-  topset:()=>{ UI.tsSel=null; UI.tsSwap=null; go('topset'); }
+  topset:()=>{ UI.tsSel=null; UI.tsSwap=null; UI.tsOrd=false; go('topset'); }
 });
 document.addEventListener('change',ev=>{
   const el=ev.target;
@@ -106,7 +106,7 @@ function tsNowGrid(inPick){ const t=topShow(), on=t.btns; if(!inPick&&UI.tsOrd) 
   const cells=[...Array(t.max)].map((_,i)=>{ const k=on[i]; const D=k&&tbDef(k); const nm=D?D.ja.replace('|',''):'';
     const at=inPick?(D?`data-act="tsbtn" data-k="${h(k)}"`:''):'data-go="tsall"';
     return D?`<button class="tscell" ${at} aria-label="${i+1}番目：${h(nm)}"><span class="no">${i+1}</span><span class="em">${D.ic}</span><span class="nm">${h(nm)}</span></button>`:`<button class="tscell empty" ${at} aria-label="${i+1}番目：空き"><span class="no">${i+1}</span><span class="em">＋</span><span class="nm">空き</span></button>`; }).join('');
-  return `<div class="sec tsnowsec"><h3>いまホームに出ているボタン <span class="tscount">${on.length}／${t.max}</span></h3><div class="tsgrid">${cells}</div><p class="small muted" style="margin:6px 0 0">${inPick?'下から機能を押すと空きのマスに入ります。マスを押すと外れます。':'マスを押すと、選びなおす画面が開きます。'}</p></div>`; }
+  return `<div class="sec tsnowsec"><h3>いまホームに出ているボタン <span class="tscount">${on.length}／${t.max}</span></h3><div class="tsgrid">${cells}</div><p class="small muted" style="margin:6px 0 0">${inPick?'下から機能を押すと空きのマスに入ります。マスを押すと外れます。':'マスを押すと、選びなおす画面が開きます。'}</p>${inPick?'':`<div class="tsnowbtns"><button class="btn tsordb" data-act="tsord">🔢 順番を変える</button><button class="btn plain" data-go="tsall">＋ 足す・選びなおす</button></div>`}</div>`; }
 function topSetN(){
   const t=topShow(); const lab=S.set.btnLab||'ja';
   const on=t.btns, off=Object.keys(TOPB).filter(k=>!on.includes(k)&&!BAR_KEYS.includes(k));
@@ -124,7 +124,7 @@ function topSetN(){
   <div class="sec"><h3><span class="tsno">1</span> ボタンの色</h3>${tbUniHtml()}</div>
   <div class="sec"><h3><span class="tsno">2</span> ボタンのカテゴリーや機能を選ぶ</h3>
     <p style="margin:0 0 6px">次に、ボタンのカテゴリーや機能を選んでください。<b>下のボタンを押してください。</b>押すと、くわしい説明と選ぶ画面が出ます。</p>
-    <button class="btn tsallb" data-go="tsall">＋ ボタンを足す・選びなおす<small>全部の機能から。名前で探せます</small></button><button class="btn plain tsordb" data-act="tsord">🔢 ボタンの順番を変える</button></div>
+    <button class="btn tsallb" data-go="tsall">＋ ボタンを足す・選びなおす<small>全部の機能から。名前で探せます</small></button></div>
   <p class="small muted" style="margin:-4px 2px 8px">下の「マイボタン」で足した機能も、同じボタンの形で表に並びます（字も日本語・English・マークに合わせて変わります）。</p>
   <div class="sec"><h3>ボタンの字</h3><div class="chips">${[['ja','日本語'],['en','English'],['ic','マーク']].map(([k,n])=>`<button class="chip" aria-pressed="${lab===k}" data-act="tslab" data-k="${k}">${n}</button>`).join('')}</div></div>
   <div class="sec"><h3>表に出すもの</h3>${sh('clock','時計・日付')}${sh('wx','天気（気温）')}${sh('mini','小さいカレンダー')}${sh('cam','カメラ（時計の横）')}
