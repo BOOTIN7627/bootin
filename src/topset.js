@@ -90,6 +90,12 @@ document.addEventListener('change',ev=>{
 });
 
 /* 12/5 ノーマルのホーム：表のボタン・表示・ボタンの字 */
+/* 12/7 本人：「今は何と何を選んでいるのか、いくつ選んでいるのか」が一目で分かるように、ホームと同じ9個（クール系は6個）の表 */
+function tsNowGrid(inPick){ const t=topShow(), on=t.btns;
+  const cells=[...Array(t.max)].map((_,i)=>{ const k=on[i]; const D=k&&tbDef(k); const nm=D?D.ja.replace('|',''):'';
+    const at=inPick?(D?`data-act="tsbtn" data-k="${h(k)}"`:''):'data-go="tsall"';
+    return D?`<button class="tscell" ${at} aria-label="${i+1}番目：${h(nm)}"><span class="no">${i+1}</span><span class="em">${D.ic}</span><span class="nm">${h(nm)}</span></button>`:`<button class="tscell empty" ${at} aria-label="${i+1}番目：空き"><span class="no">${i+1}</span><span class="em">＋</span><span class="nm">空き</span></button>`; }).join('');
+  return `<div class="sec tsnowsec"><h3>いまホームに出ているボタン <span class="tscount">${on.length}／${t.max}</span></h3><div class="tsgrid">${cells}</div><p class="small muted" style="margin:6px 0 0">${inPick?'下から機能を押すと空きのマスに入ります。マスを押すと外れます。':'マスを押すと、選びなおす画面が開きます。'}</p></div>`; }
 function topSetN(){
   const t=topShow(); const lab=S.set.btnLab||'ja';
   const on=t.btns, off=Object.keys(TOPB).filter(k=>!on.includes(k)&&!BAR_KEYS.includes(k));
@@ -98,7 +104,9 @@ function topSetN(){
   const sh=(k,n)=>`<label class="ck"><input type="checkbox" data-act="tsshow" data-k="${k}" ${t[k]?'checked':''}> ${n}</label>`;
   const nB=ROOTS.reduce((a,r)=>a+NODES[r].kids.length,0), nY=Object.values(NODES).filter(n=>n.lv==='y').length, nI=Object.values(NODES).reduce((a,n)=>a+((n.items||[]).length),0), nI10=Math.floor(nI/10)*10;
   /* 12/6 本人：最初に「まずここを読んで」。①ボタンの色 → ②カテゴリー・機能、の順。長い説明はボタンを押して開く */
-  return `<details class="tsread"><summary>📖 まずここを読んでください</summary><div class="tsreadb">
+  /* 12/7 本人：「今は何と何を選んでいるのか、いくつ選んでいるのか」が一目で分かるように、ホームと同じ9個（クール系は6個）の表を一番上に */
+  return `${tsNowGrid(false)}
+  <details class="tsread"><summary>📖 まずここを読んでください</summary><div class="tsreadb">
     <p>このアプリには、「ライフサポート万能アプリ」の名前の通り、さまざまな<b>${nI10}種類以上</b>の機能が詰まっています。その中から、皆さんがご自分で使いたい機能を、自由に選んでいただけるようになっています。</p>
     <p>ホーム（トップ）画面の自由選択ボタンは、カテゴリーとその中の機能が選べて、ボタンの色も自由に変更できます。</p>
     <p><b>まずは ① ボタンの色、② カテゴリー・機能 の順に設定してください。</b></p></div></details>
@@ -186,7 +194,7 @@ function vTsAll(){
   /* 12/6 本人：「ボタンを押すと説明の文章が出る」。この画面のいちばん上に本人の文章 */
   return sub('ボタンを選ぶ',`<div class="tsexp"><p>大きなカテゴリーでボタンを設定いただいても、よく使う具体的な機能を設定していただいても構いません。</p>
   <p>大カテゴリーは<b>${ROOTS.length}つ</b>、中カテゴリーは<b>${nB}</b>あります。さらにその下に、たくさんの小カテゴリー（${nY}）や便利機能があり、機能は管理者の開発によって増えたりもします。</p>
-  <p class="small">下の色の帯（カテゴリー）を押すと、中の機能が出ます。機能を押すとホームに入り、もう一度押すと外れます。並べる順番は、選んだあと「✓ 決めた」の先で▲▼で変えられます。</p></div><p class="tsacount">選んだ数 <b>${on.length}</b> ／ ${t.max}つまで${t.cool?'（クール系）':''}</p>
+  <p class="small">下の色の帯（カテゴリー）を押すと、中の機能が出ます。機能を押すとホームに入り、もう一度押すと外れます。並べる順番は、選んだあと「✓ 決めた」の先で▲▼で変えられます。</p></div>${tsNowGrid(true)}
   ${searchBox('tsall-q','機能の名前で探す（例：タイマー）',q,false,'data-tsq="1"').replace('class="search"','class="search tsallq"')}
   <div class="tsall">${favD}${reds}</div><p class="small muted tsnone" ${q&&!ROOTS.some(r=>[r,...allKids(r)].some(id=>tsQ(NODES[id].name+' '+shortName(id),q)))?'':'hidden'}>見つかりませんでした。ちがう言葉で探してください。</p>
   <div class="btns"><button class="btn" data-go="topset">✓ 決めた（並べかえはこちら）</button></div>`,{crumb:'設定・機能 › ホーム（トップ）に出すもの'});
