@@ -2039,3 +2039,10 @@ html[data-fx] .tsf h1,html[data-fx] .tsf p,html[data-fx] .tsf li{color:#2A2220}
 .fdgo small{display:block;font-size:.8em;font-weight:400;opacity:.85}
 .sbrow.fdwhere input{flex:1;min-width:0}
 .tscount{font-size:.85em;font-weight:700;margin-left:6px;padding:1px 8px;border-radius:999px;border:2px solid var(--line)}
+/* 12/7 本人：順番を変える（番号のマスを押す→赤く光る→入れるボタンを押す） */
+.tscell.tsredon{border-color:#D23C3C;box-shadow:0 0 0 3px #D23C3C;background:color-mix(in srgb,#D23C3C 10%,var(--card))}
+.tsorditems{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tsordit{display:flex;align-items:center;gap:6px;padding:9px 8px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0}
+.tsordit .ck2{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:.85em}
+.tsordit.done{opacity:.6}.tsordit.done .ck2{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tsordb{width:100%;margin-top:8px}

@@ -91,7 +91,18 @@ document.addEventListener('change',ev=>{
 
 /* 12/5 ノーマルのホーム：表のボタン・表示・ボタンの字 */
 /* 12/7 本人：「今は何と何を選んでいるのか、いくつ選んでいるのか」が一目で分かるように、ホームと同じ9個（クール系は6個）の表 */
-function tsNowGrid(inPick){ const t=topShow(), on=t.btns;
+/* 12/7 本人：順番の入れかえは▲▼をやめ、番号のマス（見本）を押して赤く光らせ → 選んでいるボタンの一覧から入れるものを押す。①→②…と自動で次へ */
+function tsOrdPanel(){ const t=topShow(), on=t.btns, nw=UI.tsOrdNew, cur=UI.tsOrdCur;
+  const nm=k=>{ const D=tbDef(k); return D?D.ic+' '+D.ja.replace('|',''):''; };
+  const cells=on.map((_,i)=>{ const k=nw[i]; return `<button class="tscell ${cur===i?'on tsredon':''} ${k?'':'empty'}" data-act="tsordslot" data-i="${i}" aria-label="${i+1}番"><span class="no">${i+1}</span><span class="em">${k?tbDef(k).ic:'？'}</span><span class="nm">${k?h(tbDef(k).ja.replace('|','')):'まだ'}</span></button>`; }).join('');
+  const items=on.map(k=>{ const at=nw.indexOf(k); return `<button class="tsordit ${at>=0?'done':''}" data-act="tsordpick" data-k="${h(k)}"><span class="ck2">${at>=0?at+1:''}</span>${h(nm(k))}</button>`; }).join('');
+  return `<div class="sec tsnowsec tsord"><h3>🔢 ボタンの順番を変える</h3>
+  <p class="tsguide">${cur!=null?`<b>赤い ${cur+1}番</b> に入れるボタンを、下の一覧から押してください。`:'番号のマスを押してから、入れるボタンを押してください。'}</p>
+  <div class="tsgrid">${cells}</div>
+  <p class="small muted" style="margin:8px 0 4px">いま選んでいるボタン（押すと赤い番号のマスに入ります）</p>
+  <div class="tsorditems">${items}</div>
+  <div class="btns"><button class="btn" data-act="tsordok">✓ この順番にする</button><button class="btn plain" data-act="tsordno">やめる</button></div></div>`; }
+function tsNowGrid(inPick){ const t=topShow(), on=t.btns; if(!inPick&&UI.tsOrd) return tsOrdPanel();
   const cells=[...Array(t.max)].map((_,i)=>{ const k=on[i]; const D=k&&tbDef(k); const nm=D?D.ja.replace('|',''):'';
     const at=inPick?(D?`data-act="tsbtn" data-k="${h(k)}"`:''):'data-go="tsall"';
     return D?`<button class="tscell" ${at} aria-label="${i+1}番目：${h(nm)}"><span class="no">${i+1}</span><span class="em">${D.ic}</span><span class="nm">${h(nm)}</span></button>`:`<button class="tscell empty" ${at} aria-label="${i+1}番目：空き"><span class="no">${i+1}</span><span class="em">＋</span><span class="nm">空き</span></button>`; }).join('');
@@ -113,7 +124,7 @@ function topSetN(){
   <div class="sec"><h3><span class="tsno">1</span> ボタンの色</h3>${tbUniHtml()}</div>
   <div class="sec"><h3><span class="tsno">2</span> ボタンのカテゴリーや機能を選ぶ</h3>
     <p style="margin:0 0 6px">次に、ボタンのカテゴリーや機能を選んでください。<b>下のボタンを押してください。</b>押すと、くわしい説明と選ぶ画面が出ます。</p>
-    <button class="btn tsallb" data-go="tsall">＋ ボタンを足す・選びなおす<small>全部の機能から。名前で探せます</small></button><p class="small muted" style="margin:6px 0 4px">いまホームに並んでいるボタン（${on.length}／${t.max}）</p>${on.map((k,i)=>row(k,i)).join('')}</div>
+    <button class="btn tsallb" data-go="tsall">＋ ボタンを足す・選びなおす<small>全部の機能から。名前で探せます</small></button><button class="btn plain tsordb" data-act="tsord">🔢 ボタンの順番を変える</button></div>
   <p class="small muted" style="margin:-4px 2px 8px">下の「マイボタン」で足した機能も、同じボタンの形で表に並びます（字も日本語・English・マークに合わせて変わります）。</p>
   <div class="sec"><h3>ボタンの字</h3><div class="chips">${[['ja','日本語'],['en','English'],['ic','マーク']].map(([k,n])=>`<button class="chip" aria-pressed="${lab===k}" data-act="tslab" data-k="${k}">${n}</button>`).join('')}</div></div>
   <div class="sec"><h3>表に出すもの</h3>${sh('clock','時計・日付')}${sh('wx','天気（気温）')}${sh('mini','小さいカレンダー')}${sh('cam','カメラ（時計の横）')}
@@ -127,7 +138,15 @@ Object.assign(ACTS,{
   tsbtn:(el,d)=>{ const t=topShow(); const a=t.btns; const i=a.indexOf(d.k); if(i>=0) a.splice(i,1); else { if(a.length>=t.max){ toast('表には'+t.max+'つまでです。先にどれかを外してください'); render(); return; } a.push(d.k); } S.set[tsKey()]={...(S.set[tsKey()]||{}),btns:a}; save(); render(); },
   tsbmv:(el,d)=>{ const a=topShow().btns; const i=a.indexOf(d.k), j=i+(+d.d); if(i<0||j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; S.set[tsKey()]={...(S.set[tsKey()]||{}),btns:a}; save(); render(); },
   tsshow:(el,d)=>{ if(d.k==='laundry'){ S.set.laundry=S.set.laundry===false; save(); render(); return; } const o={...(S.set[tsKey()]||{})}; const t=topShow(); o[d.k]=!t[d.k]; S.set[tsKey()]=o; save(); render(); },
-  tslab:(el,d)=>{ S.set.btnLab=d.k; save(); render(); }
+  tslab:(el,d)=>{ S.set.btnLab=d.k; save(); render(); },
+  tsord:()=>{ const on=topShow().btns; if(on.length<2){ toast('ボタンが2つ以上あるときに変えられます'); return; } UI.tsOrd=true; UI.tsOrdNew=on.map(()=>''); UI.tsOrdCur=0; render(); window.scrollTo(0,0); },
+  tsordslot:(el,d)=>{ UI.tsOrdCur=+d.i; render(); },
+  tsordpick:(el,d)=>{ const nw=UI.tsOrdNew; let c=UI.tsOrdCur; if(c==null){ c=nw.indexOf(''); if(c<0){ toast('先に番号のマスを押してください'); return; } }
+    const old=nw.indexOf(d.k); if(old>=0) nw[old]=''; nw[c]=d.k;
+    let nx=-1; for(let j=1;j<=nw.length;j++){ const q=(c+j)%nw.length; if(!nw[q]){ nx=q; break; } } UI.tsOrdCur=nx>=0?nx:null; render(); },
+  tsordok:()=>{ const t=topShow(), on=t.btns, nw=UI.tsOrdNew||[]; const rest=on.filter(k=>!nw.includes(k)); const out=nw.map(k=>k||rest.shift()).filter(Boolean);
+    S.set[tsKey()]={...(S.set[tsKey()]||{}),btns:out}; UI.tsOrd=false; save(); toast('✓ 順番を変えました'); render(); },
+  tsordno:()=>{ UI.tsOrd=false; render(); }
 });
 
 Object.assign(ACTS,{
@@ -194,10 +213,10 @@ function vTsAll(){
   /* 12/6 本人：「ボタンを押すと説明の文章が出る」。この画面のいちばん上に本人の文章 */
   return sub('ボタンを選ぶ',`<div class="tsexp"><p>大きなカテゴリーでボタンを設定いただいても、よく使う具体的な機能を設定していただいても構いません。</p>
   <p>大カテゴリーは<b>${ROOTS.length}つ</b>、中カテゴリーは<b>${nB}</b>あります。さらにその下に、たくさんの小カテゴリー（${nY}）や便利機能があり、機能は管理者の開発によって増えたりもします。</p>
-  <p class="small">下の色の帯（カテゴリー）を押すと、中の機能が出ます。機能を押すとホームに入り、もう一度押すと外れます。並べる順番は、選んだあと「✓ 決めた」の先で▲▼で変えられます。</p></div>${tsNowGrid(true)}
+  <p class="small">下の色の帯（カテゴリー）を押すと、中の機能が出ます。機能を押すとホームに入り、もう一度押すと外れます。並べる順番は、「✓ 決めた」の先の「🔢 ボタンの順番を変える」で変えられます。</p></div>${tsNowGrid(true)}
   ${searchBox('tsall-q','機能の名前で探す（例：タイマー）',q,false,'data-tsq="1"').replace('class="search"','class="search tsallq"')}
   <div class="tsall">${favD}${reds}</div><p class="small muted tsnone" ${q&&!ROOTS.some(r=>[r,...allKids(r)].some(id=>tsQ(NODES[id].name+' '+shortName(id),q)))?'':'hidden'}>見つかりませんでした。ちがう言葉で探してください。</p>
-  <div class="btns"><button class="btn" data-go="topset">✓ 決めた（並べかえはこちら）</button></div>`,{crumb:'設定・機能 › ホーム（トップ）に出すもの'});
+  <div class="btns"><button class="btn" data-go="topset">✓ 決めた</button></div>`,{crumb:'設定・機能 › ホーム（トップ）に出すもの'});
 }
 function allKids(id){ const n=NODES[id]; return n?n.kids.flatMap(k=>[k,...allKids(k)]):[]; }
 document.addEventListener('input',e=>{ const el=e.target; if(!el.matches||!el.matches('.tsallq')) return; const q=UI.tsallQ=el.value.trim(); let any=false;
