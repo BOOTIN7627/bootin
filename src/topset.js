@@ -154,6 +154,7 @@ function vTsFirst(){
   const t=topShow(); const pick=UI.tsPick=UI.tsPick||[]; const first=S.set.mode==='student'?TOPF_STU:TOPF0; const keys=[...first,...Object.keys(TOPB).filter(k=>!first.includes(k))].filter(k=>!BAR_KEYS.includes(k)&&k!=='cam');
   const lab=k=>TOPB[k].ja.replace('|','');
   return `<div class="tsf"><div class="tsfhd"><img src="${BOO_F}" alt=""><div><h1>ホームのボタンを決めましょう</h1><p>BOOTINは、<b>あなたが使いたいものを使う</b>アプリです。ホームに並べるボタンを、あなたが決めてください。</p></div></div>
+  <div class="tsfskip"><span>今は決めないときは</span><button class="btn plain" data-act="tsfrec">おまかせで始める（あとで変えられます）</button></div>
   <ol class="tsfsteps"><li>下のボタンを、<b>大事なものから順に</b>押してください（もう一度押すと外れます）。</li>
   <li>ホームに並ぶのは<b>${t.cool?'6つ':'9つ'}まで</b>です（BOOTINシアターは9つ、クール系のデザインは6つ）。</li>
   <li>選ばなかった機能も、右上の<b>「≡ メニュー」</b>から全部使えます。あとで設定・機能の「ホーム（トップ）に出すもの」で、いつでも変えられます。</li></ol>

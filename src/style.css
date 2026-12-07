@@ -1990,3 +1990,11 @@ html[data-fx="gal"] .fxrow .fxw{min-height:112px}
 .phedit{position:absolute;right:5px;bottom:5px;z-index:3;background:rgba(255,255,255,.92);color:#333;border-radius:999px;padding:2px 8px;font-size:.72rem;font-weight:800;line-height:1.5;box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
 .fxbig.pic .fxpic{width:auto;height:auto;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800;color:#333;background:rgba(255,255,255,.92)}
 .topimgb.smp .smpb{bottom:4px}
+/* 12/6 本人：パソコンで「ホームのボタンを決めましょう」が柄の上で読めず、抜け方も分からなかった→どのスタイルでも白い台紙＋上に「おまかせで始める」 */
+.tsf{background:var(--card,#fff);border:2px solid var(--line);border-radius:18px;padding:14px 14px 18px;margin:4px 0 12px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+html[data-fx] .tsf{background:rgba(255,251,245,.97);color:#2A2220}
+html[data-fx] .tsf h1,html[data-fx] .tsf p,html[data-fx] .tsf li{color:#2A2220}
+[data-style="black"] .tsf{background:#16181B;color:#E8E8EA}
+.tsfskip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 2px;font-size:.88rem;font-weight:700}
+.tsfskip .btn{padding:6px 14px;font-size:.9rem}
+@media (min-width:960px){.tsf{max-width:760px}}
