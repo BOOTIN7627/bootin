@@ -2038,3 +2038,4 @@ html[data-fx] .tsf h1,html[data-fx] .tsf p,html[data-fx] .tsf li{color:#2A2220}
 .btn.fdgo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.3}
 .fdgo small{display:block;font-size:.8em;font-weight:400;opacity:.85}
 .sbrow.fdwhere input{flex:1;min-width:0}
+.tscount{font-size:.85em;font-weight:700;margin-left:6px;padding:1px 8px;border-radius:999px;border:2px solid var(--line)}
