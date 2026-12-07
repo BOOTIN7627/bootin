@@ -10,31 +10,40 @@ function fdSearchUrl(site){ const w=fdQuery(), a=UI.fdA.trim(), e=encodeURICompo
   if(site==='tabelog') return `https://tabelog.com/rst/rstsearch/?sk=${e(UI.fdW)}&sa=${e(a)}`;
   if(site==='hp') return `https://www.google.com/search?q=${e('site:hotpepper.jp '+[UI.fdW,a].filter(Boolean).join(' '))}`;
   return `https://www.google.com/maps/search/?api=1&query=${e(a?w+' '+a:w)}`; } /* 場所が空のとき、Googleマップは現在地のまわりを出す */
-function fdGoBox(){ const ok=!!UI.fdW.trim();
-  return `<div class="fdwhere"><label class="lb" for="fda">場所</label><input id="fda" type="search" value="${h(UI.fdA)}" placeholder="空なら現在地（例：静岡駅の近く）"></div>
-  <div class="fdcond"><button class="chip" aria-pressed="${UI.fdC.includes('今営業中')}" data-act="fdcond" data-c="今営業中">🕒 今営業中だけ</button><span class="small muted">個室・禁煙・駐車場などは「食べログで見る」の絞り込みで選べます</span></div>
-  <button class="btn big fdgo" data-act="fdgo" ${ok?'':'disabled'}>🔍 さがす${ok?`「${h(UI.fdW)}」`:''}</button>
-  <div class="fdsub">${ok?`<button class="mini" data-act="fdgo" data-s="tabelog">食べログで見る</button><button class="mini" data-act="fdgo" data-s="hp">ホットペッパーで見る</button>`:'<span class="small muted">さがすものを決めると押せます</span>'}</div>`; }
+function fdGoBox(){ const ok=!!UI.fdW.trim(); const n=plNorm(UI.fdW);
+  const hits=n?S.places.filter(p=>plNorm(p.name).includes(n)).slice(0,3):[];
+  return `<div class="fdcond"><button class="chip" aria-pressed="${UI.fdC.includes('今営業中')}" data-act="fdcond" data-c="今営業中">🕒 今営業中だけ</button></div>
+  <button class="btn big fdgo" data-act="fdgo" ${ok?'':'disabled'}>🗺️ Googleマップで見る${ok?`「${h(UI.fdW)}」`:''}</button>
+  <div class="fdsub">${ok?`<button class="mini" data-act="fdgo" data-s="tabelog">食べログで見る</button><button class="mini" data-act="fdgo" data-s="hp">ホットペッパーで見る</button>`:'<span class="small muted">①の「何を」を決めると押せます</span>'}</div>
+  ${hits.map(p=>`<button class="pldup fdhit" data-go="place/${p.id}">📒 <b>「${h(p.name)}」は帳面にあります</b> ›</button>`).join('')}`; }
 /* 12/6 本人S1：タブ3つをやめ1画面に（上に自由検索、下に目的のボタン、カテゴリーはボタン1つで開く）
    S2：細かい条件はGoogleに確実に効く「今営業中」だけ。個室・禁煙などは食べログの絞り込みで。
    S3：「急に具合が悪い」はナビの「近くを探す」へつなぐ */
+/* 12/7 本人OK（整理案③）：①何を（欄＋カテゴリーはボタンで開く）②どこで（今いる場所／自宅のまわり／自分で入れる）→ 大きな「Googleマップで見る」。
+   名前を打って帳面にあれば「帳面にあります」の札。目的のボタン（S1）はカテゴリーの中へ。具合が悪い（S3）は下の小さなボタンからナビへ */
 function vFind(){
   const P=fdPurps().filter(x=>x[1]!=='急に具合が悪い');
-  const hist=(S.set.fdHist||[]).slice(0,4);
-  return sub('お店をネットでさがす',`<div class="plsearch">${searchBox('fdw','店の名前・種類など（例：ラーメン）',UI.fdW,false)}
-  ${hist.length&&!UI.fdW?`<div class="fdhist"><span class="small muted">前の検索：</span>${hist.map(x=>`<button class="chip" data-act="fdagain" data-w="${h(x.w)}" data-a="${h(x.a||'')}">${h(x.w)}${x.a?'・'+h(x.a):''}</button>`).join('')}</div>`:''}
+  const hist=(S.set.fdHist||[]).slice(0,4); const ha=homeArea(); const hm=[ha.pref,ha.city].filter(Boolean).join('');
+  const where=[['','📍 今いる場所'],...(hm?[[hm,'🏠 自宅のまわり']]:[])];
+  return sub('お店をさがす',`${more('<p>ネットのお店（知らない店）をさがす画面です。自分で登録したお店は「📒 登録したお店」で探してください（ここには混ぜません）。</p><p>①「何を」に店の種類か名前を書くか、「🗂️ カテゴリーから選ぶ」を押して選びます。②「どこで」を選んで、「🗺️ Googleマップで見る」を押します。</p><p>打った名前が自分の帳面にあれば、緑の「帳面にあります」が出ます。押すとその店のページです。</p><p><b>見つけた店を帳面に入れる</b>：Googleマップでお店を開き「共有」→「BOOTIN」を選ぶと、自動で入って「✅ 施設帳に入れました」と出ます（ホーム画面に入れたBOOTINで使えます）。iPhoneなどで出ないときは「共有」→「コピー」して、登録したお店の「＋ 登録する」の「貼りつけ」に入れてください。</p>','使い方・帳面に入れるには')}
+  <h3 class="fdh">① 何を？</h3>
+  ${searchBox('fdw','店の種類か名前（例：居酒屋）',UI.fdW,false,'autocomplete="off" enterkeyhint="search"')}
+  ${plCatToggle(UI.fdCat,'fdcat','','')}
+  ${UI.fdCat?`<div class="plcatbox"><div class="fdpurps">${P.map(([e,t,q])=>`<button class="fdp" aria-pressed="${UI.fdW===q}" data-act="fdpick" data-c="${h(q)}" data-p="${h(t)}"><span>${e}</span>${h(t)}</button>`).join('')}<button class="fdp" data-act="fdpadd"><span>＋</span>目的を足す</button></div>${plKeyChips('fdpick',UI.fdW)}</div>`:''}
+  ${hist.length&&!UI.fdW?`<div class="fdhist"><span class="small muted">前にさがした：</span>${hist.map(x=>`<button class="chip" data-act="fdagain" data-w="${h(x.w)}" data-a="${h(x.a||'')}">${h(x.w)}${x.a?'・'+h(x.a):''}</button>`).join('')}</div>`:''}
+  <h3 class="fdh">② どこで？</h3>
+  <div class="chips cwrap fdwh">${where.map(([v2,t])=>`<button class="chip" aria-pressed="${UI.fdA===v2}" data-act="fdwhere" data-a="${h(v2)}">${t}</button>`).join('')}</div>
+  <div class="fdwhere"><input id="fda" type="search" value="${h(where.some(x=>x[0]===UI.fdA)?'':UI.fdA)}" placeholder="✏️ 駅や町の名前（例：静岡駅）" aria-label="場所を自分で入れる"></div>
   <div id="fdbox">${fdGoBox()}</div>
-  <h3 class="fdh">目的から選ぶ</h3>
-  <div class="fdpurps"><button class="fdp fdsick" data-go="navi"><span>🤒</span>急に具合が悪い</button>${P.map(([e,t,q])=>`<button class="fdp" aria-pressed="${UI.fdW===q}" data-act="fdpick" data-c="${h(q)}" data-p="${h(t)}"><span>${e}</span>${h(t)}</button>`).join('')}<button class="fdp" data-act="fdpadd"><span>＋</span>目的を足す</button></div>
-  <button class="btn plain fdcatb" data-act="fdcat" aria-expanded="${!!UI.fdCat}">🗂️ カテゴリーから選ぶ ${UI.fdCat?'▲':'▼'}</button>
-  ${UI.fdCat?plKeyChips('fdpick',UI.fdW):''}</div>
-  ${more('<p>ネットのお店をさがします。自分で登録したお店は「施設帳」で探してください（ここには混ぜません）。</p><p>上の欄に書くか、「目的から選ぶ」「カテゴリーから選ぶ」を押すと、さがすものが決まります。場所が空なら今いる場所のまわりをさがします。</p><p>「急に具合が悪い」は、ナビの「近くを探す」が開きます（近くの病院・薬局をすぐ地図に出します）。</p><p><b>見つけた店を施設帳に入れる</b>：Googleマップでお店を開き「共有」→「BOOTIN」を選ぶと、名前・住所・地図が入った登録画面が開きます（ホーム画面に入れたBOOTINで使えます）。iPhoneなどで出ないときは、「共有」→「コピー」してから施設帳の「＋ 場所を登録」の「貼りつけ」に入れてください。</p>','使い方・施設帳に入れるには')}
-  <div class="btns"><button class="btn plain" data-go="places">施設帳（自分の帳面）を開く</button></div>`,{crumb:'店・利用施設'});
+  <div class="btns"><button class="btn plain" data-go="navi">🤒 具合が悪いときは「近くを探す」</button></div>`,{crumb:'店・利用施設'});
 }
 function fdUse(k){ const u=S.set.fdUse=S.set.fdUse||{}; u[k]=(u[k]||0)+1; }
 Object.assign(ACTS,{
   fdcat:()=>{ UI.fdCat=!UI.fdCat; render(); },
-  fdpick:(el,d)=>{ UI.fdW=UI.fdW===d.c?'':d.c; if(UI.fdW){ if(d.p) fdUse('p:'+d.p); else { const u=S.set.plKUse=S.set.plKUse||{}; u[d.c]=(u[d.c]||0)+1; } save(); } render(); },
+  fdwhere:(el,d)=>{ UI.fdA=d.a||''; render(); },
+  tofind:(el,d)=>{ UI.fdW=d.q||''; UI.fdCat=false; go('find'); },
+  plcatopen:()=>{ UI.plCatOpen=!UI.plCatOpen; render(); },
+  fdpick:(el,d)=>{ UI.fdW=UI.fdW===d.c?'':d.c; if(UI.fdW){ UI.fdCat=false; if(d.p) fdUse('p:'+d.p); else { const u=S.set.plKUse=S.set.plKUse||{}; u[d.c]=(u[d.c]||0)+1; } save(); } render(); },
   fdcond:(el,d)=>{ UI.fdC=UI.fdC.includes(d.c)?UI.fdC.filter(x=>x!==d.c):UI.fdC.concat(d.c); $('#fdbox').innerHTML=fdGoBox(); },
   fdgo:(el,d)=>{ if(!UI.fdW.trim()) return; const H=(S.set.fdHist||[]).filter(x=>!(x.w===UI.fdW&&(x.a||'')===UI.fdA)); H.unshift({w:UI.fdW,a:UI.fdA}); S.set.fdHist=H.slice(0,8); save(); window.open(fdSearchUrl(d.s),'_blank','noopener'); },
   fdagain:(el,d)=>{ UI.fdW=d.w; UI.fdA=d.a; render(); },
@@ -42,7 +51,8 @@ Object.assign(ACTS,{
 });
 document.addEventListener('input',ev=>{ const t=ev.target;
   if(t.id==='fdw'){ UI.fdW=t.value; const b=$('#fdbox'); if(b){ const a=document.activeElement; b.innerHTML=fdGoBox(); a&&a.focus&&a.focus(); } }
-  if(t.id==='fda'){ UI.fdA=t.value; }
+  if(t.id==='fda'){ UI.fdA=t.value; document.querySelectorAll('.fdwh .chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.a===UI.fdA))); }
+  if(t.id==='pl-name'){ const b=$('#pl-dup'); if(b) b.innerHTML=plDupNote(t.value,t.dataset.self||''); }
 });
 document.addEventListener('keydown',ev=>{ if(ev.key==='Enter'&&(ev.target.id==='fdw'||ev.target.id==='fda')){ ev.preventDefault(); ACTS.fdgo(ev.target,{}); } });
 /* Googleマップなどから「共有」→BOOTIN：施設帳の登録画面に名前・住所・地図のリンクを入れて開く */
@@ -77,7 +87,7 @@ function shareIn(){ try{ const q=new URLSearchParams(location.search); if(!q.has
   UI.shareRaw=raw; stack=['home','places']; history.replaceState(null,'',location.pathname+'#place/'+x.id); return true; }catch(e){ return false; } }
 function shareBanner(p){ const m=UI.shareMsg; if(!m||m.id!==p.id) return '';
   const miss=[!p.addr&&'住所',!p.tel&&'電話'].filter(Boolean);
-  return `<div class="sharebn ${m.dup?'dup':''}"><b>${m.dup?'📒 このお店は、前に施設帳に入れてあります':'✅ 施設帳に入れました'}</b><span>${m.dup?(m.add?'届いた住所などを書き足しました。':'前に入れたものを開きました。'):'施設帳の探す欄で「'+h(p.name.slice(0,4))+'」と打てば出てきます。'}${miss.length?`<br>${miss.join('・')}は届きませんでした。下の「🗺️ MAP」で地図を開いて確かめ、「✏️ 直す」で入れられます。`:''}</span>
+  return `<div class="sharebn ${m.dup?'dup':''}"><b>${m.dup?'📒 このお店は、前に施設帳に入れてあります':'✅ 施設帳に入れました'}</b><span>${m.dup?(m.add?'届いた住所などを書き足しました。':'前に入れたものを開きました。'):'「📒 登録したお店」で「'+h(p.name.slice(0,4))+'」と打てば出てきます。← もどる で「登録したお店」に戻ります。'}${miss.length?`<br>${miss.join('・')}は届きませんでした。下の「🗺️ MAP」で地図を開いて確かめ、「✏️ 直す」で入れられます。`:''}</span>
   <div class="minis"><button class="mini" data-go="pledit/${p.id}">✏️ 直す</button><button class="mini" data-act="sharebnx">閉じる</button></div>${UI.shareRaw?`<details class="small muted"><summary>届いた文を見る</summary><pre style="white-space:pre-wrap;margin:4px 0">${h(UI.shareRaw)}</pre></details>`:''}</div>`; }
 ACTS.sharebnx=()=>{ UI.shareMsg=null; render(); };
 

@@ -2016,3 +2016,16 @@ html[data-fx] .tsf h1,html[data-fx] .tsf p,html[data-fx] .tsf li{color:#2A2220}
 .sharebn{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;padding:12px;border-radius:14px;border:2px solid var(--ok,#3a9a5b);background:var(--card)}
 .sharebn b{font-size:1.1rem}
 .sharebn.dup{border-color:var(--line)}
+
+/* 12/7 本人OK（整理案）：店・利用施設の入口2つ・帳面に見つからないとき・カテゴリーのボタン */
+.shdoors{display:grid;gap:8px;margin:4px 0 10px}
+.shdoor{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border-radius:16px;border:3px solid color-mix(in srgb,var(--mood,var(--accent)) 55%,var(--line));background:color-mix(in srgb,var(--mood,var(--accent)) 8%,var(--card));color:var(--ink);font:inherit;cursor:pointer}
+.shdoor i{font-style:normal;font-size:32px;line-height:1}
+.shdoor b{display:block;font-size:1.15em}.shdoor small{color:var(--sub)}
+.plnone{display:grid;gap:8px;margin:8px 0;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.plnone b{font-size:1.05em}
+.plcatb{width:100%;margin:6px 0}
+.plcur{display:flex;align-items:center;gap:6px;margin-top:6px}
+.plfoot{margin:8px 0 0}
+.pldup{display:block;width:100%;text-align:left;margin-top:6px;padding:9px 12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--ok) 60%,var(--line));background:color-mix(in srgb,var(--ok) 10%,var(--card));color:var(--ink);font:inherit;cursor:pointer}
+.fdwh{margin:4px 0 6px}

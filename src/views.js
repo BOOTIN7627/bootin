@@ -149,9 +149,9 @@ function vNode(id){
       ${items.length?`<div class="sec"><h3>この中に入る予定のもの</h3><ul class="plan">${items.map(([t,c,w])=>`<li>${WHEN[w]?`<span class="when ${WHEN[w][0]}">${WHEN[w][1]}</span>`:''}<span>${h(t)}</span></li>`).join('')}</ul></div>`:''}
       <div class="btns"><button class="btn plain" data-act="qmemo">✏️ ここに欲しいことをさらっとメモ</button></div>${redOf(id)==='ビジネス'?nextNav([],id):''}`,{crumb:crumbOf(id)});
   }
-  const kids=n.kids.filter(k=>!isOff(k)&&!NODES[k].tool).sort((a,b)=>hasImpl(b)-hasImpl(a)); const hidden=n.kids.length-kids.length;
+  const kids=n.kids.filter(k=>!isOff(k)&&!NODES[k].tool&&!(id==='店・利用施設'&&SHOP_DOOR_IDS.includes(k))).sort((a,b)=>hasImpl(b)-hasImpl(a)); const hidden=n.kids.filter(k=>isOff(k)||NODES[k].tool).length;
   const rc=redOf(id), mc=S.memos.filter(m=>m.kept&&m.cat===rc).length;
-  return sub(n.name,`${lvBand(n)}${/* 12/6 本人U2：設定・機能は5つの柱を上に */ id==='設定・機能'?setPillars():''}<div class="list lvlist lv-${n.lv==='r'?'b':'y'}">${kids.map(k=>{const kn=NODES[k];const ok=readyOf(k);
+  return sub(n.name,`${lvBand(n)}${/* 12/6 本人U2：設定・機能は5つの柱を上に */ id==='設定・機能'?setPillars():''}${id==='店・利用施設'?shopDoors():''}<div class="list lvlist lv-${n.lv==='r'?'b':'y'}">${kids.map(k=>{const kn=NODES[k];const ok=readyOf(k);
       return `<button class="row" data-act="open" data-id="${h(k)}"><span class="em">${emojiOf(k)}</span><span class="t"><b>${h(kn.name)}</b><span>${kn.kids.length?kn.kids.map(x=>NODES[x].name).join('・'):(kn.items||[]).slice(0,2).map(x=>x[0]).join('・')}</span></span>${badgeOf(k)}<span class="go">›</span></button>`;}).join('')}</div>
     ${id==='おたのしみ'&&['black','ladies','white','fashion','sepia','wafu','gal'].includes(S.set.style)?`<p class="small" style="margin:6px 0">🎭 ぶーちん劇場（キャラの紹介・4コマ）は、スタイルモードが「BOOTINシアター」のときだけ出ます。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="settings">設定で変える</button></p>`:''}
     ${hidden?`<p class="small muted">オフにしている機能が${hidden}個あります。<button class="more" style="background:none;border:0;color:var(--accent);font-weight:700" data-go="features">設定で出す</button></p>`:''}<button class="row memorow" data-go="kiroku/${encodeURIComponent(rc)}"><span class="em">📒</span><span class="t"><b>${h(rc)}記録帳</b><span>${mc?mc+'件あります':'まだありません。押すと直接書けます'}</span></span><span class="go">›</span></button>${id==='設定・機能'?`<button class="row adminrow" data-go="room"><span class="em">🔑</span><span class="t"><b>管理者専用室</b><span>（管理者以外はご遠慮ください）</span></span><span class="go">›</span></button><p class="small muted" style="text-align:center">この画面の版：${BUILD}</p>`:''}${redOf(id)==='ビジネス'&&id!=='ビジネス'?nextNav([],id):''}`,{crumb:crumbOf(id)});
@@ -375,20 +375,27 @@ function vPCats(){
 }
 
 /* ---------- 施設帳 ---------- */
+/* 12/7 本人OK（整理案）：店・利用施設の入口は大きなボタン2つ。いつもの店＝📒登録したお店（施設帳）、知らない店＝🔎お店をさがす。2つは混ぜない */
+const SHOP_DOOR_IDS=['店・利用施設/施設帳','店・利用施設/お店をネットでさがす'];
+function shopDoors(){ const fav=S.places.filter(p=>p.often).length;
+  return `<div class="shdoors"><button class="shdoor" data-go="places"><i>📒</i><span><b>登録したお店</b><small>施設帳。名前を打てば、すぐ出ます</small></span></button>
+  <button class="shdoor" data-go="find"><i>🔎</i><span><b>お店をさがす</b><small>知らない店をGoogleマップで</small></span></button>
+  <button class="row" data-go="often"><span class="em">⭐</span><span class="t"><b>よく行く店</b><span>${fav?fav+'件':'施設帳で⭐を付けた店'}</span></span><span class="go">›</span></button></div>`; }
 const BIG_EMOJI={'食事':'🍽️','買い物':'🛒','医療':'🏥','介護':'🤝','運動':'🏃','遊び・趣味':'🎤','公共':'🏛️','寺社':'⛩️','業者':'🔧','美容':'💇','車・交通':'🚗','学び・子ども':'🎒','その他':'📍'};
 function stars(sc){ sc=+sc||0; if(!sc) return '<span class="muted small">点数なし</span>'; if(sc>=10) return '<span class="stars"><span class="ten">★</span></span> <span class="small">10点</span>'; return `<span class="stars">${'★'.repeat(Math.floor(sc/5))}${'☆'.repeat(sc%5)}</span> <span class="small">${sc}点</span>`; }
 function placeRow(p){ const b=(p.big||[])[0]||'その他';
-  return `<button class="row" data-go="place/${p.id}"><span class="em">${BIG_EMOJI[b]||'📍'}</span><span class="t"><b>${h(p.name)}</b><span>${h([(p.genre||[]).join('・'),[p.pref,p.city].filter(Boolean).join(' ')||p.addr].filter(Boolean).join('　'))}${p._km!=null?`　<b class="km">約${p._km<1?Math.round(p._km*1000)+'m':p._km.toFixed(1)+'km'}</b>`:''}</span></span>${p.silver?'<span class="badge ok">シルバー割</span>':''}<span class="go">›</span></button>`; }
+  return `<button class="row" data-go="place/${p.id}"><span class="em">${BIG_EMOJI[b]||'📍'}</span><span class="t"><b>${p.often?'⭐ ':''}${h(p.name)}</b><span>${h([(p.genre||[]).join('・'),[p.pref,p.city].filter(Boolean).join(' ')||p.addr].filter(Boolean).join('　'))}${p._km!=null?`　<b class="km">約${p._km<1?Math.round(p._km*1000)+'m':p._km.toFixed(1)+'km'}</b>`:''}</span></span>${p.silver?'<span class="badge ok">シルバー割</span>':''}<span class="go">›</span></button>`; }
 function vPlaces(){
   const chips=[''].concat(PLACE_BIG).map(b=>`<button class="chip" aria-pressed="${UI.plBig===b}" data-act="plbig" data-c="${b}">${b?BIG_EMOJI[b]+' '+b:'すべて'}</button>`).join('');
-  return sub('施設帳',`${more('<p>お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p><p>上の欄に名前の一部（例：かず）や種類（例：居酒屋）を入れると、施設帳のお店がすぐ下に出ます。施設帳にないときは、その下の「ネットで探す」でGoogleマップを開きます。</p><p>何も入れていないときは「種類で選ぶ」のボタンでしぼれます。「細かい条件」でエリアや評価（点数）でもしぼれます。</p><p>Googleマップや食べログで見つけたお店は、その画面の「共有」→「BOOTIN」を選ぶと、施設帳に自動で入ります。</p>')}
+  /* 12/7 本人OK（整理案②）：自分の帳面だけを探す。ネットの話は出さない。カテゴリーはボタンを押したときだけ開く */
+  return sub('登録したお店',`${more('<p>ここは<b>自分で登録したお店・病院など（施設帳）</b>だけを探す画面です。</p><p>上の欄に名前の一部（例：かず）を打つと、打つたびにすぐ下に出ます。ひらがな・カタカナ・漢字のどれでも探せます。</p><p>種類から探すときは「🗂️ カテゴリーから選ぶ」を押してください。</p><p>帳面にない店は「🔎 お店をさがす」でGoogleマップから探せます。見つけた店は、Googleマップの「共有」→「BOOTIN」で、ここに自動で入ります。</p><p>自分で書いて入れるときは、いちばん下の「＋ 登録する」です。</p>')}
   ${plFindBox('plq',UI.plQ,'pllist')}
   <div id="pllist">${placeList()}</div>
   <details class="sec plfilter" ${UI.plBig||UI.plNear||UI.plMin||(UI.plArea&&UI.plArea!=='home')?'open':''}><summary><b>細かい条件（エリア・評価・分け方）</b></summary>
   ${plAreaBar()}
   <div class="chips cwrap" style="margin:6px 0"><span class="small muted">評価：</span>${[0,5,7,9].map(n=>`<button class="chip" aria-pressed="${(UI.plMin||0)===n}" data-act="plmin" data-c="${n}">${n?n+'点以上':'すべて'}</button>`).join('')}</div>
   <div class="chips">${chips}</div>${UI.plBig?plGenreChips():''}</details>
-  <div class="btns"><button class="btn" data-go="pledit/new">＋ 場所を登録</button></div>`,{crumb:'店・利用施設'});
+  <div class="btns"><button class="btn" data-go="pledit/new">＋ 登録する</button></div>`,{crumb:'店・利用施設'});
 }
 /* 12/4 本人：よく使う種類（居酒屋など）はボタンで最初から用意。押すだけで絞り込める。自分で足す・外すもできる */
 const PL_KEYS0=['居酒屋','ラーメン','焼肉','寿司','カフェ・喫茶店','スーパー','コンビニ','ドラッグストア','内科','歯科','薬局','美容室'];
@@ -431,12 +438,14 @@ function plAreaBar(){
   ${UI.plNear?`<p class="small muted" style="margin:4px 0 0">今いる場所から近い順に、全国の登録店を並べています。</p>`:''}`;
 }
 function plText(p){ return [p.name,(p.big||[]).join(' '),(p.genre||[]).join(' '),p.addr,p.pref,p.city,p.hours,(p.log||[]).map(x=>x.text).join(' ')].join(' '); }
-/* 12/7 本人：探す欄は1つ。名前を入れたら施設帳の候補がすぐ下に出て、なければ「ネットで探す」。何も入れていないときだけ種類のボタンを出す */
+/* 12/7 本人OK（整理案②）：打てばすぐ下に候補。なければ「帳面にありません」と🔎お店をさがす のボタン1つ。打っていないときは「カテゴリーから選ぶ」のボタンと、よく行く順の一覧 */
+function plNone(q){ return `<div class="plnone"><b>📒 登録したお店に「${h(q)}」はありません</b><button class="btn plnetgo" data-act="tofind" data-q="${h(q)}">🔎 お店をさがす で「${h(q)}」を探す</button><span class="small muted">自分で書いて入れるときは、いちばん下の「＋ 登録する」</span></div>`; }
+function plCatToggle(open,act,cur,clr){ return `${cur?`<div class="plcur"><span class="small muted">しぼり込み中：</span><button class="chip" aria-pressed="true" data-act="${clr}" data-c="${h(cur)}">🗂️ ${h(cur)} ✕</button></div>`:''}<button class="btn plain plcatb" data-act="${act}" aria-expanded="${!!open}">🗂️ カテゴリーから選ぶ ${open?'▲':'▼'}</button>`; }
 function placeList(){
   const q=(UI.plQ||'').trim(); const ha=homeArea();
   if(q){ const n=S.places.filter(p=>plHit(p,q)).length;
-    return `${n?`<p class="plhit">📒 施設帳に <b>${n}件</b> あります</p>`+plListBody(q,ha):''}${plNetBar('plq',q,n)}`; }
-  return `<div class="plcatbox"><h3>🗂️ 種類で選ぶ</h3>${plKeyChips()}</div>${plRecentRow()}${plListBody(UI.plK||'',ha)}${UI.plK?plNetBar('plq',UI.plK,1):''}`;
+    return n?`<p class="plhit">📒 <b>${n}件</b> 見つかりました</p>${plListBody(q,ha)}<p class="small muted plfoot">帳面にない店は <button class="linkb" data-act="tofind" data-q="${h(q)}">🔎 お店をさがす</button></p>`:plNone(q); }
+  return `${plCatToggle(UI.plCatOpen,'plcatopen',UI.plK,'plk')}${UI.plCatOpen?`<div class="plcatbox">${plKeyChips()}</div>`:''}${plListBody(UI.plK||'',ha)}`;
 }
 function plListBody(q,ha){
   if(!S.places.length) return `<div class="empty">${BOO_IMG}まだ場所が登録されていません。<br>よく行くお店やかかりつけの病院から入れてみよう。<div class="btns"><button class="btn plain" data-act="sample">見本の人とお店を入れてみる</button></div></div>`;
@@ -445,7 +454,8 @@ function plListBody(q,ha){
   const byName=(a,b)=>a.name.localeCompare(b.name,'ja');
   if(UI.plNear){ list.sort((a,b)=>(a._km??1e9)-(b._km??1e9)||byName(a,b)); const known=list.filter(p=>p._km!=null), unk=list.filter(p=>p._km==null);
     return (known.length?`<div class="list">${known.map(placeRow).join('')}</div>`:'<div class="empty">近い店は見つかりませんでした。</div>')+(unk.length?`<h3 class="small muted" style="margin:10px 0 4px">場所がわからない店（住所を入れると近い順に入ります）</h3><div class="list">${unk.map(placeRow).join('')}</div>`:''); }
-  list.sort(UI.plMin?(a,b)=>(b.score||0)-(a.score||0)||byName(a,b):byName);
+  const rec=S.plRecent||[]; const favF=(a,b)=>(b.often?1:0)-(a.often?1:0)||((rec.indexOf(a.id)+1||99)-(rec.indexOf(b.id)+1||99));
+  list.sort(UI.plMin?(a,b)=>(b.score||0)-(a.score||0)||byName(a,b):q?byName:(a,b)=>favF(a,b)||byName(a,b));
   const area=UI.plArea==='home'?ha.pref:UI.plArea;
   if(!area) return list.length?`<div class="list">${list.map(placeRow).join('')}</div>`:'<div class="empty">見つかりませんでした。</div>';
   const inA=list.filter(p=>p.pref===area), outA=list.filter(p=>p.pref!==area);
@@ -469,14 +479,14 @@ function vShops(){
   ${plFindBox('shq',UI.shopQ||'','shwrap')}
   <div id="shwrap">${shopList()}</div>
   <details class="sec plfilter" ${UI.shopTab!=='all'?'open':''}><summary><b>細かい条件（よく行く・行ってみたい）</b></summary><div class="chips">${tabs.map(([k,t])=>`<button class="chip" aria-pressed="${UI.shopTab===k}" data-act="shoptab" data-c="${k}">${t}</button>`).join('')}</div></details>
-  <div class="btns"><button class="btn" data-go="pledit/new">＋ お店を登録</button></div>`,{crumb:'店・利用施設'});
+  <div class="btns"><button class="btn" data-go="pledit/new">＋ 登録する</button></div>`,{crumb:'店・利用施設'});
 }
 function shopList(){
   const base=S.places.filter(p=>(p.big||[]).some(b=>b==='食事'||b==='買い物'));
   const sq=(UI.shopQ||'').trim();
   const list=base.filter(p=>(UI.shopTab==='all'||p[UI.shopTab])&&(!sq||plHit(p,sq))).sort((a,b)=>(b.score||0)-(a.score||0));
   const rows=list.length?`<div class="list" id="shlist">${list.map(p=>placeRow(p).replace('<span class="go">',`<span class="small">${stars(p.score)}</span><span class="go">`)).join('')}</div>`:'';
-  if(sq) return `${list.length?`<p class="plhit">📒 お店の帳に <b>${list.length}件</b> あります</p>${rows}`:''}${plNetBar('shq',sq,list.length)}`;
+  if(sq) return list.length?`<p class="plhit">📒 <b>${list.length}件</b> 見つかりました</p>${rows}`:plNone(sq);
   return rows||'<div class="empty">ここに入るお店はまだありません。お店を登録するときに「よく行く」「行ってみたい」を付けてください。</div>';
 }
 function vPlace(id){
@@ -511,9 +521,9 @@ function genreChips(bigs,sel,q){
 function vPlEdit(id){
   const isNew=id==='new'; const pf=isNew&&UI.plPrefill||{}; if(isNew) UI.plPrefill=null; const p=isNew?{name:pf.name||'',big:pf.food?['食事']:[],genre:[],memo:pf.memo||'',addr:pf.addr||'',tel:pf.tel||'',hp:pf.hp||'',hours:'',score:0,often:false,want:!!pf.name,silver:false}:S.places.find(x=>x.id===id);
   if(!p) return sub('施設帳','<p>見つかりませんでした。</p>');
-  return sub(isNew?'場所を登録':'登録内容を直す',`<form data-form="place" data-id="${isNew?'':p.id}">
+  return sub(isNew?'お店を登録する':'登録内容を直す',`<form data-form="place" data-id="${isNew?'':p.id}">
   ${isNew?(pf.raw!=null||pf.hp?`<div class="sharebn dup"><b>📥 共有でお店が届きました</b><span>お店の名前が届かなかったので、<b>名前</b>を入れて、いちばん下の「登録する」を押してください。${pf.hp?` <a href="${h(pf.hp)}" target="_blank" rel="noopener">🗺️ 届いた地図を開いて名前を見る</a>`:''}</span>${pf.raw?`<details class="small muted"><summary>届いた文を見る</summary><pre style="white-space:pre-wrap;margin:4px 0">${h(pf.raw)}</pre></details>`:''}</div>`:`<details class="hadd"><summary>📋 Googleマップなどからコピーした文を貼りつける</summary><textarea id="pl-paste" rows="3" placeholder="ここに貼りつけると、名前・住所・地図のリンクを入れます"></textarea></details>`):''}
-  <div class="f"><label for="pl-name">名前</label><input id="pl-name" name="name" required value="${h(p.name)}" placeholder="例：〇〇歯科、△△スーパー"></div>
+  <div class="f"><label for="pl-name">名前</label><input id="pl-name" name="name" required value="${h(p.name)}" placeholder="例：〇〇歯科、△△スーパー" autocomplete="off" data-self="${isNew?'':p.id}"><div id="pl-dup">${plDupNote(p.name,isNew?'':p.id)}</div></div>
   <div class="f"><span class="lb">① 大きなジャンル（1つ選ぶ）</span><div class="choose" id="pl-big">${PLACE_BIG.map(b=>`<label><input type="radio" name="big" value="${b}" ${(p.big||[])[0]===b?'checked':''}>${BIG_EMOJI[b]} ${b}</label>`).join('')}</div></div>
   <div class="f"><span class="lb">② 細かいジャンル</span>
     <div style="display:flex;gap:6px;margin-bottom:6px"><input id="pl-newg" type="search" placeholder="🔍 探す・足す（例：飲み屋、うなぎ）" style="flex:1;min-width:0;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card)"><button type="button" class="mini" data-act="addgenre">足す</button></div>
@@ -947,6 +957,8 @@ function otaTile(){ const nw=S.set.otaSeen!==otaKey(); const cool=typeof coolSty
    ・欄は1つ。1文字ずつ打つたびに、自分の帳面の候補をすぐ下に出す（画面全体は描き直さない＝打っている字が消えない）
    ・日本語の変換中は何もしない（変換が決まってから出す）。ひらがな・カタカナ・大文字小文字の違いは気にしない
    ・帳面に見つからなければ、すぐ下に大きな「ネットで探す（Googleマップ）」。見つかったときは候補の下に出す */
+/* 12/7 本人OK（整理案⑥）：自分で登録するとき、同じ名前があれば知らせる */
+function plDupNote(name,self){ const n=plNorm(name); if(!n) return ''; const x=S.places.find(o=>o.id!==self&&plNorm(o.name)===n); return x?`<button type="button" class="pldup" data-go="place/${x.id}">📒 <b>同じ名前がもうあります</b>「${h(x.name)}」 › 開く</button>`:''; }
 function plNorm(s){ return String(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/\s+/g,''); }
 function plHit(p,q){ const n=plNorm(q); return !n||plNorm(plText(p)+' '+(p.memo||'')).includes(n); }
 function plFindBox(id,val,wrap){ return `<div class="plfind"><div class="plfrow">${searchBox(id,'店の名前や種類（例：かず）',val,false,'enterkeyhint="search" autocomplete="off" data-wrap="'+wrap+'"')}<button class="btn plfgo" data-act="plfgo" data-i="${id}" data-l="${wrap}">さがす</button></div></div>`; }
