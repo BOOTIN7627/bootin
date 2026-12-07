@@ -57,10 +57,20 @@ function shareParse(txt){ const s=String(txt||''); const urls=s.match(/https?:\/
   if(tl) name=name.replace(/\s+-\s+[^-]*$/,'');
   return {name:name.trim(),addr:addr.replace(/^〒?\s*\d{3}-\d{4}\s*/,''),hp:url,food:tl||/hotpepper|retty/.test(url),memo:genre}; }
 function shareIn(){ try{ const q=new URLSearchParams(location.search); if(!q.has('share')&&!q.has('text')&&!q.has('url')&&!q.has('title')) return false; const p=shareParse([q.get('title')||'',q.get('text')||'',q.get('url')||''].join('\n'));
-  UI.plPrefill=p; history.replaceState(null,'',location.pathname+'#pledit/new'); return true; }catch(e){ return false; } }
+  /* 12/7 本人：共有で選んだら、そのまま施設帳に入れて「入れました」と見せる（ボタンを探さなくてよい）。同じ名前があればそれを開く */
+  if(!p.name&&!p.hp){ UI.plPrefill=p; history.replaceState(null,'',location.pathname+'#pledit/new'); return true; }
+  const nm=plNorm(p.name); let x=nm&&S.places.find(o=>plNorm(o.name)===nm);
+  if(x){ UI.shareMsg={id:x.id,dup:1}; }
+  else { x={id:uid(),log:[],name:p.name||'（名前なし）',big:[p.food?'食事':'その他'],genre:[],addr:p.addr||'',pref:prefOf(p.addr||''),city:cityOf(p.addr||''),tel:'',hp:p.hp||'',hours:'',score:0,often:false,want:true,silver:false};
+    if(p.memo) x.log.push({d:ymd(new Date())+'T00:00',text:p.memo});
+    S.places.push(x); save(); if(x.addr) geocode(x.addr).then(g=>{ if(g){ x.lat=g.lat; x.lon=g.lon; save(); } }); UI.shareMsg={id:x.id}; }
+  UI.noOpening=1; history.replaceState(null,'',location.pathname+'#place/'+x.id); return true; }catch(e){ return false; } }
+function shareBanner(p){ const m=UI.shareMsg; if(!m||m.id!==p.id) return '';
+  return `<div class="sharebn ${m.dup?'dup':''}"><b>${m.dup?'📒 このお店は、もう施設帳に入っています':'✅ 施設帳に入れました'}</b><span>${m.dup?'前に入れたものを開きました。':'これで「施設帳」の探す欄から、いつでも呼び出せます。'}${(p.genre||[]).length?'':'<br>「✏️ 直す」で種類（居酒屋など）を選ぶと、種類でも探せます。'}</span><div class="minis"><button class="mini" data-go="pledit/${p.id}">✏️ 直す</button><button class="mini" data-act="sharebnx">閉じる</button></div></div>`; }
+ACTS.sharebnx=()=>{ UI.shareMsg=null; render(); };
 
-/* 施設帳・お店の帳の「さがす」と外のサイト（plGoRow は views.js） */
+/* 施設帳・お店の帳の「さがす」と外のサイト（plFindBox は views.js）。12/7 本人：さがすを押したらキーボードを閉じて候補を見せる */
 Object.assign(ACTS,{
-  plsgo:(el,d)=>{ const i=$('#'+d.i); if(!i) return; if(!i.value.trim()){ toast('名前を入れてから押してください'); i.focus(); return; } i.dispatchEvent(new Event('input',{bubbles:true})); setTimeout(()=>{ const j=$('#'+d.i); j&&j.blur(); const l=$('#'+d.l); if(l) l.scrollIntoView({behavior:'smooth',block:'start'}); else toast('自分の帳面には見つかりませんでした。下の「ネットで」を押してください'); },80); },
-  plnet:(el,d)=>{ const q=(($('#'+d.i)||{}).value||'').trim(); if(!q){ toast('名前を入れてから押してください'); return; } const e=encodeURIComponent; window.open(d.s==='tabelog'?`https://tabelog.com/rst/rstsearch/?sk=${e(q)}`:d.s==='hp'?`https://www.google.com/search?q=${e('site:hotpepper.jp '+q)}`:`https://www.google.com/maps/search/?api=1&query=${e(q)}`,'_blank','noopener'); }
+  plfgo:(el,d)=>{ const i=$('#'+d.i); if(!i) return; if(!i.value.trim()){ toast('名前や種類を入れてください'); i.focus(); return; } UI.plIme=false; plFindUpdate(i); i.blur(); const l=$('#'+d.l); if(l) l.scrollIntoView({behavior:'smooth',block:'start'}); },
+  plnet:(el,d)=>{ const q=(d.q||'').trim(); if(!q) return; const e=encodeURIComponent; window.open(d.s==='tabelog'?`https://tabelog.com/rst/rstsearch/?sk=${e(q)}`:d.s==='hp'?`https://www.google.com/search?q=${e('site:hotpepper.jp '+q)}`:`https://www.google.com/maps/search/?api=1&query=${e(q)}`,'_blank','noopener'); }
 });

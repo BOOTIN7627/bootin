@@ -1998,3 +1998,21 @@ html[data-fx] .tsf h1,html[data-fx] .tsf p,html[data-fx] .tsf li{color:#2A2220}
 .tsfskip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 2px;font-size:.88rem;font-weight:700}
 .tsfskip .btn{padding:6px 14px;font-size:.9rem}
 @media (min-width:960px){.tsf{max-width:760px}}
+/* 12/7 本人：お店・施設を探す欄（施設帳・お店の帳） */
+.plfind{margin:4px 0 6px}
+.plfrow{display:flex;gap:6px;align-items:center}
+.plfrow .sbox{flex:1;min-width:0;margin:0}
+.plfgo{flex:none;padding:10px 14px;font-size:1rem}
+.plhit{margin:8px 2px 4px;font-size:.95rem}
+.plnet{margin:8px 0 4px;padding:10px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+.plnet.none{border-color:var(--bee,var(--line))}
+.plnet .plhit{margin:0 0 8px}
+.plnetgo{display:flex;flex-direction:column;align-items:center;width:100%;font-size:1.05rem;padding:12px 10px;line-height:1.3}
+.plnetgo small{font-size:.75rem;font-weight:400;opacity:.85}
+.plnetsub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.plsharehint{margin:6px 2px 0}
+.plcatbox{margin:6px 0}
+.plcatbox h3{font-size:.95rem;margin:4px 0}
+.sharebn{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;padding:12px;border-radius:14px;border:2px solid var(--ok,#3a9a5b);background:var(--card)}
+.sharebn b{font-size:1.1rem}
+.sharebn.dup{border-color:var(--line)}

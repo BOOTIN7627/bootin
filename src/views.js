@@ -381,12 +381,8 @@ function placeRow(p){ const b=(p.big||[])[0]||'その他';
   return `<button class="row" data-go="place/${p.id}"><span class="em">${BIG_EMOJI[b]||'📍'}</span><span class="t"><b>${h(p.name)}</b><span>${h([(p.genre||[]).join('・'),[p.pref,p.city].filter(Boolean).join(' ')||p.addr].filter(Boolean).join('　'))}${p._km!=null?`　<b class="km">約${p._km<1?Math.round(p._km*1000)+'m':p._km.toFixed(1)+'km'}</b>`:''}</span></span>${p.silver?'<span class="badge ok">シルバー割</span>':''}<span class="go">›</span></button>`; }
 function vPlaces(){
   const chips=[''].concat(PLACE_BIG).map(b=>`<button class="chip" aria-pressed="${UI.plBig===b}" data-act="plbig" data-c="${b}">${b?BIG_EMOJI[b]+' '+b:'すべて'}</button>`).join('');
-  return sub('施設帳',`${more('<p>お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p><p>「種類で探す」で種類を押すと、登録したお店がすぐ下に出ます。「細かい条件」でエリアや評価（点数）でもしぼれます。ネットのお店は「お店をネットでさがす」で。</p>')}
-  <div class="plsearch"><h3>🔎 自分の帳面から探す</h3>
-  <div class="pltabs" role="tablist"><button role="tab" aria-selected="${UI.plMode!=='name'}" data-act="plmode" data-c="cat">🗂️ 種類で探す</button><button role="tab" aria-selected="${UI.plMode==='name'}" data-act="plmode" data-c="name">🏷️ 店名で探す</button></div>
-  ${UI.plMode==='name'?`${searchBox('plq','店の名前や地名を入れる',UI.plQ,false)}${plGoRow('plq','pllist')}`
-  :`${plKeyChips()}`}</div>
-  ${plRecentRow()}
+  return sub('施設帳',`${more('<p>お店・病院・役所などの場所は、ここに1回だけ登録します。予定やほかの機能からも呼び出せます。</p><p>上の欄に名前の一部（例：かず）や種類（例：居酒屋）を入れると、施設帳のお店がすぐ下に出ます。施設帳にないときは、その下の「ネットで探す」でGoogleマップを開きます。</p><p>何も入れていないときは「種類で選ぶ」のボタンでしぼれます。「細かい条件」でエリアや評価（点数）でもしぼれます。</p><p>Googleマップや食べログで見つけたお店は、その画面の「共有」→「BOOTIN」を選ぶと、施設帳に自動で入ります。</p>')}
+  ${plFindBox('plq',UI.plQ,'pllist')}
   <div id="pllist">${placeList()}</div>
   <details class="sec plfilter" ${UI.plBig||UI.plNear||UI.plMin||(UI.plArea&&UI.plArea!=='home')?'open':''}><summary><b>細かい条件（エリア・評価・分け方）</b></summary>
   ${plAreaBar()}
@@ -435,13 +431,16 @@ function plAreaBar(){
   ${UI.plNear?`<p class="small muted" style="margin:4px 0 0">今いる場所から近い順に、全国の登録店を並べています。</p>`:''}`;
 }
 function plText(p){ return [p.name,(p.big||[]).join(' '),(p.genre||[]).join(' '),p.addr,p.pref,p.city,p.hours,(p.log||[]).map(x=>x.text).join(' ')].join(' '); }
+/* 12/7 本人：探す欄は1つ。名前を入れたら施設帳の候補がすぐ下に出て、なければ「ネットで探す」。何も入れていないときだけ種類のボタンを出す */
 function placeList(){
-  const q=UI.plQ.trim()||UI.plK||''; const ha=homeArea();
-  return plListBody(q,ha); /* 12/4 本人：自分の帳面からネットへは移らない */
+  const q=(UI.plQ||'').trim(); const ha=homeArea();
+  if(q){ const n=S.places.filter(p=>plHit(p,q)).length;
+    return `${n?`<p class="plhit">📒 施設帳に <b>${n}件</b> あります</p>`+plListBody(q,ha):''}${plNetBar('plq',q,n)}`; }
+  return `<div class="plcatbox"><h3>🗂️ 種類で選ぶ</h3>${plKeyChips()}</div>${plRecentRow()}${plListBody(UI.plK||'',ha)}${UI.plK?plNetBar('plq',UI.plK,1):''}`;
 }
 function plListBody(q,ha){
   if(!S.places.length) return `<div class="empty">${BOO_IMG}まだ場所が登録されていません。<br>よく行くお店やかかりつけの病院から入れてみよう。<div class="btns"><button class="btn plain" data-act="sample">見本の人とお店を入れてみる</button></div></div>`;
-  let list=S.places.filter(p=>(!UI.plK||(p.genre||[]).includes(UI.plK)||plText(p).includes(UI.plK))&&(!UI.plBig||(p.big||[]).includes(UI.plBig))&&(!UI.plG||(p.genre||[]).includes(UI.plG))&&(!q||plText(p).includes(q))&&(!UI.plMin||(+p.score||0)>=UI.plMin));
+  let list=S.places.filter(p=>(!UI.plK||(p.genre||[]).includes(UI.plK)||plText(p).includes(UI.plK))&&(!UI.plBig||(p.big||[]).includes(UI.plBig))&&(!UI.plG||(p.genre||[]).includes(UI.plG))&&(!q||plHit(p,q))&&(!UI.plMin||(+p.score||0)>=UI.plMin));
   list.forEach(p=>{ p._km=(UI.plNear&&p.lat!=null)?kmBetween(UI.plNear.lat,UI.plNear.lon,p.lat,p.lon):null; });
   const byName=(a,b)=>a.name.localeCompare(b.name,'ja');
   if(UI.plNear){ list.sort((a,b)=>(a._km??1e9)-(b._km??1e9)||byName(a,b)); const known=list.filter(p=>p._km!=null), unk=list.filter(p=>p._km==null);
@@ -466,20 +465,26 @@ function vShops(){
   const tabs=[['often','よく行く'],['want','行ってみたい'],['all','すべて']];
   const base=S.places.filter(p=>(p.big||[]).some(b=>b==='食事'||b==='買い物'));
   /* 12/6 本人U14：しぼり込みの形をそろえる（上に検索欄、その下に「細かい条件」をたたむ＝施設帳と同じ） */
-  const sq=(UI.shopQ||'').trim();
-  const list=base.filter(p=>(UI.shopTab==='all'||p[UI.shopTab])&&(!sq||plText(p).includes(sq))).sort((a,b)=>(b.score||0)-(a.score||0));
   return sub('お店の帳',`<p class="small muted" style="margin:0">施設帳の「食事」「買い物」のお店を集めて見る帳面です。</p>
-  ${searchBox('shq','お店の名前・メモで探す',UI.shopQ||'',false)}${plGoRow('shq','shlist')}
+  ${plFindBox('shq',UI.shopQ||'','shwrap')}
+  <div id="shwrap">${shopList()}</div>
   <details class="sec plfilter" ${UI.shopTab!=='all'?'open':''}><summary><b>細かい条件（よく行く・行ってみたい）</b></summary><div class="chips">${tabs.map(([k,t])=>`<button class="chip" aria-pressed="${UI.shopTab===k}" data-act="shoptab" data-c="${k}">${t}</button>`).join('')}</div></details>
-  ${list.length?`<div class="list" id="shlist">${list.map(p=>placeRow(p).replace('<span class="go">',`<span class="small">${stars(p.score)}</span><span class="go">`)).join('')}</div>`:'<div class="empty">ここに入るお店はまだありません。お店を登録するときに「よく行く」「行ってみたい」を付けてください。</div>'}
   <div class="btns"><button class="btn" data-go="pledit/new">＋ お店を登録</button></div>`,{crumb:'店・利用施設'});
+}
+function shopList(){
+  const base=S.places.filter(p=>(p.big||[]).some(b=>b==='食事'||b==='買い物'));
+  const sq=(UI.shopQ||'').trim();
+  const list=base.filter(p=>(UI.shopTab==='all'||p[UI.shopTab])&&(!sq||plHit(p,sq))).sort((a,b)=>(b.score||0)-(a.score||0));
+  const rows=list.length?`<div class="list" id="shlist">${list.map(p=>placeRow(p).replace('<span class="go">',`<span class="small">${stars(p.score)}</span><span class="go">`)).join('')}</div>`:'';
+  if(sq) return `${list.length?`<p class="plhit">📒 お店の帳に <b>${list.length}件</b> あります</p>${rows}`:''}${plNetBar('shq',sq,list.length)}`;
+  return rows||'<div class="empty">ここに入るお店はまだありません。お店を登録するときに「よく行く」「行ってみたい」を付けてください。</div>';
 }
 function vPlace(id){
   const p=S.places.find(x=>x.id===id); if(!p) return sub('施設帳','<p>見つかりませんでした。</p>');
   { const r=(S.plRecent||[]).filter(x=>x!==id); r.unshift(id); S.plRecent=r.slice(0,5); save(); }
   const q=p.addr||p.name; const evs=S.events.filter(e=>e.placeId===id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
   const act=(em,label,href,blank)=>`<a class="act" ${href?`href="${href}" ${blank?'target="_blank" rel="noopener"':''}`:'aria-disabled="true"'}><span class="em">${em}</span>${label}</a>`;
-  return sub('施設帳',`<div class="hero"><span class="face" style="width:72px;height:72px;display:grid;place-items:center;font-size:2.2rem">${BIG_EMOJI[(p.big||[])[0]]||'📍'}</span><div style="min-width:0"><h2>${h(p.name)}</h2>
+  return sub('施設帳',`${typeof shareBanner==='function'?shareBanner(p):''}<div class="hero"><span class="face" style="width:72px;height:72px;display:grid;place-items:center;font-size:2.2rem">${BIG_EMOJI[(p.big||[])[0]]||'📍'}</span><div style="min-width:0"><h2>${h(p.name)}</h2>
     <div class="tags">${(p.big||[]).map(b=>`<span class="tag">${h(b)}</span>`).join('')}${(p.genre||[]).map(g=>`<span class="tag">${h(g)}</span>`).join('')}${p.often?'<span class="tag">よく行く</span>':''}${p.want?'<span class="tag">行ってみたい</span>':''}${p.silver?'<span class="tag" style="border-color:var(--ok);color:var(--ok)">シルバー割あり</span>':''}</div>
     <div>${stars(p.score)}</div></div></div>
   <div class="acts">${act('📞','電話',p.tel&&telHref(p.tel))}${act('🗺️','MAP',mapUrl(q),1)}${act('🧭','NAVI',naviUrl(q),1)}</div>
@@ -938,8 +943,22 @@ function miniRowN(tsh,th){
 function otaTile(){ const nw=S.set.otaSeen!==otaKey(); const cool=typeof coolStyle==='function'&&coolStyle();
   return `<button class="tb otatile ${nw?'new':''}" data-go="otayori" aria-label="${cool?'管理者より':'ぶーちんより'}${nw?'（新着あり）':''}">${cool?'':`<img src="${BOO_F}" alt="">`}<span class="ot1">✉️ ${cool?'管理者より':'お便り'}</span>${nw?'<i class="tnew">新着</i>':''}</button>`; }
 
-/* 12/6 お店の帳の検索：入れたらすぐ下に結果（検索欄の共通の動き） */
-document.addEventListener('input',ev=>{ if(ev.target.id==='shq'){ UI.shopQ=ev.target.value; const a=ev.target, pos=a.selectionStart; render(); const b=$('#shq'); if(b){ b.focus(); try{ b.setSelectionRange(pos,pos); }catch(e){} } } });
-
-/* 12/6 本人：施設帳・お店の帳で名前を入れたら「さがす」ボタンと、外のサイト（Googleマップ・食べログ）へ探しに行くボタン */
-function plGoRow(inp,list){ return `<div class="plgo"><button class="btn plgob" data-act="plsgo" data-i="${inp}" data-l="${list}">🔍 さがす</button><span class="small muted">見つからないときは ネットで：</span><button class="mini" data-act="plnet" data-i="${inp}" data-s="map">🗺️ Googleマップ</button><button class="mini" data-act="plnet" data-i="${inp}" data-s="tabelog">🍽️ 食べログ</button><button class="mini" data-act="plnet" data-i="${inp}" data-s="hp">🌶️ ホットペッパー</button></div>`; }
+/* 12/7 本人：お店・施設を探す欄（施設帳・お店の帳で共通）。
+   ・欄は1つ。1文字ずつ打つたびに、自分の帳面の候補をすぐ下に出す（画面全体は描き直さない＝打っている字が消えない）
+   ・日本語の変換中は何もしない（変換が決まってから出す）。ひらがな・カタカナ・大文字小文字の違いは気にしない
+   ・帳面に見つからなければ、すぐ下に大きな「ネットで探す（Googleマップ）」。見つかったときは候補の下に出す */
+function plNorm(s){ return String(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/\s+/g,''); }
+function plHit(p,q){ const n=plNorm(q); return !n||plNorm(plText(p)+' '+(p.memo||'')).includes(n); }
+function plFindBox(id,val,wrap){ return `<div class="plfind"><div class="plfrow">${searchBox(id,'店の名前や種類（例：かず）',val,false,'enterkeyhint="search" autocomplete="off" data-wrap="'+wrap+'"')}<button class="btn plfgo" data-act="plfgo" data-i="${id}" data-l="${wrap}">さがす</button></div></div>`; }
+function plNetBar(id,q,n){ const e=h(q);
+  return `<div class="plnet ${n?'':'none'}">${n?'':`<p class="plhit">📒 ${id==='shq'?'お店の帳':'施設帳'}には「${e}」はありません</p>`}
+  <button class="btn ${n?'plain':''} plnetgo" data-act="plnet" data-q="${e}" data-s="map">🌐 ネットで探す「${e}」<small>Googleマップ（今いる場所のまわり）</small></button>
+  <div class="plnetsub"><span class="small muted">ほかのサイト：</span><button class="mini" data-act="plnet" data-q="${e}" data-s="tabelog">🍽️ 食べログ</button><button class="mini" data-act="plnet" data-q="${e}" data-s="hp">🌶️ ホットペッパー</button></div>
+  <p class="small muted plsharehint">気に入ったお店は、Googleマップなどの「共有」→「BOOTIN」で施設帳に入ります。</p></div>`; }
+function plFindUpdate(t){ const w=$('#'+t.dataset.wrap); if(!w) return;
+  if(t.id==='plq'){ UI.plQ=t.value; if(UI.plQ.trim()) UI.plK=''; w.innerHTML=placeList(); }
+  else if(t.id==='shq'){ UI.shopQ=t.value; w.innerHTML=shopList(); } }
+document.addEventListener('input',ev=>{ const t=ev.target; if((t.id==='plq'||t.id==='shq')&&!ev.isComposing&&!UI.plIme) plFindUpdate(t); });
+document.addEventListener('compositionstart',ev=>{ if(ev.target.id==='plq'||ev.target.id==='shq') UI.plIme=true; });
+document.addEventListener('compositionend',ev=>{ const t=ev.target; if(t.id==='plq'||t.id==='shq'){ UI.plIme=false; setTimeout(()=>plFindUpdate(t),0); } });
+document.addEventListener('keydown',ev=>{ const t=ev.target; if((t.id==='plq'||t.id==='shq')&&ev.key==='Enter'&&!ev.isComposing){ ev.preventDefault(); plFindUpdate(t); t.blur(); } });
