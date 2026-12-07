@@ -272,7 +272,8 @@ function kmBetween(a,b,c,d){ const R=6371,r=x=>x*Math.PI/180; const x=Math.sin(r
 async function geocode(addr){ try{ const r=await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(addr)); const j=await r.json(); if(j&&j[0]){ const [lon,lat]=j[0].geometry.coordinates; return {lat:+lat,lon:+lon}; } }catch(e){} return null; }
 
 /* 12/4 本人：検索はアプリ中どこでも同じ形。虫眼鏡は欄の外・見本は薄く・入れたらすぐ下に結果が出る */
-function searchBox(id,ph,val,hint,extra){ return `<div class="sbox"><span class="sbi" aria-hidden="true">🔍</span><input class="search" id="${id}" type="search" placeholder="${ph}" value="${h(val||'')}" aria-label="${ph}" ${extra||''}></div>${hint===false?'':`<p class="shint">${hint||'ことばを入れると、すぐ下に出ます。'}</p>`}`; }
+/* 12/7 本人：「探す・検索のボタンが見えない。しっかり近くに置いて」→ どの探す欄にも、すぐ右に「さがす」ボタン（go＝押したときの動き、ないときはキーボードを閉じて結果を見せる） */
+function searchBox(id,ph,val,hint,extra,go){ return `<div class="sbrow"><div class="sbox"><span class="sbi" aria-hidden="true">🔍</span><input class="search" id="${id}" type="search" placeholder="${ph}" value="${h(val||'')}" aria-label="${ph}" enterkeyhint="search" ${extra||''}></div><button type="button" class="btn sgo" data-i="${id}" ${go||'data-act="sgo"'}>さがす</button></div>${hint===false?'':`<p class="shint">${hint||'ことばを入れると、すぐ下に出ます。'}</p>`}`; }
 /* 12/4 本人の基本の統一事項：長い説明は画面に出さず「ℹ️ 説明を見る」を押したときだけ開く（どの画面も同じ形） */
 function more(html,label){ return `<details class="more"><summary>ℹ️ ${label||'説明を見る'}</summary><div class="morebody">${html}</div></details>`; }
 /* 消すときは、どこでも大きな字の確認画面（askDel：削除する／やめる）で確かめる（11/30 本人と決めた形） */
