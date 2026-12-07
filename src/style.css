@@ -2046,3 +2046,4 @@ html[data-fx] .tsf h1,html[data-fx] .tsf p,html[data-fx] .tsf li{color:#2A2220}
 .tsordit .ck2{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:.85em}
 .tsordit.done{opacity:.6}.tsordit.done .ck2{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .tsordb{width:100%;margin-top:8px}
+.tsnowbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.tsnowbtns .btn{margin:0;width:100%}
