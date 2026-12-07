@@ -12,7 +12,9 @@ function fdSearchUrl(site){ const w=fdQuery(), a=UI.fdA.trim(), e=encodeURICompo
   return `https://www.google.com/maps/search/?api=1&query=${e(a?w+' '+a:w)}`; } /* 場所が空のとき、Googleマップは現在地のまわりを出す */
 function fdGoBox(){ const ok=!!UI.fdW.trim(); const n=plNorm(UI.fdW);
   const hits=n?S.places.filter(p=>plNorm(p.name).includes(n)).slice(0,3):[];
-  return `${ok?`<div class="fdsub"><span class="small muted">ほかのサイト：</span><button class="mini" data-act="fdgo" data-s="tabelog">食べログ</button><button class="mini" data-act="fdgo" data-s="hp">ホットペッパー</button></div>`:''}
+  const wh=UI.fdA.trim()?UI.fdA.trim()+'のまわり':'今いる場所のまわり';
+  return `<button class="btn big fdgo" data-act="fdgo">🔍 さがす${ok?`「${h(UI.fdW)}」<small>${h(wh)}${UI.fdC.includes('今営業中')?'・今営業中':''}</small>`:'<small>上に入れるか、カテゴリーから選ぶ</small>'}</button>
+  ${ok?`<div class="fdsub"><span class="small muted">ほかのサイト：</span><button class="mini" data-act="fdgo" data-s="tabelog">食べログ</button><button class="mini" data-act="fdgo" data-s="hp">ホットペッパー</button></div>`:''}
   ${hits.map(p=>`<button class="pldup fdhit" data-go="place/${p.id}">📒 <b>「${h(p.name)}」は帳面にあります</b> ›</button>`).join('')}`; }
 /* 12/6 本人S1：タブ3つをやめ1画面に（上に自由検索、下に目的のボタン、カテゴリーはボタン1つで開く）
    S2：細かい条件はGoogleに確実に効く「今営業中」だけ。個室・禁煙などは食べログの絞り込みで。
@@ -23,13 +25,13 @@ function vFind(){
   const P=fdPurps().filter(x=>x[1]!=='急に具合が悪い');
   const hist=(S.set.fdHist||[]).slice(0,4); const ha=homeArea(); const hm=[ha.pref,ha.city].filter(Boolean).join('');
   const where=[['','📍 今いる場所'],...(hm?[[hm,'🏠 自宅のまわり']]:[])];
-  return sub('お店をさがす',`${more('<p>ネットのお店（知らない店）をさがす画面です。自分で登録したお店は「📒 登録したお店」で探してください（ここには混ぜません）。</p><p>上の欄に店の種類か名前（例：居酒屋）を書いて、すぐ右の「さがす」を押すだけです。Googleマップが開き、今いる場所のまわりのお店が出ます。</p><p>場所を変えたいときだけ「🏠 自宅のまわり」「✏️ ほかの場所」を押します。種類が思いつかないときは「🗂️ カテゴリーから選ぶ」。</p><p>打った名前が自分の帳面にあれば、緑の「帳面にあります」が出ます。押すとその店のページです。</p><p><b>見つけた店を帳面に入れる</b>：Googleマップでお店を開き「共有」→「BOOTIN」を選ぶと、自動で入って「✅ 施設帳に入れました」と出ます（ホーム画面に入れたBOOTINで使えます）。iPhoneなどで出ないときは「共有」→「コピー」して、登録したお店の「＋ 登録する」の「貼りつけ」に入れてください。</p>','使い方・帳面に入れるには')}
+  return sub('お店をさがす',`${more('<p>ネットのお店（知らない店）をさがす画面です。自分で登録したお店は「📒 登録したお店」で探してください（ここには混ぜません）。</p><p>上の欄に店の種類か名前（例：居酒屋）を書いて「さがす」を押すだけです。カテゴリーや場所を選んだあとは、すぐ下の大きな「🔍 さがす」を押します。Googleマップが開き、今いる場所のまわりのお店が出ます。</p><p>場所を変えたいときだけ「🏠 自宅のまわり」「✏️ ほかの場所」を押します。種類が思いつかないときは「🗂️ カテゴリーから選ぶ」。</p><p>打った名前が自分の帳面にあれば、緑の「帳面にあります」が出ます。押すとその店のページです。</p><p><b>見つけた店を帳面に入れる</b>：Googleマップでお店を開き「共有」→「BOOTIN」を選ぶと、自動で入って「✅ 施設帳に入れました」と出ます（ホーム画面に入れたBOOTINで使えます）。iPhoneなどで出ないときは「共有」→「コピー」して、登録したお店の「＋ 登録する」の「貼りつけ」に入れてください。</p>','使い方・帳面に入れるには')}
   ${searchBox('fdw','例：居酒屋、ラーメン',UI.fdW,false,'autocomplete="off"','data-act="fdgo"')}
-  <div class="chips cwrap fdwh"><span class="small muted">場所：</span>${where.map(([v2,t])=>`<button class="chip" aria-pressed="${UI.fdA===v2&&!UI.fdOther}" data-act="fdwhere" data-a="${h(v2)}">${t}</button>`).join('')}<button class="chip" aria-pressed="${!!UI.fdOther}" data-act="fdother">✏️ ほかの場所</button><button class="chip" aria-pressed="${UI.fdC.includes('今営業中')}" data-act="fdcond" data-c="今営業中">🕒 今営業中</button></div>
-  ${UI.fdOther?`<div class="fdwhere"><input id="fda" type="search" value="${h(UI.fdA)}" placeholder="駅や町の名前（例：静岡駅）" aria-label="場所を自分で入れる"></div>`:''}
-  <div id="fdbox">${fdGoBox()}</div>
   ${plCatToggle(UI.fdCat,'fdcat','','')}
   ${UI.fdCat?`<div class="plcatbox"><div class="fdpurps">${P.map(([e,t,q])=>`<button class="fdp" aria-pressed="${UI.fdW===q}" data-act="fdpick" data-c="${h(q)}" data-p="${h(t)}"><span>${e}</span>${h(t)}</button>`).join('')}<button class="fdp" data-act="fdpadd"><span>＋</span>目的を足す</button></div>${plKeyChips('fdpick',UI.fdW)}</div>`:''}
+  <div class="chips cwrap fdwh"><span class="small muted">場所：</span>${where.map(([v2,t])=>`<button class="chip" aria-pressed="${UI.fdA===v2&&!UI.fdOther}" data-act="fdwhere" data-a="${h(v2)}">${t}</button>`).join('')}<button class="chip" aria-pressed="${!!UI.fdOther}" data-act="fdother">✏️ ほかの場所</button><button class="chip" aria-pressed="${UI.fdC.includes('今営業中')}" data-act="fdcond" data-c="今営業中">🕒 今営業中</button></div>
+  ${UI.fdOther?`<div class="sbrow fdwhere"><input id="fda" type="search" enterkeyhint="search" value="${h(UI.fdA)}" placeholder="駅や町の名前（例：静岡駅）" aria-label="場所を自分で入れる"><button type="button" class="btn sgo" data-act="fdgo">さがす</button></div>`:''}
+  <div id="fdbox">${fdGoBox()}</div>
   ${hist.length&&!UI.fdW?`<div class="fdhist"><span class="small muted">前にさがした：</span>${hist.map(x=>`<button class="chip" data-act="fdagain" data-w="${h(x.w)}" data-a="${h(x.a||'')}">${h(x.w)}${x.a?'・'+h(x.a):''}</button>`).join('')}</div>`:''}
   <div class="btns"><button class="btn plain" data-go="navi">🤒 具合が悪いときは「近くを探す」</button></div>`,{crumb:'店・利用施設'});
 }
@@ -37,7 +39,7 @@ function fdUse(k){ const u=S.set.fdUse=S.set.fdUse||{}; u[k]=(u[k]||0)+1; }
 Object.assign(ACTS,{
   fdcat:()=>{ UI.fdCat=!UI.fdCat; render(); },
   fdwhere:(el,d)=>{ UI.fdA=d.a||''; UI.fdOther=false; render(); },
-  fdother:()=>{ UI.fdOther=!UI.fdOther; if(!UI.fdOther) UI.fdA=''; render(); if(UI.fdOther) setTimeout(()=>$('#fda')&&$('#fda').focus(),50); },
+  fdother:()=>{ UI.fdOther=!UI.fdOther; UI.fdA=''; render(); if(UI.fdOther) setTimeout(()=>$('#fda')&&$('#fda').focus(),50); },
   sgo:(el,d)=>{ const i=$('#'+d.i); if(!i) return; if(!i.value.trim()){ toast('ことばを入れてください'); i.focus(); return; } if(i.form&&i.form.requestSubmit){ i.form.requestSubmit(); return; } i.dispatchEvent(new Event('input',{bubbles:true})); i.blur(); const row=i.closest('.sbrow'); let nx=row&&row.nextElementSibling; if(nx&&nx.classList.contains('shint')) nx=nx.nextElementSibling; if(nx) nx.scrollIntoView({behavior:'smooth',block:'start'}); },
   tofind:(el,d)=>{ UI.fdW=d.q||''; UI.fdCat=false; go('find'); },
   plcatopen:()=>{ UI.plCatOpen=!UI.plCatOpen; render(); },
@@ -49,7 +51,7 @@ Object.assign(ACTS,{
 });
 document.addEventListener('input',ev=>{ const t=ev.target;
   if(t.id==='fdw'){ UI.fdW=t.value; const b=$('#fdbox'); if(b){ const a=document.activeElement; b.innerHTML=fdGoBox(); a&&a.focus&&a.focus(); } }
-  if(t.id==='fda'){ UI.fdA=t.value; }
+  if(t.id==='fda'){ UI.fdA=t.value; const b=$('#fdbox'); if(b) b.innerHTML=fdGoBox(); }
   if(t.id==='pl-name'){ const b=$('#pl-dup'); if(b) b.innerHTML=plDupNote(t.value,t.dataset.self||''); }
 });
 document.addEventListener('keydown',ev=>{ if(ev.key==='Enter'&&(ev.target.id==='fdw'||ev.target.id==='fda')){ ev.preventDefault(); ACTS.fdgo(ev.target,{}); } });
