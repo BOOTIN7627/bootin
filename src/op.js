@@ -94,6 +94,13 @@ function opGal(){ const boo=(typeof FX_IMG!=='undefined'&&FX_IMG.gal_pic)||'';
    <p class="gl-t gl-t3">Good bye!</p></div>
   ${boo?`<div class="gl-boo" style="background-image:url('${boo}')"><i class="gl-tear"></i></div>`:''}
   <div class="gl-logo"><small>LIFE SUPPORT APP</small>BOOTIN<span>COOL GAL</span></div>`; }
+/* 12/7 本人：COOL GAL の2本目。女の子の風船が手から離れ（あっ！）、遠くのぶーちんが「アッ!」→ ダッシュして風船をつかむが、そのまま小さな影になって飛んでいく → きょとんとしたぶーちんが風船にぶら下がって空を飛ぶ中、BOOTIN がにじみ出る。絵1〜3は本人がGeminiで用意、ぶーちんと4コマ目の空はこちらで描き足し */
+function opGal2(){ const sv=k=>(typeof CHARA_SVG!=='undefined'&&CHARA_SVG[k])||'';
+  return `<div class="gl2-fr gl2-f1" style="aspect-ratio:540/1335"><img src="${GL2_1}" alt=""></div>
+  <div class="gl2-fr gl2-f2" style="aspect-ratio:770/1335"><img src="${GL2_2}" alt=""><div class="gl2-far">${sv('boo_oh')}</div><div class="gl2-ah">アッ!</div></div>
+  <div class="gl2-fr gl2-f3" style="aspect-ratio:540/1335"><img src="${GL2_3}" alt=""><div class="gl2-dash">${sv('boo_joy')}<i></i></div><div class="gl2-shadow">${sv('boo_hang')}</div></div>
+  <div class="gl2-fr gl2-f4" style="aspect-ratio:540/1335"><img src="${GL2_4}" alt=""><div class="gl2-fly"><svg class="gl2-bal" viewBox="0 0 120 200"><ellipse cx="60" cy="62" rx="48" ry="58" fill="#E94C52" stroke="#48302A" stroke-width="3"/><ellipse cx="42" cy="38" rx="9" ry="15" fill="#FFD6D6" transform="rotate(-20 42 38)"/><path d="M53 124 L67 124 L60 116 Z" fill="#DC4046" stroke="#48302A" stroke-width="2"/><path d="M60 124 Q52 150 60 172 Q66 186 60 200" fill="none" stroke="#48302A" stroke-width="2.5"/></svg><div class="gl2-hang">${sv('boo_hang')}</div></div>
+   <div class="gl2-logo"><small>LIFE SUPPORT APP</small>BOOTIN<span>COOL GAL</span></div></div>`; }
 /* 12/6 本人：クールなでしこ専用オープニング。椿の柄の傘がゆっくりくるくる舞い、さっと上がると傘の下からぶーちんが現れ、BOOTIN の文字。絵は自作 */
 function opWa(){ const wall=(typeof FX_IMG!=='undefined'&&FX_IMG.wa_wall)||'';
   return `<div class="wa-wall" style="background-image:url('${wall}')"></div><div class="wa-boo"><img src="${OP_BOO}" alt="ぶーちん"></div>
@@ -109,7 +116,7 @@ function opWa2(){ const sad=(typeof CHARA_SVG!=='undefined'&&CHARA_SVG.boo_sad)|
   <div class="wa-logo wa2-logo"><small>LIFE SUPPORT APP</small>BOOTIN<span>クールなでしこ</span></div>`; }
 function playOpeningStyle(st){
   $('.op-bg')?.remove();
-  const [cls,html]=st==='black'?(UI.cbNext===2||(UI.cbNext!==1&&Math.random()<.5)?['cb-bg cb2-bg',opCoolBlack2()]:['cb-bg',opCoolBlack()]):st==='gal'?['gl-bg',opGal()]:st==='wafu'?(UI.waNext===2||(UI.waNext!==1&&Math.random()<.5)?['wa-bg wa2-bgc',opWa2()]:['wa-bg',opWa()]):st==='ladies'?['ld-bg',opLadies()]:st==='fashion'?['aq-bg',opAqua()]:st==='sepia'?['sp-bg',opSepia()]:['wc-bg',opWhite()];
+  const [cls,html]=st==='black'?(UI.cbNext===2||(UI.cbNext!==1&&Math.random()<.5)?['cb-bg cb2-bg',opCoolBlack2()]:['cb-bg',opCoolBlack()]):st==='gal'?(UI.glNext===2||(UI.glNext!==1&&Math.random()<.5)?['gl2-bg',opGal2()]:['gl-bg',opGal()]):st==='wafu'?(UI.waNext===2||(UI.waNext!==1&&Math.random()<.5)?['wa-bg wa2-bgc',opWa2()]:['wa-bg',opWa()]):st==='ladies'?['ld-bg',opLadies()]:st==='fashion'?['aq-bg',opAqua()]:st==='sepia'?['sp-bg',opSepia()]:['wc-bg',opWhite()];
   const bg=document.createElement('div'); bg.className='op-bg '+cls; bg.setAttribute('role','dialog'); bg.setAttribute('aria-label','オープニング');
   bg.innerHTML=html+`<button class="op-close" aria-label="閉じる">タップで閉じる ✕</button>`;
   const close=()=>{ bg.classList.add('op-out'); setTimeout(()=>bg.remove(),250); };
