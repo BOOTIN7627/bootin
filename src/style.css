@@ -265,7 +265,7 @@ details.tree>summary::-webkit-details-marker{display:none}
   .sn-h{font-size:.75rem;color:var(--sub);font-weight:700;letter-spacing:.1em;padding:12px 10px 2px}
   .wrap{max-width:1040px;padding-block:18px 110px}
   .wrap.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 22px;align-items:start}
-  .wrap.home .hd .brand{visibility:hidden}
+  /* ホームのBOOTIN（押すとオープニング）はパソコンでも出す（本人 12/7） */
   .hcol2 .grid{margin-top:0}
   .pc-only{display:block}
   .cal .dy{min-height:96px}
