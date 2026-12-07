@@ -230,7 +230,7 @@ const ACTS={
   plg:(el,d)=>{ UI.plG=d.c; render(); },
   plfav:(el,d)=>{ const p=S.places.find(x=>x.id===d.id); if(!p) return; p.often=!p.often; save(); render(); toast(p.often?'⭐ よく行く店に入れました':'よく行く店から外しました'); },
   plmode:(el,d)=>{ UI.plMode=d.c; UI.plQ=''; UI.plK=''; render(); if(d.c==='name') setTimeout(()=>{const q=$('#plq'); if(q) q.focus();},50); },
-  plk:(el,d)=>{ UI.plK=UI.plK===d.c?'':d.c; if(UI.plK){ const u=S.set.plKUse=S.set.plKUse||{}; u[d.c]=(u[d.c]||0)+1; save(); } render(); },
+  plk:(el,d)=>{ UI.plK=UI.plK===d.c?'':d.c; if(UI.plK) UI.plCatOpen=false; if(UI.plK){ const u=S.set.plKUse=S.set.plKUse||{}; u[d.c]=(u[d.c]||0)+1; save(); } render(); },
   plcat:(el,d)=>{ UI.plCat=UI.plCat===d.c?'':d.c; render(); },
   plmin:(el,d)=>{ UI.plMin=+d.c||0; $('#pllist').innerHTML=placeList(); $$('[data-act=plmin]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.c===UI.plMin))); },
   plked:()=>{ UI.plKEd=!UI.plKEd; render(); },
@@ -344,7 +344,7 @@ const FORMS={
     if(la&&lo){ p.lat=+la; p.lon=+lo; } else if(p.addr!==oldAddr){ delete p.lat; delete p.lon; }
     if(!p.big.length) p.big=['その他'];
     if(p.addr&&p.lat==null){ geocode(p.addr).then(g=>{ if(g){ p.lat=g.lat; p.lon=g.lon; save(); } }); }
-    if(!id) S.places.push(p); save(); toast('登録しました'); go('place/'+p.id,true);
+    if(!id) S.places.push(p); save(); toast(id?'直しました':'✅ 登録しました'); go('place/'+p.id,true);
   },
   log:(f,fd)=>{
     const txt=(fd.get('text')||'').trim(); if(!txt) return;
