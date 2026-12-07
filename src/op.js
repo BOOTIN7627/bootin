@@ -94,11 +94,12 @@ function opGal(){ const boo=(typeof FX_IMG!=='undefined'&&FX_IMG.gal_pic)||'';
    <p class="gl-t gl-t3">Good bye!</p></div>
   ${boo?`<div class="gl-boo" style="background-image:url('${boo}')"><i class="gl-tear"></i></div>`:''}
   <div class="gl-logo"><small>LIFE SUPPORT APP</small>BOOTIN<span>COOL GAL</span></div>`; }
-/* 12/7 本人：COOL GAL の2本目。女の子の風船が手から離れ（あっ！）、遠くのぶーちんが「アッ!」→ ダッシュして風船をつかむが、そのまま小さな影になって飛んでいく → きょとんとしたぶーちんが風船にぶら下がって空を飛ぶ中、BOOTIN がにじみ出る。絵1〜3は本人がGeminiで用意、ぶーちんと4コマ目の空はこちらで描き足し */
+/* 12/7 本人：COOL GAL の2本目。女の子の風船が手から離れ（あっ！）、遠くのぶーちんが「アッ!」→（12/7 本人の直しで1コマ追加）離れたばかりの風船のひもにぶーちんが飛びつく → そのまま小さな影になって飛んでいく → きょとんとしたぶーちんが風船にぶら下がって空を飛ぶ中、BOOTIN がにじみ出る。絵1〜3は本人がGeminiで用意、ぶーちんと4コマ目の空はこちらで描き足し */
 function opGal2(){ const sv=k=>(typeof CHARA_SVG!=='undefined'&&CHARA_SVG[k])||'';
   return `<div class="gl2-fr gl2-f1" style="aspect-ratio:540/1335"><img src="${GL2_1}" alt=""></div>
   <div class="gl2-fr gl2-f2" style="aspect-ratio:770/1335"><img src="${GL2_2}" alt=""><div class="gl2-far">${sv('boo_oh')}</div><div class="gl2-ah">アッ!</div></div>
-  <div class="gl2-fr gl2-f3" style="aspect-ratio:540/1335"><img src="${GL2_3}" alt=""><div class="gl2-dash">${sv('boo_joy')}<i></i></div><div class="gl2-shadow">${sv('boo_hang')}</div></div>
+  <div class="gl2-fr gl2-f2b" style="aspect-ratio:770/1335"><div class="gl2-zoom"><img src="${GL2_2}" alt=""><div class="gl2-grab">${sv('boo_hang')}<i></i></div></div></div>
+  <div class="gl2-fr gl2-f3" style="aspect-ratio:540/1335"><img src="${GL2_3}" alt=""><div class="gl2-shadow">${sv('boo_hang')}</div></div>
   <div class="gl2-fr gl2-f4" style="aspect-ratio:540/1335"><img src="${GL2_4}" alt=""><div class="gl2-fly"><svg class="gl2-bal" viewBox="0 0 120 200"><ellipse cx="60" cy="62" rx="48" ry="58" fill="#E94C52" stroke="#48302A" stroke-width="3"/><ellipse cx="42" cy="38" rx="9" ry="15" fill="#FFD6D6" transform="rotate(-20 42 38)"/><path d="M53 124 L67 124 L60 116 Z" fill="#DC4046" stroke="#48302A" stroke-width="2"/><path d="M60 124 Q52 150 60 172 Q66 186 60 200" fill="none" stroke="#48302A" stroke-width="2.5"/></svg><div class="gl2-hang">${sv('boo_hang')}</div></div>
    <div class="gl2-logo"><small>LIFE SUPPORT APP</small>BOOTIN<span>COOL GAL</span></div></div>`; }
 /* 12/6 本人：クールなでしこ専用オープニング。椿の柄の傘がゆっくりくるくる舞い、さっと上がると傘の下からぶーちんが現れ、BOOTIN の文字。絵は自作 */
