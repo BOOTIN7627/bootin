@@ -46,27 +46,39 @@ document.addEventListener('input',ev=>{ const t=ev.target;
 });
 document.addEventListener('keydown',ev=>{ if(ev.key==='Enter'&&(ev.target.id==='fdw'||ev.target.id==='fda')){ ev.preventDefault(); ACTS.fdgo(ev.target,{}); } });
 /* Googleマップなどから「共有」→BOOTIN：施設帳の登録画面に名前・住所・地図のリンクを入れて開く */
-function shareParse(txt){ const s=String(txt||''); const urls=s.match(/https?:\/\/\S+/g)||[]; const url=urls.find(u=>/tabelog|maps|goo\.gl|hotpepper|retty/.test(u))||urls[0]||'';
+/* 12/7 本人：共有で届く文から、名前・住所・電話・地図のリンクを取り出す。
+   Googleマップは「店名\n住所\nリンク」「店名」＋リンクだけ「「店名」をGoogle マップで見る」など、版によって形が違うので広く受ける */
+function shareClean(l){ return String(l||'').replace(/^[「『"]|[」』"]$/g,'').replace(/^Google ?マップで[「『]?(.+?)[」』]?を見る.*$/,'$1').replace(/^[「『]?(.+?)[」』]?\s*を\s*Google ?マップで(見る|表示).*$/,'$1').replace(/^(Check out|見てみて)[:：]?\s*/i,'').trim(); }
+function shareParse(txt,title){ const s=String(txt||''); const urls=s.match(/https?:\/\/\S+/g)||[]; const url=urls.find(u=>/tabelog|maps|goo\.gl|hotpepper|retty/.test(u))||urls[0]||'';
   let lines=s.split(/\n+/).map(x=>urls.reduce((a,u)=>a.replace(u,''),x).trim()).filter(Boolean);
-  const addr=lines.find(l=>/[都道府県].*[市区町村郡]|〒\s*\d|^\d{3}-\d{4}/.test(l))||'';
-  /* 12/6 本人：食べログの共有は「店名 (駅/ジャンル) - 食べログ」「店名 - 駅/ジャンル [食べログ]」の形。店名だけにする */
+  const isAddr=l=>/[都道府県].*[市区町村郡]|〒\s*\d|^\d{3}-\d{4}|^日本、/.test(l);
+  const telM=s.match(/(?:\+81[\s-]?|0)\d{1,4}[\s-]?\d{1,4}[\s-]?\d{3,4}/); const tel=telM?telM[0].replace(/^\+81[\s-]?/,'0').replace(/\s/g,'-'):'';
+  const addr=(lines.find(isAddr)||'').replace(/^日本、\s*/,'');
   const tl=/tabelog/.test(url)||/食べログ/.test(s);
-  let name=(lines.find(l=>l!==addr&&!/^(食べログ|Google ?マップ)/.test(l))||'');
+  const bad=l=>!l||isAddr(l)||/^(食べログ|Google ?マップ|ホットペッパー)$/.test(l)||(tel&&l.replace(/\s/g,'-').includes(tel))||/^[★☆\d.\s·・()（）]+$/.test(l)||/^https?:/.test(l);
+  const t=shareClean(title||''); let name=!bad(t)?t:(lines.map(shareClean).find(l=>!bad(l))||'');
+  /* 12/6 本人：食べログの共有は「店名 (駅/ジャンル) - 食べログ」「店名 - 駅/ジャンル [食べログ]」の形。店名だけにする */
   const genre=((name.match(/[（(]([^）)]*)[）)]/)||name.match(/ - ([^\[\]-]+?)\s*\[食べログ\]/)||[])[1]||'').trim();
   name=name.replace(/\s*\[食べログ\]\s*$/,'').replace(/\s*[-|｜]\s*(食べログ|Retty|ホットペッパー.*|Google ?マップ)\s*$/,'').replace(/\s*[（(][^）)]*[）)]\s*$/,'');
   if(tl) name=name.replace(/\s+-\s+[^-]*$/,'');
-  return {name:name.trim(),addr:addr.replace(/^〒?\s*\d{3}-\d{4}\s*/,''),hp:url,food:tl||/hotpepper|retty/.test(url),memo:genre}; }
-function shareIn(){ try{ const q=new URLSearchParams(location.search); if(!q.has('share')&&!q.has('text')&&!q.has('url')&&!q.has('title')) return false; const p=shareParse([q.get('title')||'',q.get('text')||'',q.get('url')||''].join('\n'));
-  /* 12/7 本人：共有で選んだら、そのまま施設帳に入れて「入れました」と見せる（ボタンを探さなくてよい）。同じ名前があればそれを開く */
-  if(!p.name&&!p.hp){ UI.plPrefill=p; history.replaceState(null,'',location.pathname+'#pledit/new'); return true; }
-  const nm=plNorm(p.name); let x=nm&&S.places.find(o=>plNorm(o.name)===nm);
-  if(x){ UI.shareMsg={id:x.id,dup:1}; }
-  else { x={id:uid(),log:[],name:p.name||'（名前なし）',big:[p.food?'食事':'その他'],genre:[],addr:p.addr||'',pref:prefOf(p.addr||''),city:cityOf(p.addr||''),tel:'',hp:p.hp||'',hours:'',score:0,often:false,want:true,silver:false};
+  return {name:name.trim(),addr:addr.replace(/^〒?\s*\d{3}-\d{4}\s*/,''),tel,hp:url,food:tl||/hotpepper|retty/.test(url),memo:genre}; }
+function shareIn(){ try{ const q=new URLSearchParams(location.search); if(!q.has('share')&&!q.has('text')&&!q.has('url')&&!q.has('title')) return false;
+  const raw=[q.get('title')||'',q.get('text')||'',q.get('url')||''].filter(Boolean).join('\n');
+  const p=shareParse([q.get('text')||'',q.get('url')||''].join('\n'),q.get('title')||''); p.raw=raw;
+  S.set.shareLog=[{at:Date.now(),raw}].concat(S.set.shareLog||[]).slice(0,3);
+  /* 名前が届かなかったときは、勝手に「名前なし」で入れない。登録画面を開いて名前だけ入れてもらう */
+  if(!p.name){ UI.plPrefill=p; save(); stack=['home','places']; history.replaceState(null,'',location.pathname+'#pledit/new'); return true; }
+  /* 12/7 本人：共有で選んだら、そのまま施設帳に入れて「入れました」と見せる。同じ名前か同じ地図のリンクがあれば、それを開く（いつも同じ決まりで判定） */
+  const nm=plNorm(p.name); let x=S.places.find(o=>plNorm(o.name)===nm||(p.hp&&o.hp===p.hp));
+  if(x){ let add=0; if(!x.addr&&p.addr){ x.addr=p.addr; x.pref=x.pref||prefOf(p.addr); x.city=x.city||cityOf(p.addr); add=1; } if(!x.tel&&p.tel){ x.tel=p.tel; add=1; } if(!x.hp&&p.hp){ x.hp=p.hp; add=1; } if(add) save(); UI.shareMsg={id:x.id,dup:1,add}; }
+  else { x={id:uid(),log:[],name:p.name,big:[p.food?'食事':'その他'],genre:[],addr:p.addr||'',pref:prefOf(p.addr||''),city:cityOf(p.addr||''),tel:p.tel||'',hp:p.hp||'',hours:'',score:0,often:false,want:true,silver:false};
     if(p.memo) x.log.push({d:ymd(new Date())+'T00:00',text:p.memo});
     S.places.push(x); save(); if(x.addr) geocode(x.addr).then(g=>{ if(g){ x.lat=g.lat; x.lon=g.lon; save(); } }); UI.shareMsg={id:x.id}; }
-  UI.noOpening=1; history.replaceState(null,'',location.pathname+'#place/'+x.id); return true; }catch(e){ return false; } }
+  UI.shareRaw=raw; stack=['home','places']; history.replaceState(null,'',location.pathname+'#place/'+x.id); return true; }catch(e){ return false; } }
 function shareBanner(p){ const m=UI.shareMsg; if(!m||m.id!==p.id) return '';
-  return `<div class="sharebn ${m.dup?'dup':''}"><b>${m.dup?'📒 このお店は、もう施設帳に入っています':'✅ 施設帳に入れました'}</b><span>${m.dup?'前に入れたものを開きました。':'これで「施設帳」の探す欄から、いつでも呼び出せます。'}${(p.genre||[]).length?'':'<br>「✏️ 直す」で種類（居酒屋など）を選ぶと、種類でも探せます。'}</span><div class="minis"><button class="mini" data-go="pledit/${p.id}">✏️ 直す</button><button class="mini" data-act="sharebnx">閉じる</button></div></div>`; }
+  const miss=[!p.addr&&'住所',!p.tel&&'電話'].filter(Boolean);
+  return `<div class="sharebn ${m.dup?'dup':''}"><b>${m.dup?'📒 このお店は、前に施設帳に入れてあります':'✅ 施設帳に入れました'}</b><span>${m.dup?(m.add?'届いた住所などを書き足しました。':'前に入れたものを開きました。'):'施設帳の探す欄で「'+h(p.name.slice(0,4))+'」と打てば出てきます。'}${miss.length?`<br>${miss.join('・')}は届きませんでした。下の「🗺️ MAP」で地図を開いて確かめ、「✏️ 直す」で入れられます。`:''}</span>
+  <div class="minis"><button class="mini" data-go="pledit/${p.id}">✏️ 直す</button><button class="mini" data-act="sharebnx">閉じる</button></div>${UI.shareRaw?`<details class="small muted"><summary>届いた文を見る</summary><pre style="white-space:pre-wrap;margin:4px 0">${h(UI.shareRaw)}</pre></details>`:''}</div>`; }
 ACTS.sharebnx=()=>{ UI.shareMsg=null; render(); };
 
 /* 施設帳・お店の帳の「さがす」と外のサイト（plFindBox は views.js）。12/7 本人：さがすを押したらキーボードを閉じて候補を見せる */

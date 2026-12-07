@@ -482,12 +482,12 @@ function shopList(){
 function vPlace(id){
   const p=S.places.find(x=>x.id===id); if(!p) return sub('施設帳','<p>見つかりませんでした。</p>');
   { const r=(S.plRecent||[]).filter(x=>x!==id); r.unshift(id); S.plRecent=r.slice(0,5); save(); }
-  const q=p.addr||p.name; const evs=S.events.filter(e=>e.placeId===id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  const q=p.addr||p.name; const mlink=!p.addr&&/google\.|goo\.gl|maps\./.test(p.hp||'')?p.hp:''; const evs=S.events.filter(e=>e.placeId===id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
   const act=(em,label,href,blank)=>`<a class="act" ${href?`href="${href}" ${blank?'target="_blank" rel="noopener"':''}`:'aria-disabled="true"'}><span class="em">${em}</span>${label}</a>`;
   return sub('施設帳',`${typeof shareBanner==='function'?shareBanner(p):''}<div class="hero"><span class="face" style="width:72px;height:72px;display:grid;place-items:center;font-size:2.2rem">${BIG_EMOJI[(p.big||[])[0]]||'📍'}</span><div style="min-width:0"><h2>${h(p.name)}</h2>
     <div class="tags">${(p.big||[]).map(b=>`<span class="tag">${h(b)}</span>`).join('')}${(p.genre||[]).map(g=>`<span class="tag">${h(g)}</span>`).join('')}${p.often?'<span class="tag">よく行く</span>':''}${p.want?'<span class="tag">行ってみたい</span>':''}${p.silver?'<span class="tag" style="border-color:var(--ok);color:var(--ok)">シルバー割あり</span>':''}</div>
     <div>${stars(p.score)}</div></div></div>
-  <div class="acts">${act('📞','電話',p.tel&&telHref(p.tel))}${act('🗺️','MAP',mapUrl(q),1)}${act('🧭','NAVI',naviUrl(q),1)}</div>
+  <div class="acts">${act('📞','電話',p.tel&&telHref(p.tel))}${act('🗺️','MAP',mlink||mapUrl(q),1)}${act('🧭','NAVI',mlink||naviUrl(q),1)}</div>
   ${(()=>{ const ha=(S.set.home&&S.set.home.addr)||(S.set.me&&S.set.me.addr)||''; const pc=matchMedia('(pointer:fine)').matches;
     return `<p class="small muted naviwhere">🧭 NAVIは「今いる場所」から道案内します。${pc?'パソコンでは今いる場所がずれることがあります（スマホのほうが正確です）。':''}${ha?` <a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(ha)}&destination=${encodeURIComponent(q)}" target="_blank" rel="noopener">🏠 自宅からの道順を見る</a>`:''}</p>`; })()}
   <div class="sec"><dl class="kv">${p.addr?`<dt>住所</dt><dd>${h(p.addr)}</dd>`:''}${p.tel?`<dt>電話</dt><dd><a href="${telHref(p.tel)}">${h(p.tel)}</a></dd>`:''}${p.hours?`<dt>営業時間</dt><dd>${h(p.hours)}</dd>`:''}${p.hp?`<dt>HP</dt><dd><a href="${h(p.hp)}" target="_blank" rel="noopener">${h(p.hp)}</a></dd>`:''}</dl>
@@ -509,10 +509,10 @@ function genreChips(bigs,sel,q){
   return out;
 }
 function vPlEdit(id){
-  const isNew=id==='new'; const pf=isNew&&UI.plPrefill||{}; if(isNew) UI.plPrefill=null; const p=isNew?{name:pf.name||'',big:pf.food?['食事']:[],genre:[],memo:pf.memo||'',addr:pf.addr||'',tel:'',hp:pf.hp||'',hours:'',score:0,often:false,want:!!pf.name,silver:false}:S.places.find(x=>x.id===id);
+  const isNew=id==='new'; const pf=isNew&&UI.plPrefill||{}; if(isNew) UI.plPrefill=null; const p=isNew?{name:pf.name||'',big:pf.food?['食事']:[],genre:[],memo:pf.memo||'',addr:pf.addr||'',tel:pf.tel||'',hp:pf.hp||'',hours:'',score:0,often:false,want:!!pf.name,silver:false}:S.places.find(x=>x.id===id);
   if(!p) return sub('施設帳','<p>見つかりませんでした。</p>');
   return sub(isNew?'場所を登録':'登録内容を直す',`<form data-form="place" data-id="${isNew?'':p.id}">
-  ${isNew?(pf.name||pf.hp?`<p class="small" style="margin:0 0 6px;font-weight:700">📍 共有で受け取った内容を入れました。大きなジャンルを選んで「登録する」を押してください。</p>`:`<details class="hadd"><summary>📋 Googleマップなどからコピーした文を貼りつける</summary><textarea id="pl-paste" rows="3" placeholder="ここに貼りつけると、名前・住所・地図のリンクを入れます"></textarea></details>`):''}
+  ${isNew?(pf.raw!=null||pf.hp?`<div class="sharebn dup"><b>📥 共有でお店が届きました</b><span>お店の名前が届かなかったので、<b>名前</b>を入れて、いちばん下の「登録する」を押してください。${pf.hp?` <a href="${h(pf.hp)}" target="_blank" rel="noopener">🗺️ 届いた地図を開いて名前を見る</a>`:''}</span>${pf.raw?`<details class="small muted"><summary>届いた文を見る</summary><pre style="white-space:pre-wrap;margin:4px 0">${h(pf.raw)}</pre></details>`:''}</div>`:`<details class="hadd"><summary>📋 Googleマップなどからコピーした文を貼りつける</summary><textarea id="pl-paste" rows="3" placeholder="ここに貼りつけると、名前・住所・地図のリンクを入れます"></textarea></details>`):''}
   <div class="f"><label for="pl-name">名前</label><input id="pl-name" name="name" required value="${h(p.name)}" placeholder="例：〇〇歯科、△△スーパー"></div>
   <div class="f"><span class="lb">① 大きなジャンル（1つ選ぶ）</span><div class="choose" id="pl-big">${PLACE_BIG.map(b=>`<label><input type="radio" name="big" value="${b}" ${(p.big||[])[0]===b?'checked':''}>${BIG_EMOJI[b]} ${b}</label>`).join('')}</div></div>
   <div class="f"><span class="lb">② 細かいジャンル</span>
