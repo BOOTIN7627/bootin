@@ -29,8 +29,8 @@ function vFind(){
   ${searchBox('fdw','例：居酒屋、ラーメン',UI.fdW,false,'autocomplete="off"','data-act="fdgo"')}
   <div class="chips cwrap fdwh"><span class="small muted">場所：</span>${where.map(([v2,t])=>`<button class="chip" aria-pressed="${UI.fdA===v2&&!UI.fdOther}" data-act="fdwhere" data-a="${h(v2)}">${t}</button>`).join('')}<button class="chip" aria-pressed="${!!UI.fdOther}" data-act="fdother">✏️ ほかの場所</button><button class="chip" aria-pressed="${UI.fdC.includes('今営業中')}" data-act="fdcond" data-c="今営業中">🕒 今営業中</button></div>
   ${UI.fdOther?`<div class="sbrow fdwhere"><input id="fda" type="search" enterkeyhint="search" value="${h(UI.fdA)}" placeholder="駅や町の名前（例：静岡駅）" aria-label="場所を自分で入れる"><button type="button" class="btn sgo" data-act="fdgo">さがす</button></div>`:''}
-  <h3 class="fdh">何を探しますか？（押すと中身が出ます）</h3>
-  ${fdGroups()}
+  <div class="fdgwrap"><h3 class="fdh">何を探しますか？（押すと中身が出ます）</h3>
+  ${fdGroups()}</div>
   <div id="fdbox">${fdGoBox()}</div>
   ${hist.length&&!UI.fdW?`<div class="fdhist"><span class="small muted">前にさがした：</span>${hist.map(x=>`<button class="chip" data-act="fdagain" data-w="${h(x.w)}" data-a="${h(x.a||'')}">${h(x.w)}${x.a?'・'+h(x.a):''}</button>`).join('')}</div>`:''}
   <div class="btns"><button class="btn plain" data-go="navi">🤒 具合が悪いときは「近くを探す」</button></div>`,{crumb:'店・利用施設'});
