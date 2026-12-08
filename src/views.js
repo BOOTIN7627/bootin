@@ -379,7 +379,7 @@ function vPCats(){
 const SHOP_DOOR_IDS=['店・利用施設/施設帳','店・利用施設/お店をネットでさがす'];
 function shopDoors(){ const fav=S.places.filter(p=>p.often).length;
   return `<div class="shdoors"><button class="shdoor" data-go="places"><i>📒</i><span><b>登録したお店</b><small>施設帳。名前を打てば、すぐ出ます</small></span></button>
-  <button class="shdoor" data-go="find"><i>🔎</i><span><b>お店をさがす</b><small>知らない店をGoogleマップで</small></span></button>
+  <button class="shdoor" data-go="find"><i>🔎</i><span><b>店・施設を探す</b><small>外食・買い物・病院・役所など。Googleマップで</small></span></button>
   <button class="row" data-go="often"><span class="em">⭐</span><span class="t"><b>よく行く店</b><span>${fav?fav+'件':'施設帳で⭐を付けた店'}</span></span><span class="go">›</span></button></div>`; }
 const BIG_EMOJI={'食事':'🍽️','買い物':'🛒','医療':'🏥','介護':'🤝','運動':'🏃','遊び・趣味':'🎤','公共':'🏛️','寺社':'⛩️','業者':'🔧','美容':'💇','車・交通':'🚗','学び・子ども':'🎒','その他':'📍'};
 function stars(sc){ sc=+sc||0; if(!sc) return '<span class="muted small">点数なし</span>'; if(sc>=10) return '<span class="stars"><span class="ten">★</span></span> <span class="small">10点</span>'; return `<span class="stars">${'★'.repeat(Math.floor(sc/5))}${'☆'.repeat(sc%5)}</span> <span class="small">${sc}点</span>`; }
@@ -439,12 +439,12 @@ function plAreaBar(){
 }
 function plText(p){ return [p.name,(p.big||[]).join(' '),(p.genre||[]).join(' '),p.addr,p.pref,p.city,p.hours,(p.log||[]).map(x=>x.text).join(' ')].join(' '); }
 /* 12/7 本人OK（整理案②）：打てばすぐ下に候補。なければ「帳面にありません」と🔎お店をさがす のボタン1つ。打っていないときは「カテゴリーから選ぶ」のボタンと、よく行く順の一覧 */
-function plNone(q){ return `<div class="plnone"><b>📒 登録したお店に「${h(q)}」はありません</b><button class="btn plnetgo" data-act="tofind" data-q="${h(q)}">🔎 お店をさがす で「${h(q)}」を探す</button><span class="small muted">自分で書いて入れるときは、いちばん下の「＋ 登録する」</span></div>`; }
+function plNone(q){ return `<div class="plnone"><b>📒 登録したお店に「${h(q)}」はありません</b><button class="btn plnetgo" data-act="tofind" data-q="${h(q)}">🔎 店・施設を探す で「${h(q)}」を探す</button><span class="small muted">自分で書いて入れるときは、いちばん下の「＋ 登録する」</span></div>`; }
 function plCatToggle(open,act,cur,clr){ return `${cur?`<div class="plcur"><span class="small muted">しぼり込み中：</span><button class="chip" aria-pressed="true" data-act="${clr}" data-c="${h(cur)}">🗂️ ${h(cur)} ✕</button></div>`:''}<button class="btn plain plcatb" data-act="${act}" aria-expanded="${!!open}">🗂️ カテゴリーから選ぶ ${open?'▲':'▼'}</button>`; }
 function placeList(){
   const q=(UI.plQ||'').trim(); const ha=homeArea();
   if(q){ const n=S.places.filter(p=>plHit(p,q)).length;
-    return n?`<p class="plhit">📒 <b>${n}件</b> 見つかりました</p>${plListBody(q,ha)}<p class="small muted plfoot">帳面にない店は <button class="linkb" data-act="tofind" data-q="${h(q)}">🔎 お店をさがす</button></p>`:plNone(q); }
+    return n?`<p class="plhit">📒 <b>${n}件</b> 見つかりました</p>${plListBody(q,ha)}<p class="small muted plfoot">帳面にない店は <button class="linkb" data-act="tofind" data-q="${h(q)}">🔎 店・施設を探す</button></p>`:plNone(q); }
   return `${plCatToggle(UI.plCatOpen,'plcatopen',UI.plK,'plk')}${UI.plCatOpen?`<div class="plcatbox">${plKeyChips()}</div>`:''}${plListBody(UI.plK||'',ha)}`;
 }
 function plListBody(q,ha){

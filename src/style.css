@@ -2047,3 +2047,12 @@ html[data-fx] .tsf h1,html[data-fx] .tsf p,html[data-fx] .tsf li{color:#2A2220}
 .tsordit.done{opacity:.6}.tsordit.done .ck2{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .tsordb{width:100%;margin-top:8px}
 .tsnowbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.tsnowbtns .btn{margin:0;width:100%}
+/* 12/8 本人：店・施設を探すの9つの分類 */
+.fdgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0}
+.fdgb{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 7px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:.86rem;line-height:1.2;cursor:pointer;min-width:0}
+.fdgb .n{position:absolute;left:5px;top:3px;font-size:.8rem;color:var(--sub)}
+.fdgb .e{font-size:1.5rem}
+.fdgb[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.fdopen h3{margin:0 0 4px;font-size:1rem}
+.fdsec{margin:4px 0 6px}.fdsec .chips{margin-top:2px}
+.fdopen{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;margin:6px 0}
