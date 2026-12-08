@@ -115,9 +115,16 @@ function opWa2(){ const sad=(typeof CHARA_SVG!=='undefined'&&CHARA_SVG.boo_sad)|
   <div class="wa2-fr wa2-b"><img src="${WA2_B}" alt=""><div class="wa2-but">しかしながら…</div></div>
   <div class="wa2-sad">${sad}</div>
   <div class="wa-logo wa2-logo"><small>LIFE SUPPORT APP</small>BOOTIN<span>クールなでしこ</span></div>`; }
+/* 12/9 本人：クールレディース2本目（雪の夜の市場→屋台の売り子のぶーちんに寄る→群青の夜空でこごえるぶーちん→BOOTIN） */
+function booWinter(k){ let s=(typeof CHARA_SVG!=='undefined'&&CHARA_SVG[k])||''; if(!s) return '';
+  s=s.split('#6FA8DC').join('#C8414B'); /* マフラーは赤 */
+  const hat='<g stroke="#6B4A3A" stroke-width="3" stroke-linejoin="round"><path d="M50 70 Q52 22 100 20 Q148 22 150 70 Z" fill="#E9E2D4"/><path d="M64 36 Q100 26 136 36 M56 52 Q100 42 144 52" fill="none" stroke="#C8414B" stroke-width="5"/><rect x="46" y="62" width="108" height="16" rx="8" fill="#C8414B"/><path d="M56 64v12M68 64v12M80 64v12M92 64v12M104 64v12M116 64v12M128 64v12M140 64v12" stroke="#A3323B" stroke-width="2"/><circle cx="100" cy="18" r="12" fill="#F4EFE6"/></g>';
+  return s.replace(/<\/svg>\s*$/,hat+'</svg>'); }
+function opLadies2(){ return `<div class="ld2-scene1"><div class="ld2-stage"><img src="${LD2}" alt=""><div class="ld2-seller">${booWinter('boo_n')}</div></div><div class="ld2-snow2"></div></div>
+  <div class="ld2-sky"><div class="ld2-stars"></div><div class="ld2-snow"></div><div class="ld2-snow2"></div><div class="ld2-cold">${booWinter('boo_sad')}<i class="ld2-breath"></i></div><div class="ld2-logo"><small>LIFE SUPPORT APP</small>BOOTIN</div></div>`; }
 function playOpeningStyle(st){
   $('.op-bg')?.remove();
-  const [cls,html]=st==='black'?(UI.cbNext===2||(UI.cbNext!==1&&Math.random()<.5)?['cb-bg cb2-bg',opCoolBlack2()]:['cb-bg',opCoolBlack()]):st==='gal'?(UI.glNext===2||(UI.glNext!==1&&Math.random()<.5)?['gl2-bg',opGal2()]:['gl-bg',opGal()]):st==='wafu'?(UI.waNext===2||(UI.waNext!==1&&Math.random()<.5)?['wa-bg wa2-bgc',opWa2()]:['wa-bg',opWa()]):st==='ladies'?['ld-bg',opLadies()]:st==='fashion'?['aq-bg',opAqua()]:st==='sepia'?['sp-bg',opSepia()]:['wc-bg',opWhite()];
+  const [cls,html]=st==='black'?(UI.cbNext===2||(UI.cbNext!==1&&Math.random()<.5)?['cb-bg cb2-bg',opCoolBlack2()]:['cb-bg',opCoolBlack()]):st==='gal'?(UI.glNext===2||(UI.glNext!==1&&Math.random()<.5)?['gl2-bg',opGal2()]:['gl-bg',opGal()]):st==='wafu'?(UI.waNext===2||(UI.waNext!==1&&Math.random()<.5)?['wa-bg wa2-bgc',opWa2()]:['wa-bg',opWa()]):st==='ladies'?(UI.ldNext===2||(UI.ldNext!==1&&Math.random()<.5)?['ld2-bg',opLadies2()]:['ld-bg',opLadies()]):st==='fashion'?['aq-bg',opAqua()]:st==='sepia'?['sp-bg',opSepia()]:['wc-bg',opWhite()];
   const bg=document.createElement('div'); bg.className='op-bg '+cls; bg.setAttribute('role','dialog'); bg.setAttribute('aria-label','オープニング');
   bg.innerHTML=html+`<button class="op-close" aria-label="閉じる">タップで閉じる ✕</button>`;
   const close=()=>{ bg.classList.add('op-out'); setTimeout(()=>bg.remove(),250); };
