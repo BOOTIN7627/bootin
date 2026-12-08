@@ -120,7 +120,7 @@ function booWinter(k){ let s=(typeof CHARA_SVG!=='undefined'&&CHARA_SVG[k])||'';
   s=s.split('#6FA8DC').join('#C8414B'); /* マフラーは赤 */
   const hat='<g stroke="#6B4A3A" stroke-width="3" stroke-linejoin="round"><path d="M50 70 Q52 22 100 20 Q148 22 150 70 Z" fill="#E9E2D4"/><path d="M64 36 Q100 26 136 36 M56 52 Q100 42 144 52" fill="none" stroke="#C8414B" stroke-width="5"/><rect x="46" y="62" width="108" height="16" rx="8" fill="#C8414B"/><path d="M56 64v12M68 64v12M80 64v12M92 64v12M104 64v12M116 64v12M128 64v12M140 64v12" stroke="#A3323B" stroke-width="2"/><circle cx="100" cy="18" r="12" fill="#F4EFE6"/></g>';
   return s.replace(/<\/svg>\s*$/,hat+'</svg>'); }
-function opLadies2(){ return `<div class="ld2-scene1"><div class="ld2-stage"><img src="${LD2}" alt=""><div class="ld2-seller"><img src="${LD2B}" alt=""></div></div><div class="ld2-snow2"></div></div>
+function opLadies2(){ return `<div class="ld2-scene1"><div class="ld2-stage"><img src="${LD2}" alt=""></div><div class="ld2-snow2"></div></div>
   <div class="ld2-sky"><div class="ld2-stars"></div><div class="ld2-snow"></div><div class="ld2-snow2"></div><div class="ld2-cold"><img src="${LD2C}" alt=""><i class="ld2-breath"></i><div class="ld2-sub">LIFE SUPPORT APP</div></div><div class="ld2-logo">BOOTIN</div></div>`; }
 function playOpeningStyle(st){
   $('.op-bg')?.remove();
