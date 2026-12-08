@@ -2065,3 +2065,9 @@ html[data-fx] .tsf h1,html[data-fx] .tsf p,html[data-fx] .tsf li{color:#2A2220}
 .fdgwrap .fdgb .e{font-size:1.15rem}
 .fdgwrap .fdgb b{font-weight:700;line-height:1.2}
 .fdgwrap .fdopen{margin:6px 0 2px}
+/* 12/8 ニュースの見出し */
+.newsbox .sh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}.newsbox h3{margin:0}
+.nwlist{display:flex;flex-direction:column}
+.nwrow{display:flex;flex-direction:column;gap:1px;padding:8px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.nwrow:last-child{border-bottom:0}.nwrow .t{font-weight:700;line-height:1.35}.nwrow .s{font-size:.78rem;color:var(--sub)}
+.nwcats{margin:4px 0 8px}
