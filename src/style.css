@@ -2056,3 +2056,12 @@ html[data-fx] .tsf h1,html[data-fx] .tsf p,html[data-fx] .tsf li{color:#2A2220}
 .fdopen h3{margin:0 0 4px;font-size:1rem}
 .fdsec{margin:4px 0 6px}.fdsec .chips{margin-top:2px}
 .fdopen{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;margin:6px 0}
+/* 12/8 本人：下の「つぎへ」の9つのカテゴリーと紛らわしいので、黄色の枠で囲み、ボタンは横長の形に */
+.fdgwrap{border:3px solid var(--bee,#F6C915);border-radius:16px;padding:8px 8px 6px;margin:8px 0;background:color-mix(in srgb,var(--bee,#F6C915) 8%,var(--card))}
+.fdgwrap .fdh{margin:0 0 6px}
+.fdgwrap .fdgrid{grid-template-columns:1fr 1fr;gap:5px}
+.fdgwrap .fdgb{flex-direction:row;justify-content:flex-start;gap:6px;padding:8px 8px;border-radius:999px;text-align:left;font-size:.9rem}
+.fdgwrap .fdgb .n{position:static;font-size:.95rem;color:var(--ink);font-weight:700}
+.fdgwrap .fdgb .e{font-size:1.15rem}
+.fdgwrap .fdgb b{font-weight:700;line-height:1.2}
+.fdgwrap .fdopen{margin:6px 0 2px}
