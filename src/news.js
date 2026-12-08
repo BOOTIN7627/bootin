@@ -1,4 +1,4 @@
-/* 12/8 本人「ニュースは大切」：見出しは GitHub Actions が2時間おきに RSS（Yahoo!ニュース・NHK）から news.json を作る。
+/* 12/8 本人「ニュースは大切」：見出しは GitHub Actions が2時間おきに RSS（Yahoo!ニュース）から news.json を作る。
    ホームの下に見出し5本、押すと元の記事（外のサイト）が開く。NEWS の画面は分野ごと。 */
 const NEWS_URL=/github\.io$/.test(location.hostname)||location.protocol==='http:'?'news.json':'https://bootin7627.github.io/bootin/news.json';
 const NEWS_CATS=['主要','国内','国際','経済','地域','スポーツ','エンタメ','IT・科学'];
@@ -12,7 +12,7 @@ function newsBox(){ if(UI.editGrid||S.set.newsOff) return '<div id="newsbox" hid
   return `<div class="sec newsbox" id="newsbox"><div class="sh"><h3>📰 ニュース</h3><button class="mini" data-go="news">もっと見る ›</button></div>
   ${L&&L.length?`<div class="nwlist">${L.map(newsRow).join('')}</div>`:'<p class="small muted" style="margin:0">ニュースを読みこんでいます…（電波のよい所で開くと出ます）</p>'}</div>`; }
 function vNews(cat){ cat=NEWS_CATS.includes(cat)?cat:'主要'; const d=newsData(); const L=d&&d.cats&&d.cats[cat]||[]; newsLoad();
-  return sub('ニュース',`${more('<p>Yahoo!ニュースとNHKの見出しを、2時間おきに集めています。見出しを押すと、元の記事のページが開きます（BOOTINの外のサイトです）。</p><p>ホームに出す・出さないは「ホーム（トップ）に出すもの」の「表に出すもの」で選べます。</p>')}
+  return sub('ニュース',`${more('<p>Yahoo!ニュースの見出しを、2時間おきに集めています。見出しを押すと、元の記事のページが開きます（BOOTINの外のサイトです）。</p><p>ホームに出す・出さないは「ホーム（トップ）に出すもの」の「表に出すもの」で選べます。</p>')}
   <div class="chips cwrap nwcats">${NEWS_CATS.filter(c=>!d||!d.cats||d.cats[c]).map(c=>`<button class="chip" aria-pressed="${c===cat}" data-go-r="news/${encodeURIComponent(c)}">${h(c)}</button>`).join('')}</div>
   ${L.length?`<div class="nwlist">${L.map(newsRow).join('')}</div>`:'<div class="empty">ニュースを読みこんでいます…<br>電波のよい所で、もう一度開いてください。</div>'}
   ${d&&d.at?`<p class="small muted" style="margin:8px 0 0">${new Date(d.at*1000).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} に集めた見出しです。</p>`:''}`,{crumb:'NEWS・知識 › NEWS'}); }
