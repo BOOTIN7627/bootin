@@ -53,6 +53,8 @@ const NODES={}; const ROOTS=[];
     const dy=did+'/1日のカード'; NODES[dy]={id:dy,name:'1日のカード',lv:'y',kids:[],parent:did,items:[['その日の予定・天気・暦・お薬・メモを1枚で見る','AA','★★']]}; NODES[did].kids.push(dy); IMPL[dy]='day'; }
   /* 便利道具の中の道具も、1つずつホームのボタンやマイボタンに置けるように（11/30） */
   const tb='設定・機能/その他の機能';
+  /* 12/8 本人：青枠の柱の名前は「店・施設を探す」（外食だけでなく病院・役所なども） */
+  for(const id of ['店・利用施設/お店をネットでさがす','店・利用施設/お店をネットでさがす/お店をネットでさがす']) if(NODES[id]) NODES[id].name='店・施設を探す';
   if(NODES[tb]) for(const [k,n] of TOOL_LIST){ const id=tb+'/'+n; if(NODES[id]) continue; NODES[id]={id,name:n,lv:'y',kids:[],parent:tb,items:[],tool:k}; NODES[tb].kids.push(id); IMPL[id]='tools/'+k; }
 })();
 function redOf(id){let n=NODES[id];while(n&&n.parent)n=NODES[n.parent];return n?n.name:'';}

@@ -13,7 +13,7 @@ function fdSearchUrl(site){ const w=fdQuery(), a=UI.fdA.trim(), e=encodeURICompo
 function fdGoBox(){ const ok=!!UI.fdW.trim(); const n=plNorm(UI.fdW);
   const hits=n?S.places.filter(p=>plNorm(p.name).includes(n)).slice(0,3):[];
   const wh=UI.fdA.trim()?UI.fdA.trim()+'のまわり':'今いる場所のまわり';
-  return `<button class="btn big fdgo" data-act="fdgo">🔍 さがす${ok?`「${h(UI.fdW)}」<small>${h(wh)}${UI.fdC.includes('今営業中')?'・今営業中':''}</small>`:'<small>上に入れるか、カテゴリーから選ぶ</small>'}</button>
+  return `<button class="btn big fdgo" data-act="fdgo">🔍 さがす${ok?`「${h(UI.fdW)}」<small>${h(wh)}${UI.fdC.includes('今営業中')?'・今営業中':''}</small>`:'<small>上に入れるか、下の分類から選ぶ</small>'}</button>
   ${ok?`<div class="fdsub"><span class="small muted">ほかのサイト：</span><button class="mini" data-act="fdgo" data-s="tabelog">食べログ</button><button class="mini" data-act="fdgo" data-s="hp">ホットペッパー</button></div>`:''}
   ${hits.map(p=>`<button class="pldup fdhit" data-go="place/${p.id}">📒 <b>「${h(p.name)}」は帳面にあります</b> ›</button>`).join('')}`; }
 /* 12/6 本人S1：タブ3つをやめ1画面に（上に自由検索、下に目的のボタン、カテゴリーはボタン1つで開く）
@@ -25,25 +25,45 @@ function vFind(){
   const P=fdPurps().filter(x=>x[1]!=='急に具合が悪い');
   const hist=(S.set.fdHist||[]).slice(0,4); const ha=homeArea(); const hm=[ha.pref,ha.city].filter(Boolean).join('');
   const where=[['','📍 今いる場所'],...(hm?[[hm,'🏠 自宅のまわり']]:[])];
-  return sub('お店をさがす',`${more('<p>ネットのお店（知らない店）をさがす画面です。自分で登録したお店は「📒 登録したお店」で探してください（ここには混ぜません）。</p><p>上の欄に店の種類か名前（例：居酒屋）を書いて「さがす」を押すだけです。カテゴリーや場所を選んだあとは、すぐ下の大きな「🔍 さがす」を押します。Googleマップが開き、今いる場所のまわりのお店が出ます。</p><p>場所を変えたいときだけ「🏠 自宅のまわり」「✏️ ほかの場所」を押します。種類が思いつかないときは「🗂️ カテゴリーから選ぶ」。</p><p>打った名前が自分の帳面にあれば、緑の「帳面にあります」が出ます。押すとその店のページです。</p><p><b>見つけた店を帳面に入れる</b>：Googleマップでお店を開き「共有」→「BOOTIN」を選ぶと、自動で入って「✅ 施設帳に入れました」と出ます（ホーム画面に入れたBOOTINで使えます）。iPhoneなどで出ないときは「共有」→「コピー」して、登録したお店の「＋ 登録する」の「貼りつけ」に入れてください。</p>','使い方・帳面に入れるには')}
+  return sub('店・施設を探す',`${more('<p>ネットの店・施設（知らない所）を探す画面です。自分で登録したお店は「📒 登録したお店」で探してください（ここには混ぜません）。</p><p>①外食〜⑨その他の分類を押すと、中の種類（スーパー・内科・市役所など）が出ます。種類を押してから、すぐ下の「🔍 さがす」を押します。</p><p>上の欄に店の種類か名前（例：居酒屋）を書いて「さがす」を押すだけです。カテゴリーや場所を選んだあとは、すぐ下の大きな「🔍 さがす」を押します。Googleマップが開き、今いる場所のまわりのお店が出ます。</p><p>場所を変えたいときだけ「🏠 自宅のまわり」「✏️ ほかの場所」を押します。</p><p>打った名前が自分の帳面にあれば、緑の「帳面にあります」が出ます。押すとその店のページです。</p><p><b>見つけた店を帳面に入れる</b>：Googleマップでお店を開き「共有」→「BOOTIN」を選ぶと、自動で入って「✅ 施設帳に入れました」と出ます（ホーム画面に入れたBOOTINで使えます）。iPhoneなどで出ないときは「共有」→「コピー」して、登録したお店の「＋ 登録する」の「貼りつけ」に入れてください。</p>','使い方・帳面に入れるには')}
   ${searchBox('fdw','例：居酒屋、ラーメン',UI.fdW,false,'autocomplete="off"','data-act="fdgo"')}
-  ${plCatToggle(UI.fdCat,'fdcat','','')}
-  ${UI.fdCat?`<div class="plcatbox"><div class="fdpurps">${P.map(([e,t,q])=>`<button class="fdp" aria-pressed="${UI.fdW===q}" data-act="fdpick" data-c="${h(q)}" data-p="${h(t)}"><span>${e}</span>${h(t)}</button>`).join('')}<button class="fdp" data-act="fdpadd"><span>＋</span>目的を足す</button></div>${plKeyChips('fdpick',UI.fdW)}</div>`:''}
   <div class="chips cwrap fdwh"><span class="small muted">場所：</span>${where.map(([v2,t])=>`<button class="chip" aria-pressed="${UI.fdA===v2&&!UI.fdOther}" data-act="fdwhere" data-a="${h(v2)}">${t}</button>`).join('')}<button class="chip" aria-pressed="${!!UI.fdOther}" data-act="fdother">✏️ ほかの場所</button><button class="chip" aria-pressed="${UI.fdC.includes('今営業中')}" data-act="fdcond" data-c="今営業中">🕒 今営業中</button></div>
   ${UI.fdOther?`<div class="sbrow fdwhere"><input id="fda" type="search" enterkeyhint="search" value="${h(UI.fdA)}" placeholder="駅や町の名前（例：静岡駅）" aria-label="場所を自分で入れる"><button type="button" class="btn sgo" data-act="fdgo">さがす</button></div>`:''}
+  <h3 class="fdh">何を探しますか？（押すと中身が出ます）</h3>
+  ${fdGroups()}
   <div id="fdbox">${fdGoBox()}</div>
   ${hist.length&&!UI.fdW?`<div class="fdhist"><span class="small muted">前にさがした：</span>${hist.map(x=>`<button class="chip" data-act="fdagain" data-w="${h(x.w)}" data-a="${h(x.a||'')}">${h(x.w)}${x.a?'・'+h(x.a):''}</button>`).join('')}</div>`:''}
   <div class="btns"><button class="btn plain" data-go="navi">🤒 具合が悪いときは「近くを探す」</button></div>`,{crumb:'店・利用施設'});
 }
+/* 12/8 本人：「店・施設を探す」の柱。何を探すかを9つの分類から選ぶ（押すと中の種類が出る）。外食は使う回数が多いので1番目 */
+const FD_GROUPS=[
+ ['🍽️','外食',[['飲食店',['居酒屋','ランチ','ラーメン','焼肉','寿司','そば・うどん','定食','ファミレス','中華料理','イタリアン','焼き鳥']],['カフェ・バー',['カフェ','喫茶店','スイーツ','パン屋','バー']]]],
+ ['🛒','買い物・商業施設',[['スーパー・食料品店',['スーパー','八百屋','精肉店','鮮魚店']],['コンビニ',['コンビニ']],['ドラッグストア',['ドラッグストア']],['ショッピングモール・百貨店',['ショッピングモール','百貨店','家電量販店','衣料品店']],['ホームセンター',['ホームセンター','家具店','園芸店']],['生活サービス・専門店',['美容室','理容室','クリーニング','ペットショップ','靴修理','合鍵']]]],
+ ['🏥','医療・福祉施設',[['病院・クリニック',['内科','小児科','歯科','眼科','耳鼻科','皮膚科','整形外科','総合病院']],['調剤薬局',['調剤薬局']],['介護・福祉施設',['デイサービス','老人ホーム','地域包括支援センター']]]],
+ ['🎒','教育・子育て施設',[['保育・幼児教育',['保育園','幼稚園','認定こども園']],['学校',['小学校','中学校','高校','大学']],['学習・習い事',['学習塾','英会話教室','スイミングスクール','ピアノ教室']],['児童館・学童保育',['児童館','学童保育']]]],
+ ['🏛️','公共・行政・インフラ',[['役所・行政窓口',['市役所','区役所','出張所']],['治安・防災',['警察署','交番','消防署']],['コミュニティ施設',['公民館','地区センター','市民ホール']],['ライフライン',['ゴミ処理施設','水道局']]]],
+ ['🏦','金融・郵便・通信',[['金融機関',['銀行','信用金庫','ATM']],['郵便局',['郵便局','ポスト']],['通信',['携帯ショップ']]]],
+ ['🚉','交通・移動',[['公共交通',['駅','バス停','フェリー乗り場','タクシー乗り場']],['自動車関連',['ガソリンスタンド','コインパーキング','カーシェア','洗車場','自動車修理']]]],
+ ['🎡','文化・スポーツ・娯楽',[['公園・緑地',['公園','総合公園','ドッグラン']],['文化・教養',['図書館','美術館','博物館']],['スポーツ・健康',['スポーツジム','市民プール','体育館']],['レジャー',['映画館','日帰り温泉','銭湯','カラオケ']]]],
+ ['📍','その他',[]]];
+function fdGroups(){ const op=UI.fdG; const u=S.set.plKUse||{};
+  const grid=`<div class="fdgrid">${FD_GROUPS.map(([e,t],i)=>`<button class="fdgb" aria-expanded="${op===i}" data-act="fdgrp" data-i="${i}"><span class="n">${'①②③④⑤⑥⑦⑧⑨'[i]}</span><span class="e">${e}</span><b>${h(t)}</b></button>`).join('')}</div>`;
+  if(op==null||!FD_GROUPS[op]) return grid;
+  const [e,t,secs]=FD_GROUPS[op];
+  const chip=w=>`<button class="chip" aria-pressed="${UI.fdW===w}" data-act="fdpick" data-c="${h(w)}">${h(w)}</button>`;
+  const body=op===8?`<div class="fdpurps">${fdPurps().filter(x=>x[1]!=='急に具合が悪い').map(([e2,t2,q])=>`<button class="fdp" aria-pressed="${UI.fdW===q}" data-act="fdpick" data-c="${h(q)}" data-p="${h(t2)}"><span>${e2}</span>${h(t2)}</button>`).join('')}<button class="fdp" data-act="fdpadd"><span>＋</span>目的を足す</button></div><p class="small muted" style="margin:4px 0 0">ここにないものは、いちばん上の欄に書いて「さがす」</p>`
+    :secs.map(([st,ws])=>`<div class="fdsec"><span class="small muted">${h(st)}</span><div class="chips cwrap">${ws.map(chip).join('')}</div></div>`).join('');
+  return grid.replace(`data-i="${op}">`,`data-i="${op}">`)+`<div class="plcatbox fdopen"><h3>${e} ${h(t)}</h3>${body}</div>`; }
 function fdUse(k){ const u=S.set.fdUse=S.set.fdUse||{}; u[k]=(u[k]||0)+1; }
 Object.assign(ACTS,{
   fdcat:()=>{ UI.fdCat=!UI.fdCat; render(); },
+  fdgrp:(el,d)=>{ const i=+d.i; UI.fdG=UI.fdG===i?null:i; render(); setTimeout(()=>{ const o=$('.fdopen'); if(o) o.scrollIntoView({behavior:'smooth',block:'nearest'}); },60); },
   fdwhere:(el,d)=>{ UI.fdA=d.a||''; UI.fdOther=false; render(); },
   fdother:()=>{ UI.fdOther=!UI.fdOther; UI.fdA=''; render(); if(UI.fdOther) setTimeout(()=>$('#fda')&&$('#fda').focus(),50); },
   sgo:(el,d)=>{ const i=$('#'+d.i); if(!i) return; if(!i.value.trim()){ toast('ことばを入れてください'); i.focus(); return; } if(i.form&&i.form.requestSubmit){ i.form.requestSubmit(); return; } i.dispatchEvent(new Event('input',{bubbles:true})); i.blur(); const row=i.closest('.sbrow'); let nx=row&&row.nextElementSibling; if(nx&&nx.classList.contains('shint')) nx=nx.nextElementSibling; if(nx) nx.scrollIntoView({behavior:'smooth',block:'start'}); },
   tofind:(el,d)=>{ UI.fdW=d.q||''; UI.fdCat=false; go('find'); },
   plcatopen:()=>{ UI.plCatOpen=!UI.plCatOpen; render(); },
-  fdpick:(el,d)=>{ UI.fdW=UI.fdW===d.c?'':d.c; if(UI.fdW){ UI.fdCat=false; if(d.p) fdUse('p:'+d.p); else { const u=S.set.plKUse=S.set.plKUse||{}; u[d.c]=(u[d.c]||0)+1; } save(); } render(); },
+  fdpick:(el,d)=>{ setTimeout(()=>{ const g=$('#fdbox .fdgo'); if(g) g.scrollIntoView({behavior:'smooth',block:'center'}); },60); UI.fdW=UI.fdW===d.c?'':d.c; if(UI.fdW){ if(d.p) fdUse('p:'+d.p); else { const u=S.set.plKUse=S.set.plKUse||{}; u[d.c]=(u[d.c]||0)+1; } save(); } render(); },
   fdcond:(el,d)=>{ UI.fdC=UI.fdC.includes(d.c)?UI.fdC.filter(x=>x!==d.c):UI.fdC.concat(d.c); render(); },
   fdgo:(el,d)=>{ const wi=$('#fdw'); if(wi) UI.fdW=wi.value; if(!UI.fdW.trim()){ toast('さがすものを入れてください'); wi&&wi.focus(); return; } wi&&wi.blur(); const H=(S.set.fdHist||[]).filter(x=>!(x.w===UI.fdW&&(x.a||'')===UI.fdA)); H.unshift({w:UI.fdW,a:UI.fdA}); S.set.fdHist=H.slice(0,8); save(); window.open(fdSearchUrl(d.s),'_blank','noopener'); },
   fdagain:(el,d)=>{ UI.fdW=d.w; UI.fdA=d.a; render(); },
