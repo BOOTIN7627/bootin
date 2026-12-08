@@ -1,7 +1,7 @@
-/* 12/9 本人：クールレディースの2本目。雪の夜の市場の絵（本人がGeminiで作った絵、そのまま）→ 真ん中の屋台の売り子がぶーちん（毛糸の帽子とマフラー）
+/* 12/9 本人：絵は本人の2枚目（屋台の売り子がもとからぶーちん）。ぶーちんの顔に正確に寄る。クールレディースの2本目。雪の夜の市場の絵（本人がGeminiで作った絵、そのまま）→ 真ん中の屋台の売り子がぶーちん（毛糸の帽子とマフラー）
    最初は点のよう → しだいに寄って大写し → 群青の夜空に雪、こごえたぶーちん → BOOTIN。全体で約14秒 */
 .op-bg.ld2-bg{position:fixed;inset:0;z-index:100;background:#0E1A3A;overflow:hidden}
-.ld2-stage{position:absolute;top:0;left:50%;height:100%;aspect-ratio:799/1270;transform:translateX(-50%);transform-origin:36.3% 57.2%;animation:ld2Zoom 7s 1.4s cubic-bezier(.55,0,.35,1) forwards}
+.ld2-stage{position:absolute;top:0;left:50%;height:100%;aspect-ratio:800/1271;transform:translateX(-50%);transform-origin:37.2% 57.3%;animation:ld2Zoom 7s 1.4s cubic-bezier(.55,0,.35,1) forwards}
 @supports not (aspect-ratio:1){.ld2-stage{width:63vh}}
 .ld2-stage>img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ld2-seller{position:absolute;left:34.5%;width:3.6%;top:56.3%;aspect-ratio:200/150;overflow:hidden}
@@ -17,7 +17,7 @@
 .ld2-breath{position:absolute;left:58%;top:52%;width:14%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.8),rgba(255,255,255,0) 70%);opacity:0;animation:ld2Breath 1.8s 11s ease-out infinite}
 .ld2-logo{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:min(16vw,84px);font-weight:800;letter-spacing:.08em;color:#F2A7C3;text-shadow:0 0 8px rgba(255,255,255,.9),0 0 26px rgba(242,167,195,.8);opacity:0;animation:ld2Logo 2s 12.2s ease-out forwards}
 .ld2-logo small{display:block;font-size:.26em;letter-spacing:.3em;color:#E8DDF5;margin-bottom:.2em}
-@keyframes ld2Zoom{from{transform:translateX(-50%) translate(0,0) scale(1)}to{transform:translateX(-50%) translate(8.6vh,-2vh) scale(15)}}
+@keyframes ld2Zoom{from{transform:translateX(-50%) translate(0,0) scale(1)}to{transform:translateX(-50%) translate(8.06vh,-7.3vh) scale(10)}}
 @keyframes ld2Bob{0%,100%{transform:translateY(0)}50%{transform:translateY(2%)}}
 @keyframes ld2Out{to{opacity:0}}
 @keyframes ld2In{to{opacity:1}}
