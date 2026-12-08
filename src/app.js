@@ -228,7 +228,7 @@ const ACTS={
     if(!exists){ const b=bigs[0]; S.set.genres[b]=S.set.genres[b]||[]; S.set.genres[b].push(v); save(); toast('「'+v+'」を「'+b+'」に足しました'); }
     const sel=[...new Set($$('#pl-genre input:checked').map(x=>x.value).concat(v))]; inp.value=''; $('#pl-genre').innerHTML=genreChips(bigs,sel); },
   plg:(el,d)=>{ UI.plG=d.c; render(); },
-  plfav:(el,d)=>{ const p=S.places.find(x=>x.id===d.id); if(!p) return; p.often=!p.often; save(); render(); toast(p.often?'⭐ よく行く店に入れました':'よく行く店から外しました'); },
+  plfav:(el,d)=>{ const p=S.places.find(x=>x.id===d.id); if(!p) return; p.often=!p.often; save(); render(); toast(p.often?'⭐ よく行く店にも入れました（施設帳にも入っています）':'よく行く店から外しました（施設帳には残っています）'); },
   plmode:(el,d)=>{ UI.plMode=d.c; UI.plQ=''; UI.plK=''; render(); if(d.c==='name') setTimeout(()=>{const q=$('#plq'); if(q) q.focus();},50); },
   plk:(el,d)=>{ UI.plK=UI.plK===d.c?'':d.c; if(UI.plK) UI.plCatOpen=false; if(UI.plK){ const u=S.set.plKUse=S.set.plKUse||{}; u[d.c]=(u[d.c]||0)+1; save(); } render(); },
   plcat:(el,d)=>{ UI.plCat=UI.plCat===d.c?'':d.c; render(); },
