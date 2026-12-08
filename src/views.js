@@ -454,12 +454,12 @@ function plListBody(q,ha){
   const byName=(a,b)=>a.name.localeCompare(b.name,'ja');
   if(UI.plNear){ list.sort((a,b)=>(a._km??1e9)-(b._km??1e9)||byName(a,b)); const known=list.filter(p=>p._km!=null), unk=list.filter(p=>p._km==null);
     return (known.length?`<div class="list">${known.map(placeRow).join('')}</div>`:'<div class="empty">近い店は見つかりませんでした。</div>')+(unk.length?`<h3 class="small muted" style="margin:10px 0 4px">場所がわからない店（住所を入れると近い順に入ります）</h3><div class="list">${unk.map(placeRow).join('')}</div>`:''); }
-  const rec=S.plRecent||[]; const favF=(a,b)=>(b.often?1:0)-(a.often?1:0)||((rec.indexOf(a.id)+1||99)-(rec.indexOf(b.id)+1||99));
+  const rec=S.plRecent||[]; const favF=(a,b)=>((rec.indexOf(a.id)+1||99)-(rec.indexOf(b.id)+1||99))||(b.often?1:0)-(a.often?1:0); /* 12/8 最近入れた・見た店を上に */
   list.sort(UI.plMin?(a,b)=>(b.score||0)-(a.score||0)||byName(a,b):q?byName:(a,b)=>favF(a,b)||byName(a,b));
   const area=UI.plArea==='home'?ha.pref:UI.plArea;
   if(!area) return list.length?`<div class="list">${list.map(placeRow).join('')}</div>`:'<div class="empty">見つかりませんでした。</div>';
-  const inA=list.filter(p=>p.pref===area), outA=list.filter(p=>p.pref!==area);
-  const homeCity=UI.plArea==='home'&&ha.city; if(homeCity) inA.sort((a,b)=>(b.city===homeCity)-(a.city===homeCity)||byName(a,b));
+  const inA=list.filter(p=>p.pref===area||!p.pref), outA=list.filter(p=>p.pref&&p.pref!==area); /* 12/8 本人：住所なしで入った店が「ほかの地域」に隠れていた */
+  const homeCity=UI.plArea==='home'&&ha.city; if(homeCity&&q) inA.sort((a,b)=>(b.city===homeCity)-(a.city===homeCity)||byName(a,b)); /* 12/8 打っていないときは、最近入れた・見た順のまま */
   let html=inA.length?`<div class="list">${inA.map(placeRow).join('')}</div>`:`<div class="empty">${h(area)}には${q?'「'+h(q)+'」に合う店が':'登録した場所が'}ありません。</div>`;
   if(outA.length) html+=q?`<h3 class="small muted" style="margin:10px 0 4px">ほかの地域（${outA.length}件）</h3><div class="list">${outA.map(placeRow).join('')}</div>`:`<p class="small muted" style="margin:8px 0 0">ほかの地域にも${outA.length}件あります。<button class="linkb" data-act="plall">全国で見る</button></p>`;
   return html;

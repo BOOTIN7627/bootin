@@ -84,12 +84,15 @@ function shareIn(){ try{ const q=new URLSearchParams(location.search); if(!q.has
   else { x={id:uid(),log:[],name:p.name,big:[p.food?'食事':'その他'],genre:[],addr:p.addr||'',pref:prefOf(p.addr||''),city:cityOf(p.addr||''),tel:p.tel||'',hp:p.hp||'',hours:'',score:0,often:false,want:true,silver:false};
     if(p.memo) x.log.push({d:ymd(new Date())+'T00:00',text:p.memo});
     S.places.push(x); save(); if(x.addr) geocode(x.addr).then(g=>{ if(g){ x.lat=g.lat; x.lon=g.lon; save(); } }); UI.shareMsg={id:x.id}; }
-  UI.shareRaw=raw; stack=['home','places']; history.replaceState(null,'',location.pathname+'#place/'+x.id); return true; }catch(e){ return false; } }
+  UI.shareRaw=raw; shareKeep(); stack=['home','places']; history.replaceState(null,'',location.pathname+'#place/'+x.id); return true; }catch(e){ return false; } }
+/* 12/8 本人「共有したのに何とも出ない」：アプリの更新で開き直したとき知らせが消えていた。1回見せるまで残す */
+function shareKeep(){ try{ sessionStorage.setItem('bootinShare',JSON.stringify({m:UI.shareMsg,raw:UI.shareRaw||'',at:Date.now()})); }catch(e){} }
+function shareRestore(){ try{ const o=JSON.parse(sessionStorage.getItem('bootinShare')||'null'); if(o&&Date.now()-o.at<10*60*1000&&!UI.shareMsg){ UI.shareMsg=o.m; UI.shareRaw=o.raw; } }catch(e){} }
 function shareBanner(p){ const m=UI.shareMsg; if(!m||m.id!==p.id) return '';
   const miss=[!p.addr&&'住所',!p.tel&&'電話'].filter(Boolean);
-  return `<div class="sharebn ${m.dup?'dup':''}"><b>${m.dup?'📒 このお店は、前に施設帳に入れてあります':'✅ 施設帳に入れました'}</b><span>${m.dup?(m.add?'届いた住所などを書き足しました。':'前に入れたものを開きました。'):'「📒 登録したお店」で「'+h(p.name.slice(0,4))+'」と打てば出てきます。← もどる で「登録したお店」に戻ります。'}${miss.length?`<br>${miss.join('・')}は届きませんでした。下の「🗺️ MAP」で地図を開いて確かめ、「✏️ 直す」で入れられます。`:''}</span>
+  return `<div class="sharebn ${m.dup?'dup':''}"><b>${m.dup?'📒 このお店は、前に施設帳に入れてあります':'✅ 施設帳に入れました'}</b><span>${m.dup?(m.add?'届いた住所などを書き足しました。':'前に入れたものを開きました。'):'「📒 登録したお店」（施設帳）の一覧のいちばん上に出ます。よく行くなら下の「☆ よく行く店に入れる」も押せます。'}${miss.length?`<br>${miss.join('・')}は届きませんでした。下の「🗺️ MAP」で地図を開いて確かめ、「✏️ 直す」で入れられます。`:''}</span>
   <div class="minis"><button class="mini" data-go="pledit/${p.id}">✏️ 直す</button><button class="mini" data-act="sharebnx">閉じる</button></div>${UI.shareRaw?`<details class="small muted"><summary>届いた文を見る</summary><pre style="white-space:pre-wrap;margin:4px 0">${h(UI.shareRaw)}</pre></details>`:''}</div>`; }
-ACTS.sharebnx=()=>{ UI.shareMsg=null; render(); };
+ACTS.sharebnx=()=>{ UI.shareMsg=null; try{ sessionStorage.removeItem('bootinShare'); }catch(e){} render(); };
 
 /* 施設帳・お店の帳の「さがす」と外のサイト（plFindBox は views.js）。12/7 本人：さがすを押したらキーボードを閉じて候補を見せる */
 Object.assign(ACTS,{
