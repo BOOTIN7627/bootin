@@ -4,7 +4,6 @@ import json, re, time, urllib.request, xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 FEEDS = [
   ('主要', 'Yahoo!ニュース', 'https://news.yahoo.co.jp/rss/topics/top-picks.xml'),
-  ('主要', 'NHK', 'https://www3.nhk.or.jp/rss/news/cat0.xml'),
   ('国内', 'Yahoo!ニュース', 'https://news.yahoo.co.jp/rss/topics/domestic.xml'),
   ('国際', 'Yahoo!ニュース', 'https://news.yahoo.co.jp/rss/topics/world.xml'),
   ('経済', 'Yahoo!ニュース', 'https://news.yahoo.co.jp/rss/topics/business.xml'),
@@ -32,6 +31,7 @@ def main():
         except Exception as e: print('NG', u, e); continue
         L = cats.setdefault(cat, [])
         for x in items[:12]:
+            if x['at'] and x['at'] < time.time() - 3*86400: continue  # 古い見出しは出さない（12/8 NHKのRSSは8月で止まっていた）
             if any(y['t'] == x['t'] for y in L): continue
             x['s'] = src; L.append(x)
     if not ok: raise SystemExit('どのニュースも取れませんでした')
