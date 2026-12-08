@@ -99,6 +99,7 @@ function vHome(){
   <div class="mobile-only">${nw?todayN:todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${nw?'':myBtns()}
   ${nw?'':`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
   ${/* 12/6 本人：「ホームに出すものを変える」はお知らせのように見えるので、ホームからは外し、決まった場所（設定・機能／≡メニューの一番下）に置く */ nw||UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・ホームに出すもの・データ・使い方</small></span><span class="go">›</span></button>${otaMini()?`<div class="editbar end">${otaMini()}</div>`:''}`}
+  ${newsBox()}
   </div><div class="hcol2 pc-only">${todaySec}${topCal()}</div>`;
 }
 /* 時計を光らせる：off／night（夜6時〜朝6時）／on */
@@ -846,7 +847,7 @@ const TOPB={
   brain:{ja:'脳トレ',en:'BRAIN',ic:'🧠',go:()=>'brain'},
   dict:{ja:'辞書',en:'DICTIONARY',ic:'📖',go:()=>'dict'},
   famcall:{ja:'家族に|連絡',en:'CALL HOME',ic:'📞',go:()=>'famcall'},
-  news:{ja:'ニュース',en:'NEWS',ic:'📰',node:'NEWS・知識/NEWS'},
+  news:{ja:'ニュース',en:'NEWS',ic:'📰',go:()=>'news'},
   park:{ja:'現在地|メモリー',en:'HERE MEMO',ic:'📍',act:'park'},
   people:{ja:'人物帳',en:'PEOPLE',ic:'📇',go:()=>'people'},
   circle:{ja:'交流の輪',en:'CIRCLES',ic:'⭕',node:'交友・アドレス/交流の輪'},
