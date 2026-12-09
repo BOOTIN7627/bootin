@@ -36,9 +36,9 @@ function sub(title,body,opt={}){
 }
 /* 12/6 本人U2：設定・機能は5つの柱（スマホの設定アプリと同じ分け方） */
 function setPillars(){ const p=(go,em,t,sub,act)=>`<button class="row pillar" ${act?`data-act="${act}"`:`data-go="${go}"`}><span class="em">${em}</span><span class="t"><b>${t}</b><span>${sub}</span></span><span class="go">›</span></button>`;
-  return `<div class="pillars">${p('modeset','🎨','モード設定（ホームデザイン）',`今：${h(MODE_NAME[S.set.mode]||MODE_NAME.normal)}・${h(styleName())}`)}${p('','🏠','ホームのボタン','ホーム（トップ）に出すもの・ボタンの色・外のアプリ','topset')}${p('','💾','データとバックアップ','バックアップ・書き出し・読み込み・自動の控え','setdata')}${p('features','🔌','機能のオン・オフ','使わない機能を見えないようにする')}${p('helpset','📖','使い方・お問い合わせ','使い方ガイド・メニューの全体図・ご意見・ごあいさつ')}</div><h3 class="pilsub">そのほかの設定</h3>`; }
+  return `<div class="pillars">${p('modeset','🎨','モード設定（ホームデザイン）',`今：${h(MODE_NAME[S.set.mode]||MODE_NAME.normal)}・${h(styleName())}`)}${p('','🏠','ホームのボタン','ホーム（トップ）に出すもの・ボタンの色・外のアプリ','topset')}${p('','💾','データとバックアップ','バックアップ・書き出し・読み込み・自動の控え','setdata')}${p('features','🔌','機能のオン・オフ','使わない機能を見えないようにする')}${p('helpset','📖','使い方・お問い合わせ','機能の一覧・使い方ガイド・メニューの全体図・ご意見')}</div><h3 class="pilsub">そのほかの設定</h3>`; }
 function vHelpSet(){ const r=(go,em,t,s2)=>`<button class="row" data-go="${go}"><span class="em">${em}</span><span class="t"><b>${t}</b><span>${s2}</span></span><span class="go">›</span></button>`;
-  return sub('使い方・お問い合わせ',`<div class="list">${r('guide','📖','使い方・機能の説明','ライフサポート万能アプリ「BOOTIN」の機能の説明がぜんぶ見られます')}${r('menumap','🗺️','メニューの全体図','どのボタンの中に、どの機能があるかを一覧で見られます')}${r('iken','📮','ご意見・ご要望','使いにくいところ、ほしい機能を送れます')}${r('aisatsu','✉️','ぶーちんからのごあいさつ','このアプリを作った理由と、お願い')}</div>`,{crumb:'設定・機能'}); }
+  return sub('使い方・お問い合わせ',`<div class="list">${r('feats','📋','機能の一覧','どんな機能があるかを、カテゴリーごとに全部見られます（準備中も）')}${r('guide','📖','使い方・機能の説明','ライフサポート万能アプリ「BOOTIN」の機能の説明がぜんぶ見られます')}${r('menumap','🗺️','メニューの全体図','どのボタンの中に、どの機能があるかを一覧で見られます')}${r('iken','📮','ご意見・ご要望','使いにくいところ、ほしい機能を送れます')}${r('aisatsu','✉️','ぶーちんからのごあいさつ','このアプリを作った理由と、お願い')}</div>`,{crumb:'設定・機能'}); }
 function crumbOf(id){ const parts=[]; let n=NODES[NODES[id]?.parent]; while(n){parts.unshift(n.name); n=NODES[n.parent];} return parts.map(h).join(' › '); }
 function sayBoo(text){return `<div class="say">${BOO_IMG}<div class="b">${text}</div></div>`;}
 

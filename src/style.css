@@ -2124,3 +2124,18 @@ html[data-fx] .minirow.mreq .mrside>*{flex:1 1 0!important;min-height:0!importan
 .qrwarn{border:2px solid var(--warn);border-radius:12px;padding:8px 12px;margin:8px 0;background:rgba(200,60,40,.06)}.qrwarn b{color:var(--warn)}.qrwarn p{margin:4px 0;font-size:.92rem}
 .qrok{font-size:.9rem;margin:6px 0 10px}
 .qropen{display:block;text-align:center;font-size:1.15rem;padding:14px;margin:8px 0;text-decoration:none}
+/* 12/9 機能の一覧 */
+.ftsum{margin:8px 0;font-size:.9rem}
+.ftcat{border:2px solid var(--ftc,var(--moodln,var(--line)));border-radius:14px;margin:0 0 8px;background:var(--card);overflow:hidden}
+.ftcat>summary{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none;background:color-mix(in srgb,var(--ftc,var(--mood,#999)) 18%,transparent)}
+.ftcat>summary::-webkit-details-marker{display:none}
+.ftcat>summary b{font-size:1.05rem;flex:1}.ftcat>summary small{font-size:.75rem;color:var(--sub)}
+.ftcat>summary::after{content:'▼';font-size:.7rem;color:var(--sub)}.ftcat[open]>summary::after{content:'▲'}
+.ftb2{padding:4px 10px 8px}.fth2{font-weight:800;font-size:.88rem;margin:6px 2px 4px;color:var(--sub)}
+.ftrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;margin:0 0 5px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:700}
+.ftrow .t{flex:1}.ftrow.soon{opacity:.62}
+.ftb{font-style:normal;font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ftrow.ok .ftb,.ftb.ok{background:color-mix(in srgb,var(--ftc,var(--mood,#4a9)) 30%,#fff);color:var(--ink)}
+.ftrow.soon .ftb,.ftb.soon{background:var(--line);color:var(--sub)}
+.ftul{margin:4px 0;padding-left:1.2em}.ftul li{margin:3px 0;line-height:1.5}
+:is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) :is(.ftrow.ok .ftb,.ftb.ok){background:var(--moodbg);border:1px solid var(--moodln);color:var(--moodtx)}
