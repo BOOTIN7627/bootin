@@ -1,0 +1,26 @@
+/* ===== 12/9 COOL GAL のオープニング3本目（約14秒）本人の絵3枚：花一面 → 真ん中のバラがもぞもぞ → 転がり落ちる → ピンクの花にぶーちんが擬態 → ペンキ缶のぶーちん → BOOTIN
+   絵は本人のGeminiの絵そのまま（花の2枚は同じ構図、バラ・まわりは切り抜き）。最後のぶーちんはマフラーをいつもの青に直した */
+.op-bg.gl3-bg{background:#F9F5EA;overflow:hidden}
+.gl3-s1{position:absolute;inset:0;overflow:hidden;opacity:0;animation:gl2In .8s .1s forwards,gl2Out .8s 9.2s forwards}
+.gl3-stage{position:absolute;left:50%;top:50%;height:max(100%,calc(100vw * 832 / 1248));aspect-ratio:1248/832;transform:translate(-51.3%,-50%)}
+@supports not (aspect-ratio:1){.gl3-stage{width:150vh}}
+.gl3-zoom{position:absolute;inset:0;transform-origin:51.3% 58.9%;animation:gl3Zoom 9s .1s cubic-bezier(.4,0,.3,1) forwards}
+.gl3-zoom>img{position:absolute;display:block}
+.gl3-base{inset:0;width:100%;height:100%}
+.gl3-pb,.gl3-pa{left:39.26%;top:41.47%;width:24.84%;height:33.05%}
+.gl3-pb{transform-origin:50% 60%;animation:gl3Pop .9s 6.9s ease-out}
+.gl3-pa{animation:gl3Jit .16s 2.1s 10 alternate,gl3Fade 1.3s 5.6s ease-in forwards}
+.gl3-rose{position:absolute;left:45.51%;top:51.68%;width:9.615%;aspect-ratio:1;animation:gl3Roll 1.9s 3.7s cubic-bezier(.45,0,.75,.6) forwards}
+.gl3-rose img{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(60,20,20,.45));animation:gl3Wig .2s 2.1s 8 alternate ease-in-out}
+.gl3-s2{position:absolute;inset:0;background:#F9F5EA;opacity:0;animation:gl2In 1s 9.2s forwards}
+.gl3-paint{position:absolute;left:50%;top:12%;width:min(92vw,54vh);transform:translateX(-50%)}
+.gl3-paint img{display:block;width:100%;height:auto;transform-origin:50% 92%;opacity:0;animation:gl3Stand 1.2s 9.6s ease-out forwards,gl3Sway 3s 10.8s ease-in-out infinite alternate}
+.gl3-s2 .gl2-logo{animation-delay:11.6s}
+@keyframes gl3Zoom{0%{transform:scale(1.02)}20%{transform:scale(1.15)}38%{transform:scale(1.3)}62%{transform:scale(1.3)}80%,100%{transform:scale(1.6)}}
+@keyframes gl3Wig{0%{transform:rotate(-8deg) translate(-3%,2%) scale(1.02)}100%{transform:rotate(9deg) translate(3%,-3%) scale(1.07)}}
+@keyframes gl3Jit{0%{transform:translate(0,0)}100%{transform:translate(.4%,-.5%)}}
+@keyframes gl3Roll{0%{transform:translate(0,0) rotate(0) scale(1.06)}12%{transform:translate(-4%,-22%) rotate(-40deg) scale(1.12)}30%{transform:translate(-8%,60%) rotate(120deg) scale(1.1)}40%{transform:translate(-6%,48%) rotate(170deg) scale(1.1)}58%{transform:translate(2%,170%) rotate(320deg) scale(1.08)}66%{transform:translate(4%,150%) rotate(370deg) scale(1.08)}100%{transform:translate(14%,620%) rotate(760deg) scale(1.05)}}
+@keyframes gl3Fade{0%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(3px)}}
+@keyframes gl3Pop{0%{transform:scale(1)}30%{transform:scale(1.07)}55%{transform:scale(.98)}78%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes gl3Stand{0%{opacity:0;transform:translateY(4%) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes gl3Sway{0%{transform:rotate(-1.4deg)}100%{transform:rotate(1.4deg)}}
