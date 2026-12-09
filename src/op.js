@@ -128,9 +128,16 @@ function opGal3(){ return `<div class="gl3-s1"><div class="gl3-stage"><div class
 function opSepia2(){ return `<div class="sp2-s1"><div class="sp2-land"><img src="${SP2_A}" alt=""></div></div>
   <div class="sp2-s2"><img src="${SP2_B}" alt=""><div class="sp2-bub">春になったら<br>あたたかくなるの？</div><div class="sp2-msg">おばあちゃんと過ごした縁側は<br>いつも温かかった</div></div>
   <div class="sp2-s3"><div class="sp2-cl c1"></div><div class="sp2-cl c2"></div><div class="sp2-cl c3"></div><div class="sp2-logo"><small>LIFE SUPPORT APP</small>BOOTIN</div><div class="sp2-boo"><img src="${SP2_BACK}" alt=""></div></div>`; }
+/* 12/9 本人：クールブラックの3本目「男の生きざま」（約12.5秒、別スレッドで作った見本 gekijo/op-coolblack3 をそのまま組み込み） */
+function opCoolBlack3(){ return `<svg width="0" height="0" style="position:absolute"><filter id="cb3Wind" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.035" numOctaves="1" seed="5"><animate attributeName="baseFrequency" dur="1.6s" values="0.012 0.035;0.02 0.05;0.012 0.035" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="12" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<div class="cb3-sc cb3-s1"><div class="cb3-shake" style="position:absolute;inset:0"><img class="cb3-pan" src="${CB3_S}" alt=""></div><div class="cb3-spark"></div><div class="cb3-flash"></div><div class="cb3-t cb3-t1">男には引かれぬ時がある</div></div>
+  <div class="cb3-sc cb3-s2"><img class="cb3-pan" src="${CB3_T}" alt=""><div class="cb3-t cb3-t2">男には譲れぬ生きざまがある</div></div>
+  <div class="cb3-sc cb3-s3"><div class="cb3-hw"><img src="${CB3_E}" alt=""><div class="boo"><img src="${CB3_H}" alt="丘の上に立つぶーちん"><img class="hem" src="${CB3_H}" alt=""></div></div>
+    <div class="cb3-t cb3-t3">男は常に戦場にある</div>
+    <div class="cb3-logo">BOOTIN</div><div class="cb3-sub">LIFE SUPPORT APP</div></div>`; }
 function playOpeningStyle(st){
   $('.op-bg')?.remove();
-  const [cls,html]=st==='black'?(UI.cbNext===2||(UI.cbNext!==1&&Math.random()<.5)?['cb-bg cb2-bg',opCoolBlack2()]:['cb-bg',opCoolBlack()]):st==='gal'?((n=>n===3?['gl3-bg',opGal3()]:n===2?['gl2-bg',opGal2()]:['gl-bg',opGal()])(UI.glNext||1+Math.floor(Math.random()*3))):st==='wafu'?(UI.waNext===2||(UI.waNext!==1&&Math.random()<.5)?['wa-bg wa2-bgc',opWa2()]:['wa-bg',opWa()]):st==='ladies'?(UI.ldNext===2||(UI.ldNext!==1&&Math.random()<.5)?['ld2-bg',opLadies2()]:['ld-bg',opLadies()]):st==='fashion'?['aq-bg',opAqua()]:st==='sepia'?(UI.spNext===2||(UI.spNext!==1&&Math.random()<.5)?['sp2-bg',opSepia2()]:['sp-bg',opSepia()]):['wc-bg',opWhite()];
+  const [cls,html]=st==='black'?((n=>n===3?['cb3-bg',opCoolBlack3()]:n===2?['cb-bg cb2-bg',opCoolBlack2()]:['cb-bg',opCoolBlack()])(UI.cbNext||1+Math.floor(Math.random()*3))):st==='gal'?((n=>n===3?['gl3-bg',opGal3()]:n===2?['gl2-bg',opGal2()]:['gl-bg',opGal()])(UI.glNext||1+Math.floor(Math.random()*3))):st==='wafu'?(UI.waNext===2||(UI.waNext!==1&&Math.random()<.5)?['wa-bg wa2-bgc',opWa2()]:['wa-bg',opWa()]):st==='ladies'?(UI.ldNext===2||(UI.ldNext!==1&&Math.random()<.5)?['ld2-bg',opLadies2()]:['ld-bg',opLadies()]):st==='fashion'?['aq-bg',opAqua()]:st==='sepia'?(UI.spNext===2||(UI.spNext!==1&&Math.random()<.5)?['sp2-bg',opSepia2()]:['sp-bg',opSepia()]):['wc-bg',opWhite()];
   const bg=document.createElement('div'); bg.className='op-bg '+cls; bg.setAttribute('role','dialog'); bg.setAttribute('aria-label','オープニング');
   bg.innerHTML=html+`<button class="op-close" aria-label="閉じる">タップで閉じる ✕</button>`;
   const close=()=>{ bg.classList.add('op-out'); setTimeout(()=>bg.remove(),250); };
