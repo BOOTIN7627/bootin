@@ -96,7 +96,7 @@ function sideNav(){
   const r=cur(); const reds=ROOTS.filter(x=>!isOff(x));
   const it=(go,em,t,act)=>`<button class="sn ${act?'on':''}" ${go.startsWith('@')?`data-act="${go.slice(1)}"`:`data-go="${go}"`}><span>${em}</span>${h(t)}</button>`;
   return `<aside class="side"><button class="brand" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt="">BOOTIN</button>
-  ${r==='home'?it('home','🏠','ホーム',true):`<button class="sn topsn" data-go="home"><span class="topbtn"><b class="hic">🏠</b>ホーム</span></button>`}${it('cal/'+today().slice(0,7),'📅','カレンダー',r.startsWith('cal'))}${it('day/'+today(),'🗓️','今日の1日カード',r.startsWith('day'))}
+  ${r==='home'?it('home','🏠','ホーム',true):`<button class="sn topsn" data-go="home"><span>🏠</span>ホーム</button>`}${it('cal/'+today().slice(0,7),'📅','カレンダー',r.startsWith('cal'))}${it('day/'+today(),'🗓️','今日の1日カード',r.startsWith('day'))}
   <div class="sn-h">カテゴリー</div>${reds.map(id=>`<button class="sn ${r==='node/'+id?'on':''}" data-act="open" data-id="${h(id)}"><span>${RED_EMOJI[id]}</span>${h(id)}</button>`).join('')}
   <div class="sn-h">いつでも</div>${it('memo','✏️','メモ',r==='memo')}${it('search/','🔍','探す',r.startsWith('search'))}${it('tools','🧰','便利道具',r==='tools')}${it('@otasuke','🆘','おたすけ')}</aside>`;
 }
