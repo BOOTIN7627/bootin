@@ -2071,3 +2071,32 @@ html[data-fx] .tsf h1,html[data-fx] .tsf p,html[data-fx] .tsf li{color:#2A2220}
 .nwrow{display:flex;flex-direction:column;gap:1px;padding:8px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
 .nwrow:last-child{border-bottom:0}.nwrow .t{font-weight:700;line-height:1.35}.nwrow .s{font-size:.78rem;color:var(--sub)}
 .nwcats{margin:4px 0 8px}
+/* ===== 12/9 本人：ホームのボタン配置の微修正（スタイルごと） ===== */
+/* クールレディース：カレンダーの右は正方形の写真。下に 管理者より・バックアップ・スタイル を横並び */
+.minirow.mrsq{grid-template-columns:1fr 40%;align-items:start}
+.minirow.mrsq.one{grid-template-columns:1fr}
+.mrsq .mrside .topimgb{flex:none;aspect-ratio:1;height:auto;min-height:0}
+.mrbar{display:grid;grid-template-columns:1fr 1.2fr .95fr;gap:8px;margin-top:8px}
+.mrbar>*{flex:none!important;min-height:54px!important;height:auto!important;margin:0}
+.mrbar .otatile{padding:4px}
+.mrbar .stylebar.sm{border-radius:14px;font-size:.85rem;border-color:var(--moodln,var(--line));background:var(--moodbg,var(--card));color:var(--moodtx,var(--ink))}
+/* クールブラック：写真は時計の枠の左端。右は3つを同じ高さに、スタイルには薄い枠 */
+.clockrow.cbph{display:flex;gap:8px;align-items:stretch}
+.clockrow.cbph .clockw{flex:1;min-width:0}
+.cbphw{flex:none;width:29%;display:flex}
+.cbphw .topimgb{min-height:0;height:100%;width:100%}
+.minirow.mreq .mrside>*{flex:1 1 0!important;min-height:0!important;height:auto!important}
+[data-style="black"] .stylebar{border:1px solid rgba(160,200,255,.4)!important;background:rgba(255,255,255,.04)}
+/* COOL GAL：スタイルのボタンは天気の帯の後ろ */
+.twx.twxg{display:flex;gap:8px;align-items:stretch}
+.twx.twxg .mini-wx{flex:1;width:auto;min-width:0}
+html[data-fx="gal"] .twxg .galsty{flex:none;width:34%;display:flex;align-items:center;justify-content:center}
+/* クールなでしこ：管理者よりを細く、写真とスタイルを大きく。スタイルは天気の帯と同じピンク */
+html[data-fx="wa"] .mrside .otatile{flex:0 0 auto!important;min-height:54px!important;height:54px}
+.fxcamst{display:flex;flex-direction:column;gap:6px;min-height:0}.fxcamst .fxcam{flex:1 1 0;min-height:0!important;height:auto!important;padding:2px!important;aspect-ratio:auto!important}.fxcamst .fxcam .em{font-size:1.25rem;line-height:1}.fxcamst .fxcam b{font-size:.62rem}
+html[data-fx="wa"] .fxcamst .stylebar{background:#F2CBC3;border:1.5px solid #C9A04A;color:#3A2418;font-size:.74rem;white-space:nowrap;letter-spacing:-.02em;padding:6px 2px;min-height:38px;height:auto;flex:none;border-radius:14px}
+html[data-fx="wa"] .mrside .topimgb{flex:1 1 0;min-height:100px}
+html[data-fx="wa"] .mrside .bktile{flex:0 0 auto!important;min-height:46px!important}
+html[data-fx="gal"] .minibox.mrside .tb.otatile.otatile,html[data-fx="gal"] .minibox.mrside .tb.bktile{flex:1 1 0!important;min-height:0!important}
+/* セピア：スタイルは周りより濃いセピア色 */
+html[data-fx="sand"] .stylebar{background:#7A5B3C;border-color:#5C432B;color:#FBF1E0}

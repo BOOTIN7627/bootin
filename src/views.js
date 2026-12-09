@@ -82,7 +82,7 @@ function vHome(){
   return `
   <div class="hcol1"><div class="hd hhd"><button class="brand grow" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt=""><span>BOOTIN</span></button>${impLight()}
     ${elder||stu?'':head0}${stu&&nw?menuBtn():elder||stu?'<button class="ib hb gear gtxt" data-go="node/設定・機能" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':nw?menuBtn():'<button class="ib hb ghost icon gear" data-go="node/設定・機能" aria-label="設定・機能">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
-  ${fxOn()?fxHero():''}${th?'<div class="tth"><div class="tthl">':''}<div class="clockrow ${nw&&!tsh.cam?'nocam':''}" ${fxOn()||(nw&&!tsh.clock)?'hidden':''}><div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
+  ${fxOn()?fxHero():''}${th?'<div class="tth"><div class="tthl">':''}<div class="clockrow ${nw&&!tsh.cam?'nocam':''} ${nw&&cbPhotoTop(tsh,th)?'cbph':''}" ${fxOn()||(nw&&!tsh.clock)?'hidden':''}>${nw&&cbPhotoTop(tsh,th)?`<div class="cbphw">${topImgBox(1)}</div>`:''}<div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
     <span class="k">${wareki(t)}${l?`・旧暦${l.leap?'閏':''}${l.m}月${l.d}日・${rokuyo(t)}`:''}${sekki(t)?`・${sekki(t)}`:''}${holJP(t)?`・${holJP(t)}`:''}</span></button>
     <button class="cglow" data-act="cglow" aria-label="時計の光り方を変える（今：${['光らない','夜だけ光る','いつも光る'][['off','night','on'].indexOf(S.set.clockGlow||'off')]}）">${{off:'✨',night:'🌙',on:'💡'}[S.set.clockGlow||'off']}</button></div>
     ${nw&&!tsh.cam?'':`<label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>押すとすぐ撮れます</small></label>`}</div>${th?`</div><div class="tthr">${topImgBox(1)}</div></div><div class="tth tth2"><div class="twx">${tsh.wx?wxMini():''}</div>${styleBtn(1)}</div>`:''}
@@ -910,7 +910,7 @@ function topBtnsN(tsh){
   const mb1=id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
     return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; };
   const mb=my.map(mb1).join('');
-  return `${tsh.wx&&!tsh.th?`<div class="twx">${wxMini()}</div>`:''}<div class="tbtns pick lab-${lab} ${tsh.cool?'cool':''} ${tsh.th?'tcol':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map((id,j)=>mb1(id).replace('class="tb"','class="tb"'+tbStyle(tsh,'n:'+id,tsh.btns.length+j))).join('')}</div>${otaBar(tsh)}`;
+  return `${tsh.wx&&!tsh.th?`<div class="twx ${S.set.style==='gal'&&fxOn()?'twxg':''}">${wxMini()}${S.set.style==='gal'&&fxOn()?galStyBtn():''}</div>`:''}<div class="tbtns pick lab-${lab} ${tsh.cool?'cool':''} ${tsh.th?'tcol':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map((id,j)=>mb1(id).replace('class="tb"','class="tb"'+tbStyle(tsh,'n:'+id,tsh.btns.length+j))).join('')}</div>${otaBar(tsh)}`;
 }
 
 /* ===== 12/5 本人：外のアプリ（LINE・WeChat・Facebook・Instagram など）を表の下に小さく一列。
@@ -945,9 +945,18 @@ function vMenuPage(){
 /* 12/5 本人：バックアップはお知らせの帯でなく、機能ボタンくらいの大きさで常に置く（押せばすぐ保存）。小さいカレンダーは上へ（表のボタンのすぐ下） */
 function bkTile(){ const last=bkDays(S.set.lastBackup); const due=bkDue()||last===null||last>=7;
   return `<button class="tb bktile ${due?'due':''}" data-act="bkgo" aria-label="バックアップする"><span class="bkt1">💾 バックアップ</span><span class="bkt2">${last===null?'まだしていません':last===0?'今日 済み':last+'日前'}</span></button>`; }
+/* 12/9 本人（ホームのボタン配置の微修正）：
+   クールレディース＝カレンダーの右は正方形の写真だけ、その下に 管理者より・バックアップ・スタイル を横並び
+   クールブラック＝写真は時計の枠の左端へ。右は スタイル・管理者より・バックアップ を同じ高さで
+   COOL GAL＝スタイルのボタンは天気の帯の後ろへ */
+function galStyBtn(){ return `<button class="stylebar galsty" data-act="stylepick" aria-label="スタイルモードを変える">🎨 スタイル ›</button>`; }
+function cbPhotoTop(tsh,th){ return !th&&S.set.style==='black'&&tsh.clock!==false; }
 function miniRowN(tsh,th){
-  const right=th?`${otaTile()}${bkTile()}`:typeof fxTone==='function'&&fxOn()&&fxTone()==='gal'?`<input type="file" id="topimg-f" accept="image/*" hidden>${otaTile()}<button class="stylebar galsty" data-act="stylepick" aria-label="スタイルモードを変える">🎨 スタイル ›</button>${bkTile()}`:`${topImgBox()}${otaTile()}${bkTile()}`;
-  return `<div class="minirow mrn ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${right}</div></div>${extRow()}`;
+  const st=S.set.style;
+  if(!th&&st==='ladies') return `<div class="minirow mrn mrsq ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${topImgBox(1)}</div></div><div class="mrbar">${otaTile()}${bkTile()}${styleBtn(1)}</div>${extRow()}`;
+  const gal=typeof fxTone==='function'&&fxOn()&&fxTone()==='gal';
+  const right=th?`${otaTile()}${bkTile()}`:gal?`<input type="file" id="topimg-f" accept="image/*" hidden>${otaTile()}${tsh.wx?'':galStyBtn()}${bkTile()}`:cbPhotoTop(tsh,th)?`${styleBtn()}${otaTile()}${bkTile()}`:`${topImgBox(fxOn()&&fxTone()==='wa')}${otaTile()}${bkTile()}`;
+  return `<div class="minirow mrn ${tsh.mini?'':'one'} ${cbPhotoTop(tsh,th)?'mreq':''}">${tsh.mini?miniCal():''}<div class="minibox mrside">${right}</div></div>${extRow()}`;
 }
 
 /* 12/5 本人：お便りは上のバーから下ろし、バックアップ（半分の大きさ）の上に */
