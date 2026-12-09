@@ -43,6 +43,7 @@ function fxToday(){
   const tt=it=>it.k==='ev'?`${it.e.time?it.e.time.replace(/^0/,''):'終日'}　${h(it.e.title)}`:it.k==='bd'?`🎂 ${h(it.p.name)}さんの誕生日`:h((it.a&&it.a.name)||'');
   return `<button class="fxw fxtoday" data-go="day/${t}"><b class="ttl">TODAY</b>${its.length?its.map(it=>`<span class="it">${tt(it)}</span>`).join(''):'<span class="it none">今日の予定はありません</span>'}</button>`;
 }
+/* 12/9 本人：アクアは上の写真の枠にカレンダーを入れない（下の小さいカレンダーと重なって無駄に見えるため。写真は上と下の2枚） */
 function fxHero(){
   const f=fxSet(), t=today(), d=new Date(t+'T00:00'), pic=fxImg('pic');
   const lay2=(fxTone()==='sand'); const gal=fxTone()==='gal'; /* サンドは写真を真ん中にはさむ配置（12/2 本人） */
@@ -54,10 +55,10 @@ function fxHero(){
   return `<div class="fxhero ${lay2?'lay2':''}">
   <div class="fxw fxbig ${big?'pic':''}" ${big?`data-act="fxpicmenu" style="background-image:url('${big}')"`:''}>
     <button class="fxclock" id="clockBox" data-go="tools/clock"><span class="t" id="clockT">--:--</span><span class="d">${['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${d.getDate()}</span><span class="k">${wareki(t)}・${rokuyo(t)}${holJP(t)?'・'+holJP(t):''}</span></button>
-    ${fxCal()}
+    ${fxTone()==='aqua'?'':fxCal()}
     <button class="fxpic" data-act="fxpicmenu2" aria-label="この枠の写真（取り替える・色・外す）">✏️ 写真</button>
   </div>${mid}${midG}
-  <div class="fxrow ${mid||gal?'two':''}">${mid||gal?'':fxAna()}${fxToday()}<label class="fxw fxcam" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>CAMERA</b></label></div>
+  <div class="fxrow ${mid||gal?'two':''}">${mid||gal?'':fxAna()}${fxToday()}${fxTone()==='wa'?'<div class="fxcamst">':''}<label class="fxw fxcam" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>CAMERA</b></label>${fxTone()==='wa'?styleBtn(1)+'</div>':''}</div>
   </div>`;
 }
 /* 写真は縮めてから入れる（スマホの保存場所を使いすぎないように） */
