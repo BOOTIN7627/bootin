@@ -1,4 +1,4 @@
-/* ===== スタイルモード「クールファッション」（12/2） =====
+/* ===== モードスタイル「クールファッション」（12/2） =====
    見た目の土台はクラフトホワイト（data-style="white"）を使い、data-fx で色合いを変える。
    ホームの時計とカレンダーを、写真の入れられる大きな「ウィジェット」の形で見せる。写真はスマホの中だけ。 */
 /* 12/3 本人：fashion の表示名は「クールファッション・アクア」（元ブルー）。12/2 本人：「クールファッション ブルー」（style=fashion）と「クールファッション セピア」（style=sepia）の2つに分けた */
@@ -6,8 +6,8 @@ const FX_EN={'私と家族':'FAMILY','健康':'HEALTH','生活管理':'LIFE','�
 function fxSet(){ return S.set.fx=S.set.fx||{tone:'aqua',pic:'',wall:'',noSample:false}; }
 /* 自分の写真がなければ、色合いごとの見本の写真（自作）を使う */
 function fxImg(k,tt){ const f=fxSet(), t=tt||fxTone(); return f[t+'_'+k]||(f.noSample?'':(FX_IMG[t+'_'+k]||'')); }
-/* 12/6 本人：スタイルモード「和風」（style=wafu, data-fx=wa）。色と背景は桜と和柄、ボタン配置は大きな日付・時計の枠と白い角丸のマス（本人の見本2枚） */
-/* 12/6 本人：スタイルモード「ギャル系」（style=gal, data-fx=gal）。淡いピンクのぼかし地の真ん中に、寂しげなぶーちん。ボタン配置はベージュの角丸の枠 */
+/* 12/6 本人：モードスタイル「和風」（style=wafu, data-fx=wa）。色と背景は桜と和柄、ボタン配置は大きな日付・時計の枠と白い角丸のマス（本人の見本2枚） */
+/* 12/6 本人：モードスタイル「ギャル系」（style=gal, data-fx=gal）。淡いピンクのぼかし地の真ん中に、寂しげなぶーちん。ボタン配置はベージュの角丸の枠 */
 const fxOn=()=>['fashion','sepia','wafu','gal'].includes(S.set.style);
 const fxTone=()=>({sepia:'sand',wafu:'wa',gal:'gal'})[S.set.style]||'aqua';
 const _fxRender=render; render=function(){
@@ -73,7 +73,7 @@ function vFxSet(arg){
   <div class="sec"><h3>写真</h3><p class="small muted" style="margin:0 0 8px">お気に入りの写真を入れられます。写真はこのスマホの中だけに置かれます。</p>
     ${pv('pic',T==='sand'?'真ん中の写真':'大きい時計の後ろ',T==='sand'?'時計とカレンダーの下の枠に出ます':'ホームのいちばん上の大きな枠に出ます')}
     ${pv('wall','壁紙','画面全体のうしろに出ます')}
-    <label class="ck" style="margin-top:6px"><input type="checkbox" data-act="fxsample" ${f.noSample?'':'checked'}> 自分の写真がないところは、見本の写真を使う</label></div>`,{crumb:'設定 › スタイルモード'});
+    <label class="ck" style="margin-top:6px"><input type="checkbox" data-act="fxsample" ${f.noSample?'':'checked'}> 自分の写真がないところは、見本の写真を使う</label></div>`,{crumb:'設定 › モードスタイル'});
 }
 /* 12/6 本人：写真の入った枠を押すと「取り替える・色を変える・外す」（ホームの写真の枠と同じ形） */
 function fxPicMenu(){ const T=fxTone(), f=fxSet(), own=f[T+'_pic'], u=fxImg('pic');

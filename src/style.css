@@ -1893,7 +1893,7 @@ body{min-height:100vh;min-height:100dvh}
 .phtap{font-size:.85rem;line-height:1.35}
 .osp.add .phtap{font-size:.75rem;text-align:center;padding:4px}
 .mpbar{margin:4px 0 8px}
-/* ===== 12/6 本人：スタイルモード「和風」（data-fx=wa）。桜と和柄の壁紙、ベージュの大きな日付・時計の枠、白い角丸のマスに線の絵 ===== */
+/* ===== 12/6 本人：モードスタイル「和風」（data-fx=wa）。桜と和柄の壁紙、ベージュの大きな日付・時計の枠、白い角丸のマスに線の絵 ===== */
 html[data-fx="wa"]{--fxa:#B04A63;--fxb:#FBF1E8;--fxg:rgba(241,234,224,.94);--fxl:rgba(255,255,255,.85);--fxt:#5E4B45;--fxsub:#9A847C;--pickc:#C2185B}
 html[data-fx="wa"] .fxw{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:24px;box-shadow:0 4px 14px rgba(120,60,60,.10)}
 html[data-fx="wa"] .fxbig:not(.pic){background:#EEE8DE}
@@ -1907,7 +1907,7 @@ html[data-fx="wa"] .cell .em,html[data-fx="wa"] .qb .em,html[data-fx="wa"] .fxca
 html[data-fx="wa"] .fxrow .fxw{background:#EEE8DE}
 html[data-fx="wa"] .tbtns .tb{background:#fff;border-color:rgba(255,255,255,.9);border-radius:18px;color:#4A3F3B}
 html[data-fx="wa"] .tbtns .tb .em,html[data-fx="wa"] .tbtns .tb .hic{filter:grayscale(1) contrast(1.4) brightness(.7)!important;opacity:.85}
-/* ===== 12/6 本人：スタイルモード「ギャル系」（data-fx=gal）。淡いピンクのぼかし地、真ん中にぶーちん、ベージュの角丸の枠 ===== */
+/* ===== 12/6 本人：モードスタイル「ギャル系」（data-fx=gal）。淡いピンクのぼかし地、真ん中にぶーちん、ベージュの角丸の枠 ===== */
 html[data-fx="gal"]{--fxa:#C9708A;--fxb:#F7EEF0;--fxg:rgba(226,212,200,.92);--fxl:rgba(255,255,255,.75);--fxt:#6E5A4E;--fxsub:#A08E82;--pickc:#D2557D}
 html[data-fx="gal"] .fxw{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:22px;box-shadow:0 4px 14px rgba(150,90,100,.10)}
 html[data-fx="gal"] .fxbig:not(.pic),html[data-fx="gal"] .fxrow .fxw{background:#E6D9CD}
@@ -2109,3 +2109,6 @@ html[data-fx="sand"] .mrwide .mrside .stylebar{border-radius:14px}
 html[data-style="white"]:not([data-fx]) .minirow.mrn:not(.mrsq) .mrside .topimgb{flex:1 1 auto;min-height:0;height:100%}
 html[data-fx="wa"] .mrside .stylebar{background:#F2CBC3;border:1.5px solid #C9A04A;color:#3A2418;font-weight:800}
 html[data-fx] .minirow.mreq .mrside>*{flex:1 1 0!important;min-height:0!important;height:auto!important}
+.stylebar .sbl1{display:block;white-space:nowrap;font-size:.95em;letter-spacing:-.03em}.stylebar .sbl2{display:block;font-size:.85em;font-weight:600;opacity:.85}.stylebar.sm,.galsty{flex-direction:column}
+.mrbar{grid-template-columns:repeat(3,minmax(0,1fr))}.mrbar .stylebar .sbl1{font-size:.9em}.mrbar .otatile .ot1{white-space:nowrap}
+.mrbar .bkt1{white-space:nowrap;font-size:.8rem;letter-spacing:-.02em}.mrbar .bkt2{white-space:nowrap}

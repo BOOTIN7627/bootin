@@ -248,7 +248,7 @@ function vMoshi(){
 Object.assign(ACTS,{ tbuni:(el,d)=>{ S.set.tbUni=d.c||''; save(); render(); }, tbunick:(el)=>{ S.set.tbUni=el.checked?(S.set.tbUniLast||TBUNI[0][0]):''; if(S.set.tbUni) S.set.tbUniLast=S.set.tbUni; save(); render(); } });
 
 /* ===== 12/6 本人：設定・機能の柱「モード設定（ホームデザイン）」。
-   ① 配置モード（ノーマル・シルバー・ジュニア・ビジネス）→ ② スタイルモード → 「詳細設定へ」「ホームへ戻る」
+   ① 配置モード（ノーマル・シルバー・ジュニア・ビジネス）→ ② モードスタイル → 「詳細設定へ」「ホームへ戻る」
    詳細設定：ボタンの色（シアターのときだけ）・ホームの写真 → 「ホームに出す機能を選ぶ」でカテゴリーと機能の選択へ ===== */
 const STYLE_LIST=[['','🎭 BOOTINシアター（キャラ・色）'],['black','🖤 クールブラック'],['ladies','🌸 クールレディース'],['white','🤍 クラフトホワイト'],['fashion','💎 クールファッション・アクア'],['sepia','📸 クールファッション・セピア'],['wafu','🎎 クールなでしこ'],['gal','🎀 COOL GAL']];
 function vModeSet(arg){
@@ -264,13 +264,13 @@ function vModeSet(arg){
   }
   const locked=s.mode==='student'&&s.parentPin&&!UI.pinOk;
   const first=!S.set.msFirst&&!S.set.tsFirst;
-  return sub(first?'はじめに：モード設定':'モード設定（ホームデザイン）',`${first?'<p class="msfirst">最初に、ホームの並び方（配置モード）と見た目（スタイルモード）を選びましょう。あとで「設定・機能 › モード設定」から、同じ順番でいつでも変えられます。</p>':''}${msNow()}<div class="sec"><h3><span class="tsno">1</span> 配置モード</h3><p class="small muted" style="margin:0 0 6px">ホームのボタンの並び方が変わります。</p>
+  return sub(first?'はじめに：モード設定':'モード設定（ホームデザイン）',`${first?'<p class="msfirst">最初に、ホームの並び方（配置モード）と見た目（モードスタイル）を選びましょう。あとで「設定・機能 › モード設定」から、同じ順番でいつでも変えられます。</p>':''}${msNow()}<div class="sec"><h3><span class="tsno">1</span> 配置モード</h3><p class="small muted" style="margin:0 0 6px">ホームのボタンの並び方が変わります。</p>
     ${locked?`<p class="small" style="margin:0 0 6px">ジュニアを変えるには、親の合言葉（4けた）を入れてください。</p><div class="two"><input id="pin-in" inputmode="numeric" maxlength="4" aria-label="親の合言葉" class="pinin"><button class="btn plain" data-act="pinunlock">開ける</button></div>`
     :`<div class="choose">${r('mode','normal',s.mode,'ノーマル（普通）')}${r('mode','elder',s.mode,'シルバー（高齢者向け）')}${r('mode','student',s.mode,'ジュニア（学生向け）')}${r('mode','biz',s.mode,'ビジネス（仕事向け）')}</div>`}
     ${more('<p>ノーマル（普通）：自分で選んだボタンがホームに並びます。</p><p>シルバー（高齢者向け）：ボタンと字を大きくして、「よく電話する人」やお薬を上に出します。</p><p>ジュニア（学生向け）：カレンダー・やること・時間割とテスト・脳トレ・辞書・家族に連絡などが並びます。ビジネスのカテゴリーは出ません。</p><p>ビジネス（仕事向け）：ホームが仕事用の画面になります（道具の多くは1月公開予定）。</p>','配置モードの説明')}</div>
-  <div class="sec"><h3><span class="tsno">2</span> スタイルモード</h3><p class="small muted" style="margin:0 0 6px">見た目だけが変わります。中身や入れたデータはそのままです。</p>
+  <div class="sec"><h3><span class="tsno">2</span> モードスタイル</h3><p class="small muted" style="margin:0 0 6px">見た目だけが変わります。中身や入れたデータはそのままです。</p>
     <div class="choose">${STYLE_LIST.map(([k,t])=>r('style',k,s.style||'',t)).join('')}</div>
-    ${more('<p>BOOTINシアターは、キャラが出て、ボタンがカテゴリーごとの色になります。</p><p>クール系（ブラック・レディース・クラフトホワイト・クールファッション）は、キャラは出ず、ボタンはデザインに合った色になります。</p>','スタイルモードの説明')}</div>
+    ${more('<p>BOOTINシアターは、キャラが出て、ボタンがカテゴリーごとの色になります。</p><p>クール系（ブラック・レディース・クラフトホワイト・クールファッション）は、キャラは出ず、ボタンはデザインに合った色になります。</p>','モードスタイルの説明')}</div>
   <div class="btns"><button class="btn big" data-go="modeset/more">詳細設定へ（色・写真・ホームに出す機能）</button></div>
   <div class="btns"><button class="btn plain" data-act="msdone">🏠 ホームへ戻る</button></div>`,{crumb:'設定・機能',noHomeEnd:true});
 }
@@ -283,15 +283,15 @@ Object.assign(ACTS,{
   msnext:()=>{ const first=!S.set.msFirst&&!S.set.tsFirst; S.set.msFirst=true; save(); if(first&&(S.set.mode==='normal'||S.set.mode==='student')){ stack=['home']; go('tsfirst',true); return; } if(first){ stack=['home']; go('home',true); return; } go(S.set.mode==='elder'?'topset':'tsall'); },
   msdone:()=>{ S.set.msFirst=true; save(); stack=['home']; go('home',true); }
 });
-/* 12/6 本人S1：ホームの上の小さな🎨。押すとスタイルの見本が横に並び、1回押すだけで変わる */
+/* 12/6 本人S1：ホームの上の小さな🎨。押すとモードスタイルの見本が横に並び、1回押すだけで変わる */
 const STYLE_SW={'':['#F6C915','#1E1B14','#E0452B'],black:['#101214','#2C3035','#78A6E8'],ladies:['#F6B7BF','#FFF6F9','#A82E45'],white:['#F1F2EC','#FFFFFF','#3E5548'],fashion:['#4FB3C8','#E8F6FA','#0E5F73'],sepia:['#D9CBB7','#F0E4D0','#6B4A2E'],wafu:['#D6382C','#F4EAD3','#C9A04A'],gal:['#F4B6C6','#EADFD3','#B89A86']};
 const STYLE_DESC={'':'キャラが出て、ボタンはカテゴリーごとの色',black:'黒の地に青く光る、落ち着いた見た目',ladies:'桜色のやさしい見た目',white:'白と緑の、すっきりした見た目',fashion:'海の写真の、さわやかな見た目',sepia:'セピア色の写真の、なつかしい見た目',wafu:'赤い青海波と椿の、はなやかな和風',gal:'淡いピンクに、ぶーちんがたたずむおしゃれな見た目'};
 Object.assign(ACTS,{ stylepick:()=>{ const cur=S.set.style||'';
   /* 12/6 本人：色の見本ではなく名前で選ぶ。大きめの画面で */
-  sheet('🎨 スタイルモードを選ぶ',`<p class="small muted" style="margin:0 0 8px">押すと、すぐ見た目が変わります。中身や入れたデータはそのままです。</p>
+  sheet('🎨 モードスタイルを選ぶ',`<p class="small muted" style="margin:0 0 8px">押すと、すぐ見た目が変わります。中身や入れたデータはそのままです。</p>
   <div class="spick2">${STYLE_LIST.map(([k,t])=>{ const c=STYLE_SW[k]||STYLE_SW['']; return `<button class="spr ${cur===k?'on':''}" data-act="stylego" data-k="${k}" aria-pressed="${cur===k}"><span class="spsw" style="background:linear-gradient(135deg,${c[0]} 0 55%,${c[1]} 55% 80%,${c[2]} 80%)"></span><span class="t"><b>${h(t.replace(/^\S+ /,'').replace(/（.*）/,''))}</b><span>${h(STYLE_DESC[k]||'')}</span></span>${cur===k?'<span class="spnow">今これ</span>':''}</button>`; }).join('')}</div>
-  <p class="small muted" style="margin:8px 0 0">スタイルはこれから増えていきます。くわしい設定は「設定・機能 › モード設定」にあります。</p>`); },
-  stylego:(el,d)=>{ setStyle(d.k||''); save(); $('.sheet-bg')?.remove(); render(); toast('スタイルを「'+styleName()+'」にしました'); }
+  <p class="small muted" style="margin:8px 0 0">モードスタイルはこれから増えていきます。くわしい設定は「設定・機能 › モード設定」にあります。</p>`); },
+  stylego:(el,d)=>{ setStyle(d.k||''); save(); $('.sheet-bg')?.remove(); render(); toast('モードスタイルを「'+styleName()+'」にしました'); }
 });
 /* 12/6 本人（N24）：BOOTINの横に、大事なお知らせのときだけ光るライト。押すと中身と「オフにする」 */
 function impList(){ const L=[]; const t=today();
