@@ -2139,3 +2139,6 @@ html[data-fx] .minirow.mreq .mrside>*{flex:1 1 0!important;min-height:0!importan
 .ftrow.soon .ftb,.ftb.soon{background:var(--line);color:var(--sub)}
 .ftul{margin:4px 0;padding-left:1.2em}.ftul li{margin:3px 0;line-height:1.5}
 :is([data-style="black"],[data-style="ladies"],[data-style="white"],html[data-fx]) :is(.ftrow.ok .ftb,.ftb.ok){background:var(--moodbg);border:1px solid var(--moodln);color:var(--moodtx)}
+
+/* 12/9 本人：小さな写真の「✏️ 写真」の印は見た目のじゃまなので出さない（押せば直す画面）。クール系すべて */
+:is([data-style="black"],[data-style="ladies"],[data-style="white"]) .topimgb .phedit{display:none}
