@@ -11,11 +11,12 @@
 .ld2-stars{position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 32% 8%,#fff,transparent),radial-gradient(1.6px 1.6px at 58% 22%,#fff,transparent),radial-gradient(1.2px 1.2px at 78% 12%,#fff,transparent),radial-gradient(1.4px 1.4px at 90% 30%,#fff,transparent),radial-gradient(1px 1px at 22% 36%,#fff,transparent),radial-gradient(1.2px 1.2px at 68% 40%,#fff,transparent),radial-gradient(1px 1px at 44% 30%,#fff,transparent);opacity:.8}
 .ld2-snow,.ld2-snow2{position:absolute;inset:-10% 0 0 0;pointer-events:none;background-image:radial-gradient(3px 3px at 10% 20%,#fff,transparent),radial-gradient(2px 2px at 30% 60%,#fff,transparent),radial-gradient(3px 3px at 50% 10%,#fff,transparent),radial-gradient(2px 2px at 70% 40%,#fff,transparent),radial-gradient(3px 3px at 85% 75%,#fff,transparent),radial-gradient(2px 2px at 20% 85%,#fff,transparent),radial-gradient(2.5px 2.5px at 60% 90%,#fff,transparent),radial-gradient(2px 2px at 92% 15%,#fff,transparent);background-size:220px 220px;animation:ld2Snow 9s linear infinite;opacity:.85}
 .ld2-snow2{background-size:140px 140px;animation-duration:6s;opacity:.55}
-.ld2-cold{position:absolute;left:50%;top:28%;width:min(80vw,50vh,420px);transform:translate(-50%,0);opacity:0;animation:ld2ColdIn 1.6s 10.2s ease-out forwards}
-.ld2-cold img{display:block;width:100%;height:auto;animation:ld2Shiver .12s linear 10.2s infinite}
-.ld2-sub{position:absolute;left:-30%;right:-30%;top:96%;text-align:center;font-size:min(4.6vw,22px);font-weight:700;letter-spacing:.3em;color:#E8DDF5;text-shadow:0 0 8px rgba(255,255,255,.6);opacity:0;animation:ld2Logo 1.6s 13s ease-out forwards}
-.ld2-breath{position:absolute;left:58%;top:52%;width:14%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.8),rgba(255,255,255,0) 70%);opacity:0;animation:ld2Breath 1.8s 11s ease-out infinite}
-.ld2-logo{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:min(16vw,84px);font-weight:800;letter-spacing:.08em;color:#F2A7C3;text-shadow:0 0 8px rgba(255,255,255,.9),0 0 26px rgba(242,167,195,.8);opacity:0;animation:ld2Logo 2s 12.2s ease-out forwards}
+.ld2-cold{position:absolute;left:50%;top:28%;width:min(80vw,50vh,420px);transform:translate(-50%,0)}
+.ld2-cold img{display:block;width:100%;height:auto;opacity:0;animation:ld2ColdIn 1.6s 12.4s ease-out forwards,ld2Shiver .12s linear 12.4s infinite}
+/* 12/9 本人：文字（BOOTIN・LIFE SUPPORT）が先、ぶーちんは後 */
+.ld2-sub{position:absolute;left:-30%;right:-30%;top:96%;text-align:center;font-size:min(4.6vw,22px);font-weight:700;letter-spacing:.3em;color:#E8DDF5;text-shadow:0 0 8px rgba(255,255,255,.6);opacity:0;animation:ld2Logo 1.6s 10.8s ease-out forwards}
+.ld2-breath{position:absolute;left:58%;top:52%;width:14%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.8),rgba(255,255,255,0) 70%);opacity:0;animation:ld2Breath 1.8s 13.4s ease-out infinite}
+.ld2-logo{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:min(16vw,84px);font-weight:800;letter-spacing:.08em;color:#F2A7C3;text-shadow:0 0 8px rgba(255,255,255,.9),0 0 26px rgba(242,167,195,.8);opacity:0;animation:ld2Logo 2s 10.2s ease-out forwards}
 .ld2-logo small{display:block;font-size:.26em;letter-spacing:.3em;color:#E8DDF5;margin-bottom:.2em}
 @keyframes ld2Zoom{from{transform:translateX(-50%) translate(0,0) scale(1)}to{transform:translateX(-50%) translate(8.06vh,-7.3vh) scale(10)}}
 @keyframes ld2Bob{0%,100%{transform:translateY(0)}50%{transform:translateY(2%)}}
