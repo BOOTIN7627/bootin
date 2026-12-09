@@ -2083,7 +2083,7 @@ html[data-fx] .tsf h1,html[data-fx] .tsf p,html[data-fx] .tsf li{color:#2A2220}
 /* クールブラック：写真は時計の枠の左端。右は3つを同じ高さに、スタイルには薄い枠 */
 .clockrow.cbph{display:flex;gap:8px;align-items:stretch}
 .clockrow.cbph .clockw{flex:1;min-width:0}
-.cbphw{flex:none;width:29%;display:flex}
+.cbphw{flex:none;width:29%;display:flex;order:2}.clockrow.cbph .camb{order:3}
 .cbphw .topimgb{min-height:0;height:100%;width:100%}
 .minirow.mreq .mrside>*{flex:1 1 0!important;min-height:0!important;height:auto!important}
 [data-style="black"] .stylebar{border:1px solid rgba(160,200,255,.4)!important;background:rgba(255,255,255,.04)}
@@ -2100,3 +2100,12 @@ html[data-fx="wa"] .mrside .bktile{flex:0 0 auto!important;min-height:46px!impor
 html[data-fx="gal"] .minibox.mrside .tb.otatile.otatile,html[data-fx="gal"] .minibox.mrside .tb.bktile{flex:1 1 0!important;min-height:0!important}
 /* セピア：スタイルは周りより濃いセピア色 */
 html[data-fx="sand"] .stylebar{background:#7A5B3C;border-color:#5C432B;color:#FBF1E0}
+/* 12/9 本人（2回目） */
+.minirow.mrwide{grid-template-columns:2fr 1fr}
+.mrwide .widepic{display:flex}.mrwide .widepic .topimgb{flex:1;min-height:160px;height:auto}
+.mrwide .mrside .stylebar.sm{border-radius:14px;font-size:.85rem}
+html[data-fx="sand"] .mrwide .mrside .stylebar{border-radius:14px}
+:is([data-style="black"],[data-style="ladies"]) .topimgb .phedit{display:none}
+html[data-style="white"]:not([data-fx]) .minirow.mrn:not(.mrsq) .mrside .topimgb{flex:1 1 auto;min-height:0;height:100%}
+html[data-fx="wa"] .mrside .stylebar{background:#F2CBC3;border:1.5px solid #C9A04A;color:#3A2418;font-weight:800}
+html[data-fx] .minirow.mreq .mrside>*{flex:1 1 0!important;min-height:0!important;height:auto!important}

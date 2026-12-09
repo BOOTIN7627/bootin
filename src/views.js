@@ -954,8 +954,12 @@ function cbPhotoTop(tsh,th){ return !th&&S.set.style==='black'&&tsh.clock!==fals
 function miniRowN(tsh,th){
   const st=S.set.style;
   if(!th&&st==='ladies') return `<div class="minirow mrn mrsq ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${topImgBox(1)}</div></div><div class="mrbar">${otaTile()}${bkTile()}${styleBtn(1)}</div>${extRow()}`;
+  /* 12/9 本人（2回目）：なでしこ・セピアは下のカレンダーを外し、横長の写真の枠＋右に スタイル・管理者より・バックアップ を同じ大きさで縦に */
+  if(!th&&(st==='wafu'||st==='sepia')) return `<div class="minirow mrn mrwide mreq"><div class="widepic">${topImgBox(1)}</div><div class="minibox mrside">${styleBtn(1)}${otaTile()}${bkTile()}</div></div>${extRow()}`;
+  /* クラフトホワイト：カレンダーの右は写真（縦に広げる）、下に 管理者より・バックアップ・スタイル を横並び */
+  if(!th&&st==='white') return `<div class="minirow mrn ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${topImgBox(1)}</div></div><div class="mrbar">${otaTile()}${bkTile()}${styleBtn(1)}</div>${extRow()}`;
   const gal=typeof fxTone==='function'&&fxOn()&&fxTone()==='gal';
-  const right=th?`${otaTile()}${bkTile()}`:gal?`<input type="file" id="topimg-f" accept="image/*" hidden>${otaTile()}${tsh.wx?'':galStyBtn()}${bkTile()}`:cbPhotoTop(tsh,th)?`${styleBtn()}${otaTile()}${bkTile()}`:`${topImgBox(fxOn()&&fxTone()==='wa')}${otaTile()}${bkTile()}`;
+  const right=th?`${otaTile()}${bkTile()}`:gal?`<input type="file" id="topimg-f" accept="image/*" hidden>${otaTile()}${tsh.wx?'':galStyBtn()}${bkTile()}`:cbPhotoTop(tsh,th)?`${styleBtn()}${otaTile()}${bkTile()}`:`${topImgBox()}${otaTile()}${bkTile()}`;
   return `<div class="minirow mrn ${tsh.mini?'':'one'} ${cbPhotoTop(tsh,th)?'mreq':''}">${tsh.mini?miniCal():''}<div class="minibox mrside">${right}</div></div>${extRow()}`;
 }
 

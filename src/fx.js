@@ -58,7 +58,7 @@ function fxHero(){
     ${fxTone()==='aqua'?'':fxCal()}
     <button class="fxpic" data-act="fxpicmenu2" aria-label="この枠の写真（取り替える・色・外す）">✏️ 写真</button>
   </div>${mid}${midG}
-  <div class="fxrow ${mid||gal?'two':''}">${mid||gal?'':fxAna()}${fxToday()}${fxTone()==='wa'?'<div class="fxcamst">':''}<label class="fxw fxcam" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>CAMERA</b></label>${fxTone()==='wa'?styleBtn(1)+'</div>':''}</div>
+  <div class="fxrow ${mid||gal?'two':''}">${mid||gal?'':fxAna()}${fxToday()}<label class="fxw fxcam" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>CAMERA</b></label></div>
   </div>`;
 }
 /* 写真は縮めてから入れる（スマホの保存場所を使いすぎないように） */
