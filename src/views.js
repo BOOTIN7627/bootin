@@ -854,6 +854,7 @@ const TOPB={
   places:{ja:'施設帳',en:'PLACES',ic:'🏢',go:()=>'places'},
   shops:{ja:'お店の帳',en:'SHOPS',ic:'🏪',go:()=>'shops'},
   calc:{ja:'計算機',en:'CALC',ic:'🧮',go:()=>'tools/calc'},
+  qr:{ja:'QRコード|読み取り',en:'QR',ic:'🔳',go:()=>'tools/qr'},
   train:{ja:'路線|検索',en:'TRAIN',ic:'🚃',url:'https://transit.yahoo.co.jp/'},
   trans:{ja:'翻訳',en:'TRANSLATE',ic:'🌐',node:'NEWS・知識/翻訳'},
   game:{ja:'ゲーム',en:'GAME',ic:'🎮',node:'おたのしみ/ゲーム'}
