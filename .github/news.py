@@ -35,14 +35,23 @@ def main():
             if any(y['t'] == x['t'] for y in L): continue
             x['s'] = src; L.append(x)
     if not ok: raise SystemExit('どのニュースも取れませんでした')
-    for L in cats.values(): L.sort(key=lambda x: -x['at'])
+    # 12/10 本人「どんどん見えるように」：前回の見出しも残して足していく（3日以内、分野ごとに最大40本）
+    try: old = json.load(open('news.json')).get('cats', {})
+    except Exception: old = {}
+    for cat, OL in old.items():
+        L = cats.setdefault(cat, [])
+        for x in OL:
+            if x.get('at') and x['at'] < time.time() - 3*86400: continue
+            if any(y['u'] == x['u'] or y['t'] == x['t'] for y in L): continue
+            L.append(x)
+    for k in cats: cats[k] = sorted(cats[k], key=lambda x: -x['at'])[:40]
     # 主要は Yahoo と NHK を交互に
     if '主要' in cats:
         a = [x for x in cats['主要'] if x['s'] != 'NHK']; b = [x for x in cats['主要'] if x['s'] == 'NHK']; m = []
         while a or b:
             if a: m.append(a.pop(0))
             if b: m.append(b.pop(0))
-        cats['主要'] = m[:16]
+        cats['主要'] = m[:40]
     json.dump({'at': int(time.time()), 'cats': cats}, open('news.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print('ok', {k: len(v) for k, v in cats.items()})
 if __name__ == '__main__': main()
