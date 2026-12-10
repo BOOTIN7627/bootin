@@ -119,3 +119,8 @@
 .op-p2 .op-catch{border-color:#5A2EA6;color:#5A2EA6}
 .op-p1 .op-logo,.op-p2 .op-logo{bottom:18%}
 .op-catch{bottom:calc(18% - 44px)}
+/* 12/10 本人：Geminiで描き直した絵（縦長）を枠に収める */
+.op-boo img{object-fit:contain}
+.op3-wild img{width:min(52vw,240px,40vh)}
+.op3-wi{position:relative;display:inline-block}
+.op3-gl{position:absolute;left:24%;top:24%;width:52%;pointer-events:none}
