@@ -146,7 +146,8 @@ function vHajime(){ const g=S.g1||{};
   const r=(go,em,n,s,b)=>`<button class="row" data-go="${go}"><span class="em">${em}</span><span class="t"><b>${n}</b><span>${s}${b?`　<b>一番：${b}</b>`:''}</span></span><span class="go">›</span></button>`;
   return sub('簡単ゲーム',`<div class="list">${r('brain','🧮','脳トレ（計算）','かんたんな計算を10問',S.brain&&S.brain.best?(S.brain.best/1000).toFixed(1)+'秒':'')}
   ${r('ntouch','🔢','数字タッチ','1から16まで、順番に早く押す',g.nt?(g.nt/1000).toFixed(1)+'秒':'')}
-  ${r('pairs','🃏','絵合わせ','同じ絵のカードを2枚ずつ見つける',g.pr?g.pr+'回':'')}</div>
+  ${r('pairs','🃏','絵合わせ','同じ絵のカードを2枚ずつ見つける',g.pr?g.pr+'回':'')}
+  ${r('shinri','🔮','心理テスト・占い','心理テスト5つと、BOOTIN どうぶつ占い')}</div>
   <p class="small muted">どれも1回1〜2分で遊べます。記録はこのスマホの中だけです。</p>`,{crumb:'おたのしみ › ゲーム'}); }
 let NT=null, PR=null;
 function vNTouch(){
