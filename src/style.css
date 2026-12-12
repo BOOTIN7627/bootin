@@ -2172,3 +2172,6 @@ html[data-fx] .minirow.mreq .mrside>*{flex:1 1 0!important;min-height:0!importan
 .fbsw{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .fbstate{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);font-weight:700;color:var(--sub)}
 .fbstate.on{border-color:var(--ok);color:var(--ok)}
+/* 12/12 点検：文字が大きいとき（シルバーなど）は行の題名を2行まで折り返す */
+html:is(.f3,.f4,.f5) .row>.t{white-space:normal}
+html:is(.f3,.f4,.f5) .row>.t>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;line-height:1.3}
