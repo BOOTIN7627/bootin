@@ -160,9 +160,9 @@ function opGal5(){ return `<div class="g5-sc g5-s1"><img src="${G5_A}" alt="星�
 /* 12/12 本人：COOL GAL「サンタ」（雪の村→そりが月の前を横切る→煙突につかえたサンタぶーちん→すぽん→BOOTIN） */
 function opGal4(){ return `<div class="g4-sc g4-s1"><img src="${G4_VIL}" alt=""></div>
 <div class="g4-sc g4-s2"><img src="${G4_SLEIGH}" alt="ぶーちんのそりが月の前を横切る"></div>
-<div class="g4-sc g4-s3"><img src="${G4_CHIM}" alt="煙突のサンタぶーちん"></div>
+<div class="g4-sc g4-s3"><img src="${G4_CHIM2}" alt="煙突のサンタぶーちん"></div>
 <div class="g4-snow"></div>
-<div class="g4-txt g4-t1">ぎゅう…</div><div class="g4-txt g4-t2">すぽん！</div>
+<div class="g4-txt g4-t1">ぎゅう…</div><div class="g4-txt g4-t2">…？</div>
 <div class="g4-logo"><small>LIFE SUPPORT APP</small>BOOTIN</div>`; }
 
 /* 12/12 本人：セピア4本目「一寸ぶーちん」（お椀の舟→…→BOOTIN、絵はキャラ担当がClaudeのタッチで描き直し・セピア色） */
