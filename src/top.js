@@ -90,15 +90,15 @@ function vNavi(){
     <h3 style="margin:10px 0 4px">登録した場所へ</h3>
     ${pls.length||hs.length?`<div class="list">${pls.slice(0,UI.naviAll?999:8).map(p=>`<button class="row" data-act="navito" data-d="${h(p.addr)}"><span class="em">🏢</span><span class="t"><b>${h(p.name)}</b><span>${h(p.addr)}</span></span><span class="go">🧭</span></button>`).join('')}${hs.map(p=>`<button class="row" data-act="navito" data-d="${p.lat},${p.lon}"><span class="em">📍</span><span class="t"><b>${h(p.memo||'覚えた場所')}</b><span>現在地メモリー ${when(p.t)}</span></span><span class="go">🧭</span></button>`).join('')}</div>${pls.length>8&&!UI.naviAll?`<button class="btn plain" data-act="naviall" style="width:100%;margin-top:6px">もっと見る（ほか${pls.length-8}か所）</button>`:''}`:''}
     <p class="small muted" style="margin:4px 0 0">施設帳に住所を入れた場所と、📍現在地メモリーで覚えた場所が並びます。押すと道案内が始まります。</p>
-    <div class="btns"><button class="btn plain" data-go="places">🏢 施設帳に場所を入れる</button><button class="btn plain" data-act="park">📍 今いる場所を覚える</button></div></div>
+    <div class="btns"><button class="btn plain" data-go="places">🏢 施設帳に場所を入れる</button></div></div>
    <div class="sec"><h3>🌍 地図をくわしく見る</h3>
     <input class="search" id="mxq" type="search" placeholder="場所（空のときは今いる場所）" aria-label="場所">
     <div class="mxrow">${Object.entries(MAPX).map(([k,[em,n]])=>`<button class="btn plain" data-act="mapx" data-k="${k}">${em} ${n}</button>`).join('')}</div>
     <p class="small muted" style="margin:6px 0 0">Google Earth＝立体の地球で、建物や地形まで見られます。航空写真＝上から写した写真の地図。ゼンリンの地図＝Yahoo!マップで開きます（地図はゼンリンのくわしい住宅地図のデータ）。</p></div>
    <div class="sec"><h3>近くを探す</h3><div class="qgrid">${[['🏥','病院','今やっている病院 診療所'],['🚻','トイレ','トイレ'],['🚬','喫煙所','喫煙所 喫煙スペース'],['🏧','ATM','ATM'],['🏪','コンビニ','コンビニ'],['💊','ドラッグストア','ドラッグストア'],['⚕️','調剤薬局','調剤薬局'],['🛍️','100円ショップ','100円ショップ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場']].map(([em,n,q])=>`<a class="qgb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('近くの'+q)}"><span class="em">${em}</span>${n}</a>`).join('')}</div>
     <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。駅の中や駅前の公共の喫煙所は、Googleマップに載っていないことが多く、出ない場合があります。</p></div>
-   <div class="sec"><h3>📍 今いる場所</h3><p class="small" style="margin:0 0 8px">「地図で見る」で今いる場所を地図で確かめられます。待ち合わせで「今ここにいるよ」と知らせたいときは「送る」を押すと、今いる場所の地図のリンクを、LINEやメールで送れます。相手が開くと、その場所が拡大された地図で見られます。</p>
-    <div class="btns"><button class="btn heremapb" data-act="heremap">🗺️ 地図で見る</button><button class="btn plain" data-act="hereshare">📤 今いる場所を送る</button></div></div>`,{crumb:'店・利用施設 › 近くを探す'});
+   <div class="sec"><h3>📍 現在地メモリー</h3><p class="small" style="margin:0 0 8px">今いる場所を覚えて、あとで戻れます。今いる場所を地図で見たり、LINEやメールで送ったりもここでできます。</p>
+    <button class="btn big" data-act="park" style="width:100%">📍 現在地メモリーを開く</button></div></div>`,{crumb:'店・利用施設 › 近くを探す'});
 }
 function hereGet(cb){
   if(!navigator.geolocation){ toast('このスマホでは場所がわかりません'); return; }
