@@ -1,4 +1,4 @@
-/* 12/12夜 本人：Geminiの元の絵を使う版（フル画面、左右に動かすだけ） */
+/* 12/12夜 本人：Geminiの元の絵を使う版（フル画面）。最後は煙突に挟まったままきょとん顔 */
 .g4-sc{position:absolute;inset:0;overflow:hidden;opacity:0}
 .g4-sc>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
 .g4-txt{position:absolute;opacity:0;font-weight:800;line-height:1.2}
@@ -13,17 +13,18 @@
 .g4-s1>img{object-position:30% 50%;animation:g4P1 5s .1s ease-in-out forwards}
 .g4-s2{animation:g4In 1s 4.2s forwards,g4Out .8s 8.4s forwards}
 .g4-s2>img{object-position:52% 50%;animation:g4P2 4.6s 4.2s ease-in-out forwards}
-.g4-s3{animation:g4In .8s 8.4s forwards}
-.g4-s3>img{object-position:50% 50%;transform-origin:50% 45%;transform:scale(1.25);animation:g4Wig .2s 9.4s ease-in-out 12 alternate,g4Z 1.6s 12.2s cubic-bezier(.3,1.4,.5,1) forwards,g4Pend 2.4s 13.2s ease-in-out forwards}
+.g4-s3{transform-origin:50% 72%;transform:scale(1.18);animation:g4In .8s 8.4s forwards,g4Back 1.8s 8.6s ease-in-out forwards}
+.g4-s3>img{object-position:50% 100%;transform-origin:50% 80%;animation:g4Wig .2s 10.4s ease-in-out 10 alternate}
 .g4-snow{position:absolute;inset:-10% 0 0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2.5px 2.5px at 90px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 160px 60px,#fff,transparent),radial-gradient(2px 2px at 240px 170px,#fff,transparent),radial-gradient(1.5px 1.5px at 300px 20px,#fff,transparent),radial-gradient(2px 2px at 50px 200px,#fff,transparent);background-size:320px 240px;opacity:.7;animation:g4Snow 9s linear infinite}
 .g4-txt{font-size:min(8vw,34px);color:#FFF7EE;text-shadow:0 2px 0 #7A3A3A,0 0 10px rgba(60,20,20,.5);font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
-.g4-t1{left:8%;top:22%;transform:rotate(-8deg);animation:g4Pop .3s 9.6s forwards,g4Out .4s 11.8s forwards}
-.g4-t2{right:8%;top:10%;font-size:min(11vw,46px);color:#FFE36B;transform:rotate(6deg);animation:g4Pop .2s 12.2s forwards,g4Out .4s 14s forwards}
-.g4-logo{top:38%;color:#FFF6E8;text-shadow:0 0 14px rgba(20,30,70,.9),0 0 4px #E8A0A8;animation:g4Bleed 1.8s 14s ease-out forwards}
+.g4-t1{left:8%;top:57%;transform:rotate(-8deg);animation:g4Pop .3s 10.5s forwards,g4Out .4s 12.4s forwards}
+.g4-t2{left:12%;top:60%;font-size:min(9vw,40px);color:#FFE36B;transform:rotate(6deg);animation:g4Pop .3s 13s forwards}
+.g4-logo{top:13%;color:#FFF6E8;text-shadow:0 0 14px rgba(20,30,70,.9),0 0 4px #E8A0A8;animation:g4Bleed 1.8s 12.8s ease-out forwards}
 .g4-logo small{color:#FFD9DE}
 @keyframes g4P1{to{object-position:58% 50%}}
 @keyframes g4P2{to{object-position:74% 50%}}
-@keyframes g4Wig{from{transform:scale(1.25) rotate(-1.2deg)}to{transform:scale(1.25) rotate(1.2deg)}}
+@keyframes g4Wig{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
+@keyframes g4Back{to{transform:scale(1)}}
 @keyframes g4Z{0%{transform:scale(1.25) translateY(0)}35%{transform:scale(1.25) translateY(-4%)}100%{transform:scale(1) translateY(0)}}
 @keyframes g4Pend{to{object-position:74% 50%}}
 @keyframes g4Snow{from{transform:translateY(-10%)}to{transform:translateY(0)}}
