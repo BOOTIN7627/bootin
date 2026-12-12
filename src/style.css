@@ -2204,3 +2204,30 @@ a.ostile,a.ostile *{text-decoration:none;color:inherit}
 .osgrid{grid-template-columns:repeat(3,1fr);gap:8px}.ostile{min-height:96px;padding:8px 4px;border-radius:14px}.ostile .em{font-size:1.7rem}.ostile b{font-size:.95rem;line-height:1.25}.ostile small{font-size:.72rem}
 .osh{margin:14px 0 6px;font-size:1.05rem}.osh:first-child{margin-top:2px}
 .row.pillar.osu{background-image:linear-gradient(color-mix(in srgb,var(--pickc,#E8501E) 13%,transparent),color-mix(in srgb,var(--pickc,#E8501E) 13%,transparent))}
+/* 12/13 本人：ホームの「⭐ おすすめ」ボタン（スタイルごとの色）とLINEの列のバックアップ */
+.osutile{position:relative;display:flex;align-items:center;justify-content:center;min-height:54px;padding:6px 4px;border:2px solid #E0B800;border-radius:14px;background:#F6C915;color:#2A2200;font:inherit;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.08);cursor:pointer}
+.osutile .osu1{font-size:.92rem;white-space:nowrap;letter-spacing:-.02em}
+.mrside .osutile{flex:1}
+:is([data-style="ladies"],[data-style="white"],html[data-fx]) .osutile{background:var(--moodbtn);border-color:var(--moodbtn);color:#fff}
+[data-style="black"] .osutile{background:#10233A;border:1.5px solid #6FB7FF;color:#9FD3FF}
+html[data-fx="sand"] .osutile{background:#7A5B3C;border-color:#5C432B;color:#FBF1E0}
+html[data-fx="sand"] .stylebar{background:#EADBC2;border-color:#C9B08C;color:#5C432B}
+html[data-fx="wa"] .osutile{background:#B8202A;border:1.5px solid #8E1520;color:#fff}
+html[data-fx="wa"] .minirow.mreq .mrside>*{flex:1 1 0!important;min-height:0!important;height:auto!important}
+html[data-fx="gal"] .osutile{background:#D2557D;border:3px solid #1B1418;color:#fff;border-radius:16px}
+html[data-fx="gal"] .minirow.galcal .mrside>*{flex:1 1 0!important;min-height:0!important;height:auto!important;padding:4px!important}
+html[data-fx="gal"] .minirow.galcal .mrside .galsty{width:auto}
+html[data-fx="gal"] .minirow.galcal .minical{padding-top:10px;padding-bottom:10px}
+html[data-fx="gal"] .minirow.galcal .mcg button{padding-top:5px;padding-bottom:5px}
+.aqcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.aqbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.aqbar>*{flex:none!important;min-height:52px!important;height:auto!important;margin:0}
+.aqbar .otatile .ot1,.aqbar .bkt1,.aqbar .bkt2{white-space:nowrap;font-size:.74rem;letter-spacing:-.03em}
+.aqbar .osutile .osu1{font-size:.8rem}
+.extbk{position:relative}
+.extbk.due .exi::after{content:'';position:absolute;top:0;right:calc(50% - 21px);width:9px;height:9px;border-radius:50%;background:var(--pickc)}
+.extbk .exn{font-size:.58rem;letter-spacing:-.04em}
+.aqbar>*{flex-direction:column!important;gap:1px!important;padding:4px 2px!important}
+.aqbar .osutile .osu1,.aqbar .otatile .ot1,.aqbar .bkt1{font-size:.64rem;letter-spacing:-.05em;white-space:nowrap}
+.aqbar .bkt2{font-size:.6rem;white-space:nowrap}
+.aqbar .otatile .tnew{top:-8px;right:-2px}

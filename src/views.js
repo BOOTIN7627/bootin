@@ -930,7 +930,7 @@ function topBtnsN(tsh){
   const mb1=id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
     return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; };
   const mb=my.map(mb1).join('');
-  return `${tsh.wx&&!tsh.th?`<div class="twx ${S.set.style==='gal'&&fxOn()?'twxg':''}">${wxMini()}${S.set.style==='gal'&&fxOn()?galStyBtn():''}</div>`:''}<div class="tbtns pick lab-${lab} ${tsh.cool?'cool':''} ${tsh.th?'tcol':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map((id,j)=>mb1(id).replace('class="tb"','class="tb"'+tbStyle(tsh,'n:'+id,tsh.btns.length+j))).join('')}</div>${otaBar(tsh)}`;
+  return `${tsh.wx&&!tsh.th?`<div class="twx ${S.set.style==='gal'&&fxOn()?'twxg':''}">${wxMini()}</div>`:''}<div class="tbtns pick lab-${lab} ${tsh.cool?'cool':''} ${tsh.th?'tcol':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map((id,j)=>mb1(id).replace('class="tb"','class="tb"'+tbStyle(tsh,'n:'+id,tsh.btns.length+j))).join('')}</div>${otaBar(tsh)}`;
 }
 
 /* ===== 12/5 本人：外のアプリ（LINE・WeChat・Facebook・Instagram など）を表の下に小さく一列。
@@ -949,8 +949,9 @@ const EXTAPPS={
   tel:{n:'電話',ic:'📞',u:'tel:'}
 };
 const extList=()=>[...(S.set.extApps||['line']).filter(k=>EXTAPPS[k]).map(k=>({k,...EXTAPPS[k]})),...(S.set.extMine||[]).map((m,i)=>({k:'m'+i,n:m.n,ic:'🔗',u:m.u}))];
-function extRow(){ const L=extList(); if(!L.length) return '';
-  return `<div class="extrow" aria-label="外のアプリ">${L.map(a=>`<a class="extb" href="${h(a.u)}" ${/^https?:/.test(a.u)?'target="_blank" rel="noopener"':''} aria-label="${h(a.n)}"><span class="exi">${a.ic}</span><span class="exn">${h(a.s||a.n)}</span></a>`).join('')}<button class="extb extadd" data-act="topset" aria-label="外のアプリを足す"><span class="exi">＋</span><span class="exn">足す</span></button></div>`; }
+function extRow(bk){ const L=extList(); if(!L.length&&!bk) return '';
+  const last=bk?bkDays(S.set.lastBackup):0, due=bk&&(bkDue()||last===null||last>=7);
+  return `<div class="extrow" aria-label="外のアプリ">${bk?`<button class="extb extbk ${due?'due':''}" data-act="bkgo" aria-label="バックアップする（${last===null?'まだしていません':last===0?'今日 済み':last+'日前'}）"><span class="exi">💾</span><span class="exn">バックアップ</span></button>`:''}${L.map(a=>`<a class="extb" href="${h(a.u)}" ${/^https?:/.test(a.u)?'target="_blank" rel="noopener"':''} aria-label="${h(a.n)}"><span class="exi">${a.ic}</span><span class="exn">${h(a.s||a.n)}</span></a>`).join('')}<button class="extb extadd" data-act="topset" aria-label="外のアプリを足す"><span class="exi">＋</span><span class="exn">足す</span></button></div>`; }
 
 /* 12/5 本人：MENUを押したら、基本メニューの9つを今までのホームと同じ大きなボタンで1画面に出す */
 function vMenuPage(){
@@ -971,16 +972,26 @@ function bkTile(){ const last=bkDays(S.set.lastBackup); const due=bkDue()||last=
    COOL GAL＝スタイルのボタンは天気の帯の後ろへ */
 function galStyBtn(){ return `<button class="stylebar galsty" data-act="stylepick" aria-label="モードスタイルを変える"><span class="sbl1">🎨 モードスタイル</span></button>`; }
 function cbPhotoTop(tsh,th){ return !th&&S.set.style==='black'&&tsh.clock!==false; }
+/* 12/13 本人：ホームに「⭐ おすすめ」ボタン（おすすめ機能・便利道具へ）。置き場所はスタイルごとに本人指定。
+   バックアップはLINEの列（外のアプリの丸）へ下げる（アクア・なでしこ・GALは今の場所のまま） */
+function osuTile(){ return `<button class="tb osutile" data-go="osusume" aria-label="おすすめ機能・便利道具"><span class="osu1">⭐ おすすめ</span></button>`; }
 function miniRowN(tsh,th){
   const st=S.set.style;
-  if(!th&&st==='ladies') return `<div class="minirow mrn mrsq ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${topImgBox(1)}</div></div><div class="mrbar">${otaTile()}${bkTile()}${styleBtn(1)}</div>${extRow()}`;
-  /* 12/9 本人（2回目）：なでしこ・セピアは下のカレンダーを外し、横長の写真の枠＋右に スタイル・管理者より・バックアップ を同じ大きさで縦に */
-  if(!th&&(st==='wafu'||st==='sepia')) return `<div class="minirow mrn mrwide mreq"><div class="widepic">${topImgBox(1)}</div><div class="minibox mrside">${styleBtn(1)}${otaTile()}${bkTile()}</div></div>${extRow()}`;
-  /* クラフトホワイト：カレンダーの右は写真（縦に広げる）、下に 管理者より・バックアップ・スタイル を横並び */
-  if(!th&&st==='white') return `<div class="minirow mrn ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${topImgBox(1)}</div></div><div class="mrbar">${otaTile()}${bkTile()}${styleBtn(1)}</div>${extRow()}`;
+  if(!th&&st==='ladies') return `<div class="minirow mrn mrsq ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${topImgBox(1)}</div></div><div class="mrbar">${otaTile()}${osuTile()}${styleBtn(1)}</div>${extRow(1)}`;
+  /* セピア：写真の右に おすすめ・スタイル・管理者より（バックアップはLINEの列へ） */
+  if(!th&&st==='sepia') return `<div class="minirow mrn mrwide mreq"><div class="widepic">${topImgBox(1)}</div><div class="minibox mrside">${osuTile()}${styleBtn(1)}${otaTile()}</div></div>${extRow(1)}`;
+  /* なでしこ：写真の右に おすすめ（赤地に白抜き）・スタイル・管理者より・バックアップ を同じ高さで */
+  if(!th&&st==='wafu') return `<div class="minirow mrn mrwide mreq"><div class="widepic">${topImgBox(1)}</div><div class="minibox mrside">${osuTile()}${styleBtn(1)}${otaTile()}${bkTile()}</div></div>${extRow()}`;
+  /* クラフトホワイト：カレンダーの右は写真、下に 管理者より・おすすめ・スタイル を横並び */
+  if(!th&&st==='white') return `<div class="minirow mrn ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${topImgBox(1)}</div></div><div class="mrbar">${otaTile()}${osuTile()}${styleBtn(1)}</div>${extRow(1)}`;
   const gal=typeof fxTone==='function'&&fxOn()&&fxTone()==='gal';
-  const right=th?`${otaTile()}${bkTile()}`:gal?`<input type="file" id="topimg-f" accept="image/*" hidden>${otaTile()}${tsh.wx?'':galStyBtn()}${bkTile()}`:cbPhotoTop(tsh,th)?`${styleBtn()}${otaTile()}${bkTile()}`:`${topImgBox()}${otaTile()}${bkTile()}`;
-  return `<div class="minirow mrn ${tsh.mini?'':'one'} ${cbPhotoTop(tsh,th)?'mreq':''}">${tsh.mini?miniCal():''}<div class="minibox mrside">${right}</div></div>${extRow()}`;
+  const aqua=!th&&st==='fashion';
+  /* GAL：カレンダーの右に おすすめ・スタイル・管理者より・バックアップ を同じ大きさで（スタイルは天気の帯から戻した） */
+  /* アクア：カレンダーの下の余白に 左から おすすめ・管理者より・バックアップ */
+  const right=th?`${osuTile()}${otaTile()}`:gal?`<input type="file" id="topimg-f" accept="image/*" hidden>${osuTile()}${galStyBtn()}${otaTile()}${bkTile()}`:cbPhotoTop(tsh,th)?`${osuTile()}${styleBtn()}${otaTile()}`:aqua?topImgBox():`${topImgBox()}${otaTile()}${bkTile()}`;
+  const cal=tsh.mini?(aqua?`<div class="aqcol">${miniCal()}<div class="aqbar">${osuTile()}${otaTile()}${bkTile()}</div></div>`:miniCal()):'';
+  const bkDown=th||cbPhotoTop(tsh,th);
+  return `<div class="minirow mrn ${tsh.mini?'':'one'} ${cbPhotoTop(tsh,th)||gal?'mreq':''} ${gal?'galcal':''}">${cal}<div class="minibox mrside">${right}</div></div>${!tsh.mini&&aqua?`<div class="mrbar">${osuTile()}${otaTile()}${bkTile()}</div>`:''}${extRow(bkDown)}`;
 }
 
 /* 12/5 本人：お便りは上のバーから下ろし、バックアップ（半分の大きさ）の上に */
