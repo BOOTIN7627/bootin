@@ -693,6 +693,7 @@ function searchRes(q){
       +sec('場所',pls,placeRow)
       +sec('予定',evs,e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}</span></span></button>`)
       +sec('メモ',mms,m=>`<button class="row" ${m.go?`data-go="${m.go}"`:'data-go="memo"'}><span class="t"><b>${h(m.text.slice(0,40))}</b><span>${h(m.src)} ${h(m.sub)}</span></span></button>`);
+    if(typeof fbSearchHit==='function') res=fbSearchHit(q)+res;
     if(!res) res='<div class="empty">見つかりませんでした。ほかの言葉でも探してみてください。</div>';
   }
   return res;
