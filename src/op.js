@@ -135,7 +135,7 @@ function opCoolBlack3(){ return `<svg width="0" height="0" style="position:absol
     <div class="cb3-logo">BOOTIN</div><div class="cb3-sub">LIFE SUPPORT APP</div></div>`; }
 function playOpeningStyle(st){
   $('.op-bg')?.remove();
-  const [cls,html]=st==='black'?((n=>n===3?['cb3-bg',opCoolBlack3()]:n===2?['cb-bg cb2-bg',opCoolBlack2()]:['cb-bg',opCoolBlack()])(UI.cbNext||1+Math.floor(Math.random()*3))):st==='gal'?((n=>n===5?['g4-bg',opGal4()]:n===4?['g5-bg',opGal5()]:n===3?['gl3-bg',opGal3()]:['gl2-bg',opGal2()])(UI.glNext>=2&&UI.glNext<=5?UI.glNext:2+Math.floor(Math.random()*4))):st==='wafu'?(UI.waNext===2||(UI.waNext!==1&&Math.random()<.5)?['wa-bg wa2-bgc',opWa2()]:['wa-bg',opWa()]):st==='ladies'?((n=>n===3?['gl-bg',opGal('')]:n===2?['ld2-bg',opLadies2()]:['ld-bg',opLadies()])(UI.ldNext||1+Math.floor(Math.random()*3))):st==='fashion'?['aq-bg',opAqua()]:st==='sepia'?((n=>n===3?['sp3-bg',opSepia3()]:n===2?['sp2-bg',opSepia2()]:['sp-bg',opSepia()])(UI.spNext||1+Math.floor(Math.random()*3))):['wc-bg',opWhite()];
+  const [cls,html]=st==='black'?((n=>n===3?['cb3-bg',opCoolBlack3()]:n===2?['cb-bg cb2-bg',opCoolBlack2()]:['cb-bg',opCoolBlack()])(UI.cbNext||1+Math.floor(Math.random()*3))):st==='gal'?((n=>n===5?['g4-bg',opGal4()]:n===4?['g5-bg',opGal5()]:n===3?['gl3-bg',opGal3()]:['gl2-bg',opGal2()])(UI.glNext>=2&&UI.glNext<=5?UI.glNext:2+Math.floor(Math.random()*4))):st==='wafu'?(UI.waNext===2||(UI.waNext!==1&&Math.random()<.5)?['wa-bg wa2-bgc',opWa2()]:['wa-bg',opWa()]):st==='ladies'?((n=>n===3?['gl-bg',opGal('')]:n===2?['ld2-bg',opLadies2()]:['ld-bg',opLadies()])(UI.ldNext||1+Math.floor(Math.random()*3))):st==='fashion'?['aq-bg',opAqua()]:st==='sepia'?((n=>n===4?['sp4-bg',opSepia4()]:n===3?['sp3-bg',opSepia3()]:n===2?['sp2-bg',opSepia2()]:['sp-bg',opSepia()])(UI.spNext||1+Math.floor(Math.random()*4))):['wc-bg',opWhite()];
   const bg=document.createElement('div'); bg.className='op-bg '+cls; bg.setAttribute('role','dialog'); bg.setAttribute('aria-label','オープニング');
   bg.innerHTML=html+`<button class="op-close" aria-label="閉じる">タップで閉じる ✕</button>`;
   const close=()=>{ bg.classList.add('op-out'); setTimeout(()=>bg.remove(),250); };
@@ -271,3 +271,9 @@ function opGal4(){ return `<div class="g4-sky"></div>
 <div class="g4-txt">ぎゅう…</div><div class="g4-txt g4-txt2">すぽん！</div>
 <div class="g4-logo"><small>LIFE SUPPORT APP</small>BOOTIN</div></div>
 <div class="g4-snow"></div><div class="g4-snow s2"></div>`; }
+
+/* 12/12 本人：セピア4本目「一寸ぶーちん」（お椀の舟→…→BOOTIN、絵はキャラ担当がClaudeのタッチで描き直し・セピア色） */
+function opSepia4(){ return `<div class="sp4-sc sp4-s1"><div class="sp4-st"><img class="bg" src="${SP4_BOAT}" alt=""><div class="o sp4-row"><img src="${SP4_ROW}" alt="お椀の舟をこぐぶーちん"></div></div></div>
+<div class="sp4-sc sp4-s2"><div class="sp4-st"><img class="bg" src="${SP4_FALL}" alt=""><img class="o sp4-flip" src="${SP4_FLIP}" alt=""><img class="o sp4-fall" src="${SP4_BFALL}" alt="川に落ちるぶーちん"><div class="sp4-spl"><i style="left:0;top:30%;width:50%;height:60%"></i><i style="left:30%;top:0;width:45%;height:70%"></i><i style="left:55%;top:25%;width:45%;height:60%"></i></div></div><div class="sp4-txt sp4-t2">あら…</div><div class="sp4-txt sp4-t1">ざぶーん！</div></div>
+<div class="sp4-sc sp4-s3"><div class="sp4-st"><img class="bg" src="${SP4_SIT}" alt=""><img class="o sp4-bowl" src="${SP4_SIDE}" alt=""><img class="o sp4-sit" src="${SP4_KIMONO}" alt="ずぶぬれで座るぶーちん"></div><div class="sp4-txt sp4-t3">…一寸ぶーちん、旅は前途多難</div></div>
+<div class="sp4-sc sp4-s4"><div class="sp4-logo"><small>LIFE SUPPORT APP</small>BOOTIN</div><div class="sp4-rip"></div><div class="sp4-end"><img src="${SP4_ROW}" alt=""></div></div>`; }
