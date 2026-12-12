@@ -36,7 +36,7 @@ function sub(title,body,opt={}){
 }
 /* 12/6 本人U2：設定・機能は5つの柱（スマホの設定アプリと同じ分け方） */
 function setPillars(){ const p=(go,em,t,sub,act)=>`<button class="row pillar" ${act?`data-act="${act}"`:`data-go="${go}"`}><span class="em">${em}</span><span class="t"><b>${t}</b><span>${sub}</span></span><span class="go">›</span></button>`;
-  return `<div class="pillars">${p('modeset','🎨','モード設定（ホームデザイン）',`今：${h(MODE_NAME[S.set.mode]||MODE_NAME.normal)}・${h(styleName())}`)}${p('','🏠','ホームのボタン','ホーム（トップ）に出すもの・ボタンの色・外のアプリ','topset')}${p('','💾','データとバックアップ','バックアップ・書き出し・読み込み・自動の控え','setdata')}${p('features','🔌','機能のオン・オフ','使わない機能を見えないようにする')}${/* 12/13 本人：おすすめ機能（便利道具も中に）は使い方・お問い合わせの上。モードになじむ薄い色 */p('osusume','⭐','おすすめ機能・便利道具','よく使う道具がここに全部あります。押せばすぐ使えます').replace('class="row pillar"','class="row pillar osu"')}${p('helpset','📖','使い方・お問い合わせ','機能の一覧・使い方ガイド・メニューの全体図・ご意見')}</div><h3 class="pilsub">そのほかの設定</h3>`; }
+  return `<div class="pillars">${/* 12/13 本人：おすすめ機能（便利道具も中に）は設定・機能のいちばん上。モードになじむ薄い色 */p('osusume','⭐','おすすめ機能・便利道具','よく使う道具がここに全部あります。押せばすぐ使えます').replace('class="row pillar"','class="row pillar osu"')}${p('modeset','🎨','モード設定（ホームデザイン）',`今：${h(MODE_NAME[S.set.mode]||MODE_NAME.normal)}・${h(styleName())}`)}${p('','🏠','ホームのボタン','ホーム（トップ）に出すもの・ボタンの色・外のアプリ','topset')}${p('','💾','データとバックアップ','バックアップ・書き出し・読み込み・自動の控え','setdata')}${p('features','🔌','機能のオン・オフ','使わない機能を見えないようにする')}${p('helpset','📖','使い方・お問い合わせ','機能の一覧・使い方ガイド・メニューの全体図・ご意見')}</div><h3 class="pilsub">そのほかの設定</h3>`; }
 /* 12/12 本人「本当によく使うような機能だけ紹介したい」：おすすめ機能（設定・機能の6つ目のボタン）。押せばすぐ使えるものだけ */
 function vOsusume(){ /* 12/13 本人：便利道具（9つ）もここへ。見出しで4つに分ける */
   const t=(em,n,d,attr)=>`<button class="ostile" ${attr}><span class="em">${em}</span><b>${n}</b><small>${d}</small></button>`;
