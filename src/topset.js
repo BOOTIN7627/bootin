@@ -162,7 +162,7 @@ function hereList(){ if(S.park&&!S.here){ S.here=[{id:uid(),...S.park}]; delete 
 function parkSheet(){
   const L=hereList();
   const row=p=>{ const d=new Date(p.t); return `<div class="herei"><div class="hh"><b>${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}</b>${p.acc>300?`<span class="hacc">⚠️ 誤差が大きい（約${p.acc>=1000?(p.acc/1000).toFixed(1)+'km':p.acc+'m'}）</span>`:''}<input class="hmemo" data-id="${p.id}" value="${h(p.memo||'')}" placeholder="メモ（例：駐車場B2 青の3、〇〇カフェ）" aria-label="この場所のメモ"></div>
-    <div class="btns"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking" target="_blank" rel="noopener">🚶 ここに戻る（道案内）</a><a class="btn plain" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">🗺️ 地図</a><button class="btn plain" data-act="parkdel" data-id="${p.id}">削除</button></div></div>`; };
+    <div class="btns"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking" target="_blank" rel="noopener">🚶 ここに戻る（道案内）</a><a class="btn plain" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">🗺️ 地図</a><button class="mini del" data-act="parkdel" data-id="${p.id}">削除</button></div></div>`; };
   const bg=sheet('📍 現在地メモリー',`<p style="margin:0 0 8px">今いる場所を覚えておき、あとで歩いて戻れます。車を停めたとき、初めてのお店から人を迎えに出るときなどに。</p>
     <div class="btns"><button class="btn big" data-act="parkset">📍 今いる場所を覚える</button></div>${L.map(row).join('')}
     <p class="small muted" style="margin:8px 0 0">5か所まで残ります（古いものから消えます）。場所はこのスマホの中だけに残します。地下や建物の中では、ずれることがあります。<b>パソコンはGPSがないため、インターネットの回線の場所から推測して、何十kmもずれることがあります。</b>スマホ（位置情報オン）で使ってください。</p>`);

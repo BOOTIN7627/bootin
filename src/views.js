@@ -109,7 +109,7 @@ function vHome(){
     <div class="quick"><button class="qb q-cal" data-go="cal/${t.slice(0,7)}"><span class="em">📅</span><span>カレンダー</span></button>
     <button class="qb q-day" data-go="day/${t}"><span class="em">🗓️</span><span>1日のカード</span></button>
     <button class="qb q-navi ${elder?'nabi':''}" data-go="navi"><span class="em">🧭</span><span>ナビ</span></button></div></div>`}
-  ${quickRows()}
+  ${elder&&!UI.editGrid?`<div class="elgo"><button class="btn big" data-act="gohome">🏠 家に帰る</button><button class="btn big plain" data-go="dests">📍 登録地への案内</button></div>`:''}${quickRows()}
   ${nw?miniRowN(tsh,th):''}${rainNote()}${laundryBar()}${nw?'':bkBar()}
   <div class="mobile-only">${nw?todayN:todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${nw?'':myBtns()}
   ${nw?'':`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
@@ -866,6 +866,7 @@ const TOPB={
   famcall:{ja:'家族に|連絡',en:'CALL HOME',ic:'📞',go:()=>'famcall'},
   news:{ja:'ニュース',en:'NEWS',ic:'📰',go:()=>'news'},
   gohome:{ja:'家に|帰る',en:'GO HOME',ic:'🏠',act:'gohome'},
+  dests:{ja:'登録地へ|の案内',en:'MY PLACES',ic:'📍',go:()=>'dests'},
   park:{ja:'現在地|メモリー',en:'HERE MEMO',ic:'📍',act:'park'},
   people:{ja:'人物帳',en:'PEOPLE',ic:'📇',go:()=>'people'},
   circle:{ja:'交流の輪',en:'CIRCLES',ic:'⭕',node:'交友・アドレス/交流の輪'},

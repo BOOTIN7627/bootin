@@ -31,8 +31,8 @@ function vKuro(q){
   }
   const cool=!!S.set.style;
   return sub(cool?'AIに聞く':'クロにゃんに聞く',`${cool?`<p class="kuro-cool">${q?`「${h(q)}」について、わかることを並べました。`:'何でも聞いてください。アプリの使い方も、調べものの手がかりもご案内します。'}</p>`:`<div class="kuro-hero"><img src="${charaImg('kuro')}" alt="クロにゃん"><div class="b">${q?`「${h(q)}」だにゃ。わかることを並べたにゃ。`:'何でも聞いてにゃ。アプリの使い方も、調べものの手がかりも教えるにゃ。'}</div></div>`}
-   <button class="btn navimic" data-act="kmic"><span class="em">🎤</span><span><b>話して聞く</b><small>押してから質問を話してください。話し終わると答えが出ます</small></span></button>
-   <form data-form="kuro" class="kuro-f"><input class="search" id="kq" data-nomic name="q" type="search" value="${h(q)}" placeholder="例：薬の飲み忘れ、ゴミの日、静岡の天気"><button type="button" class="btn mic" data-act="kmic" aria-label="話して聞く">🎤</button><button class="btn">聞く</button></form>
+   <button class="btn kmic1" data-act="kmic">🎤 話して聞く（押して話す）</button>
+   <form data-form="kuro" class="kuro-f"><input class="search" id="kq" data-nomic name="q" type="search" value="${h(q)}" placeholder="例：薬の飲み忘れ、ゴミの日、静岡の天気"><button class="btn">聞く</button></form>
    ${res}<p class="small muted">${cool?'いまは、アプリの説明書と中身から答えます。会話して答える機能は、もう少し先にできる予定です。':'いまのクロにゃんは、アプリの説明書と中身から答えます。会話して答えるクロにゃんは、もう少し先にできる予定です。'}</p>`,{crumb:'設定・機能 › その他の機能'});
 }
 /* --- ナビ：話して行き先→地図アプリで道案内、今いる場所を送る、近くのトイレ・喫煙所 --- */
@@ -51,6 +51,27 @@ function homeSetSheet(){
     <p class="small muted" style="margin:6px 0 0">家にいるときに「今いる場所を自宅にする」を押すと、住所を書かなくても登録できます。おたすけの「自宅へ道案内」と同じ自宅です。</p>`);
   return bg;
 }
+/* 12/12 本人「登録地への案内と項目を立てて、10くらいまで登録できるように。高齢者モードにも」
+   S.dests=[{id,name,addr}]（addr は住所か「緯度,経度」）。10か所まで */
+const DEST_MAX=10;
+function destSave(id,name,addr){ const L=S.dests=S.dests||[]; if(id){ const d=L.find(x=>x.id===id); if(d){ d.name=name; d.addr=addr; } } else { if(L.length>=DEST_MAX){ toast(DEST_MAX+'か所までです'); return; } L.push({id:uid(),name,addr}); } save(); $('.sheet-bg')?.remove(); toast('📍 登録しました'); render(); }
+function vDests(){
+  const L=S.dests||[];
+  return sub('登録地への案内',`<p class="small muted" style="margin:0 0 8px">よく行く場所を${DEST_MAX}か所まで登録できます。名前を押すと、すぐ道案内が始まります。</p>
+   <div class="list">${L.map(d=>`<div class="drow"><button class="row" data-act="navito" data-d="${h(d.addr)}"><span class="em">📍</span><span class="t"><b>${h(d.name)}</b><span>${h(d.addr.match(/^-?[\d.]+,-?[\d.]+$/)?'登録した時にいた場所':d.addr)}</span></span><span class="go">🧭</span></button>
+     <div class="drb"><button class="mini" data-act="destedit" data-id="${d.id}">✏️ 直す</button><button class="mini del" data-act="destdel" data-id="${d.id}">削除</button></div></div>`).join('')||'<p class="muted">まだありません。下の「＋ 場所を登録する」から入れてください。</p>'}</div>
+   ${L.length<DEST_MAX?`<div class="btns"><button class="btn big" data-act="destedit">＋ 場所を登録する</button></div>`:`<p class="small muted">${DEST_MAX}か所まで登録しました。使わない場所を削除すると、新しく入れられます。</p>`}
+   <div class="chips cwrap" style="margin-top:8px">${Object.entries(NAVIMODE).map(([k,[em,n]])=>`<button class="chip" aria-pressed="${(S.set.naviMode||'car')===k}" data-act="navimode" data-c="${k}">${em} ${n}</button>`).join('')}</div>`,{crumb:'店・利用施設 › ナビ'});
+}
+function destSheet(id){
+  const d=(S.dests||[]).find(x=>x.id===id)||{name:'',addr:''};
+  sheet(id?'✏️ 登録地を直す':'📍 場所を登録する',`<form data-form="dest"><input type="hidden" name="id" value="${h(id||'')}">
+    <div class="f"><label for="ds-n">名前</label><input id="ds-n" name="name" value="${h(d.name)}" placeholder="例：実家、病院、駅の駐車場"></div>
+    <div class="f"><label for="ds-a">住所</label><input id="ds-a" name="addr" value="${h(d.addr)}" placeholder="例：静岡市葵区○○町1-2"></div>
+    <div class="btns"><button class="btn" type="submit">登録する</button></div></form>
+    <div class="btns" style="margin-top:6px"><button class="btn plain" data-act="desthere">📍 住所のかわりに、今いる場所にする</button></div>
+    <p class="small muted" style="margin:6px 0 0">その場所にいるときは、名前だけ書いて「今いる場所にする」を押すと、住所がなくても登録できます。</p>`);
+}
 function vNavi(){
   const md=S.set.naviMode||'car', ha=homeAddr();
   const pls=(S.places||[]).filter(p=>p.addr);
@@ -59,6 +80,7 @@ function vNavi(){
   return sub('ナビ',`<div class="sec navi-big">
     <button class="btn big gohomeb" data-act="gohome" style="width:100%"><span class="em">🏠</span> 家に帰る<small>${ha?h(ha.length>26?ha.slice(0,26)+'…':ha):'自宅の場所を入れてください'}</small></button>
     ${ha?`<p class="small muted" style="margin:4px 0 8px">押すとGoogleマップの道案内がすぐ始まります。<button class="linkb" data-act="homeset">自宅を直す</button></p>`:''}
+    <button class="btn big plain destsb" data-go="dests" style="width:100%;margin-top:8px">📍 登録地への案内<small>${(S.dests||[]).length?`${(S.dests||[]).length}か所 登録ずみ`:`よく行く場所を${DEST_MAX}か所まで`}</small></button>
     <div class="chips cwrap">${Object.entries(NAVIMODE).map(([k,[em,n]])=>`<button class="chip" aria-pressed="${md===k}" data-act="navimode" data-c="${k}">${em} ${n}</button>`).join('')}</div>
     <h3 style="margin:10px 0 6px">行き先を入れる</h3>
     <form data-form="navi" class="navi-f"><input class="search" name="dest" type="search" placeholder="行き先（例：静岡駅、○○病院）" aria-label="行き先" data-nomic>
@@ -132,6 +154,10 @@ Object.assign(ACTS,{
   mapxs:()=>{ sheet('🌍 地図をくわしく見る',`<input class="search" id="mxq" type="search" placeholder="場所（空のときは今いる場所）" aria-label="場所">
     <div class="mxrow">${Object.entries(MAPX).map(([k,[em,n]])=>`<button class="btn plain" data-act="mapx" data-k="${k}">${em} ${n}</button>`).join('')}</div>
     <p class="small muted" style="margin:6px 0 0">Google Earth＝立体の地球。航空写真＝上から写した写真の地図。ゼンリンの地図＝Yahoo!マップで開きます（地図はゼンリンのデータ）。</p>`); },
+  destedit:(el,d)=>destSheet(d.id),
+  destdel:(el,d)=>askDel('この登録地を<br>削除しますか？',()=>{ S.dests=(S.dests||[]).filter(x=>x.id!==d.id); save(); toast('削除しました'); render(); }),
+  desthere:()=>{ const n=($('#ds-n')?.value||'').trim(); if(!n){ toast('先に名前を入れてください'); return; } const id=$('form[data-form=dest] [name=id]')?.value||'';
+    hereGet((a,b)=>{ destSave(id,n,a+','+b); }); },
   naviall:()=>{ UI.naviAll=1; render(); },
   homehere:()=>hereGet((a,b)=>{ S.set.home=Object.assign({},S.set.home||{},{addr:a+','+b}); save(); $('.sheet-bg')?.remove(); toast('🏠 今いる場所を自宅にしました'); render(); }),
   hereshare:()=>hereGet((a,b)=>{ const url=`https://www.google.com/maps/search/?api=1&query=${a},${b}`; const text='今ここにいます（地図を開くと場所がわかります）';
