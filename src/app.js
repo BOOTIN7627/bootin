@@ -34,6 +34,7 @@ function routeView(r){
     case 'menumap': return vMenuMap();
     case 'feats': return vFeats();
     case 'osusume': return vOsusume();
+    case 'dests': return vDests();
     case 'zip': return vZip();
     case 'weather': return vWeather(arg);
     case 'bosai': return vBosai();
@@ -364,6 +365,7 @@ const FORMS={
     save(); toast('登録しました'); render();
   },
   search:(f,fd)=>go('search/'+encodeURIComponent((fd.get('q')||'').trim()),true),
+  dest:(f,fd)=>{ const n=fd.get('name').trim(), a=fd.get('addr').trim(); if(!n||!a){ toast('名前と住所を入れてください'); return; } destSave(fd.get('id'),n,a); },
   homeaddr:(f,fd)=>{ const a=fd.get('addr').trim(); if(!a){ toast('住所を入れてください'); return; } S.set.home=Object.assign({},S.set.home||{},{addr:a}); save(); $('.sheet-bg')?.remove(); toast('🏠 自宅を登録しました'); render(); },
   otasuke:(f,fd)=>{ S.set.home={addr:fd.get('addr').trim(),tel:fd.get('tel').trim(),telName:fd.get('telName').trim()}; save(); toast('登録しました'); back(); },
   me:(f,fd)=>{ for(const [k,v] of fd.entries()) S.set.me[k]=String(v).trim(); const me=S.set.me; if(me.tels&&me.tels.length){ if(me.tel) me.tels[0]=me.tel; else me.tels.shift(); } UI.meEdit=false; save(); toast('登録しました'); render(); window.scrollTo(0,0); },

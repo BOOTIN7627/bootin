@@ -159,7 +159,7 @@ function opGal5(){ return `<div class="g5-sc g5-s1"><img src="${G5_A}" alt="星�
 
 /* 12/12 本人：COOL GAL「サンタ」（雪の村→そりが月の前を横切る→煙突につかえたサンタぶーちん→すぽん→BOOTIN） */
 function opGal4(){ return `<div class="g4-sc g4-s1"><img src="${G4_VIL}" alt=""></div>
-<div class="g4-sc g4-s2"><img src="${G4_SLEIGH}" alt="ぶーちんのそりが月の前を横切る"></div>
+<div class="g4-sc g4-s2"><img src="${G4_VIL}" alt=""><img class="g4-sori" src="${G4_SORI}" alt="遠くの空をぶーちんのそりが横切る"></div>
 <div class="g4-sc g4-s3"><img src="${G4_CHIM2}" alt="煙突のサンタぶーちん"></div>
 <div class="g4-snow"></div>
 <div class="g4-txt g4-t1">ぎゅう…</div><div class="g4-txt g4-t2">…？</div>
