@@ -11,6 +11,7 @@ function gcalPick(){ const t=today(); const L=(S.events||[]).filter(e=>e.date>=t
 Object.assign(ACTS,{ gcalpick:()=>gcalPick() });
 function vTools(arg){
   const k=arg||'';
+  if(!k) return vOsusume(); /* 12/13 本人：便利道具はおすすめ機能の中へ */
   if(!k){
     const b=(id,em,n,s)=>`<button class="row" data-go="tools/${id}"><span class="em">${em}</span><span class="t"><b>${n}</b><span>${s}</span></span><span class="go">›</span></button>`;
     return sub('便利道具',`<div class="sec"><h3>時間の道具</h3><div class="list">${b('clock','🕐','時計','数字の時計と、針の時計')}${b('world','🌏','世界の時計','外国の今の時刻')}${b('timer','⏲️','タイマー','1分・3分・5分…')}${b('sw','⏱️','ストップウォッチ','ラップも取れる')}</div></div>

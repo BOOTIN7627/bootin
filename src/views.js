@@ -36,25 +36,18 @@ function sub(title,body,opt={}){
 }
 /* 12/6 本人U2：設定・機能は5つの柱（スマホの設定アプリと同じ分け方） */
 function setPillars(){ const p=(go,em,t,sub,act)=>`<button class="row pillar" ${act?`data-act="${act}"`:`data-go="${go}"`}><span class="em">${em}</span><span class="t"><b>${t}</b><span>${sub}</span></span><span class="go">›</span></button>`;
-  return `<div class="pillars">${p('modeset','🎨','モード設定（ホームデザイン）',`今：${h(MODE_NAME[S.set.mode]||MODE_NAME.normal)}・${h(styleName())}`)}${p('','🏠','ホームのボタン','ホーム（トップ）に出すもの・ボタンの色・外のアプリ','topset')}${p('','💾','データとバックアップ','バックアップ・書き出し・読み込み・自動の控え','setdata')}${p('features','🔌','機能のオン・オフ','使わない機能を見えないようにする')}${p('helpset','📖','使い方・お問い合わせ','機能の一覧・使い方ガイド・メニューの全体図・ご意見')}${/* 12/12 本人：6つ目のボタン */p('osusume','⭐','おすすめ機能','よく使う道具を13こ。押せばすぐ使えます')}</div><h3 class="pilsub">そのほかの設定</h3>`; }
+  return `<div class="pillars">${p('modeset','🎨','モード設定（ホームデザイン）',`今：${h(MODE_NAME[S.set.mode]||MODE_NAME.normal)}・${h(styleName())}`)}${p('','🏠','ホームのボタン','ホーム（トップ）に出すもの・ボタンの色・外のアプリ','topset')}${p('','💾','データとバックアップ','バックアップ・書き出し・読み込み・自動の控え','setdata')}${p('features','🔌','機能のオン・オフ','使わない機能を見えないようにする')}${/* 12/13 本人：おすすめ機能（便利道具も中に）は使い方・お問い合わせの上。モードになじむ薄い色 */p('osusume','⭐','おすすめ機能・便利道具','よく使う道具がここに全部あります。押せばすぐ使えます').replace('class="row pillar"','class="row pillar osu"')}${p('helpset','📖','使い方・お問い合わせ','機能の一覧・使い方ガイド・メニューの全体図・ご意見')}</div><h3 class="pilsub">そのほかの設定</h3>`; }
 /* 12/12 本人「本当によく使うような機能だけ紹介したい」：おすすめ機能（設定・機能の6つ目のボタン）。押せばすぐ使えるものだけ */
-function vOsusume(){
+function vOsusume(){ /* 12/13 本人：便利道具（9つ）もここへ。見出しで4つに分ける */
   const t=(em,n,d,attr)=>`<button class="ostile" ${attr}><span class="em">${em}</span><b>${n}</b><small>${d}</small></button>`;
-  return sub('おすすめ機能',`<div class="osgrid">
-   ${t('🏠','家に帰る','押すとすぐ道案内','data-act="gohome"')}
-   ${t('📍','現在地メモリー','停めた場所に歩いて戻る','data-act="park"')}
-   ${t('🔳','QRコード読み取り','カメラでかざすだけ','data-go="tools/qr"')}
-   ${t('🌍','地図をくわしく見る','Earth・航空写真・ゼンリン','data-act="mapxs"')}
-   <label class="ostile"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>撮って写真帳やメモへ</small></label>
-   ${t('⏲️','タイマー','料理・薬・駐車に','data-go="tools/timer"')}
-   ${t('🧮','計算機','大きな字で計算','data-go="tools/calc"')}
-   ${t('💾','バックアップ','データを消さないために','data-act="bkgo"')}
-   ${t('📅','Googleカレンダーへ','閉じていてもスマホが知らせる','data-act="gcalpick"')}
-   ${t('📱','スマホを探す','なくしたスマホの場所を調べる','data-act="findphone"')}
-   ${t('👨‍👩‍👧','家族と居場所を共有','Googleマップで見守り','data-act="locshare"')}
-   <a class="ostile" href="${GURL.lens}" target="_blank" rel="noopener"><span class="em">🔎</span><b>写真で調べる</b><small>Googleレンズ（花・虫・商品）</small></a>
-   <a class="ostile" href="${GURL.ctrans}" target="_blank" rel="noopener"><span class="em">🈂️</span><b>カメラで翻訳</b><small>外国語を日本語に（Google翻訳）</small></a></div>
-   <p class="osmore">この他にも、たくさんの機能があります。<br>すべて見たい方はこちらへ</p>
+  const a=(em,n,d,u)=>`<a class="ostile" href="${u}" target="_blank" rel="noopener"><span class="em">${em}</span><b>${n}</b><small>${d}</small></a>`;
+  const g=(title,tiles)=>`<h3 class="osh">${title}</h3><div class="osgrid">${tiles}</div>`;
+  return sub('おすすめ機能・便利道具',
+   g('🚶 お出かけ',t('🏠','家に帰る','すぐ道案内','data-act="gohome"')+t('📍','現在地メモリー','覚えて戻る・送る','data-act="park"')+t('🗺️','登録地への案内','よく行く場所へ','data-go="dests"')+t('🌍','地図をくわしく','Earth・航空写真・ゼンリン','data-act="mapxs"')+t('👨‍👩‍👧','家族と居場所を共有','Googleマップで見守り','data-act="locshare"')+t('📱','スマホを探す','なくしたとき','data-act="findphone"'))
+   +g('🧰 暮らしの道具',t('🔳','QRコード','かざして読む','data-go="tools/qr"')+`<label class="ostile"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>写真帳やメモへ</small></label>`+t('🧮','計算機','税込み・割り勘','data-go="tools/calc"')+t('〒','郵便番号帳','〒と住所','data-go="tools/zip"')+t('🌕','満月カレンダー','月の形','data-go="tools/moon"')+t('🌊','潮見表','大潮・小潮','data-go="tools/tide"')+t('💾','バックアップ','データを守る','data-act="bkgo"'))
+   +g('⏰ 時間の道具',t('🕐','時計','数字と針','data-go="tools/clock"')+t('🌏','世界の時計','外国の時刻','data-go="tools/world"')+t('⏲️','タイマー','料理・薬・駐車','data-go="tools/timer"')+t('⏱️','ストップ<br>ウォッチ','時間をはかる','data-go="tools/sw"'))
+   +g('🔍 Googleの道具',t('📅','Googleカレンダーへ','閉じていても知らせる','data-act="gcalpick"')+a('🔎','写真で調べる','Googleレンズ',GURL.lens)+a('🈂️','カメラで翻訳','外国語を日本語に',GURL.ctrans))
+   +`<p class="osmore">この他にも、たくさんの機能があります。<br>すべて見たい方はこちらへ</p>
    <button class="btn big" data-go="feats" style="width:100%">📋 機能の一覧を見る</button>`,{crumb:'設定・機能'});
 }
 function vHelpSet(){ const r=(go,em,t,s2)=>`<button class="row" data-go="${go}"><span class="em">${em}</span><span class="t"><b>${t}</b><span>${s2}</span></span><span class="go">›</span></button>`;

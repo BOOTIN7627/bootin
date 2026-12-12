@@ -2198,7 +2198,9 @@ html:is(.f3,.f4,.f5) .row>.t>b{display:-webkit-box;-webkit-box-orient:vertical;-
 .destsb{display:flex;flex-direction:column;align-items:center;gap:2px}.destsb small{font-size:.8rem;font-weight:400;opacity:.8}
 .elgo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.elgo .btn{font-size:1.15rem;padding:14px 6px}
 .herei .btns .mini.del{flex:0 0 auto;width:auto;padding:6px 14px}
-.osgrid>.ostile:last-child:nth-child(odd){grid-column:span 2}
 .steps{margin:0 0 10px;padding-left:1.4em;line-height:1.7}
 .gcalbox{margin-top:10px}
 a.ostile,a.ostile *{text-decoration:none;color:inherit}
+.osgrid{grid-template-columns:repeat(3,1fr);gap:8px}.ostile{min-height:96px;padding:8px 4px;border-radius:14px}.ostile .em{font-size:1.7rem}.ostile b{font-size:.95rem;line-height:1.25}.ostile small{font-size:.72rem}
+.osh{margin:14px 0 6px;font-size:1.05rem}.osh:first-child{margin-top:2px}
+.row.pillar.osu{background-image:linear-gradient(color-mix(in srgb,var(--pickc,#E8501E) 13%,transparent),color-mix(in srgb,var(--pickc,#E8501E) 13%,transparent))}
