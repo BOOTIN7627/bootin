@@ -77,6 +77,7 @@ function routeView(r){
     case 'kidschool': return vKidSchool(arg);
     case 'brain': return vBrain();
     case 'hajime': return vHajime();
+    case 'shinri': return vShinri(arg);
     case 'addrimp': return vAddrImp();
     case 'vault': return vVault();
     case 'aisatsu': return sub('ぶーちんからのごあいさつ',`<div class="sec aisatsu">${aisatsuHtml()}</div>`,{crumb:'設定・機能'});
