@@ -166,11 +166,23 @@ function parkSheet(){
   const bg=sheet('📍 現在地メモリー',`<p style="margin:0 0 8px">今いる場所を覚えておき、あとで歩いて戻れます。車を停めたとき、初めてのお店から人を迎えに出るときなどに。</p>
     <div class="btns"><button class="btn big" data-act="parkset">📍 今いる場所を覚える</button></div>
     <div class="btns"><button class="btn plain" data-act="heremap">🗺️ 今いる場所を地図で見る</button><button class="btn plain" data-act="hereshare">📤 今いる場所を送る</button></div>
-    <p class="small muted" style="margin:2px 0 8px">「送る」を押すと、今いる場所の地図をLINEやメールで送れます（待ち合わせに）。</p>${L.map(row).join('')}
+    <p class="small muted" style="margin:2px 0 8px">「送る」を押すと、今いる場所の地図をLINEやメールで送れます（待ち合わせに）。</p>
+    <div class="btns"><button class="btn plain" data-act="locshare">👨‍👩‍👧 家族といつも居場所を共有する（Googleマップ）</button></div>${L.map(row).join('')}
     <p class="small muted" style="margin:8px 0 0">5か所まで残ります（古いものから消えます）。場所はこのスマホの中だけに残します。地下や建物の中では、ずれることがあります。<b>パソコンはGPSがないため、インターネットの回線の場所から推測して、何十kmもずれることがあります。</b>スマホ（位置情報オン）で使ってください。</p>`);
   bg.querySelectorAll('.hmemo').forEach(m=>m.addEventListener('change',()=>{ const p=hereList().find(x=>x.id===m.dataset.id); if(p){ p.memo=m.value.trim(); save(); toast('メモを残しました'); } }));
 }
+/* 12/13 本人OK：B スマホを探す・C 現在地の共有（Googleマップ）の案内。1回1手、押す場所を具体的に */
+function findPhoneSheet(){ sheet('📱 スマホを探す',`<p style="margin:0 0 8px">スマホをなくしたときは、<b>家族のスマホやパソコン</b>から、なくしたスマホの場所を地図で調べたり、音を鳴らしたりできます。</p>
+  <div class="btns"><a class="btn big" href="${GURL.find}" target="_blank" rel="noopener">🤖 Androidのスマホを探す</a></div>
+  <div class="btns"><a class="btn plain" href="${GURL.findIphone}" target="_blank" rel="noopener">🍎 iPhoneを探す</a></div>
+  <p class="small muted" style="margin:6px 0 0">なくしたスマホと同じGoogleアカウント（iPhoneはApple ID）で入ります。前もって、なくしたスマホの「位置情報」をオンにしておいてください。</p>`); }
+function locShareSheet(){ sheet('👨‍👩‍👧 家族と居場所を共有',`<p style="margin:0 0 8px">Googleマップの「現在地の共有」を使うと、家族にいつでも今の居場所を見せておけます（見守りに）。止めるのもいつでもできます。</p>
+  <ol class="steps"><li>下の「Googleマップを開く」を押します</li><li>右上の<b>自分の丸い写真</b>を押します</li><li><b>「現在地の共有」</b>を押します</li><li>共有する時間（「オフにするまで」など）と、相手（家族）を選んで<b>「共有」</b></li></ol>
+  <div class="btns"><a class="btn big" href="https://www.google.com/maps" target="_blank" rel="noopener">🗺️ Googleマップを開く</a></div>
+  <p class="small muted" style="margin:6px 0 0">相手もGoogleアカウントがあると、相手のGoogleマップに居場所が出ます。1回だけ知らせたいときは「📤 今いる場所を送る」が手軽です。</p>`); }
 Object.assign(ACTS,{
+  findphone:()=>findPhoneSheet(),
+  locshare:()=>locShareSheet(),
   park:()=>parkSheet(),
   parkset:()=>{ if(!navigator.geolocation){ toast('この画面では今いる場所が使えません'); return; } toast('場所を調べています…');
     navigator.geolocation.getCurrentPosition(q=>{ const L=hereList(); L.unshift({id:uid(),lat:+q.coords.latitude.toFixed(6),lon:+q.coords.longitude.toFixed(6),acc:Math.round(q.coords.accuracy||0),t:Date.now(),memo:''}); S.here=L.slice(0,5); save(); $('.sheet-bg')?.remove(); toast('📍 今いる場所を覚えました'); parkSheet(); },
@@ -237,6 +249,8 @@ function vMoshi(){
     ${B('🪪','「私のこと」カード','まわりの人に見せる（日本語・中国語・英語）','data-go="me"')}
     ${B('⛑️','防災情報','今の警報・地震・台風','data-go="bosai"')}
     ${A('🏫','近くの避難所','地図で今いる場所のまわりを探す','https://www.google.com/maps/search/'+encodeURIComponent('避難所'))}
+    ${B('📱','スマホを探す','なくしたスマホの場所を、家族のスマホやパソコンから調べる','data-act="findphone"')}
+    ${B('👨‍👩‍👧','家族と居場所を共有','Googleマップの「現在地の共有」で、家族にいつも居場所を見せる','data-act="locshare"')}
     ${A('☎️','災害用伝言ダイヤル 171','家族の無事を声で残す・聞く','tel:171')}
     ${A('🌐','災害用伝言板（web171）','文字で無事を残す・見る','https://www.web171.jp/')}
     ${W('📓','もしもノート','家族に伝えたいこと、保険やサービスの一覧')}
