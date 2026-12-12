@@ -2184,3 +2184,7 @@ html:is(.f3,.f4,.f5) .row>.t>b{display:-webkit-box;-webkit-box-orient:vertical;-
 .gohomeb small{font-size:.8rem;font-weight:400;opacity:.85}
 .linkb{background:none;border:0;padding:0 0 0 6px;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
 .mxrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mxrow .btn{flex:1 1 30%;min-width:0;padding:10px 6px;font-size:.92rem;text-align:center}
+/* 12/12 相関図は1枚の絵 */
+.skimg{display:block;width:100%;padding:0;border:2px solid #EADBD2;border-radius:14px;background:#fff;overflow:hidden;cursor:zoom-in}.skimg img{width:100%;height:auto;display:block}
+.skzoom{position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}.skzoom img{width:220%;max-width:none;height:auto;display:block}
+.skzoom .skclose{position:fixed;right:12px;top:12px;z-index:1}
