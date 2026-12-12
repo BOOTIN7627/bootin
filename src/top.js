@@ -39,17 +39,36 @@ function vKuro(q){
 const NAVIMODE={car:['🚗','車','driving'],walk:['🚶','歩き','walking'],train:['🚃','電車','transit']};
 function naviGo(dest){ if(!dest) return; const m=NAVIMODE[S.set.naviMode||'car'][2];
   location.href=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=${m}&dir_action=navigate`; }
+/* 12/12 本人「自宅とか、登録した場所へ道案内してくれる機能を。帰り道でさんざん迷った」
+   → 🏠家に帰る（ワンタップでGoogleマップの道案内が始まる）＋ 登録した場所（施設帳・現在地メモリー）へ道案内。費用ゼロ。
+   自宅は おたすけの自宅（S.set.home.addr）→ なければ登録のときの住所（S.set.me.addr） */
+const homeAddr=()=>(S.set.home&&S.set.home.addr)||(S.set.me&&S.set.me.addr)||'';
+function homeSetSheet(){
+  const a=homeAddr();
+  const bg=sheet('🏠 自宅の場所',`<form data-form="homeaddr"><div class="f"><label for="ha-addr">自宅の住所</label><input id="ha-addr" name="addr" value="${h(a)}" placeholder="例：静岡県静岡市葵区○○町1-2-3"></div>
+    <div class="btns"><button class="btn" type="submit">登録する</button></div></form>
+    <div class="btns" style="margin-top:6px"><button class="btn plain" data-act="homehere">📍 今いる場所を自宅にする</button></div>
+    <p class="small muted" style="margin:6px 0 0">家にいるときに「今いる場所を自宅にする」を押すと、住所を書かなくても登録できます。おたすけの「自宅へ道案内」と同じ自宅です。</p>`);
+  return bg;
+}
 function vNavi(){
-  const md=S.set.naviMode||'car';
-  const pls=(S.places||[]).filter(p=>p.addr).slice(0,6);
+  const md=S.set.naviMode||'car', ha=homeAddr();
+  const pls=(S.places||[]).filter(p=>p.addr);
+  const hs=(typeof hereList==='function'?hereList():[]);
+  const when=t=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}`; };
   return sub('ナビ',`<div class="sec navi-big">
-    <h3 style="margin:0 0 6px">行き先を入れる</h3>
+    <button class="btn big gohomeb" data-act="gohome" style="width:100%"><span class="em">🏠</span> 家に帰る<small>${ha?h(ha.length>26?ha.slice(0,26)+'…':ha):'自宅の場所を入れてください'}</small></button>
+    ${ha?`<p class="small muted" style="margin:4px 0 8px">押すとGoogleマップの道案内がすぐ始まります。<button class="linkb" data-act="homeset">自宅を直す</button></p>`:''}
+    <div class="chips cwrap">${Object.entries(NAVIMODE).map(([k,[em,n]])=>`<button class="chip" aria-pressed="${md===k}" data-act="navimode" data-c="${k}">${em} ${n}</button>`).join('')}</div>
+    <h3 style="margin:10px 0 6px">行き先を入れる</h3>
     <form data-form="navi" class="navi-f"><input class="search" name="dest" type="search" placeholder="行き先（例：静岡駅、○○病院）" aria-label="行き先" data-nomic>
     <button class="btn big navigo" type="submit" style="width:100%;margin-top:6px">🧭 この行き先へ案内する</button>
     ${speechOK()?'<div class="navi2"><button class="btn big plain" type="button" data-act="navimic">🎤 話して案内</button></div>':''}</form>
     <p class="small muted" style="margin:4px 0 0">行き先を書いたら、すぐ下の「🧭 この行き先へ案内する」を押します（キーボードの「検索」や「→」でも始まります）。${speechOK()?'書かずに「🎤 話して案内」を押して、行き先を言うこともできます。':''}</p>
-    <div class="chips cwrap">${Object.entries(NAVIMODE).map(([k,[em,n]])=>`<button class="chip" aria-pressed="${md===k}" data-act="navimode" data-c="${k}">${em} ${n}</button>`).join('')}</div>
-    ${pls.length?`<h3 style="margin:10px 0 4px">よく行く場所</h3><div class="list">${pls.map(p=>`<button class="row" data-act="navito" data-d="${h(p.addr)}"><span class="em">📍</span><span class="t"><b>${h(p.name)}</b><span>${h(p.addr)}</span></span><span class="go">🧭</span></button>`).join('')}</div>`:''}</div>
+    <h3 style="margin:10px 0 4px">登録した場所へ</h3>
+    ${pls.length||hs.length?`<div class="list">${pls.slice(0,UI.naviAll?999:8).map(p=>`<button class="row" data-act="navito" data-d="${h(p.addr)}"><span class="em">🏢</span><span class="t"><b>${h(p.name)}</b><span>${h(p.addr)}</span></span><span class="go">🧭</span></button>`).join('')}${hs.map(p=>`<button class="row" data-act="navito" data-d="${p.lat},${p.lon}"><span class="em">📍</span><span class="t"><b>${h(p.memo||'覚えた場所')}</b><span>現在地メモリー ${when(p.t)}</span></span><span class="go">🧭</span></button>`).join('')}</div>${pls.length>8&&!UI.naviAll?`<button class="btn plain" data-act="naviall" style="width:100%;margin-top:6px">もっと見る（ほか${pls.length-8}か所）</button>`:''}`:''}
+    <p class="small muted" style="margin:4px 0 0">施設帳に住所を入れた場所と、📍現在地メモリーで覚えた場所が並びます。押すと道案内が始まります。</p>
+    <div class="btns"><button class="btn plain" data-go="places">🏢 施設帳に場所を入れる</button><button class="btn plain" data-act="park">📍 今いる場所を覚える</button></div></div>
    <div class="sec"><h3>近くを探す</h3><div class="qgrid">${[['🏥','病院','今やっている病院 診療所'],['🚻','トイレ','トイレ'],['🚬','喫煙所','喫煙所 喫煙スペース'],['🏧','ATM','ATM'],['🏪','コンビニ','コンビニ'],['💊','ドラッグストア','ドラッグストア'],['⚕️','調剤薬局','調剤薬局'],['🛍️','100円ショップ','100円ショップ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場']].map(([em,n,q])=>`<a class="qgb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('近くの'+q)}"><span class="em">${em}</span>${n}</a>`).join('')}</div>
     <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。駅の中や駅前の公共の喫煙所は、Googleマップに載っていないことが多く、出ない場合があります。</p></div>
    <div class="sec"><h3>📍 今いる場所</h3><p class="small" style="margin:0 0 8px">「地図で見る」で今いる場所を地図で確かめられます。待ち合わせで「今ここにいるよ」と知らせたいときは「送る」を押すと、今いる場所の地図のリンクを、LINEやメールで送れます。相手が開くと、その場所が拡大された地図で見られます。</p>
@@ -103,6 +122,10 @@ Object.assign(ACTS,{
   navimic:()=>listen(t=>{ toast('🧭 「'+t+'」へ案内します'); setTimeout(()=>naviGo(t),600); }),
   navimode:(el,d)=>{ S.set.naviMode=d.c; save(); render(); },
   navito:(el,d)=>naviGo(d.d),
+  gohome:()=>{ const a=homeAddr(); if(a) naviGo(a); else homeSetSheet(); },
+  homeset:()=>homeSetSheet(),
+  naviall:()=>{ UI.naviAll=1; render(); },
+  homehere:()=>hereGet((a,b)=>{ S.set.home=Object.assign({},S.set.home||{},{addr:a+','+b}); save(); $('.sheet-bg')?.remove(); toast('🏠 今いる場所を自宅にしました'); render(); }),
   hereshare:()=>hereGet((a,b)=>{ const url=`https://www.google.com/maps/search/?api=1&query=${a},${b}`; const text='今ここにいます（地図を開くと場所がわかります）';
     if(navigator.share) navigator.share({title:'今いる場所',text,url}).catch(()=>{});
     else { try{ navigator.clipboard.writeText(text+'\n'+url); toast('地図のリンクを写しました。LINEなどに貼ってください'); }catch(e){ location.href=url; } } }),
