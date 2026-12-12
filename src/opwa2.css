@@ -1,8 +1,11 @@
 /* クールなでしこ 2本目（約12秒） */
 .op-bg.wa2-bgc{background:#140A08}
 .wa2-bg{position:absolute;inset:-20px;background:center/cover;filter:blur(16px) brightness(.45);opacity:0;animation:wa2In 1.2s .1s forwards,wa2Out 1s 9.2s forwards}
-.wa2-fr{position:absolute;left:50%;top:44%;width:min(100vw,72vh,620px);aspect-ratio:900/954;transform:translate(-50%,-50%);opacity:0;box-shadow:0 10px 40px rgba(0,0,0,.6);overflow:hidden}
+/* 本人 12/12: フル画面（四角い枠にしない）。人物とぶーちんが入るよう横の位置を決める */
+.wa2-fr{position:absolute;inset:0;opacity:0;overflow:hidden}
 .wa2-fr img{width:100%;height:100%;display:block;object-fit:cover}
+.wa2-a img{object-position:44% 50%}
+.wa2-b img{object-position:36% 50%}
 .wa2-a{animation:wa2In 1.2s .2s forwards,wa2Out 1.2s 5.4s forwards}
 .wa2-a img{animation:wa2Zoom 6.6s .2s ease-out forwards;transform-origin:70% 30%}
 .wa2-b{animation:wa2In 1.2s 5.4s forwards,wa2Out 1s 9.2s forwards}
