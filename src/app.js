@@ -363,6 +363,7 @@ const FORMS={
     save(); toast('登録しました'); render();
   },
   search:(f,fd)=>go('search/'+encodeURIComponent((fd.get('q')||'').trim()),true),
+  homeaddr:(f,fd)=>{ const a=fd.get('addr').trim(); if(!a){ toast('住所を入れてください'); return; } S.set.home=Object.assign({},S.set.home||{},{addr:a}); save(); $('.sheet-bg')?.remove(); toast('🏠 自宅を登録しました'); render(); },
   otasuke:(f,fd)=>{ S.set.home={addr:fd.get('addr').trim(),tel:fd.get('tel').trim(),telName:fd.get('telName').trim()}; save(); toast('登録しました'); back(); },
   me:(f,fd)=>{ for(const [k,v] of fd.entries()) S.set.me[k]=String(v).trim(); const me=S.set.me; if(me.tels&&me.tels.length){ if(me.tel) me.tels[0]=me.tel; else me.tels.shift(); } UI.meEdit=false; save(); toast('登録しました'); render(); window.scrollTo(0,0); },
   qmemo:(f,fd)=>{
@@ -396,7 +397,7 @@ function quickMemo(o){
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
 function otasuke(){
-  const hm=S.set.home; const fam=S.people.filter(p=>(p.cats||[]).includes('c1')&&p.phones&&p.phones.find(x=>x.num));
+  const hm=Object.assign({},S.set.home||{},{addr:homeAddr()}); const fam=S.people.filter(p=>(p.cats||[]).includes('c1')&&p.phones&&p.phones.find(x=>x.num));
   sheet('🆘 おたすけ',`<div class="list">
     <div class="emrow"><button class="bigbtn red" data-act="emcall" data-n="119"><span class="em">🚑</span><span>119番<small>救急・火事</small></span></button><button class="bigbtn red" data-act="emcall" data-n="110"><span class="em">🚓</span><span>110番<small>事件・事故</small></span></button></div>
     <a class="bigbtn" href="https://www.google.com/maps/@?api=1&map_action=map" target="_blank" rel="noopener"><span class="em">📍</span><span>ここはどこ？<small>地図で今いる場所を見る</small></span></a>

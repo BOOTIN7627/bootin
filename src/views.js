@@ -849,6 +849,7 @@ const TOPB={
   dict:{ja:'辞書',en:'DICTIONARY',ic:'📖',go:()=>'dict'},
   famcall:{ja:'家族に|連絡',en:'CALL HOME',ic:'📞',go:()=>'famcall'},
   news:{ja:'ニュース',en:'NEWS',ic:'📰',go:()=>'news'},
+  gohome:{ja:'家に|帰る',en:'GO HOME',ic:'🏠',act:'gohome'},
   park:{ja:'現在地|メモリー',en:'HERE MEMO',ic:'📍',act:'park'},
   people:{ja:'人物帳',en:'PEOPLE',ic:'📇',go:()=>'people'},
   circle:{ja:'交流の輪',en:'CIRCLES',ic:'⭕',node:'交友・アドレス/交流の輪'},
