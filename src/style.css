@@ -2160,6 +2160,18 @@ html[data-fx] .minirow.mreq .mrside>*{flex:1 1 0!important;min-height:0!importan
 @keyframes cmOut{to{transform:translateX(90px) rotate(20deg);opacity:0}}
 @keyframes cmSay{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @media (min-width:900px){.cameo{bottom:20px;right:20px}.cameo img{width:84px;height:94px}}
+/* 富士防専用モード（12/12）：押す所はどれも44px以上。色はモードの色（--accent・--soft）になじませる */
+.fbco{display:flex;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 10px}
+.fbseg{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;font:700 1rem var(--f-body);color:var(--sub)}
+.fbseg.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow);outline:2px solid var(--accent)}
+.fbgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:769px){.fbgrid{grid-template-columns:repeat(4,1fr)}}
+.fbtile{position:relative;min-height:88px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:var(--f-body)}
+.fbtile .em{font-size:1.5rem;line-height:1}.fbtile b{font-size:1rem}.fbtile small{color:var(--sub);font-size:.78rem;line-height:1.35}
+.fbtile .badge{position:absolute;top:6px;right:6px;font-style:normal}
+.fbsw{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fbstate{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);font-weight:700;color:var(--sub)}
+.fbstate.on{border-color:var(--ok);color:var(--ok)}
 /* 12/12 点検：文字が大きいとき（シルバーなど）は行の題名を2行まで折り返す */
 html:is(.f3,.f4,.f5) .row>.t{white-space:normal}
 html:is(.f3,.f4,.f5) .row>.t>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;line-height:1.3}
