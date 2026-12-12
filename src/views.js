@@ -49,8 +49,8 @@ function vOsusume(){
    ${t('⏲️','タイマー','料理・薬・駐車に','data-go="tools/timer"')}
    ${t('🧮','計算機','大きな字で計算','data-go="tools/calc"')}
    ${t('💾','バックアップ','データを消さないために','data-act="bkgo"')}</div>
-   <p class="small muted" style="margin:8px 0 0">ほかの道具（時計・世界の時計・満月カレンダー・潮見表など）は「便利道具」に、全部の機能は「機能の一覧」にあります。</p>
-   <div class="btns"><button class="btn plain" data-go="tools">🧰 便利道具</button><button class="btn plain" data-go="feats">📋 機能の一覧</button></div>`,{crumb:'設定・機能'});
+   <p class="osmore">この他にも、たくさんの機能があります。<br>すべて見たい方はこちらへ</p>
+   <button class="btn big" data-go="feats" style="width:100%">📋 機能の一覧を見る</button>`,{crumb:'設定・機能'});
 }
 function vHelpSet(){ const r=(go,em,t,s2)=>`<button class="row" data-go="${go}"><span class="em">${em}</span><span class="t"><b>${t}</b><span>${s2}</span></span><span class="go">›</span></button>`;
   return sub('使い方・お問い合わせ',`<div class="list">${r('feats','📋','機能の一覧','どんな機能があるかを、カテゴリーごとに全部見られます（準備中も）')}${r('guide','📖','使い方・機能の説明','ライフサポート万能アプリ「BOOTIN」の機能の説明がぜんぶ見られます')}${r('menumap','🗺️','メニューの全体図','どのボタンの中に、どの機能があるかを一覧で見られます')}${r('iken','📮','ご意見・ご要望','使いにくいところ、ほしい機能を送れます')}${r('aisatsu','✉️','ぶーちんからのごあいさつ','このアプリを作った理由と、お願い')}</div>`,{crumb:'設定・機能'}); }
