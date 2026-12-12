@@ -163,6 +163,8 @@ const WD='日月火水木金土';
 function jpDate(s,withWd=true){const d=parseD(s);return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`+(withWd?`（${WD[d.getDay()]}）`:'');}
 function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
 const mapUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+/* 12/12 本人：Google Earth・ゼンリンの地図も（費用ゼロ＝その場所を外の地図で開くだけ。ゼンリンの地図はYahoo!マップ＝地図データがゼンリン） */
+const MAPX={earth:['🌍','Google Earth',q=>'https://earth.google.com/web/search/'+encodeURIComponent(q)],sat:['🛰️','航空写真',q=>'https://www.google.com/maps?t=k&q='+encodeURIComponent(q)],zen:['🗾','ゼンリンの地図',q=>'https://map.yahoo.co.jp/search?q='+encodeURIComponent(q)]};
 const naviUrl=q=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
 function mapBtns(q){ if(!q) return ''; return `<a class="mini map" href="${mapUrl(q)}" target="_blank" rel="noopener">🗺️ MAP</a><a class="mini navi" href="${naviUrl(q)}" target="_blank" rel="noopener">🧭 NAVI</a>`; }
 const telHref=n=>'tel:'+String(n).replace(/[^\d+]/g,'');

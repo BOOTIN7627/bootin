@@ -499,6 +499,7 @@ function vPlace(id){
     <div class="tags">${(p.big||[]).map(b=>`<span class="tag">${h(b)}</span>`).join('')}${(p.genre||[]).map(g=>`<span class="tag">${h(g)}</span>`).join('')}${p.often?'<span class="tag">よく行く</span>':''}${p.want?'<span class="tag">行ってみたい</span>':''}${p.silver?'<span class="tag" style="border-color:var(--ok);color:var(--ok)">シルバー割あり</span>':''}</div>
     <div>${stars(p.score)}</div></div></div>
   <div class="acts">${act('📞','電話',p.tel&&telHref(p.tel))}${act('🗺️','MAP',mlink||mapUrl(q),1)}${act('🧭','NAVI',mlink||naviUrl(q),1)}</div>
+  <div class="mxrow">${Object.values(MAPX).map(([em,n,u])=>`<a class="btn plain" href="${u(q)}" target="_blank" rel="noopener">${em} ${n}</a>`).join('')}</div>
   ${(()=>{ const ha=(S.set.home&&S.set.home.addr)||(S.set.me&&S.set.me.addr)||''; const pc=matchMedia('(pointer:fine)').matches;
     return `<p class="small muted naviwhere">🧭 NAVIは「今いる場所」から道案内します。${pc?'パソコンでは今いる場所がずれることがあります（スマホのほうが正確です）。':''}${ha?` <a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(ha)}&destination=${encodeURIComponent(q)}" target="_blank" rel="noopener">🏠 自宅からの道順を見る</a>`:''}</p>`; })()}
   <div class="sec"><dl class="kv">${p.addr?`<dt>住所</dt><dd>${h(p.addr)}</dd>`:''}${p.tel?`<dt>電話</dt><dd><a href="${telHref(p.tel)}">${h(p.tel)}</a></dd>`:''}${p.hours?`<dt>営業時間</dt><dd>${h(p.hours)}</dd>`:''}${p.hp?`<dt>HP</dt><dd><a href="${h(p.hp)}" target="_blank" rel="noopener">${h(p.hp)}</a></dd>`:''}</dl>
