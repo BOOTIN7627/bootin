@@ -20,6 +20,7 @@ function vTools(arg){
     <p class="small muted">どの道具も、「ホームに出すもの」の「＋ ボタンを足す・選びなおす」で、ホームの表のボタンに置けます。</p>`,{crumb:'設定・機能 › その他の機能'});
   }
   if(k==='qr') return vQr();
+  if(k==='light') return vLight();
   if(k==='moon') return vMoon();
   if(k==='tide') return vTide();
   if(k==='zip') return vZip();
