@@ -22,3 +22,7 @@
 @keyframes wa2Out{from{opacity:1}to{opacity:0}}
 @keyframes wa2Zoom{from{transform:scale(1)}to{transform:scale(1.06)}}
 @keyframes wa2Brush{0%{opacity:0;clip-path:inset(0 0 100% 0)}15%{opacity:1}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+/* 12/12 本人「俳句の文字が見えない。もっと大きく。字の後ろだけ黒くして白文字で」 */
+.wa2-haiku{right:5%;top:5%;height:auto;font-size:min(9vw,60px);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.wa2-haiku span{background:rgba(0,0,0,.62);padding:.3em .18em;border-radius:6px;margin-left:.25em}
+.wa2-but{font-size:min(9.5vw,64px);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);background:rgba(0,0,0,.62);padding:.3em .18em;border-radius:6px}
