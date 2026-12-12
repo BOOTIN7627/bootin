@@ -165,6 +165,16 @@ function toast(msg){const t=document.createElement('div');t.className='toast';t.
 const mapUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 /* 12/12 本人：Google Earth・ゼンリンの地図も（費用ゼロ＝その場所を外の地図で開くだけ。ゼンリンの地図はYahoo!マップ＝地図データがゼンリン） */
 const MAPX={earth:['🌍','Google Earth',q=>'https://earth.google.com/web/search/'+encodeURIComponent(q)],sat:['🛰️','航空写真',q=>'https://www.google.com/maps?t=k&q='+encodeURIComponent(q)],zen:['🗾','ゼンリンの地図',q=>'https://map.yahoo.co.jp/search?q='+encodeURIComponent(q)]};
+/* 12/13 本人OK（A〜E）：Googleの無料の機能へつなぐ */
+const GURL={find:'https://www.google.com/android/find',findIphone:'https://www.icloud.com/find',lens:'https://lens.google.com/',ctrans:'https://translate.google.com/?sl=auto&tl=ja&op=images'};
+/* A：予定をGoogleカレンダーへ（BOOTINを閉じていてもスマホが知らせる） */
+function gcalUrl(e){ const d=(e.date||'').replace(/-/g,''); if(!d) return '';
+  let dates;
+  if(e.time){ const st=d+'T'+e.time.replace(':','')+'00'; let et=e.etime; if(!et){ const [hh,mm]=e.time.split(':').map(Number); const m=hh*60+mm+60; et=String(Math.min(23,Math.floor(m/60))).padStart(2,'0')+':'+String(m>=24*60?59:m%60).padStart(2,'0'); } dates=st+'/'+d+'T'+et.replace(':','')+'00'; }
+  else { const nx=new Date(e.date+'T00:00:00'); nx.setDate(nx.getDate()+1); dates=d+'/'+nx.getFullYear()+String(nx.getMonth()+1).padStart(2,'0')+String(nx.getDate()).padStart(2,'0'); }
+  const det=[e.memo||'','（BOOTINから）'].filter(Boolean).join('\n');
+  const rr={w:'RRULE:FREQ=WEEKLY',m:'RRULE:FREQ=MONTHLY',y:'RRULE:FREQ=YEARLY'}[e.rep||''];
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title||'予定')+'&dates='+dates+'&ctz=Asia%2FTokyo&details='+encodeURIComponent(det)+(e.place?'&location='+encodeURIComponent(e.place):'')+(rr?'&recur='+encodeURIComponent(rr):''); }
 const naviUrl=q=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
 function mapBtns(q){ if(!q) return ''; return `<a class="mini map" href="${mapUrl(q)}" target="_blank" rel="noopener">🗺️ MAP</a><a class="mini navi" href="${naviUrl(q)}" target="_blank" rel="noopener">🧭 NAVI</a>`; }
 const telHref=n=>'tel:'+String(n).replace(/[^\d+]/g,'');
