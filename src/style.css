@@ -2151,3 +2151,12 @@ html[data-fx] .minirow.mreq .mrside>*{flex:1 1 0!important;min-height:0!importan
 /* 12/12 心理テスト・どうぶつ占い */
 .shq,.shres{text-align:center}.shem{font-size:3rem;line-height:1.2;margin:4px 0}.shem.big{font-size:4.2rem}.shqt{font-size:1.1rem;font-weight:700;line-height:1.6;margin:6px 0 10px;text-align:left}
 .shans{display:grid;gap:8px}.shans .btn{font-size:1.05rem;padding:14px}.shrt{font-size:1.05rem;line-height:1.7;text-align:left;margin:8px 0}.shres .kv{text-align:left}
+/* 12/12 シアターのキャラのひょっこり登場（右下の片すみ、下のバーの上） */
+.cameo{position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:40;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:flex-end;cursor:pointer;animation:cmIn .7s cubic-bezier(.2,1.4,.4,1) both}
+.cameo img{width:64px;height:72px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.cameo .cmsay{background:#fff;border:2px solid #3a2a10;border-radius:12px;padding:2px 8px;font-size:.78rem;font-weight:800;color:#3a2a10;white-space:nowrap;margin-bottom:2px;animation:cmSay .3s .6s both}
+.cameo.out{animation:cmOut .6s ease-in forwards}
+@keyframes cmIn{from{transform:translateX(90px) rotate(20deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes cmOut{to{transform:translateX(90px) rotate(20deg);opacity:0}}
+@keyframes cmSay{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (min-width:900px){.cameo{bottom:20px;right:20px}.cameo img{width:84px;height:94px}}
