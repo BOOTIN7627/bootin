@@ -1,4 +1,4 @@
-const C='bootin-1797088231';
+const C='bootin-1797088516';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon4-192.png','icon4-512.png'].map(x=>new Request(x,{cache:'reload'})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim();});
 /* 12/4 トンネルなど電波が弱いとき：3秒待っても全部届かなければ、スマホにしまってある版で開く */
