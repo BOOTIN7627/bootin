@@ -51,32 +51,11 @@ function vChara(k){
   <dl class="kv cdl"><dt>性格</dt><dd>${h(c[4])}</dd><dt>関係</dt><dd>${h(c[5])}</dd></dl>
   <div class="btns"><button class="btn plain" data-go-r="gekijo/map">相関図で見る</button><button class="btn plain" data-go-r="gekijo/chara">みんなにもどる</button></div>`,{crumb:'ぶーちん劇場 › キャラ紹介'});
 }
-/* 相関図の置き場所（x,y）。MAPH＝図の高さ */
-const MAPN={oz:[110,140],kuro:[340,130],teru:[560,120],mei:[705,240],mina:[95,380],en:[675,450],boo:[390,560],koji:[110,610],fa:[680,690],ton:[110,830],angie:[660,930],masi:[110,1010],kane:[530,1050],take:[300,1130],aya:[130,1270],eri:[400,1290]}, MAPH=1400;
-function soukanzu(){
-  const N=MAPN;
-  const E=[['boo','en','夫婦 ♥','#D9443F',0],['boo','teru','息子','#D9443F',0],['en','teru','','#D9443F',0],['en','fa','姉妹','#D9443F',0],['fa','angie','夫婦 ♥','#D9443F',0],['boo','fa','お兄さん','#D9443F',1],['boo','angie','カンペー仲間','#E08A00',1],
-   ['boo','kuro','家の物知り','#2D8A57',0],['kuro','oz','友達','#2D8A57',0],['boo','oz','前の会社の後輩','#2D6CDF',0],['boo','ton','先輩・友人','#2D6CDF',0],['boo','masi','会社の仲間','#2D6CDF',0],
-   ['masi','aya','コーチ仲間','#E08A00',0],['boo','aya','しごかれる','#E08A00',1],['boo','eri','お祓い','#8E5BD0',1],
-   ['boo','mei','息子','#D9443F',0],['en','mei','','#D9443F',0],['teru','mei','兄弟','#D9443F',1],
-   ['boo','mina','飲み仲間','#2D8A57',0],['boo','koji','飲み仲間','#2D8A57',0],['mina','koji','飲み友達','#2D8A57',0],
-   ['boo','take','大先輩','#2D6CDF',0],['masi','take','大先輩','#2D6CDF',0],['boo','kane','上司','#2D6CDF',0],['masi','kane','マーシー、頼むよ！','#8E5BD0',1]];
-  const OFF={'boo|angie':[-30,-10],'en|fa':[0,22],'boo|aya':[0,0],'masi|aya':[20,0],'boo|fa':[-40,-8],'boo|eri':[45,0],'boo|oz':[20,0],'teru|mei':[35,-35],'masi|kane':[0,-45],'boo|kuro':[0,20],'fa|angie':[0,10]};
-  let ln='',lb='';
-  for(const [a,b,t,c,d] of E){ const [x1,y1]=N[a],[x2,y2]=N[b];
-    ln+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="6" ${d?'stroke-dasharray="14 10"':''} stroke-linecap="round"/>`;
-    if(!t) continue; const o=OFF[a+'|'+b]||[0,0]; const f=({'boo|en':0.45,'boo|oz':0.45,'boo|aya':0.4,'boo|masi':0.5,'boo|take':0.6,'boo|eri':0.85})[a+'|'+b]||(a==='boo'?0.6:0.5); const mx=x1+(x2-x1)*f+o[0], my=y1+(y2-y1)*f+o[1]; const w=t.length*25+28;
-    lb+=`<g><rect x="${mx-w/2}" y="${my-21}" width="${w}" height="42" rx="21" fill="#fff" stroke="${c}" stroke-width="4"/><text x="${mx}" y="${my+9}" text-anchor="middle" fill="${c}" class="sl">${h(t)}</text></g>`; }
-  let nd='';
-  for(const [k,[x,y]] of Object.entries(N)){ const big=k==='boo', r=big?92:70; const c=CHARA.find(z=>z[0]===k);
-    nd+=`<g class="snode" data-go="chara/${k}"><circle cx="${x}" cy="${y}" r="${r}" fill="${big?'#FFF1C2':'#fff'}" stroke="${big?'#F6C915':'#1E1B14'}" stroke-width="6"/>
-     <image href="${charaImg(k)}" x="${x-r+12}" y="${y-r+12}" width="${2*r-24}" height="${2*r-24}"/>
-     <rect x="${x-c[1].length*15-18}" y="${y+r-16}" width="${c[1].length*30+36}" height="44" rx="22" fill="#1E1B14"/><text x="${x}" y="${y+r+15}" text-anchor="middle" class="sn">${h(c[1])}</text></g>`; }
-  const leg=[['家族','#D9443F'],['仕事','#2D6CDF'],['友達・家','#2D8A57'],['いじり・コーチ','#E08A00'],['ツッコミ','#8E5BD0']].map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
-  return `<div class="hleg smleg">${leg}<span>点線＝ときどき絡む</span></div>
-  <div class="smap"><svg viewBox="0 0 780 ${MAPH}" role="img" aria-label="キャラの相関図"><style>.sl{font:900 26px sans-serif}.sn{font:900 28px sans-serif;fill:#fff}</style>${ln}${nd}${lb}
-  <g><rect x="560" y="${MAPH-75}" width="210" height="66" rx="16" fill="#FFF5F8" stroke="#F4A7B9" stroke-width="3" stroke-dasharray="8 6"/><text x="665" y="${MAPH-46}" text-anchor="middle" font-size="22" font-weight="900" fill="#B0466A">レアキャラは</text><text x="665" y="${MAPH-20}" text-anchor="middle" font-size="20" fill="#B0466A">会うと仲間入り</text></g></svg></div>
-  <p class="small muted">キャラを押すと、紹介のページが開きます。</p>`;
+function soukanzu(){ /* 12/12 本人OK：相関図はキャラ担当が作った1枚の絵（家族・万能社・LS社・飲み仲間）。押すと大きくして見られる */
+  return `<button class="skimg" data-act="skzoom" aria-label="相関図を大きくして見る"><img src="${SOUKANZU}" alt="ぶーちん劇場 相関図"></button>
+  <div class="btns"><button class="btn plain" data-act="skzoom">🔍 大きくして見る</button></div>
+  <p class="small muted">絵を押すと大きくなります。指で広げたり、動かしたりして見られます。</p>`;
 }
+Object.assign(ACTS,{ skzoom:()=>{ const d=document.createElement('div'); d.className='skzoom'; d.innerHTML=`<img src="${SOUKANZU}" alt="相関図"><button class="btn skclose" aria-label="閉じる">✕ 閉じる</button>`; d.querySelector('.skclose').onclick=()=>d.remove(); document.body.appendChild(d); } });
 Object.assign(ACTS,{ cexpr:el=>{ UI.cExpr=[el.dataset.k,el.dataset.e]; render(); },
   chichiran:()=>sheet('📖 キャラクター大図鑑',`<p class="small muted" style="margin:0 0 6px">指で広げると大きくなります。</p><img src="${CHARA_ICHIRAN}" alt="ぶーちん劇場 キャラクター大図鑑" style="width:100%;border-radius:10px;display:block">`) });
