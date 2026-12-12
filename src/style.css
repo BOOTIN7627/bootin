@@ -2160,3 +2160,6 @@ html[data-fx] .minirow.mreq .mrside>*{flex:1 1 0!important;min-height:0!importan
 @keyframes cmOut{to{transform:translateX(90px) rotate(20deg);opacity:0}}
 @keyframes cmSay{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @media (min-width:900px){.cameo{bottom:20px;right:20px}.cameo img{width:84px;height:94px}}
+/* 12/12 点検：文字が大きいとき（シルバーなど）は行の題名を2行まで折り返す */
+html:is(.f3,.f4,.f5) .row>.t{white-space:normal}
+html:is(.f3,.f4,.f5) .row>.t>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;line-height:1.3}
