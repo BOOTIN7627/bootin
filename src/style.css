@@ -2183,3 +2183,4 @@ html:is(.f3,.f4,.f5) .row>.t>b{display:-webkit-box;-webkit-box-orient:vertical;-
 .gohomeb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:1.25rem;padding:14px 10px}
 .gohomeb small{font-size:.8rem;font-weight:400;opacity:.85}
 .linkb{background:none;border:0;padding:0 0 0 6px;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+.mxrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mxrow .btn{flex:1 1 30%;min-width:0;padding:10px 6px;font-size:.92rem;text-align:center}
