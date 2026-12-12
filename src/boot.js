@@ -6,7 +6,10 @@ if(!IN_FRAME){ const r=decodeURI(location.hash.slice(1)); if(r&&r!=='home') stac
 render();
 if('serviceWorker' in navigator && !IN_FRAME && location.protocol==='https:'){ const had=!!navigator.serviceWorker.controller; let rl=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had&&!rl){ rl=true; location.reload(); } });
-  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}); }
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  /* 12/12 本人（奥さまのスマホで新しい絵が出ない）：電波が遅くて古い版で開いたとき、新しい版が届いたら知らせる。押すと切りかわる */
+  navigator.serviceWorker.addEventListener('message',e=>{ if(!e.data||e.data.t!=='fresh'||document.querySelector('.freshbar')) return;
+    const b=document.createElement('button'); b.className='freshbar'; b.innerHTML='🆕 新しい版が届きました。<b>ここを押すと切りかわります</b>'; b.addEventListener('click',()=>location.reload()); document.body.appendChild(b); }); }
 
 /* 立ち上がりの画面を、そっと消す */
 (function(){ const sp=document.getElementById('splash'); if(!sp) return; setTimeout(()=>{ sp.style.opacity='0'; setTimeout(()=>sp.remove(),400); },700); })();
