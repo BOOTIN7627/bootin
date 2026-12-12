@@ -150,130 +150,25 @@ function opSepia3(){ return `<div class="sp3-sc sp3-s1"><img src="${SP3_P1}" alt
 <div class="sp3-sc sp3-s4"><div class="sp3-cloud"><svg viewBox="0 0 100 112" preserveAspectRatio="none"><path d="M50 6 C62 -2 80 4 82 16 C96 18 102 34 94 44 C102 56 98 74 86 78 C88 94 72 104 60 98 C52 110 32 108 28 96 C14 100 2 88 8 76 C-2 68 0 50 10 44 C2 32 10 16 24 18 C28 6 42 2 50 6 Z" fill="#FFFBF2" stroke="#8A6A4A" stroke-width="1.4"/></svg><div class="in"><img src="${SP3_P3}" alt=""></div></div><div class="sp3-dot d1"></div><div class="sp3-dot d2"></div><div class="sp3-boo"><img src="${SP3_DREAM}" alt="うれしそうに想像するぶーちん"></div></div>
 <div class="sp3-sc sp3-s5"><img src="${SP3_P4}" alt="懐中電灯で顔を照らすぶーちん"><div class="shade"></div><div class="sp3-logo"><small>LIFE SUPPORT APP</small>BOOTIN</div></div>`; }
 /* 12/12 本人：COOL GAL「温泉」（星空→湯船のぶーちん→女性たちが来て恥ずかしくて潜る→真っ赤にのぼせたぶーちん、BOOTIN） */
-function opGal5(){ return `<div class="g5-pan"><svg viewBox="0 0 360 1280" preserveAspectRatio="xMidYMin slice">
-<defs><linearGradient id="g5s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F2550"/><stop offset=".35" stop-color="#3A3F78"/><stop offset=".55" stop-color="#5A5490"/><stop offset=".7" stop-color="#6E6098"/><stop offset="1" stop-color="#3C3462"/></linearGradient>
-<radialGradient id="g5w" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#C9EEF2"/><stop offset="1" stop-color="#8FCBD8"/></radialGradient>
-<linearGradient id="g5mw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".5" stop-color="#E9E2FF" stop-opacity=".35"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs>
-<rect width="360" height="1280" fill="url(#g5s)"/>
-<path d="M-40 520 Q120 300 400 80" stroke="url(#g5mw)" stroke-width="140" fill="none"/>
-<g fill="#FFF8E6"><circle cx="30" cy="40" r="1.3"/><circle cx="90" cy="120" r="1"/><circle cx="160" cy="60" r="1.5"/><circle cx="250" cy="150" r="1.1"/><circle cx="320" cy="70" r="1.4"/><circle cx="60" cy="260" r="1.2"/><circle cx="200" cy="300" r="1"/><circle cx="300" cy="380" r="1.3"/><circle cx="120" cy="420" r="1.1"/><circle cx="40" cy="520" r="1"/><circle cx="340" cy="560" r="1.2"/><circle cx="180" cy="580" r="1"/></g>
-<g fill="#FFF1C8"><path class="g5-tw" d="M110 200 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/><path class="g5-tw b" d="M280 260 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4z"/><path class="g5-tw" d="M220 470 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/><path class="g5-tw b" d="M60 380 l2.6 6.5 6.5 2.6 -6.5 2.6 -2.6 6.5 -2.6 -6.5 -6.5 -2.6 6.5 -2.6z"/></g>
-<!-- 温泉 --><g transform="translate(180 1000) scale(1.3) translate(-180 -950)">
-<path d="M0 880 Q60 840 120 860 Q200 820 260 850 Q320 830 360 850 V1280 H0Z" fill="#4E5A7A"/>
-<g stroke="#5A4A5A" stroke-width="2.4" stroke-linejoin="round"><rect x="290" y="818" width="18" height="40" fill="#C9B8A6"/><path d="M280 820 h38 l-6-14 h-26z" fill="#B3A08C"/><rect x="294" y="826" width="10" height="12" fill="#FFE39A"/><rect x="286" y="858" width="26" height="10" fill="#B3A08C"/></g>
-<ellipse cx="180" cy="1010" rx="190" ry="120" fill="#8F8A9E"/>
-<ellipse cx="180" cy="1000" rx="160" ry="92" fill="url(#g5w)" stroke="#5A4A5A" stroke-width="2.4"/>
-<g class="g5-bath">
- <g stroke="#6B4A3A" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" transform="translate(110 900) scale(.7)">
-  <path d="M58 58 Q50 36 68 40 Q80 44 78 56" fill="#F5B8C1"/><path d="M142 58 Q150 36 132 40 Q120 44 122 56" fill="#F5B8C1"/>
-  <ellipse cx="100" cy="90" rx="56" ry="46" fill="#FAD4D8"/>
-  <path d="M68 52 Q100 34 132 52 Q120 62 100 60 Q80 62 68 52Z" fill="#FFFFFF"/><path d="M80 52 h40" fill="none" stroke-width="2" opacity=".5"/>
-  <g class="g5-face1"><path d="M70 90 Q78 82 86 90 M114 90 Q122 82 130 90" fill="none" stroke-width="3.5"/><ellipse cx="66" cy="104" rx="9" ry="5.5" fill="#F4A0A8" stroke="none"/><ellipse cx="134" cy="104" rx="9" ry="5.5" fill="#F4A0A8" stroke="none"/><path d="M92 118 Q100 124 108 118" fill="none" stroke-width="3"/></g>
-  <g class="g5-face2"><circle cx="78" cy="88" r="7" fill="#fff"/><circle cx="78" cy="88" r="3.6" fill="#6B4A3A" stroke="none"/><circle cx="122" cy="88" r="7" fill="#fff"/><circle cx="122" cy="88" r="3.6" fill="#6B4A3A" stroke="none"/><ellipse cx="66" cy="106" rx="13" ry="8" fill="#F08090" stroke="none"/><ellipse cx="134" cy="106" rx="13" ry="8" fill="#F08090" stroke="none"/><path d="M60 100 l6 -6 m4 6 l6 -6 M124 100 l6 -6 m4 6 l6 -6" stroke="#E05868" stroke-width="2" fill="none"/><ellipse cx="100" cy="120" rx="5" ry="6" fill="#D9453A" stroke-width="2.5"/></g>
-  <ellipse cx="100" cy="102" rx="15" ry="10" fill="#F5B8C1" stroke-width="3"/><ellipse cx="95" cy="102" rx="2.2" ry="3.2" fill="#6B4A3A" stroke="none"/><ellipse cx="105" cy="102" rx="2.2" ry="3.2" fill="#6B4A3A" stroke="none"/>
-  <path d="M100 50 Q92 34 104 28 Q100 38 110 40" fill="none" stroke-width="3.5"/>
-
- </g>
-</g>
-<path d="M20 1000 Q180 990 340 1000 Q350 1110 180 1120 Q10 1110 20 1004Z" fill="#9AD5E0" opacity=".96"/>
-<path d="M70 1010 q20 6 40 0 M160 1022 q24 6 48 0 M240 1012 q18 6 36 0" stroke="#FFFFFF" stroke-width="2.4" fill="none" opacity=".8" stroke-linecap="round"/>
-<g class="g5-bubg"><g class="g5-bub" style="opacity:1" fill="none" stroke="#FFFFFF" stroke-width="2"><circle cx="170" cy="1000" r="5"/><circle cx="186" cy="994" r="3.5"/><circle cx="176" cy="988" r="4"/></g></g>
-<g stroke="#5A4A5A" stroke-width="2.4" stroke-linejoin="round" fill="#A9A3B6"><path d="M-10 1040 q20-30 50-20 q20-24 48-6 q22-18 44 6 q26-10 40 18 q28-14 44 10 q24-20 50 0 q26-14 40 10 q26-10 46 16 q20 0 20 20 V1280 H-10Z"/></g>
-<g stroke="#5A4A5A" stroke-width="2" fill="#BCB6C8" opacity=".9"><ellipse cx="40" cy="1060" rx="34" ry="18"/><ellipse cx="120" cy="1074" rx="40" ry="20"/><ellipse cx="210" cy="1070" rx="42" ry="20"/><ellipse cx="300" cy="1064" rx="38" ry="18"/></g>
-<g fill="#FFFFFF"><path class="g5-steam" d="M110 960 q-10 -20 4 -36 q12 -14 0 -30" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/><path class="g5-steam b" d="M250 950 q-10 -20 4 -36 q12 -14 0 -30" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/></g>
-</g><!-- 女性たちの足 -->
-<g transform="translate(0 -12)"><g class="g5-legs" stroke="#7A6070" stroke-width="2.2" stroke-linejoin="round">
- <g class="l"><path d="M8 820 h44 l-4 50 h-36z" fill="#FFFFFF"/><path d="M18 870 l-2 70 q-2 8 8 8 h10 l-4-8 2-70z M38 870 l2 70 q0 8 10 8 h8 l-6-8 -2-70z" fill="#F6DCCB"/></g>
- <g class="l" style="animation-delay:7.17s"><path d="M70 830 h40 l-4 46 h-32z" fill="#FFFFFF"/><path d="M78 876 l-2 66 q-2 8 8 8 h10 l-4-8 2-66z M96 876 l2 66 q0 8 10 8 h8 l-6-8 -2-66z" fill="#F6DCCB"/></g>
-</g></g>
-</svg></div>
+function opGal5(){ return `<div class="g5-sc g5-s1"><img src="${G5_A}" alt="星空と温泉"></div>
+<div class="g5-sc g5-s2"><img src="${G5_B}" alt="女性たちがやって来る"></div>
+<div class="g5-sc g5-s3"><img src="${G5_C}" alt="湯に潜るぶーちん"><div class="g5-bub"><i style="left:10%;width:18%;height:30%"></i><i style="left:45%;width:12%;height:20%;animation-delay:.4s"></i><i style="left:70%;width:15%;height:25%;animation-delay:.8s"></i></div></div>
+<div class="g5-sc g5-s4"><img src="${G5_RED}" alt="のぼせて真っ赤なぶーちん"></div>
 <div class="g5-txt g5-t1">ふぅ〜</div><div class="g5-txt g5-t2">カラカラ…</div><div class="g5-txt g5-t3">！？</div><div class="g5-txt g5-t4">ぶくぶく…</div>
-<div class="g5-end"><div class="g5-logo"><small>LIFE SUPPORT APP</small>BOOTIN</div>
-<svg viewBox="0 0 200 220"><g class="g5-red" stroke="#6B3A3A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
- <path class="g5-steam" d="M40 40 q-8 -14 2 -26 q8 -10 0 -20" stroke="#FFFFFF" stroke-width="4" fill="none" opacity=".7"/><path class="g5-steam b" d="M160 40 q-8 -14 2 -26 q8 -10 0 -20" stroke="#FFFFFF" stroke-width="4" fill="none" opacity=".7"/>
- <path d="M138 184 q14 2 12 -9 q-2 -7 -9 -3" fill="none"/>
- <ellipse cx="80" cy="200" rx="13" ry="7" fill="#E8707A"/><ellipse cx="120" cy="200" rx="13" ry="7" fill="#E8707A"/>
- <ellipse cx="100" cy="166" rx="44" ry="36" fill="#EE7F88"/>
- <path d="M58 78 Q50 56 68 60 Q80 64 78 76" fill="#E4606C"/><path d="M142 78 Q150 56 132 60 Q120 64 122 76" fill="#E4606C"/>
- <ellipse cx="100" cy="110" rx="56" ry="46" fill="#EE7F88"/>
- <path d="M68 72 Q100 54 132 72 Q120 82 100 80 Q80 82 68 72Z" fill="#FFFFFF"/>
- <path d="M100 70 Q92 54 104 48 Q100 58 110 60" fill="none"/>
- <path class="g5-eye" d="M78 108 m-7 0 a7 7 0 1 1 7 7 a4 4 0 1 1 -4 -4" fill="none" stroke-width="2.6"/><path class="g5-eye" d="M122 108 m-7 0 a7 7 0 1 1 7 7 a4 4 0 1 1 -4 -4" fill="none" stroke-width="2.6"/>
- <ellipse cx="100" cy="122" rx="15" ry="10" fill="#E4606C" stroke-width="3"/><ellipse cx="95" cy="122" rx="2.2" ry="3.2" fill="#6B3A3A" stroke="none"/><ellipse cx="105" cy="122" rx="2.2" ry="3.2" fill="#6B3A3A" stroke="none"/>
- <path d="M92 138 q4 -4 8 0 q4 4 8 0" fill="none" stroke-width="2.6"/>
- <path d="M60 146 Q100 164 140 146 L138 158 Q100 176 62 158 Z" fill="#6FA8DC" stroke-width="3"/>
- <ellipse cx="84" cy="162" rx="9" ry="11" fill="#EE7F88"/><ellipse cx="116" cy="162" rx="9" ry="11" fill="#EE7F88"/>
-</g></svg></div>`; }
+<div class="g5-logo"><small>LIFE SUPPORT APP</small>BOOTIN</div>`; }
 
 /* 12/12 本人：COOL GAL「サンタ」（雪の村→そりが月の前を横切る→煙突につかえたサンタぶーちん→すぽん→BOOTIN） */
-function opGal4(){ return `<div class="g4-sky"></div>
-<!-- 1: 雪の村 -->
-<div class="g4-sc g4-vil"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
-<defs><radialGradient id="g4m" cx=".45" cy=".42" r=".6"><stop offset="0" stop-color="#FFFBE6"/><stop offset=".75" stop-color="#FFF1C4"/><stop offset="1" stop-color="#F6E2A6"/></radialGradient><radialGradient id="g4mh"><stop offset="0" stop-color="#FFF6D6" stop-opacity=".55"/><stop offset="1" stop-color="#FFF6D6" stop-opacity="0"/></radialGradient></defs>
-<g fill="#FFFBEA"><circle cx="40" cy="60" r="1.4"/><circle cx="110" cy="34" r="1"/><circle cx="70" cy="140" r="1.2"/><circle cx="320" cy="210" r="1.3"/><circle cx="150" cy="96" r="1"/><circle cx="30" cy="230" r="1"/><circle cx="335" cy="40" r="1.4"/><path d="M96 190 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/><path d="M300 120 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z"/></g>
-<circle cx="236" cy="150" r="100" fill="url(#g4mh)"/><circle cx="236" cy="150" r="54" fill="url(#g4m)"/><circle cx="222" cy="140" r="8" fill="#F1DFA8" opacity=".6"/><circle cx="250" cy="166" r="11" fill="#F1DFA8" opacity=".5"/>
-<path d="M0 420 Q90 370 180 400 T360 380 V640 H0Z" fill="#D9DCEE"/><path d="M0 450 Q120 420 220 440 T360 430 V640 H0Z" fill="#EEF0F8"/>
-<g stroke="#5A4A5A" stroke-width="2.4" stroke-linejoin="round">
- <g><path d="M30 470 v-70 l40-34 40 34 v70z" fill="#F3D9C4"/><path d="M20 404 l50-44 50 44 q-50-10-100 0z" fill="#FFFFFF"/><rect x="44" y="420" width="16" height="16" rx="3" fill="#FFE39A"/><rect x="80" y="420" width="16" height="16" rx="3" fill="#FFE39A"/><path d="M62 470 v-26 h16 v26" fill="#C98E7E"/><rect x="90" y="368" width="10" height="20" fill="#C9907E"/></g>
- <g><path d="M250 474 v-80 l46-38 46 38 v80z" fill="#EFCFB8"/><path d="M240 398 l56-48 56 48 q-56-10-112 0z" fill="#FFFFFF"/><rect x="262" y="414" width="18" height="18" rx="9" fill="#FFE39A"/><rect x="312" y="414" width="18" height="18" rx="3" fill="#FFE39A"/><path d="M286 474 v-30 h20 v30" fill="#D88C8C"/><rect x="316" y="356" width="10" height="22" fill="#C9907E"/></g>
- <g><path d="M160 452 v-52 l30-24 30 24 v52z" fill="#F5E1CF"/><path d="M152 404 l38-32 38 32 q-38-8-76 0z" fill="#FFFFFF"/><rect x="174" y="414" width="12" height="12" rx="2" fill="#FFE39A"/><rect x="196" y="414" width="12" height="12" rx="2" fill="#FFE39A"/></g>
-</g>
-<g stroke="#5A4A5A" stroke-width="2.2" stroke-linejoin="round"><path d="M178 560 l22-36 h-10 l18-28 h-8 l14-24 14 24 h-8 l18 28 h-10 l22 36z" fill="#9CC9A6"/><rect x="221" y="560" width="10" height="14" fill="#B98A6E"/></g>
-<path d="M228 466 l3 7 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1z" fill="#FFD66B" stroke="#C99A3A" stroke-width="1.2"/>
-<g fill="#F49AA6"><circle cx="212" cy="512" r="3"/><circle cx="238" cy="530" r="3"/><circle cx="206" cy="546" r="3"/><circle cx="246" cy="552" r="3"/></g><g fill="#FFE39A"><circle cx="226" cy="500" r="2.6"/><circle cx="220" cy="536" r="2.6"/><circle cx="234" cy="516" r="2.6"/></g>
-<g stroke="#5A4A5A" stroke-width="2.2" stroke-linejoin="round" fill="#B5D6BC"><path d="M14 600 l18-34 h-8 l16-30 h-7 l13-26 13 26 h-7 l16 30 h-8 l18 34z"/><path d="M300 610 l18-36 h-8 l15-30 h-7 l12-26 12 26 h-7 l15 30 h-8 l18 36z"/></g>
-<path d="M0 590 Q180 560 360 600 V640 H0Z" fill="#FFFFFF"/>
-</svg></div>
-<!-- 2: そり -->
-<div class="g4-sleigh"><div class="g4-sl"><div class="bob"><svg viewBox="0 0 260 110">
-<g stroke="#6B4A3A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
- <path d="M180 40 l-14 0" fill="none"/>
- <g fill="#D7B59A"><ellipse cx="200" cy="52" rx="20" ry="11"/><path d="M214 46 q10-10 16-8 q4 6-4 12" /><path d="M188 60 l-6 16 M198 62 l-2 16 M208 60 l4 16 M216 56 l8 14" fill="none"/><circle cx="230" cy="42" r="2" fill="#E46B6B"/></g>
- <path d="M222 38 l-4-12 m4 12 l6-12 m-8-4 l-4 4 m10-4 l4 4" fill="none" stroke-width="2"/>
- <path d="M170 54 Q140 64 120 66" fill="none" stroke="#B07A5A" stroke-width="1.6"/>
- <path d="M40 60 h80 q14 0 14 -14 v-6 h10 v8 q0 28 -28 28 h-74 q-10 0 -10 -8z" fill="#E8848C"/>
- <path d="M22 84 h112 q16 0 22 -10" fill="none" stroke="#C99A3A" stroke-width="3"/>
- <rect x="44" y="30" width="22" height="22" rx="3" fill="#9CC9A6"/><path d="M55 30 v22 M44 41 h22" stroke="#F49AA6"/>
-</g>
-<g transform="translate(66 2) scale(.36)" stroke="#6B4A3A" stroke-width="7" stroke-linejoin="round">
- <path d="M58 58 Q50 36 68 40 Q80 44 78 56" fill="#F5B8C1"/><path d="M142 58 Q150 36 132 40 Q120 44 122 56" fill="#F5B8C1"/>
- <ellipse cx="100" cy="90" rx="56" ry="46" fill="#FAD4D8"/>
- <path d="M52 66 Q98 -6 150 52 Q100 34 52 66Z" fill="#E46B6B"/><path d="M48 68 Q100 40 152 56" fill="none" stroke="#FFFFFF" stroke-width="16"/><circle cx="160" cy="40" r="12" fill="#FFFFFF"/>
- <circle cx="78" cy="88" r="5" fill="#6B4A3A" stroke="none"/><circle cx="122" cy="88" r="5" fill="#6B4A3A" stroke="none"/>
- <ellipse cx="100" cy="102" rx="15" ry="10" fill="#F5B8C1" stroke-width="6"/><path d="M90 117 Q100 126 110 117" fill="none" stroke-width="6"/>
-</g>
-</svg></div></div></div>
-<!-- 3: 煙突 -->
-<div class="g4-sc g4-roof"><div class="zoom"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
-<defs><radialGradient id="g4m2" cx=".45" cy=".42" r=".6"><stop offset="0" stop-color="#FFFBE6"/><stop offset="1" stop-color="#F6E2A6"/></radialGradient></defs>
-<circle cx="62" cy="262" r="34" fill="url(#g4m2)"/>
-<g fill="#FFFBEA"><circle cx="40" cy="70" r="1.4"/><circle cx="120" cy="40" r="1.2"/><circle cx="60" cy="180" r="1.2"/><circle cx="330" cy="230" r="1.3"/></g>
-<path d="M0 520 Q180 470 360 520 V640 H0Z" fill="#EEF0F8"/>
-<g transform="translate(180 476) scale(.6) translate(-180 -430)"><g class="g4-sack" stroke="#6B4A3A" stroke-width="3" stroke-linejoin="round"><path d="M70 470 q-26 50 10 70 h60 q30-20 4-70 q-36 -14 -74 0z" fill="#9CC9A6"/><rect x="82" y="436" width="22" height="26" rx="3" fill="#F49AA6"/><rect x="104" y="444" width="22" height="20" rx="3" fill="#FFE39A"/><path d="M74 466 q36-10 72 0" fill="none"/></g>
-<g class="g4-boo" stroke="#6B4A3A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
- <path d="M106 418 Q114 392 140 386 L220 386 Q246 392 254 418 Z" fill="#E46B6B"/>
- <path d="M112 410 Q180 432 248 410" fill="none" stroke="#FFFFFF" stroke-width="9"/>
- <ellipse cx="180" cy="424" rx="52" ry="22" fill="#FAD4D8"/><path d="M174 424 q6 4 12 0" fill="none" stroke-width="2.5"/>
- <ellipse cx="108" cy="404" rx="13" ry="16" fill="#E46B6B"/><ellipse cx="252" cy="404" rx="13" ry="16" fill="#E46B6B"/><ellipse cx="102" cy="420" rx="9" ry="9" fill="#FAD4D8"/><ellipse cx="258" cy="420" rx="9" ry="9" fill="#FAD4D8"/>
- <path d="M140 372 Q180 392 220 372 L218 384 Q180 402 142 384 Z" fill="#6FA8DC" stroke-width="3"/>
-
- <ellipse cx="180" cy="320" rx="74" ry="62" fill="#FAD4D8"/>
- <path d="M112 282 Q170 196 246 262 Q180 250 112 282Z" fill="#E46B6B"/><path d="M108 286 Q180 252 250 268" fill="none" stroke="#FFFFFF" stroke-width="13"/><circle cx="256" cy="238" r="14" fill="#FFFFFF"/><path d="M118 290 Q100 256 128 258 Q146 262 144 282" fill="#F5B8C1"/><path d="M242 290 Q260 256 232 258 Q214 262 216 282" fill="#F5B8C1"/>
- <ellipse cx="128" cy="336" rx="10" ry="6" fill="#F4A0A8" stroke="none" opacity=".85"/><ellipse cx="232" cy="336" rx="10" ry="6" fill="#F4A0A8" stroke="none" opacity=".85"/>
- <circle cx="152" cy="316" r="5.5" fill="#6B4A3A" stroke="none"/><circle cx="208" cy="316" r="5.5" fill="#6B4A3A" stroke="none"/>
- <path d="M140 302 l18 -4 M220 302 l-18 -4" fill="none" stroke-width="3"/>
- <ellipse cx="180" cy="334" rx="20" ry="13" fill="#F5B8C1" stroke-width="3"/><ellipse cx="173" cy="334" rx="2.6" ry="4" fill="#6B4A3A" stroke="none"/><ellipse cx="187" cy="334" rx="2.6" ry="4" fill="#6B4A3A" stroke="none"/>
- <path d="M168 358 Q180 352 192 358" fill="none" stroke-width="3"/>
- <path class="g4-sweat" d="M246 300 q8 12 0 16 q-8-4 0-16z" fill="#BFE2F2" stroke-width="2"/>
-</g>
-<g stroke="#6B4A3A" stroke-width="3.5" stroke-linejoin="round"><path d="M110 430 h140 v120 h-140z" fill="#E7A28E"/><path d="M100 424 h160 v18 h-160z" fill="#F2B6A2"/><path d="M98 426 q20-12 40-2 q22-12 44 0 q22-12 44 0 q20-10 36 2 v-6 h-164z" fill="#FFFFFF"/><g fill="none" stroke-width="2" opacity=".55"><path d="M110 470 h140 M110 500 h140 M110 530 h140 M150 442 v28 M200 442 v28 M130 470 v30 M175 470 v30 M225 470 v30 M150 500 v30 M200 500 v30"/></g></g></g>
-</svg></div>
-<div class="g4-txt">ぎゅう…</div><div class="g4-txt g4-txt2">すぽん！</div>
-<div class="g4-logo"><small>LIFE SUPPORT APP</small>BOOTIN</div></div>
-<div class="g4-snow"></div><div class="g4-snow s2"></div>`; }
+function opGal4(){ return `<div class="g4-sc g4-s1"><img src="${G4_VIL}" alt=""></div>
+<div class="g4-sc g4-s2"><img src="${G4_SLEIGH}" alt="ぶーちんのそりが月の前を横切る"></div>
+<div class="g4-sc g4-s3"><img src="${G4_CHIM}" alt="煙突のサンタぶーちん"></div>
+<div class="g4-snow"></div>
+<div class="g4-txt g4-t1">ぎゅう…</div><div class="g4-txt g4-t2">すぽん！</div>
+<div class="g4-logo"><small>LIFE SUPPORT APP</small>BOOTIN</div>`; }
 
 /* 12/12 本人：セピア4本目「一寸ぶーちん」（お椀の舟→…→BOOTIN、絵はキャラ担当がClaudeのタッチで描き直し・セピア色） */
-function opSepia4(){ return `<div class="sp4-sc sp4-s1"><div class="sp4-st"><img class="bg" src="${SP4_BOAT}" alt=""><div class="o sp4-row"><img src="${SP4_ROW}" alt="お椀の舟をこぐぶーちん"></div></div></div>
-<div class="sp4-sc sp4-s2"><div class="sp4-st"><img class="bg" src="${SP4_FALL}" alt=""><img class="o sp4-flip" src="${SP4_FLIP}" alt=""><img class="o sp4-fall" src="${SP4_BFALL}" alt="川に落ちるぶーちん"><div class="sp4-spl"><i style="left:0;top:30%;width:50%;height:60%"></i><i style="left:30%;top:0;width:45%;height:70%"></i><i style="left:55%;top:25%;width:45%;height:60%"></i></div></div><div class="sp4-txt sp4-t2">あら…</div><div class="sp4-txt sp4-t1">ざぶーん！</div></div>
-<div class="sp4-sc sp4-s3"><div class="sp4-st"><img class="bg" src="${SP4_SIT}" alt=""><img class="o sp4-bowl" src="${SP4_SIDE}" alt=""><img class="o sp4-sit" src="${SP4_KIMONO}" alt="ずぶぬれで座るぶーちん"></div><div class="sp4-txt sp4-t3">…一寸ぶーちん、旅は前途多難</div></div>
-<div class="sp4-sc sp4-s4"><div class="sp4-logo"><small>LIFE SUPPORT APP</small>BOOTIN</div><div class="sp4-rip"></div><div class="sp4-end"><img src="${SP4_ROW}" alt=""></div></div>`; }
+function opSepia4(){ return `<div class="sp4-sc sp4-s1"><img src="${SP4_RIVER}" alt="急流の川"></div>
+<div class="sp4-sc sp4-s2"><img src="${SP4_BOAT}" alt="お椀の舟をこぐぶーちん"></div>
+<div class="sp4-sc sp4-s3"><img src="${SP4_FALL}" alt="川に落ちるぶーちんとお姫さま"></div>
+<div class="sp4-sc sp4-s4"><img src="${SP4_SIT}" alt="川岸に座るぶーちん"></div>
+<div class="sp4-txt sp4-t1">あら…</div><div class="sp4-txt sp4-t2">ざぶーん！</div>
+<div class="sp4-logo"><small>LIFE SUPPORT APP</small>BOOTIN</div>`; }
