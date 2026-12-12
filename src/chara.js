@@ -23,7 +23,7 @@ const CHARA=[
  /* ▲ 追加ここまで */
 ];
 /* 4コマ（新しいものを先頭に）。who＝出てくるキャラ（キャラ紹介からつなぐ） */
-const KOMA=[{id:'gyoretsu',t:'行列',who:['kane','masi','take','boo'],d:'2026-12-10'},{id:'kowai',t:'本当にこわいもの',who:['boo'],d:'2026-12-10'},{id:'star',t:'マーシーの夢',who:['masi'],d:'2026-12-10'},{id:'yakyu',t:'野球中継',who:['mei','boo','en','teru'],d:'2026-12-01'},{id:'iden',t:'遺伝',who:['teru','en','boo','mei'],d:'2026-12-01'},{id:'marathon',t:'マラソン大会',who:['ton','boo','en','aya','eri','masi'],d:'2026-12-01'},{id:'dame',t:'ダメとは言われてない',who:['mina','koji','boo','en'],d:'2026-12-01'},{id:'phrase',t:'あのフレーズ',who:['kane','masi','take','boo'],d:'2026-12-01'},{id:'chi',t:'血は争えん',who:['ton'],d:'2026-11-27'},{id:'kan',t:'オレの勘',who:['boo','en','ton'],d:'2026-11-27'}];
+const KOMA=[{id:'mizu',t:'水も滴る…',who:['boo'],d:'2026-12-12'},{id:'gyoretsu',t:'行列',who:['kane','masi','take','boo'],d:'2026-12-10'},{id:'kowai',t:'本当にこわいもの',who:['boo'],d:'2026-12-10'},{id:'star',t:'マーシーの夢',who:['masi'],d:'2026-12-10'},{id:'yakyu',t:'野球中継',who:['mei','boo','en','teru'],d:'2026-12-01'},{id:'iden',t:'遺伝',who:['teru','en','boo','mei'],d:'2026-12-01'},{id:'marathon',t:'マラソン大会',who:['ton','boo','en','aya','eri','masi'],d:'2026-12-01'},{id:'dame',t:'ダメとは言われてない',who:['mina','koji','boo','en'],d:'2026-12-01'},{id:'phrase',t:'あのフレーズ',who:['kane','masi','take','boo'],d:'2026-12-01'},{id:'chi',t:'血は争えん',who:['ton'],d:'2026-11-27'},{id:'kan',t:'オレの勘',who:['boo','en','ton'],d:'2026-11-27'}];
 const EXPR=[['n','ふだん'],['joy','喜'],['ang','怒'],['sad','哀'],['fun','楽']];
 const CIMG={};
 /* 12/10 本人：Geminiで描き直した絵（CHARA_PNG）を使う。表情を指定したときだけ前の絵（SVG）。前の絵は消さずに残す */
