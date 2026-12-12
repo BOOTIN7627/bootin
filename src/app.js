@@ -114,6 +114,7 @@ function render(){
   if(r==='home'&&!IN_FRAME) {}
   $('#app').innerHTML=`<div class="shell">${sideNav()}<main class="wrap ${r==='home'?'home':''}">${routeView(r)}</main></div><nav class="tabbar" aria-label="移動">${r==='home'?'':`<button data-act="back"><span>←</span>もどる</button>`}${(r==='home'?((S.set.mode==='normal'||S.set.mode==='student')?[['search/','🔍','検索'],['day/'+today(),'🗓️','1日カード'],['cal/'+today().slice(0,7),'📅','カレンダー'],['navi','🧭','ナビ'],['memo','✏️','メモ'],['node/設定・機能','⚙️','設定']]:[['search/','🔍','アプリ内検索'],['memo','✏️','メモ'],['node/設定・機能','⚙️','設定・機能']]):[['home','','ホーム'],['@menu','','メニュー'],['day/'+today(),'🗓️','1日カード'],['cal/'+today().slice(0,7),'📅','カレンダー'],['memo','✏️','メモ']]).map(([g,e,t])=>(g==='@menu'?`<button class="tb-menu" data-act="menu" aria-label="メニュー（9つのカテゴリー）"><span class="mn">≡</span>メニュー</button>`:g==='home'?`<button class="tb-top" data-go="home" aria-label="ホームへ" ${r==='home'?'aria-current="page"':''}><span class="topbtn"><b class="hic">🏠</b>ホーム</span></button>`:(g==='memo'?`<button data-act="memopick" aria-label="メモを書く" ${r==='memo'?'aria-current="page"':''}><span>${e}</span>${t}</button>`:`<button data-go="${g}" ${r.split('/')[0]===g.split('/')[0]?'aria-current="page"':''}><span>${e}</span>${t}</button>`))).join('')}</nav>`;
   after(r);
+  if(typeof cameoTry==='function') try{ cameoTry(r); }catch(e){}
 }
 function after(r){
   tick();
