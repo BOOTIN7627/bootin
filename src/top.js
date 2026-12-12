@@ -129,6 +129,9 @@ Object.assign(ACTS,{
   gohome:()=>{ const a=homeAddr(); if(a) naviGo(a); else homeSetSheet(); },
   homeset:()=>homeSetSheet(),
   mapx:(el,d)=>{ const u=MAPX[d.k][2]; const q=($('#mxq')?.value||'').trim(); const go=x=>window.open(u(x),'_blank','noopener'); if(q) go(q); else hereGet((a,b)=>go(a+','+b)); },
+  mapxs:()=>{ sheet('🌍 地図をくわしく見る',`<input class="search" id="mxq" type="search" placeholder="場所（空のときは今いる場所）" aria-label="場所">
+    <div class="mxrow">${Object.entries(MAPX).map(([k,[em,n]])=>`<button class="btn plain" data-act="mapx" data-k="${k}">${em} ${n}</button>`).join('')}</div>
+    <p class="small muted" style="margin:6px 0 0">Google Earth＝立体の地球。航空写真＝上から写した写真の地図。ゼンリンの地図＝Yahoo!マップで開きます（地図はゼンリンのデータ）。</p>`); },
   naviall:()=>{ UI.naviAll=1; render(); },
   homehere:()=>hereGet((a,b)=>{ S.set.home=Object.assign({},S.set.home||{},{addr:a+','+b}); save(); $('.sheet-bg')?.remove(); toast('🏠 今いる場所を自宅にしました'); render(); }),
   hereshare:()=>hereGet((a,b)=>{ const url=`https://www.google.com/maps/search/?api=1&query=${a},${b}`; const text='今ここにいます（地図を開くと場所がわかります）';
