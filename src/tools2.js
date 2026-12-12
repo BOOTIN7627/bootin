@@ -3,12 +3,19 @@
    計算機・満月カレンダー・潮見表は「暮らしの道具」。どれも1つずつホームのボタンに置ける（core.js の TOOL_LIST）。 */
 const TIME_TOOLS=['clock','world','timer','sw'];
 const _vToolsOld=vToolsBase;
+const gRow=(attr,em,n,s)=>attr.startsWith('data-href')?`<a class="row" href="${attr.slice(11,-1)}" target="_blank" rel="noopener"><span class="em">${em}</span><span class="t"><b>${n}</b><span>${s}</span></span><span class="go">›</span></a>`:`<button class="row" ${attr}><span class="em">${em}</span><span class="t"><b>${n}</b><span>${s}</span></span><span class="go">›</span></button>`;
+/* 12/13 本人：A 予定をGoogleカレンダーへ（これからの予定を選ぶ） */
+function gcalPick(){ const t=today(); const L=(S.events||[]).filter(e=>e.date>=t||e.rep).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,15);
+  sheet('📅 予定をGoogleカレンダーへ',`<p style="margin:0 0 8px">送りたい予定を押すと、Googleカレンダーが開きます。開いた画面で「保存」を押してください。BOOTINを閉じていても、スマホが時間に知らせてくれます。</p>
+   <div class="list">${L.map(e=>`<a class="row" href="${gcalUrl(e)}" target="_blank" rel="noopener"><span class="em">📅</span><span class="t"><b>${h(e.title||'予定')}</b><span>${e.date.slice(5).replace('-','/')} ${e.time||'終日'}${e.rep?'（くり返し）':''}</span></span><span class="go">›</span></a>`).join('')||'<p class="muted">これからの予定がありません。カレンダーで予定を入れてから使ってください。</p>'}</div>`); }
+Object.assign(ACTS,{ gcalpick:()=>gcalPick() });
 function vTools(arg){
   const k=arg||'';
   if(!k){
     const b=(id,em,n,s)=>`<button class="row" data-go="tools/${id}"><span class="em">${em}</span><span class="t"><b>${n}</b><span>${s}</span></span><span class="go">›</span></button>`;
     return sub('便利道具',`<div class="sec"><h3>時間の道具</h3><div class="list">${b('clock','🕐','時計','数字の時計と、針の時計')}${b('world','🌏','世界の時計','外国の今の時刻')}${b('timer','⏲️','タイマー','1分・3分・5分…')}${b('sw','⏱️','ストップウォッチ','ラップも取れる')}</div></div>
     <div class="sec"><h3>暮らしの道具</h3><div class="list">${b('qr','🔳','QRコードを読む','お店の注文ページなど。開く前に行き先を確かめられます')}${b('calc','🧮','計算機','税込み・割り勘も')}${b('moon','🌕','満月カレンダー','満月・新月の日と、毎日の月の形')}${b('tide','🌊','潮見表','今日の潮（大潮・小潮など）と、気象庁の潮位表')}${b('zip','〒','郵便番号帳','〒から住所、住所から〒')}</div></div>
+    <div class="sec"><h3>Googleの道具</h3><div class="list">${gRow('data-act="gcalpick"','📅','予定をGoogleカレンダーへ','BOOTINを閉じていても、スマホが時間に知らせてくれます')}${gRow('data-act="findphone"','📱','スマホを探す','なくしたスマホの場所を、家族のスマホから調べる')}${gRow('data-act="locshare"','👨‍👩‍👧','家族と居場所を共有','Googleマップの「現在地の共有」の手順')}${gRow(`data-href="${GURL.lens}"`,'🔎','写真で調べる','Googleレンズ（花・虫・商品）')}${gRow(`data-href="${GURL.ctrans}"`,'🈂️','カメラで翻訳','外国語を日本語に（Google翻訳）')}</div></div>
     <p class="small muted">どの道具も、「ホームに出すもの」の「＋ ボタンを足す・選びなおす」で、ホームの表のボタンに置けます。</p>`,{crumb:'設定・機能 › その他の機能'});
   }
   if(k==='qr') return vQr();
