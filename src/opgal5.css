@@ -1,0 +1,40 @@
+/* 12/12 COOL GAL「温泉」（キャラ担当の見本 gekijo/op-gal5 をそのまま） */
+.op-bg.g5-bg{background:#232C55}
+.g5-pan{position:absolute;left:0;right:0;top:0;height:200%;animation:g5Pan 3.4s 2.6s cubic-bezier(.45,0,.3,1) forwards}
+.g5-pan>svg{position:absolute;left:50%;top:0;height:100%;width:auto;min-width:100%;transform:translateX(-50%)}
+.g5-tw{animation:g5Tw 1.6s ease-in-out infinite alternate}
+.g5-tw.b{animation-delay:.8s}
+.g5-steam{animation:g5Steam 4s ease-in-out infinite;opacity:.6}
+.g5-steam.b{animation-delay:-2s}
+.g5-bath{transform-box:view-box;animation:g5Sink 1.3s 9.8s ease-in forwards}
+.g5-face2{opacity:0;animation:g5In .2s 8.2s forwards}
+.g5-face1{animation:g5Out .2s 8.2s forwards}
+.g5-legs{transform-box:view-box;transform:translateX(-200px);animation:g5Walk 2.2s 7s ease-out forwards}
+.g5-legs .l{animation:g5Step .35s 7s ease-in-out 6 alternate}
+.g5-bub{opacity:0}
+.g5-bub circle{animation:g5Bub 1.4s 10.6s ease-out infinite}
+.g5-bub circle:nth-child(2){animation-delay:10.9s}.g5-bub circle:nth-child(3){animation-delay:11.2s}
+.g5-bubg{opacity:0;animation:g5In .1s 10.6s forwards,g5Out .4s 12.4s forwards}
+.g5-txt{position:absolute;font:800 min(7vw,30px)/1 "Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;color:#FFF7EE;text-shadow:0 2px 0 #7B5A76,0 0 10px rgba(60,40,60,.4);opacity:0}
+.g5-t1{left:58%;top:44%;animation:g5In .4s 6.3s forwards,g5Out .3s 7.6s forwards}
+.g5-t2{left:34%;top:16%;animation:g5In .3s 7.4s forwards,g5Out .3s 9.4s forwards}
+.g5-t3{left:60%;top:40%;font-size:min(12vw,50px);color:#FFE36B;animation:g5In .1s 8.2s forwards,g5Out .3s 9.6s forwards}
+.g5-t4{left:56%;top:52%;animation:g5In .2s 10.4s forwards,g5Out .3s 12.2s forwards}
+.g5-end{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 70%,#5B4A78,#2A2650 70%);animation:g5In .8s 12.4s forwards}
+.g5-end svg{position:absolute;left:50%;bottom:6%;width:min(62vw,40vh);transform:translateX(-50%)}
+.g5-red{transform-origin:100px 190px;animation:g5Wob 1.2s 13s ease-in-out infinite alternate}
+.g5-eye{transform-box:fill-box;transform-origin:center;animation:g5Spin 1s linear infinite}
+.g5-logo{position:absolute;left:0;right:0;top:12%;text-align:center;font:700 clamp(2.6rem,13vw,3.8rem)/1.1 "Georgia",serif;letter-spacing:.14em;color:#FFF6E8;text-shadow:0 0 16px rgba(255,190,200,.8),0 0 4px #E8A0A8;opacity:0;filter:blur(12px);animation:g5Bleed 1.8s 12.8s ease-out forwards}
+.g5-logo small{display:block;font-size:.28em;letter-spacing:.42em;color:#FFD9DE;margin-bottom:.4em}
+@keyframes g5Pan{to{transform:translateY(-50%)}}
+@keyframes g5Tw{from{opacity:.35}to{opacity:1}}
+@keyframes g5Steam{0%{transform:translateY(0);opacity:0}30%{opacity:.6}100%{transform:translateY(-40px);opacity:0}}
+@keyframes g5Sink{0%{transform:translateY(0)}20%{transform:translateY(-6px)}100%{transform:translateY(120px)}}
+@keyframes g5Walk{to{transform:translateX(0)}}
+@keyframes g5Step{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes g5Bub{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-30px);opacity:0}}
+@keyframes g5In{to{opacity:1}}
+@keyframes g5Out{to{opacity:0}}
+@keyframes g5Wob{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes g5Spin{to{transform:rotate(360deg)}}
+@keyframes g5Bleed{from{opacity:0;filter:blur(12px)}to{opacity:1;filter:blur(0)}}
