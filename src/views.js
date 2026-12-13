@@ -689,9 +689,10 @@ function vWeather(mode){
 }
 
 /* ---------- お便り ---------- */
+function otaX(o){ return o.x?o.x.map(([t,b],i)=>`<details class="tsread sm"${i===0?' open':''}><summary>${t}</summary><div class="tsreadb">${b}</div></details>`).join(''):''; }
 function vOtayori(){
   if(S.set.otaSeen!==otaKey()){ S.set.otaSeen=otaKey(); save(); }
-  return sub('ぶーちんからのお便り',OTAYORI.map(o=>`<div class="sec"><div class="small muted">${jpDate(o.d)}</div><h3 style="margin:2px 0 6px">${h(o.t)}</h3>${sayBoo(h(o.b).replace(/\n/g,'<br>'))}</div>`).join('')+`<p class="small muted">運営からのお知らせは、オフにできません。</p>
+  return sub('ぶーちんからのお便り',OTAYORI.map(o=>`<div class="sec"><div class="small muted">${jpDate(o.d)}</div><h3 style="margin:2px 0 6px">${h(o.t)}</h3>${sayBoo(h(o.b).replace(/\n/g,'<br>'))}${otaX(o)}</div>`).join('')+`<p class="small muted">運営からのお知らせは、オフにできません。</p>
   <button class="btn big otaiken" data-go="iken">📮 ご意見・ご要望を送る<small>使いにくい所・ほしい機能など、気軽にどうぞ</small></button>`,{crumb:'設定・機能 › ホーム画面の設定'}); /* 12/13 本人：お便りの画面からも気軽に意見を送れるように（ホームへの上） */
 }
 
