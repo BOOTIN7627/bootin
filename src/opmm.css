@@ -1,0 +1,23 @@
+/* 12/13 本人：なでしこ3本目「桃太郎」（線画4枚→白地にBOOTIN）。なでしこは3本からランダム（UI.waNext 1〜3） */
+.op-bg.mm-bg{background:#FBFAF6}
+.mm-sc{position:absolute;inset:0;overflow:hidden;opacity:0}
+.mm-sc>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.mm-s1{animation:mmIn 1.2s forwards,mmOut 1s 4.6s forwards}
+.mm-s1>img{object-position:22% 50%;animation:mmP1 5.2s ease-in-out forwards}
+.mm-s2{animation:mmIn 1s 4.6s forwards,mmOut 1s 10.4s forwards}
+.mm-s2>img{object-position:2% 50%;animation:mmP2 6.4s 4.6s ease-in-out forwards}
+.mm-s3{animation:mmIn .6s 10.4s forwards,mmOut 1s 15.6s forwards}
+.mm-s3>img{object-position:8% 50%;animation:mmP3 5.4s 10.4s ease-in-out forwards}
+.mm-s4{animation:mmIn 1s 15.6s forwards,mmOut 1.2s 21.4s forwards}
+.mm-s4>img{object-position:26% 50%;animation:mmP4 5s 16.2s ease-in-out forwards}
+.mm-s5{background:#FBFAF6;animation:mmIn 1.2s 21.6s forwards}
+.mm-txt{position:absolute;left:0;right:0;text-align:center;opacity:0;filter:blur(10px);color:#1A1A1A}
+.mm-sub{top:40%;font:700 min(4.2vw,18px)/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.42em;animation:mmBleed 1.6s 22.2s ease-out forwards}
+.mm-logo{top:44%;font:800 min(17vw,86px)/1.1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.08em;animation:mmBleed 2s 22.6s ease-out forwards}
+@keyframes mmIn{to{opacity:1}}
+@keyframes mmOut{to{opacity:0}}
+@keyframes mmP1{to{object-position:78% 50%}}
+@keyframes mmP2{to{object-position:98% 50%}}
+@keyframes mmP3{to{object-position:72% 50%}}
+@keyframes mmP4{to{object-position:96% 50%}}
+@keyframes mmBleed{to{opacity:1;filter:blur(0)}}
