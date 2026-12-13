@@ -1,0 +1,32 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ホーム画面の見本</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#111;color:#fff}
+.bar{position:sticky;top:0;z-index:2;background:#FBF8EF;color:#1E1B14;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.bar button{font-size:15px;padding:6px 10px;border-radius:10px;border:2px solid #1E1B14;background:#fff;font-weight:bold}
+.bar button[aria-pressed=true]{background:#F5C518}
+.scr{min-height:calc(100vh - 50px);padding:22px 10px 30px;box-sizing:border-box}
+.w-dark{background:linear-gradient(160deg,#0f1b2d,#1d2b3f 50%,#0b0f17)}
+.w-light{background:linear-gradient(160deg,#e8eef5,#cfe0ee 60%,#f5f0e6)}
+.w-photo{background:radial-gradient(circle at 25% 20%,#f6c48a 0,#e0866b 25%,#7d5a8c 55%,#2f4f6f 80%,#1d3346 100%)}
+.w-green{background:linear-gradient(170deg,#5f8f4e,#9cbf6a 45%,#3d6b47)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:22px;max-width:420px;margin:0 auto}
+.ap{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.w-light .ap,.w-light .note{color:#222;text-shadow:none}
+.ic{width:56px;height:56px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:26px}
+.round .ic{border-radius:50%}
+.ic img{width:100%;height:100%;display:block}
+.note{max-width:420px;margin:26px auto 0;font-size:13px;opacity:.85;text-align:center}
+</style></head><body>
+<div class="bar"><span>壁紙：</span><button data-w="dark" aria-pressed="true">夜空</button><button data-w="light">明るい</button><button data-w="photo">夕焼け</button><button data-w="green">緑</button><span style="margin-left:6px">形：</span><button data-s="sq" aria-pressed="true">角丸</button><button data-s="round">丸</button></div>
+<div class="scr w-dark" id="scr"><div class="grid" id="g"></div>
+<p class="note">ほかのアプリは見本の絵です。アイコンの大きさは、ふつうのスマホのホーム画面とほぼ同じです。<br><a href="./" style="color:#F5C518">← 試しのページにもどる</a></p></div>
+<script>
+const O=[['📞','電話','#2e9c5a'],['💬','メッセージ','#3b7de0'],['📷','カメラ','#555'],['🗓️','カレンダー','#e8e8e8'],['✉️','メール','#d9473b'],['🗺️','地図','#4caf50'],['⛅','天気','#3aa0e8'],['🎵','音楽','#e0457b'],['🛒','買い物','#f08a24'],['📰','ニュース','#2b2b2b'],['🏦','銀行','#1b4f9c'],['⚙️','設定','#7a7a7a']];
+const B=[['../icon4-512.png','今のBOOTIN'],['a/glow2-512.png','A 光の輪'],['b/glow2-512.png','B 後光'],['c/glow2-512.png','C ネオン']];
+const pos=[1,6,11,14]; let L=[],oi=0,bi=0;
+for(let i=0;i<16;i++){ if(pos.includes(i)){const [s,n]=B[bi++];L.push(`<div class="ap"><div class="ic"><img src="${s}" alt=""></div>${n}</div>`);} else {const [e,n,c]=O[oi++%O.length];L.push(`<div class="ap"><div class="ic" style="background:${c}">${e}</div>${n}</div>`);} }
+document.getElementById('g').innerHTML=L.join('');
+const scr=document.getElementById('scr');
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x===b));scr.className=scr.className.replace(/w-\w+/,'w-'+b.dataset.w);});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));scr.classList.toggle('round',b.dataset.s==='round');});
+</script></body></html>
