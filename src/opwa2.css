@@ -4,10 +4,10 @@
 /* 本人 12/12: フル画面（四角い枠にしない）。人物とぶーちんが入るよう横の位置を決める */
 .wa2-fr{position:absolute;inset:0;opacity:0;overflow:hidden}
 .wa2-fr img{width:100%;height:100%;display:block;object-fit:cover}
-.wa2-a img{object-position:44% 50%}
+.wa2-a img{object-position:40% 50%}
 .wa2-b img{object-position:36% 50%}
 .wa2-a{animation:wa2In 1.2s .2s forwards,wa2Out 1.2s 5.4s forwards}
-.wa2-a img{animation:wa2Zoom 6.6s .2s ease-out forwards;transform-origin:70% 30%}
+.wa2-a img{animation:wa2Zoom 6.6s .2s ease-out forwards,wa2Pan 5s .4s ease-in-out forwards;transform-origin:70% 30%}
 .wa2-b{animation:wa2In 1.2s 5.4s forwards,wa2Out 1s 9.2s forwards}
 .wa2-haiku{position:absolute;right:4%;top:4%;height:60%;writing-mode:vertical-rl;font-family:"BtBrush","Yuji Boku",serif;font-size:min(5.2vw,46px);color:#1E120C;text-shadow:0 0 6px rgba(255,248,235,.95),0 0 14px rgba(255,248,235,.8);letter-spacing:.12em}
 .wa2-haiku span{display:block;margin-left:.35em;opacity:0;clip-path:inset(0 0 100% 0);animation:wa2Brush 1.4s ease-out forwards}
@@ -26,3 +26,4 @@
 .wa2-haiku{right:5%;top:5%;height:auto;font-size:min(9vw,60px);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .wa2-haiku span{background:rgba(0,0,0,.62);padding:.3em .18em;border-radius:6px;margin-left:.25em}
 .wa2-but{font-size:min(9.5vw,64px);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);background:rgba(0,0,0,.62);padding:.3em .18em;border-radius:6px}
+@keyframes wa2Pan{from{object-position:40% 50%}to{object-position:68% 50%}}

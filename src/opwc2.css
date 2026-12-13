@@ -1,15 +1,14 @@
 /* 12/13 クラフトホワイト2本目（本人のGeminiのGIF、丸めた紙が開くとスケッチのぶーちん）。本人の直し：最初に英文が浮かんで消え、ゆっくり紙玉、白紙の時間なし */
-.op-bg.wc2-bg{background:#EFEBE4}
 .wc2-seq{position:absolute;inset:0;background:0 0/600% 300% no-repeat;opacity:0;animation:wc2In .8s forwards,wc2Run 3.0s 4.2s forwards,wc2Out .6s 7.0s forwards}
 .wc2-seq{animation-timing-function:ease,steps(1,end),ease}
-.wc2-fin{position:absolute;inset:0;opacity:0;animation:wc2Fin .9s 6.5s ease-out forwards}
-.wc2-fin img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 50%;transform-origin:50% 45%;animation:wc2Z 5s 7.5s ease-in-out forwards}
+.wc2-fin{position:absolute;inset:0;opacity:0;background:#E1DDD7;animation:wc2Fin .9s 6.5s ease-out forwards}
+.wc2-fin img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 50%;transform-origin:50% 46%;-webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 62% 58% at 50% 46%,#000 62%,transparent 100%);animation:wc2Z 2.6s 7.2s ease-in-out forwards}
 .wc2-logo{position:absolute;left:0;right:0;top:7%;text-align:center;font:700 min(4.2vw,18px)/1 "Times New Roman",Georgia,serif;letter-spacing:.45em;color:#6B6660;opacity:0;filter:blur(8px);animation:wc2Bleed 1.4s 7.9s ease-out forwards}
 @keyframes wc2In{to{opacity:1}}
 @keyframes wc2Out{to{opacity:0}}
 @keyframes wc2Run{0.00%{background-position:60.00% 0%}6.67%{background-position:80.00% 0%}13.33%{background-position:100.00% 0%}20.00%{background-position:0.00% 50%}26.67%{background-position:20.00% 50%}33.33%{background-position:40.00% 50%}40.00%{background-position:60.00% 50%}46.67%{background-position:80.00% 50%}53.33%{background-position:100.00% 50%}60.00%{background-position:0.00% 100%}66.67%{background-position:20.00% 100%}73.33%{background-position:40.00% 100%}80.00%{background-position:60.00% 100%}86.67%{background-position:80.00% 100%}93.33%{background-position:100.00% 100%}100%{background-position:100.00% 100%}}
 @keyframes wc2Fin{from{opacity:0;transform:scale(1.04);filter:blur(3px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
-@keyframes wc2Z{to{transform:scale(1.04)}}
+@keyframes wc2Z{to{transform:scale(.74)}}
 @keyframes wc2Bleed{to{opacity:1;filter:blur(0)}}
 .wc2-en{position:absolute;left:8%;right:8%;top:40%;text-align:center;font:italic 400 min(8vw,34px)/1.5 Georgia,"Times New Roman",serif;letter-spacing:.04em;color:#5E5953;opacity:0;filter:blur(6px);animation:wc2En 4.4s .4s ease-in-out forwards}
 @keyframes wc2En{0%{opacity:0;filter:blur(6px)}25%{opacity:1;filter:blur(0)}60%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(3px)}}

@@ -1,23 +1,26 @@
 /* 12/13 本人：なでしこ3本目「桃太郎」（線画4枚→白地にBOOTIN）。なでしこは3本からランダム（UI.waNext 1〜3） */
-.op-bg.mm-bg{background:#FBFAF6}
-.mm-sc{position:absolute;inset:0;overflow:hidden;opacity:0}
-.mm-sc>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
-.mm-s1{animation:mmIn 1.2s forwards,mmOut 1s 4.6s forwards}
-.mm-s1>img{object-position:22% 50%;animation:mmP1 5.2s ease-in-out forwards}
-.mm-s2{animation:mmIn 1s 4.6s forwards,mmOut 1s 10.4s forwards}
-.mm-s2>img{object-position:2% 50%;animation:mmP2 6.4s 4.6s ease-in-out forwards}
-.mm-s3{animation:mmIn .6s 10.4s forwards,mmOut 1s 15.6s forwards}
-.mm-s3>img{object-position:8% 50%;animation:mmP3 5.4s 10.4s ease-in-out forwards}
-.mm-s4{animation:mmIn 1s 15.6s forwards,mmOut 1.2s 21.4s forwards}
-.mm-s4>img{object-position:26% 50%;animation:mmP4 5s 16.2s ease-in-out forwards}
-.mm-s5{background:#FBFAF6;animation:mmIn 1.2s 21.6s forwards}
-.mm-txt{position:absolute;left:0;right:0;text-align:center;opacity:0;filter:blur(10px);color:#1A1A1A}
-.mm-sub{top:40%;font:700 min(4.2vw,18px)/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.42em;animation:mmBleed 1.6s 22.2s ease-out forwards}
-.mm-logo{top:44%;font:800 min(17vw,86px)/1.1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.08em;animation:mmBleed 2s 22.6s ease-out forwards}
+.op-bg.mm-bg{background:#FFFFFF}
+.mm-sc{position:absolute;inset:0;overflow:hidden;opacity:0;background:#FFFFFF}
+.mm-sc>img{position:absolute;top:50%;left:0;height:auto;max-width:none;object-fit:fill}
+.mm-s1{animation:mmIn 1.2s forwards,mmOut 1s 4.4s forwards}
+.mm-s1>img{left:50%;width:112vw;transform:translate(-50%,-50%) scale(1.04);animation:mmZ1 5s ease-in-out forwards}
+.mm-s2{animation:mmIn 1s 4.4s forwards,mmOut 1s 11s forwards}
+.mm-s2>img{width:175vw;transform:translate(-2%,-50%);animation:mmP2 7.2s 4.4s linear forwards}
+.mm-s3{animation:mmIn .6s 11s forwards,mmOut 1s 16.2s forwards}
+.mm-s3>img{width:150vw;transform:translate(-6%,-50%);animation:mmP3 5.4s 11s ease-in-out forwards}
+.mm-s4{animation:mmIn .8s 16.2s forwards,mmOut 1.2s 21s forwards}
+.mm-s4>img{left:50%;width:100vw;transform:translate(-50%,-50%)}
+.mm-s5{background:linear-gradient(#FDF2F5,#FFF9F0 55%,#EEF6E6);animation:mmIn 1.4s 21s forwards}
+.mm-sc>img.mm-boo{top:auto;left:50%;bottom:10%;width:54vw;max-width:300px;transform:translateX(-50%)}
+.mm-pet{position:absolute;inset:0;pointer-events:none}
+.mm-pet i{position:absolute;top:-6%;width:var(--s);height:calc(var(--s)*.7);background:#F6A9BE;border-radius:70% 0 70% 0;opacity:0;animation:mmFall var(--d) linear infinite}
+.mm-txt{position:absolute;left:0;right:0;text-align:center;opacity:0;filter:blur(10px);color:#3A2A2A;text-shadow:0 0 10px #fff}
+.mm-sub{top:12%;font:700 min(4.2vw,18px)/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.42em;animation:mmBleed 1.6s 22.6s ease-out forwards}
+.mm-logo{top:16%;font:800 min(17vw,86px)/1.1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.08em;animation:mmBleed 2s 23s ease-out forwards}
 @keyframes mmIn{to{opacity:1}}
 @keyframes mmOut{to{opacity:0}}
-@keyframes mmP1{to{object-position:78% 50%}}
-@keyframes mmP2{to{object-position:98% 50%}}
-@keyframes mmP3{to{object-position:72% 50%}}
-@keyframes mmP4{to{object-position:96% 50%}}
+@keyframes mmZ1{to{transform:translate(-50%,-50%) scale(1)}}
+@keyframes mmP2{to{transform:translate(-44%,-50%)}}
+@keyframes mmP3{to{transform:translate(-34%,-50%)}}
 @keyframes mmBleed{to{opacity:1;filter:blur(0)}}
+@keyframes mmFall{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:.95}90%{opacity:.9}100%{opacity:0;transform:translate(var(--w),112vh) rotate(540deg)}}
