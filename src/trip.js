@@ -19,6 +19,7 @@ const stayAdd=tr=>tr.kids==='baby'?30:tr.kids==='small'?15:0;
 function tripBring(tr){ const n=(+tr.adults||0)+(+tr.children||0); const L=['保険証（コピーでも）','お金・カード','スマホと充電器','常備薬'];
   if(tripDays(tr)>1) L.push('着替え（'+(tripDays(tr)-1)+'泊分）','洗面道具');
   if(tripHasCar(tr)) L.push('運転免許証','ETCカード','酔い止め');
+  if(tr.shachu) L.push('寝袋・毛布','マット','窓の目隠し（シェード）','ポータブル電源・ライト','ごみ袋');
   if(tr.kids==='baby') L.push('おむつ・おしりふき','ミルク・哺乳びん・離乳食','母子手帳・こどもの保険証','着替え（多めに）','抱っこひも・ベビーカー','ビニール袋');
   if(tr.kids==='small') L.push('こどもの保険証','おやつ・飲み物','着替え1組','ハンカチ・ティッシュ','車や電車で遊べるもの');
   return L; }
@@ -62,7 +63,25 @@ function tripWishTxt(tr){ const w=tr.wish||{}; return [w.eat?'食べたいもの
 const tripHasCar=tr=>[tr.mode,...(tr.stops||[]).map(s=>s.move)].some(isCar);
 function tripPeople(tr){ const a=+tr.adults||0, c=+tr.children||0; if(!a&&!c) return ''; return `${a+c}人（大人${a}${c?`・子ども${c}`:''}）`+(tr.kids==='baby'?'・乳幼児連れ':tr.kids==='small'?'・子ども連れ':''); }
 function tripDateTxt(tr){ return tr.from?jpDate(tr.from)+(tr.to&&tr.to!==tr.from?' 〜 '+jpDate(tr.to):''):'日にち未定'; }
+const OMA_LIKE=['温泉','自然・景色','おいしい物・食べ歩き','歴史・街歩き','海','山・高原','花・紅葉','買い物','子どもが楽しめる','のんびり過ごす'];
+function omaNights(n){ return n?`<div class="f"><label>夜ごとの泊まり方</label>${[...Array(n)].map((_,i)=>`<div class="two" style="align-items:center;margin-bottom:4px"><span>${i+1}日目の夜</span><select class="om-ng"><option>宿（旅館・ホテル）</option><option>🚐 車中泊</option></select></div>`).join('')}</div>`:''; }
+document.addEventListener('change',ev=>{ if(ev.target&&ev.target.id==='om-n'){ UI.omaN=+ev.target.value; const b=$('#om-ngs'); if(b) b.innerHTML=omaNights(UI.omaN); } });
+function vTripOmakase(){
+  const n=+(UI.omaN??2);
+  return sub('行き先をおまかせで探す',`${sayBoo('いつ・何泊・好みを選ぶと、ジェミニ（Googleの無料のAI）への頼み文を作るよ。候補が3つ返ってくるよ。')}
+  <div class="sec"><div class="two"><div class="f"><label for="om-d">行く日（だいたいで）</label><input id="om-d" type="date"></div><div class="f"><label for="om-n">何泊</label><select id="om-n">${[0,1,2,3,4,5,6,7].map(i=>`<option value="${i}" ${i===n?'selected':''}>${i?i+'泊'+(i+1)+'日':'日帰り'}</option>`).join('')}</select></div></div>
+  <div class="f"><label for="om-s">出発する場所</label><button class="btn plain" type="button" data-act="omahome" style="margin:0 0 6px">🏠 自宅から出発する</button><input id="om-s" placeholder="例：静岡市"></div>
+  <div class="f"><label for="om-m">行き方</label><select id="om-m">${['車','電車・新幹線','どちらでも'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+  <div id="om-ngs">${omaNights(n)}</div>
+  <div class="f"><label>好み（いくつでも）</label><div class="chips" style="flex-wrap:wrap;overflow:visible">${OMA_LIKE.map(x=>`<label class="chip"><input type="checkbox" class="om-lk" value="${x}"> ${x}</label>`).join('')}</div></div>
+  <label class="ck"><input type="checkbox" id="om-c" checked> 混んでいる所はなるべく避けたい</label>
+  <div class="f"><label for="om-w">ほかに希望（なくてもよい）</label><input id="om-w" placeholder="例：妻と2人、運転は片道4時間まで"></div>
+  <div class="btns"><button class="btn big w" data-act="omago">💬 ジェミニに候補を出してもらう</button></div>
+  <ol class="small" style="margin:4px 0 0;padding-left:1.3em;line-height:1.7"><li>押すと頼み文がコピーされ、ジェミニが開きます</li><li>ジェミニの入力欄に<b>貼り付けて</b>送ると、候補が3つ出ます</li><li>気に入った候補を「この案で行程を詳しく」と頼み、答えをコピー</li><li>BOOTINの「旅行計画」→「📋 ジェミニなどで作った計画を貼り付けて作る」に貼ると、しおりになります</li></ol></div>
+  <div class="sec"><h3>🚐 車中泊できる所をさがす</h3><p class="small muted" style="margin:0 0 6px">車中泊は、RVパーク・オートキャンプ場・車中泊を認めている道の駅で。車中泊を禁止している道の駅もあるので、行く前に確かめてください。</p>
+  <div class="minis">${[['RVパーク','RVパーク'],['オートキャンプ場','オートキャンプ場'],['道の駅','道の駅']].map(([q,n])=>`<a class="mini" href="https://www.google.com/maps/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">🗺️ 近くの${n}</a>`).join('')}<a class="mini" href="https://www.google.com/search?q=${encodeURIComponent('RVパーク 検索 日本RV協会')}" target="_blank" rel="noopener">🔎 RVパークの公式の一覧</a></div></div>`,{crumb:'おたのしみ › 旅行'}); }
 function vTrips(id){
+  if(id==='omakase') return vTripOmakase();
   const L=S.trips||[]; const tr=id&&id!=='new'?L.find(x=>x.id===id):null;
   if(id==='new'||(tr&&UI.tripEdit===tr.id)){ const x=tr||{name:'',from:'',to:'',memo:'',start:'',startTime:'08:00',dayStart:'09:00',mode:'🚗 車',members:''};
     if(!tr&&L.length>=10) return sub('旅行計画','<p>旅行計画は10件までです。古いものを削除してから作ってください。</p>');
@@ -71,7 +90,7 @@ function vTrips(id){
       <div class="two"><div class="f"><label for="tp-f">行く日</label><input id="tp-f" type="date" name="from" value="${h(x.from)}"></div><div class="f"><label for="tp-t">帰る日</label><input id="tp-t" type="date" name="to" value="${h(x.to)}"></div></div>
       <div class="f"><label for="tp-s">出発する場所</label><button class="btn plain" type="button" data-act="triphome" style="margin:0 0 6px">🏠 自宅から出発する</button><input id="tp-s" name="start" value="${h(x.start||'')}" placeholder="例：自宅、静岡駅"></div>
       <div class="two"><div class="f"><label for="tp-st">出発の時刻（1日目）</label>${timeSel('startTime',x.startTime||'08:00','tp-st')}</div><div class="f"><label for="tp-ds">2日目からの出発</label>${timeSel('dayStart',x.dayStart||'09:00','tp-ds')}</div></div>
-      <div class="f"><label for="tp-inn">泊まる所（泊まりのとき）</label><input id="tp-inn" name="inn" value="${h(x.inn||'')}" placeholder="例：京都〇〇ホテル（名前か住所）"></div>
+      <div class="f"><label for="tp-inn">泊まる所（泊まりのとき）</label><input id="tp-inn" name="inn" value="${h(x.inn||'')}" placeholder="例：京都〇〇ホテル／〇〇RVパーク（名前か住所）"><label class="ck" style="margin-top:4px"><input type="checkbox" name="shachu" ${x.shachu?'checked':''}> 🚐 車中泊（持ち物に寝袋などが入ります）</label></div>
       <div class="f"><label for="tp-mo">主な交通手段</label><select id="tp-mo" name="mode">${MOVES.map(m=>`<option value="${m}" ${m===(x.mode||'')?'selected':''}>${m||'― 選ばない ―'}</option>`).join('')}</select></div>
       <div class="two"><div class="f"><label for="tp-ad">大人の人数</label><input id="tp-ad" name="adults" type="number" min="0" value="${h(x.adults||'')}" placeholder="例：2"></div><div class="f"><label for="tp-ch">子どもの人数</label><input id="tp-ch" name="children" type="number" min="0" value="${h(x.children||'')}" placeholder="例：1"></div></div>
       <div class="f"><label for="tp-kd">小さい子ども</label><select id="tp-kd" name="kids">${KIDS.map(([k,n])=>`<option value="${k}" ${k===(x.kids||'')?'selected':''}>${n}</option>`).join('')}</select><span class="small muted">子ども連れだと、休憩を多めに・見学の時間を長めにして組み立て、持ち物の例も変わります。</span></div>
@@ -86,6 +105,7 @@ function vTrips(id){
       <div class="btns"><button class="btn" type="submit">登録する</button>${tr?`<button class="btn danger" type="button" data-act="tripdel" data-id="${tr.id}">削除</button>`:''}</div></form>`,{crumb:'おたのしみ › 旅行'}); }
   if(!tr) return sub('旅行計画',`${L.length?'':sayBoo('行きたい場所と交通手段を入れると、時間の目安を組み立てて「旅のしおり」にするよ。車なら運行計画表も作るよ。A4で印刷やPDFにもできるよ。')}
     <div class="list">${L.slice().sort((a,b)=>(b.from||'').localeCompare(a.from||'')).map(x=>`<button class="row" data-go="trips/${x.id}"><span class="em">🧳</span><span class="t"><b>${h(x.name)}</b><span>${x.from?jpDate(x.from,false)+(x.to&&x.to!==x.from?'〜'+(+x.to.slice(5,7))+'/'+(+x.to.slice(8)):''):'日にち未定'}・行き先${(x.stops||[]).length}か所</span></span><span class="go">›</span></button>`).join('')}</div>
+    <button class="btn big w" data-go="trips/omakase" style="margin:0 0 8px">🧭 行き先が決まっていない・おすすめを知りたい<small>いつ・何泊・好みを選ぶと、ジェミニが候補を出します（車中泊も）</small></button>
     <div class="btns">${L.length<10?'<button class="btn" data-go="trips/new">＋ 旅行を作る</button><button class="btn plain" data-act="trippastenew">📋 ジェミニなどで作った計画を貼り付けて作る</button>':''}</div><p class="small muted">${L.length}/10件</p>`,{crumb:'おたのしみ › 旅行'});
   const nd=tripDays(tr); const plan=tripPlan(tr); const ed=UI.stopEdit&&(tr.stops||[]).find(s=>s.id===UI.stopEdit);
   let body=''; for(const D of plan){ if(nd>1) body+=`<div class="kkday">${D.d}日目${D.date?`　${jpDate(D.date)}`:''}</div>`;
@@ -140,7 +160,7 @@ function tripSheet(tr){
     <p class="a4note">距離と時間は地図の直線距離から計算した目安です（長い距離は高速道路の速さ）。渋滞や道の混み具合で変わります。運転2時間ごとに15分の休憩を入れています。</p>`:'';
   return `<div class="a4" id="a4">
     <h2 class="a4title">🧳 ${h(tr.name)}</h2><p class="a4sub">旅のしおり　${tripDateTxt(tr)}</p>
-    <table class="a4t a4info"><tr><th>出発</th><td>${h(tr.start||'')} ${h(tr.startTime||'')}</td></tr>${tripPeople(tr)||tr.members?`<tr><th>行く人</th><td>${h(tripPeople(tr))} ${h(tr.members||'')}</td></tr>`:''}${tr.inn?`<tr><th>泊まる所</th><td>${h(tr.inn)}</td></tr>`:''}<tr><th>主な交通</th><td>${h(tr.mode||'')}</td></tr></table>
+    <table class="a4t a4info"><tr><th>出発</th><td>${h(tr.start||'')} ${h(tr.startTime||'')}</td></tr>${tripPeople(tr)||tr.members?`<tr><th>行く人</th><td>${h(tripPeople(tr))} ${h(tr.members||'')}</td></tr>`:''}${tr.inn?`<tr><th>泊まる所</th><td>${tr.shachu?'🚐 車中泊　':''}${h(tr.inn)}</td></tr>`:''}<tr><th>主な交通</th><td>${h(tr.mode||'')}</td></tr></table>
     ${days}
     <h3 class="a4h">🎒 持ち物チェック</h3><div class="a4bring">${tripBring(tr).map(x=>`<span>□ ${h(x)}</span>`).join('')}</div>
     ${tr.memo?`<h3 class="a4h">📝 持ち物・ひとこと</h3><p class="a4memo">${h(tr.memo)}</p>`:''}
@@ -164,6 +184,14 @@ function vTripPrint(id){
 }
 function tripOf(el){ return (S.trips||[]).find(x=>x.id===el.dataset.id); }
 Object.assign(ACTS,{
+  omahome:()=>{ const a=homeAddr(); const i=$('#om-s'); if(a&&i){ i.value=a; toast('自宅の住所を入れました'); } else { toast('自宅の住所がまだです。登録すると、次から押すだけで入ります'); homeSetSheet(); } },
+  omago:async()=>{ const n=+(UI.omaN??2), d=$('#om-d').value, st=(v=>{ const m=v.match(/^(.*?[都道府県].*?[市区町村郡])/); return m?m[1]:v; })($('#om-s').value.trim()), m=$('#om-m').value, w=$('#om-w').value.trim(), c=$('#om-c').checked;
+    const lk=[...document.querySelectorAll('.om-lk:checked')].map(x=>x.value); const ng=[...document.querySelectorAll('.om-ng')].map((x,i)=>`${i+1}日目の夜：${x.value.replace('🚐 ','')}`); const car=ng.some(x=>x.includes('車中泊'));
+    const tx=`旅行の行き先を、おすすめで3つ提案してください。\n・時期：${d?jpDate(d):'未定'}から${n?n+'泊'+(n+1)+'日':'日帰り'}\n・出発する場所：${st||'未定'}\n・行き方：${m}\n`+(ng.length?'・泊まり方：'+ng.join('、')+'\n':'')+(lk.length?'・好み：'+lk.join('、')+'\n':'')+(c?'・混雑はなるべく避けたい（連休なら混みにくい場所や時間帯の工夫も）\n':'')+(w?'・ほかの希望：'+w+'\n':'')
+      +`\n候補ごとに、おすすめの理由、移動時間の目安、だいたいの費用、1日ごとの流れを短く書いてください。`+(car?'車中泊の夜は、車中泊できる場所（RVパーク・オートキャンプ場・車中泊を認めている道の駅など。禁止の所は除く）を実在する名前で挙げ、近くの温泉や入浴施設も書いてください。':'')
+      +`\n私が候補を選んだら、「1日目」「2日目」の見出しと「08:00 場所の名前」の形の行で、詳しい行程を書いてください。`;
+    try{ await navigator.clipboard.writeText(tx); toast('頼み文をコピーしました。ジェミニの入力欄に貼り付けて送ってください'); }catch(e){ toast('コピーできませんでした'); }
+    window.open('https://gemini.google.com/app','_blank','noopener'); },
   tpplus:()=>{ const b=$('#tp-pls'); if(!b) return; const i=document.createElement('input'); i.name='places'; i.style.marginBottom='6px'; b.appendChild(i); i.focus(); },
   triphome:()=>{ const a=homeAddr(); const i=$('#tp-s'); if(a&&i){ i.value=a; toast('自宅の住所を入れました'); } else { toast('自宅の住所がまだです。登録すると、次から押すだけで入ります'); homeSetSheet(); } },
   tripunko:()=>{ $('#a4unko')?.scrollIntoView({behavior:'smooth'}); },
@@ -194,7 +222,7 @@ Object.assign(ACTS,{
 });
 FORMS.trip=(f,fd)=>{ S.trips=S.trips||[]; const id=f.dataset.id; const t=id?S.trips.find(x=>x.id===id):{id:uid(),stops:[]};
   const st=String(fd.get('start')||'').trim(); if(st!==(t.start||'')){ t.slat=null; t.slon=null; }
-  const inn=String(fd.get('inn')||'').trim(); if(inn!==(t.inn||'')){ t.ilat=null; t.ilon=null; } t.inn=inn;
+  const inn=String(fd.get('inn')||'').trim(); if(inn!==(t.inn||'')){ t.ilat=null; t.ilon=null; } t.inn=inn; t.shachu=!!fd.get('shachu');
   Object.assign(t,{name:String(fd.get('name')).trim(),from:fd.get('from')||'',to:fd.get('to')||fd.get('from')||'',memo:String(fd.get('memo')||'').trim(),
     adults:fd.get('adults')||'',children:fd.get('children')||'',kids:fd.get('kids')||'',start:st,startTime:fd.get('startTime')||'08:00',dayStart:fd.get('dayStart')||'09:00',mode:fd.get('mode')||'',members:String(fd.get('members')||'').trim()});
   t.wish={eat:String(fd.get('weat')||'').trim(),see:String(fd.get('wsee')||'').trim(),move:String(fd.get('wmove')||'').trim()};
