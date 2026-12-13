@@ -64,6 +64,7 @@ function routeView(r){
     case 'chara': return vChara(arg);
     case 'oshi': return vOshi(arg);
     case 'trips': return vTrips(arg);
+    case 'stay': return vStay(arg);
     case 'tripprint': return vTripPrint(arg);
     case 'trippaste': return vTripPaste(arg);
     case 'kids': return vKids(arg);

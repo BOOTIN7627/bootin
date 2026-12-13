@@ -78,8 +78,34 @@ function vTripOmakase(){
   <div class="f"><label for="om-w">ほかに希望（なくてもよい）</label><input id="om-w" placeholder="例：妻と2人、運転は片道4時間まで"></div>
   <div class="btns"><button class="btn big w" data-act="omago">💬 ジェミニに候補を出してもらう</button></div>
   <ol class="small" style="margin:4px 0 0;padding-left:1.3em;line-height:1.7"><li>押すと頼み文がコピーされ、ジェミニが開きます</li><li>ジェミニの入力欄に<b>貼り付けて</b>送ると、候補が3つ出ます</li><li>気に入った候補を「この案で行程を詳しく」と頼み、答えをコピー</li><li>BOOTINの「旅行計画」→「📋 ジェミニなどで作った計画を貼り付けて作る」に貼ると、しおりになります</li></ol></div>
-  <div class="sec"><h3>🚐 車中泊できる所をさがす</h3><p class="small muted" style="margin:0 0 6px">車中泊は、RVパーク・オートキャンプ場・車中泊を認めている道の駅で。車中泊を禁止している道の駅もあるので、行く前に確かめてください。</p>
-  <div class="minis">${[['RVパーク','RVパーク'],['オートキャンプ場','オートキャンプ場'],['道の駅','道の駅']].map(([q,n])=>`<a class="mini" href="https://www.google.com/maps/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">🗺️ 近くの${n}</a>`).join('')}<a class="mini" href="https://www.google.com/search?q=${encodeURIComponent('RVパーク 検索 日本RV協会')}" target="_blank" rel="noopener">🔎 RVパークの公式の一覧</a></div></div>`,{crumb:'おたのしみ › 旅行'}); }
+  <div class="btns"><button class="btn plain w" data-act="stk" data-k="car" data-then="stay">🚐 車中泊できる所・宿・キャンプ場をさがす</button></div>`,{crumb:'おたのしみ › 旅行'}); }
+/* ===== 12/13 本人：宿・キャンプ・車中泊をさがす（店・施設を探すと同じ形：何を→どこで→大きな「さがす」） ===== */
+const STAY_K=[['inn','🏨','旅館・ホテル','ホテル 旅館'],['camp','⛺','キャンプ場','キャンプ場'],['car','🚐','車中泊スポット','RVパーク']];
+UI.stK=UI.stK||'inn'; UI.stA=UI.stA||''; UI.stOther=UI.stOther||false;
+function stayUrl(site){ const e=encodeURIComponent, a=UI.stA.trim(), k=STAY_K.find(x=>x[0]===UI.stK);
+  const g=q=>`https://www.google.com/search?q=${e(q)}`;
+  if(site==='rakuten') return g('楽天トラベル '+(a||'')+' 宿');
+  if(site==='jalan') return g('じゃらん '+(a||'')+' 宿');
+  if(site==='nap') return g('なっぷ キャンプ場 '+(a||''));
+  if(site==='rv') return g('RVパーク '+(a||'')+' 日本RV協会');
+  if(site==='michi') return `https://www.google.com/maps/search/?api=1&query=${e('道の駅 '+a)}`;
+  if(site==='onsen') return `https://www.google.com/maps/search/?api=1&query=${e('日帰り温泉 '+a)}`;
+  return `https://www.google.com/maps/search/?api=1&query=${e((a?k[3]+' '+a:k[3]))}`; }
+document.addEventListener('input',ev=>{ if(ev.target&&ev.target.id==='sta'){ UI.stA=ev.target.value; const w=$('#stwh'); if(w) w.textContent=(UI.stA.trim()?UI.stA.trim()+'のまわり':'今いる場所のまわり')+'・Googleマップ'; } });
+function vStay(){
+  const ha=homeArea(); const hm=[ha.pref,ha.city].filter(Boolean).join('');
+  const where=[['','📍 今いる場所'],...(hm?[[hm,'🏠 自宅のまわり']]:[])]; const k=STAY_K.find(x=>x[0]===UI.stK);
+  const wh=UI.stA.trim()?UI.stA.trim()+'のまわり':'今いる場所のまわり';
+  const sub2={inn:[['rakuten','楽天トラベル'],['jalan','じゃらん']],camp:[['nap','なっぷ（キャンプ場の予約）']],car:[['rv','RVパークの公式の一覧'],['michi','道の駅'],['onsen','近くの日帰り温泉']]}[UI.stK];
+  return sub('宿・キャンプ・車中泊をさがす',`<h3 class="fdh">何をさがしますか？</h3>
+  <div class="osgrid">${STAY_K.map(([id,em,n])=>`<button class="ostile" aria-pressed="${UI.stK===id}" data-act="stk" data-k="${id}" style="${UI.stK===id?'outline:3px solid currentColor':''}"><span class="em">${em}</span><b>${n}</b></button>`).join('')}</div>
+  <div class="chips cwrap fdwh" style="margin-top:8px"><span class="small muted">場所：</span>${where.map(([v2,t])=>`<button class="chip" aria-pressed="${UI.stA===v2&&!UI.stOther}" data-act="stwhere" data-a="${h(v2)}">${t}</button>`).join('')}<button class="chip" aria-pressed="${!!UI.stOther}" data-act="stother">✏️ ほかの場所</button></div>
+  ${UI.stOther?`<div class="sbrow fdwhere"><input id="sta" type="search" enterkeyhint="search" value="${h(UI.stA)}" placeholder="行き先の町や駅（例：黒部、軽井沢）" aria-label="場所を自分で入れる"><button type="button" class="btn sgo" data-act="stgo">さがす</button></div>`:''}
+  <button class="btn big fdgo" data-act="stgo">🔍 さがす「${k[2]}」<small id="stwh">${h(wh)}・Googleマップ</small></button>
+  <div class="fdsub"><span class="small muted">ほかのサイト：</span>${sub2.map(([s2,n])=>`<button class="mini" data-act="stgo" data-s="${s2}">${n}</button>`).join('')}</div>
+  ${UI.stK==='car'?'<p class="small muted" style="margin:6px 0 0">車中泊は、RVパーク・オートキャンプ場・車中泊を認めている道の駅で。禁止の道の駅もあるので、行く前に確かめてください。</p>':''}
+  ${UI.stK==='inn'?'<p class="small muted" style="margin:6px 0 0">予約は楽天トラベル・じゃらんなどのサイトで行います。</p>':''}
+  <div class="btns" style="margin-top:10px"><button class="btn plain" data-go="trips">🧳 旅行計画へ</button><button class="btn plain" data-go="trips/omakase">🧭 行き先をおまかせで探す</button></div>`,{crumb:'おたのしみ › 旅行'}); }
 function vTrips(id){
   if(id==='omakase') return vTripOmakase();
   const L=S.trips||[]; const tr=id&&id!=='new'?L.find(x=>x.id===id):null;
@@ -105,6 +131,7 @@ function vTrips(id){
       <div class="btns"><button class="btn" type="submit">登録する</button>${tr?`<button class="btn danger" type="button" data-act="tripdel" data-id="${tr.id}">削除</button>`:''}</div></form>`,{crumb:'おたのしみ › 旅行'}); }
   if(!tr) return sub('旅行計画',`${L.length?'':sayBoo('行きたい場所と交通手段を入れると、時間の目安を組み立てて「旅のしおり」にするよ。車なら運行計画表も作るよ。A4で印刷やPDFにもできるよ。')}
     <div class="list">${L.slice().sort((a,b)=>(b.from||'').localeCompare(a.from||'')).map(x=>`<button class="row" data-go="trips/${x.id}"><span class="em">🧳</span><span class="t"><b>${h(x.name)}</b><span>${x.from?jpDate(x.from,false)+(x.to&&x.to!==x.from?'〜'+(+x.to.slice(5,7))+'/'+(+x.to.slice(8)):''):'日にち未定'}・行き先${(x.stops||[]).length}か所</span></span><span class="go">›</span></button>`).join('')}</div>
+    <button class="btn plain w" data-go="stay" style="margin:0 0 8px">🏕️ 宿・キャンプ場・車中泊スポットをさがす</button>
     <button class="btn big w" data-go="trips/omakase" style="margin:0 0 8px">🧭 行き先が決まっていない・おすすめを知りたい<small>いつ・何泊・好みを選ぶと、ジェミニが候補を出します（車中泊も）</small></button>
     <div class="btns">${L.length<10?'<button class="btn" data-go="trips/new">＋ 旅行を作る</button><button class="btn plain" data-act="trippastenew">📋 ジェミニなどで作った計画を貼り付けて作る</button>':''}</div><p class="small muted">${L.length}/10件</p>`,{crumb:'おたのしみ › 旅行'});
   const nd=tripDays(tr); const plan=tripPlan(tr); const ed=UI.stopEdit&&(tr.stops||[]).find(s=>s.id===UI.stopEdit);
@@ -192,6 +219,10 @@ Object.assign(ACTS,{
       +`\n私が候補を選んだら、「1日目」「2日目」の見出しと「08:00 場所の名前」の形の行で、詳しい行程を書いてください。`;
     try{ await navigator.clipboard.writeText(tx); toast('頼み文をコピーしました。ジェミニの入力欄に貼り付けて送ってください'); }catch(e){ toast('コピーできませんでした'); }
     window.open('https://gemini.google.com/app','_blank','noopener'); },
+  stk:el=>{ UI.stK=el.dataset.k; if(el.dataset.then) go(el.dataset.then); else render(); },
+  stwhere:el=>{ UI.stA=el.dataset.a||''; UI.stOther=false; render(); },
+  stother:()=>{ UI.stOther=true; UI.stA=''; render(); setTimeout(()=>$('#sta')?.focus(),50); },
+  stgo:el=>{ const i=$('#sta'); if(i) UI.stA=i.value.trim(); window.open(stayUrl(el.dataset.s||''),'_blank','noopener'); },
   tpplus:()=>{ const b=$('#tp-pls'); if(!b) return; const i=document.createElement('input'); i.name='places'; i.style.marginBottom='6px'; b.appendChild(i); i.focus(); },
   triphome:()=>{ const a=homeAddr(); const i=$('#tp-s'); if(a&&i){ i.value=a; toast('自宅の住所を入れました'); } else { toast('自宅の住所がまだです。登録すると、次から押すだけで入ります'); homeSetSheet(); } },
   tripunko:()=>{ $('#a4unko')?.scrollIntoView({behavior:'smooth'}); },
