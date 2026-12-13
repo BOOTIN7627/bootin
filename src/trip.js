@@ -130,7 +130,7 @@ function vTrips(id){
       <div class="f"><label for="tp-m">持ち物・ひとこと（しおりに載ります）</label><textarea id="tp-m" name="memo" rows="3" placeholder="例：保険証、充電器、雨具">${h(x.memo||'')}</textarea></div>
       <div class="btns"><button class="btn" type="submit">登録する</button>${tr?`<button class="btn danger" type="button" data-act="tripdel" data-id="${tr.id}">削除</button>`:''}</div></form>`,{crumb:'おたのしみ › 旅行'}); }
   if(!tr) return sub('旅行計画',`${L.length?'':sayBoo('行きたい場所と交通手段を入れると、時間の目安を組み立てて「旅のしおり」にするよ。車なら運行計画表も作るよ。A4で印刷やPDFにもできるよ。')}
-    <div class="list">${L.slice().sort((a,b)=>(b.from||'').localeCompare(a.from||'')).map(x=>`<button class="row" data-go="trips/${x.id}"><span class="em">🧳</span><span class="t"><b>${h(x.name)}</b><span>${x.from?jpDate(x.from,false)+(x.to&&x.to!==x.from?'〜'+(+x.to.slice(5,7))+'/'+(+x.to.slice(8)):''):'日にち未定'}・行き先${(x.stops||[]).length}か所</span></span><span class="go">›</span></button>`).join('')}</div>
+    <div class="list">${L.slice().sort((a,b)=>(b.from||'').localeCompare(a.from||'')).map(x=>`<div class="drow"><button class="row" data-go="trips/${x.id}"><span class="em">🧳</span><span class="t"><b>${h(x.name)}</b><span>${x.from?jpDate(x.from,false)+(x.to&&x.to!==x.from?'〜'+(+x.to.slice(5,7))+'/'+(+x.to.slice(8)):''):'日にち未定'}・行き先${(x.stops||[]).length}か所</span></span><span class="go">›</span></button><div class="drb"><button class="mini edit" data-act="tripedit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="tripdel" data-id="${x.id}">削除</button></div></div>`).join('')}</div>
     <button class="btn plain w" data-go="stay" style="margin:0 0 8px">🏕️ 宿・キャンプ場・車中泊スポットをさがす</button>
     <button class="btn big w" data-go="trips/omakase" style="margin:0 0 8px">🧭 行き先が決まっていない・おすすめを知りたい<small>いつ・何泊・好みを選ぶと、ジェミニが候補を出します（車中泊も）</small></button>
     <div class="btns">${L.length<10?'<button class="btn" data-go="trips/new">＋ 旅行を作る</button><button class="btn plain" data-act="trippastenew">📋 ジェミニなどで作った計画を貼り付けて作る</button>':''}</div><p class="small muted">${L.length}/10件</p>`,{crumb:'おたのしみ › 旅行'});
@@ -147,7 +147,7 @@ function vTrips(id){
       ${i>0?`<button class="mini" data-act="stopmv" data-id="${tr.id}" data-s="${s.id}" data-c="-1" aria-label="上へ">▲</button>`:''}${i<st.length-1?`<button class="mini" data-act="stopmv" data-id="${tr.id}" data-s="${s.id}" data-c="1" aria-label="下へ">▼</button>`:''}
       <button class="mini" data-act="stopedit" data-id="${tr.id}" data-s="${s.id}">✏️ 直す</button><button class="mini" data-act="stopdel" data-id="${tr.id}" data-s="${s.id}">削除</button></span></span></div>`; }).join('')||'<p class="small muted" style="margin:0">まだありません。</p>'; }
   const sf=ed||{name:'',day:1,time:'',move:'',mv:'',stay:60,addr:'',tel:'',hp:'',memo:''};
-  return sub(tr.name,`<div class="sec"><h3>🧳 ${h(tr.name)} <button class="more" data-act="tripedit" data-id="${tr.id}">✏️ 直す</button></h3>
+  return sub(tr.name,`<div class="sec"><h3>🧳 ${h(tr.name)} <button class="more" data-act="tripedit" data-id="${tr.id}">✏️ 直す</button><button class="mini del tpdel" data-act="tripdel" data-id="${tr.id}">削除</button></h3>
     <p style="margin:0">${tripDateTxt(tr)}</p><p class="small muted" style="margin:4px 0 0">出発：${h(tr.start||'（未入力）')} ${h(tr.startTime||'08:00')}・主な交通：${h(tr.mode||'未選択')}${tripPeople(tr)?'・'+h(tripPeople(tr)):''}${tr.members?'（'+h(tr.members)+'）':''}</p>${tr.memo?`<p class="small" style="white-space:pre-wrap;margin:6px 0 0">${h(tr.memo)}</p>`:''}${tripWishTxt(tr)?`<p class="small" style="white-space:pre-wrap;margin:6px 0 0">✨ ${h(tripWishTxt(tr))}</p>`:''}</div>
   <div class="btns"><button class="btn w" data-act="tripbuild" data-id="${tr.id}">🧭 時間の目安を出して行程を組み立てる</button></div>
   ${UI.tripBuilt===tr.id?`<div class="tripdone"><b>✅ 行程を組み立てて、旅のしおりができました</b><button class="btn w" data-go="tripprint/${tr.id}">📄 できた旅のしおりを開く</button></div>`:(tr.stops||[]).length?`<div class="btns"><button class="btn plain w" data-go="tripprint/${tr.id}">📄 旅のしおりを開く</button></div>`:''}
@@ -229,8 +229,8 @@ Object.assign(ACTS,{
   tripai:async el=>{ const t=tripOf(el); if(!t) return; const tx='次の旅行計画を、旅の希望に合わせて組み立て直してください。実在する場所・お店の名前で、移動手段（電車・レンタカーなど）と移動時間の目安も入れてください。答えは「1日目」「2日目」の見出しと、「08:00 場所の名前」の形の行で、全部を書き直してください。住所が分かれば次の行に「住所：」で書いてください。\n\n'+tripText(t)+(tripWishTxt(t)?'\n【旅の希望】\n'+tripWishTxt(t)+'\n':'')+'\n【ほかの希望】\n';
     try{ await navigator.clipboard.writeText(tx); toast('今の行程をコピーしました。ジェミニの入力欄に貼り付けてください'); }catch(e){ toast('コピーできませんでした'); }
     window.open('https://gemini.google.com/app','_blank','noopener'); },
-  tripedit:el=>{ UI.tripEdit=el.dataset.id; render(); },
-  tripdel:el=>{ if(!sure(el)) return; S.trips=(S.trips||[]).filter(x=>x.id!==el.dataset.id); UI.tripEdit=''; save(); go('trips',true); },
+  tripedit:el=>{ UI.tripEdit=el.dataset.id; if(location.hash!=='#trips/'+el.dataset.id) go('trips/'+el.dataset.id); else render(); },
+  tripdel:el=>{ const t0=(S.trips||[]).find(x=>x.id===el.dataset.id); if(!sure(el,`旅行計画「${h(t0?t0.name:'')}」を<br>削除しますか？`)) return; S.trips=(S.trips||[]).filter(x=>x.id!==el.dataset.id); UI.tripEdit=''; save(); go('trips',true); },
   stopdel:el=>{ if(!sure(el)) return; const t=tripOf(el); if(t){ t.stops=t.stops.filter(s=>s.id!==el.dataset.s); save(); render(); } },
   stopedit:el=>{ UI.stopEdit=el.dataset.s; render(); setTimeout(()=>$('#stopform')?.scrollIntoView({behavior:'smooth'}),50); },
   stopeditno:()=>{ UI.stopEdit=''; render(); },
