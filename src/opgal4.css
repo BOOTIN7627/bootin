@@ -13,7 +13,7 @@
 .g4-s1>img{object-position:30% 50%;animation:g4P1 5s .1s ease-in-out forwards}
 .g4-s2{animation:g4In 1s 4.2s forwards,g4Out .8s 8.4s forwards}
 .g4-s2>img{object-position:58% 50%;animation:g4P2 4.6s 4.2s ease-in-out forwards}
-.g4-sc>img.g4-sori{inset:auto;right:auto;bottom:auto;object-fit:fill;left:-48vw;top:27%;width:46vw;max-width:none;height:auto;animation:g4Fly 4.4s 4.3s linear forwards}
+.g4-sc>img.g4-sori{inset:auto;right:auto;bottom:auto;object-fit:fill;left:-84vw;top:25%;width:82vw;max-width:none;height:auto;animation:g4Fly 4.4s 4.3s linear forwards}
 .g4-s3{transform-origin:50% 72%;transform:scale(1.18);animation:g4In .8s 8.4s forwards,g4Back 1.8s 8.6s ease-in-out forwards}
 .g4-s3>img{object-position:50% 100%;transform-origin:50% 80%;animation:g4Wig .2s 10.4s ease-in-out 10 alternate}
 .g4-snow{position:absolute;inset:-10% 0 0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2.5px 2.5px at 90px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 160px 60px,#fff,transparent),radial-gradient(2px 2px at 240px 170px,#fff,transparent),radial-gradient(1.5px 1.5px at 300px 20px,#fff,transparent),radial-gradient(2px 2px at 50px 200px,#fff,transparent);background-size:320px 240px;opacity:.7;animation:g4Snow 9s linear infinite}
@@ -24,7 +24,7 @@
 .g4-logo small{color:#FFD9DE}
 @keyframes g4P1{to{object-position:58% 50%}}
 @keyframes g4P2{to{object-position:66% 50%}}
-@keyframes g4Fly{to{transform:translate(152vw,-9vh)}}
+@keyframes g4Fly{to{transform:translate(190vw,-8vh)}}
 @keyframes g4Wig{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
 @keyframes g4Back{to{transform:scale(1)}}
 @keyframes g4Z{0%{transform:scale(1.25) translateY(0)}35%{transform:scale(1.25) translateY(-4%)}100%{transform:scale(1) translateY(0)}}
