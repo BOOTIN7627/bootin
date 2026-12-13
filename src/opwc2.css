@@ -12,3 +12,4 @@
 @keyframes wc2Bleed{to{opacity:1;filter:blur(0)}}
 .wc2-en{position:absolute;left:8%;right:8%;top:40%;text-align:center;font:italic 400 min(8vw,34px)/1.5 Georgia,"Times New Roman",serif;letter-spacing:.04em;color:#5E5953;opacity:0;filter:blur(6px);animation:wc2En 4.4s .4s ease-in-out forwards}
 @keyframes wc2En{0%{opacity:0;filter:blur(6px)}25%{opacity:1;filter:blur(0)}60%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(3px)}}
+.wc2-name{position:absolute;left:0;right:0;top:79%;text-align:center;font:700 min(15vw,64px)/1 "Times New Roman",Georgia,serif;letter-spacing:.12em;color:#3F3A35;opacity:0;filter:blur(10px);animation:wc2Bleed 1.6s 7.2s ease-out forwards}
