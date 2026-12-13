@@ -5,11 +5,13 @@
 .ur-s1{animation:urIn 2s forwards,urOut 2.4s 4s forwards}
 .ur-s1>img{animation:urDrift 7s linear forwards}
 .ur-s2{animation:urIn 2.4s 4s forwards,urOut 2.4s 10s forwards}
-.ur-s2>img{transform-origin:50% 40%;animation:urBob 3s 4s ease-in-out infinite alternate}
+.ur-s2>img{filter:blur(1px)}
+.ur-sc>img.ur-kame{inset:auto;left:4%;top:30%;width:92vw;height:auto;object-fit:contain;filter:none;animation:urSwimK 6.4s 4s ease-in-out forwards,urBob 1.6s 4s ease-in-out infinite alternate}
+@keyframes urSwimK{from{left:30%}to{left:-2%}}
 .ur-s3{animation:urIn 2.4s 10s forwards,urOut 2.4s 16s forwards}
 .ur-s3>img{transform:scale(1.12);transform-origin:50% 60%;animation:urNear 8.4s 10s ease-out forwards}
 .ur-s4{animation:urIn 2.4s 16s forwards}
-.ur-sc>img.ur-oto{inset:auto;left:-6%;top:12%;width:82vw;height:auto;object-fit:contain;opacity:0;filter:blur(2px);animation:urOto 3s 16.6s ease-out forwards}
+.ur-sc>img.ur-oto{inset:auto;left:-22%;top:3%;width:118vw;height:auto;object-fit:contain;opacity:0;filter:blur(2px);animation:urOto 3s 16.6s ease-out forwards}
 .ur-sc>img.ur-boo{inset:auto;left:auto;right:6%;bottom:7%;width:46vw;max-width:270px;height:auto;object-fit:contain;opacity:0;animation:urIn 2.4s 17.6s ease-out forwards}
 .ur-yume{position:absolute;left:0;right:0;top:12%;text-align:center;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:min(8vw,36px);letter-spacing:.3em;color:#EAF4FA;text-shadow:0 0 12px rgba(120,200,240,.6);opacity:0;filter:blur(8px);animation:urBleedOut 4.4s 19.4s ease-in-out forwards}
 .ur-txt{position:absolute;left:0;right:0;text-align:center;opacity:0;filter:blur(10px);color:#F4FBFF;text-shadow:0 0 14px rgba(90,170,230,.7)}
