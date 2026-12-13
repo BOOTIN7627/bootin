@@ -14,7 +14,7 @@
 @keyframes ldFade{to{opacity:.95;filter:blur(0)}}
 @keyframes ldBoo{to{opacity:.62;filter:blur(0)}}
 /* 12/13 本人：詩は1行ずつゆっくり増えて6行そろう（3秒おき）→最後の行から2秒おいて染み入るように消える→ LIFE SUPPORT APP → BOOTIN → ぶーちん */
-.ld-poems{position:absolute;left:0;right:0;top:17%;z-index:3;text-align:center;animation:ldPoemOut 2.6s 19.8s ease-in forwards}
+.ld-poems{position:absolute;left:0;right:0;top:10%;z-index:3;text-align:center;animation:ldPoemOut 2.6s 19.8s ease-in forwards}
 .ld-poem{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:min(5vw,24px);line-height:2.1;font-weight:600;letter-spacing:.12em;color:#7D6A9E;text-shadow:0 0 8px #fff,0 0 16px rgba(255,255,255,.95);white-space:nowrap;opacity:0;filter:blur(6px);animation:ldPoemIn 1.8s ease-out forwards}
 @keyframes ldPoemIn{from{opacity:0;filter:blur(6px);transform:translateY(6px)}to{opacity:1;filter:blur(0);transform:none}}
 @keyframes ldPoemOut{to{opacity:0;filter:blur(10px)}}
