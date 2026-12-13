@@ -68,7 +68,7 @@ function vTrips(id){
     return sub(tr?'旅行を直す':'旅行を作る',`<form class="sec" data-form="trip" data-id="${tr?tr.id:''}">
       <div class="f"><label for="tp-n">旅行の名前</label><input id="tp-n" name="name" required value="${h(x.name)}" placeholder="例：京都 紅葉旅行"></div>
       <div class="two"><div class="f"><label for="tp-f">行く日</label><input id="tp-f" type="date" name="from" value="${h(x.from)}"></div><div class="f"><label for="tp-t">帰る日</label><input id="tp-t" type="date" name="to" value="${h(x.to)}"></div></div>
-      <div class="f"><label for="tp-s">出発する場所</label><input id="tp-s" name="start" value="${h(x.start||'')}" placeholder="例：自宅、静岡駅"></div>
+      <div class="f"><label for="tp-s">出発する場所</label><button class="btn plain" type="button" data-act="triphome" style="margin:0 0 6px">🏠 自宅から出発する</button><input id="tp-s" name="start" value="${h(x.start||'')}" placeholder="例：自宅、静岡駅"></div>
       <div class="two"><div class="f"><label for="tp-st">出発の時刻（1日目）</label>${timeSel('startTime',x.startTime||'08:00','tp-st')}</div><div class="f"><label for="tp-ds">2日目からの出発</label>${timeSel('dayStart',x.dayStart||'09:00','tp-ds')}</div></div>
       <div class="f"><label for="tp-inn">泊まる所（泊まりのとき）</label><input id="tp-inn" name="inn" value="${h(x.inn||'')}" placeholder="例：京都〇〇ホテル（名前か住所）"></div>
       <div class="f"><label for="tp-mo">主な交通手段</label><select id="tp-mo" name="mode">${MOVES.map(m=>`<option value="${m}" ${m===(x.mode||'')?'selected':''}>${m||'― 選ばない ―'}</option>`).join('')}</select></div>
@@ -97,6 +97,10 @@ function vTrips(id){
     <p style="margin:0">${tripDateTxt(tr)}</p><p class="small muted" style="margin:4px 0 0">出発：${h(tr.start||'（未入力）')} ${h(tr.startTime||'08:00')}・主な交通：${h(tr.mode||'未選択')}${tripPeople(tr)?'・'+h(tripPeople(tr)):''}${tr.members?'（'+h(tr.members)+'）':''}</p>${tr.memo?`<p class="small" style="white-space:pre-wrap;margin:6px 0 0">${h(tr.memo)}</p>`:''}</div>
   <div class="btns"><button class="btn w" data-act="tripbuild" data-id="${tr.id}">🧭 時間の目安を出して行程を組み立てる</button></div>
   ${UI.tripBuilt===tr.id?`<div class="tripdone"><b>✅ 行程を組み立てて、旅のしおりができました</b><button class="btn w" data-go="tripprint/${tr.id}">📄 できた旅のしおりを開く</button></div>`:(tr.stops||[]).length?`<div class="btns"><button class="btn plain w" data-go="tripprint/${tr.id}">📄 旅のしおりを開く</button></div>`:''}
+  <details class="sec tpai"><summary><b>💬 「2日目にここへ行きたい」など、相談して直す</b></summary>
+    <p class="small" style="margin:6px 0">ふつうの直しは、行程の各場所の「✏️ 直す」（何日目・時間を変えられます）と ▲▼ でできます。<br>言葉で相談して全体を組み直したいときは、ジェミニ（Googleの無料のAI）に頼めます。</p>
+    <ol class="small" style="margin:0 0 6px;padding-left:1.3em;line-height:1.7"><li>下の「ジェミニに相談する」を押す（今の行程がコピーされ、ジェミニが開きます）</li><li>ジェミニの入力欄に<b>貼り付けて</b>、続けて「2日目に金閣寺を足して」などと書いて送る</li><li>ジェミニの答えをコピーして、BOOTINに戻り「📋 貼り付ける」へ</li></ol>
+    <div class="btns"><button class="btn" data-act="tripai" data-id="${tr.id}">💬 ジェミニに相談する</button><button class="btn plain" data-go="trippaste/${tr.id}">📋 答えを貼り付ける</button></div></details>
   <div class="btns"><button class="btn plain w" data-go="trippaste/${tr.id}">📋 ジェミニなどで作った計画を貼り付ける</button></div>
   <p class="small muted" style="margin:-2px 0 8px">場所と交通手段から、移動時間の目安（地図の直線距離から計算）を入れて並べます。着く時間・いる時間・移動時間は「✏️ 直す」で自由に変えられます。</p>
   ${(()=>{ const n=(tr.stops||[]).filter(s=>!s.addr).length; return n?`<div class="camnote warn" style="margin:0 0 8px">⚠️ 住所が入っていない場所が <b>${n}か所</b> あります。車のナビに入れるため、各場所の「✏️ 直す」で住所と電話番号（あれば）を入れてください。「MAP」を押すとGoogleマップで住所や電話番号を確かめられます。</div>`:''; })()}
@@ -119,7 +123,7 @@ function tripSheet(tr){
   const plan=tripPlan(tr); const car=tripHasCar(tr);
   const days=plan.map(D=>`<h3 class="a4h">${plan.length>1?`${D.d}日目　`:''}${D.date?jpDate(D.date):''}</h3><table class="a4t"><tr><th style="width:5.5em">時間</th><th>行き先・すること</th><th style="width:30%">ひとこと</th></tr>
     ${D.rows.map(r=>r.kind==='start'?`<tr><td>${m2t(r.dep)} 発</td><td>${r.name.startsWith("🏨")?"":"🏠 "}${h(r.name)}</td><td></td></tr>`:`${r.mv?`<tr class="mv"><td></td><td colspan="2">${h(r.mode||'')} 約${mnTxt(r.mv)}${r.km?`・約${Math.round(r.km)}km`:''}${r.rest?`　☕ 途中で休憩15分×${r.rest}回`:''}${r.s.transit?`<br>🚃 ${h(r.s.transit)}`:''}</td></tr>`:''}<tr><td><b>${m2t(r.arr)}</b>${r.s.inn?' 着':'〜'+m2t(r.dep)}</td><td><b>${h(r.s.name)}</b>${r.s.addr?`<br><small>〒 ${h(r.s.addr)}</small>`:r.s.inn?'':'<br><small class="a4miss">住所：</small>'}${r.s.tel?`<br><small>☎ ${h(r.s.tel)}</small>`:''}</td><td><small>${h(r.s.memo||'')}</small></td></tr>`).join('')}</table>`).join('');
-  const unko=car?`<div class="a4brk"></div><h2 class="a4title">🚗 運行計画表</h2><p class="a4sub">${h(tr.name)}　${tripDateTxt(tr)}</p>
+  const unko=car?`<div class="a4brk"></div><h2 class="a4title" id="a4unko">🚗 運行計画表</h2><p class="a4sub">${h(tr.name)}　${tripDateTxt(tr)}</p>
     ${plan.map(D=>{ let n=0; const rs=D.rows.filter(r=>r.kind!=='start'); let from=(D.rows.find(r=>r.kind==='start')||{}).name||'出発地';
       const lines=rs.map(r=>{
         const row=isCar(r.mode)?`<tr><td>${++n}</td><td>${h(from)} → ${h(r.s.name)}${r.rest?`<br><small>☕ 途中で休憩15分×${r.rest}回</small>`:''}</td><td>${m2t(r.from)}</td><td>${m2t(r.arr)}</td><td>${r.km?Math.round(r.km)+'km':'―'}</td><td>${mnTxt(r.mv)}</td><td class="navi"><small>${r.s.addr?h(r.s.addr):r.s.inn?h(tr.inn):'<span class="a4miss">（住所未入力）</span>'}${r.s.tel?'<br>☎ '+h(r.s.tel):''}</small></td></tr>`:`<tr class="mv"><td></td><td colspan="6">${h(from)} → ${h(r.s.name)}（${h(r.mode||'車以外')}）</td></tr>`;
@@ -144,16 +148,20 @@ function tripText(tr){
 }
 function vTripPrint(id){
   const tr=(S.trips||[]).find(x=>x.id===id); if(!tr) return sub('旅のしおり','<p>見つかりませんでした。</p>');
-  return sub('旅のしおり',`<div class="sec noprint"><h3>📤 皆に送る・印刷する</h3>
-    <div class="btns"><button class="btn" data-act="tripshare" data-id="${tr.id}">💬 LINEやメールで送る（文字）</button></div>
-    <p class="small" style="margin:2px 0 8px">いちばん簡単です。押すと送り先の一覧が出るので、LINEやメールを選び、送る相手を選びます。行程と時間が文字で届きます。</p>
-    <div class="btns"><button class="btn plain" data-act="tripprintgo">📄 PDFにして送る・🖨️ 印刷する</button></div>
-    <ol class="small" style="margin:2px 0 0;padding-left:1.3em;line-height:1.7"><li>押すと印刷の画面が出ます。</li><li><b>印刷する</b>ときは、上の「プリンタを選択」でプリンターを選んで印刷。</li><li><b>PDFにする</b>ときは、「PDF形式で保存」を選んで保存。スマホの「ダウンロード」に入ります。</li><li>LINEのトークで「＋」→「ファイル」から、そのPDFを選んで送ります。</li></ol>
-    <p class="small muted" style="margin:6px 0 0">しおりの見本は下に出ています（A4縦）。</p></div>
+  return sub('旅のしおり',`<div class="noprint">
+    <div class="btns"><button class="btn" data-act="tripshare" data-id="${tr.id}">💬 LINEやメールで送る</button><button class="btn plain" data-act="tripprintgo">📄 PDF・🖨️ 印刷</button></div>
+    ${tripHasCar(tr)?`<div class="btns"><button class="btn plain w" data-act="tripunko">🚗 運行計画表を見る（しおりの後ろ）</button></div>`:''}
+    <details class="small" style="margin:0 0 4px"><summary>送り方・PDFの作り方</summary><p style="margin:4px 0">「LINEやメールで送る」がいちばん簡単です。送り先の一覧が出るので、LINEやメールを選び、相手を選びます。行程と時間が文字で届きます。</p>
+    <ol style="margin:2px 0 0;padding-left:1.3em;line-height:1.7"><li>「PDF・印刷」を押すと印刷の画面が出ます。</li><li><b>印刷する</b>ときは、上の「プリンタを選択」でプリンターを選んで印刷。</li><li><b>PDFにする</b>ときは、「PDF形式で保存」を選んで保存。スマホの「ダウンロード」に入ります。</li><li>LINEのトークで「＋」→「ファイル」から、そのPDFを選んで送ります。</li></ol></details></div>
   ${tripSheet(tr)}`,{crumb:'旅行計画'});
 }
 function tripOf(el){ return (S.trips||[]).find(x=>x.id===el.dataset.id); }
 Object.assign(ACTS,{
+  triphome:()=>{ const a=homeAddr(); const i=$('#tp-s'); if(a&&i){ i.value=a; toast('自宅の住所を入れました'); } else { toast('自宅の住所がまだです。登録すると、次から押すだけで入ります'); homeSetSheet(); } },
+  tripunko:()=>{ $('#a4unko')?.scrollIntoView({behavior:'smooth'}); },
+  tripai:async el=>{ const t=tripOf(el); if(!t) return; const tx='次の旅行計画を、このあと書く希望に合わせて直してください。答えは「1日目」「2日目」の見出しと、「08:00 場所の名前」の形の行で、全部を書き直してください。\n\n'+tripText(t)+'\n【希望】\n';
+    try{ await navigator.clipboard.writeText(tx); toast('今の行程をコピーしました。ジェミニの入力欄に貼り付けてください'); }catch(e){ toast('コピーできませんでした'); }
+    window.open('https://gemini.google.com/app','_blank','noopener'); },
   tripedit:el=>{ UI.tripEdit=el.dataset.id; render(); },
   tripdel:el=>{ if(!sure(el)) return; S.trips=(S.trips||[]).filter(x=>x.id!==el.dataset.id); UI.tripEdit=''; save(); go('trips',true); },
   stopdel:el=>{ if(!sure(el)) return; const t=tripOf(el); if(t){ t.stops=t.stops.filter(s=>s.id!==el.dataset.s); save(); render(); } },
