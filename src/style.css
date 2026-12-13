@@ -2242,3 +2242,4 @@ html[data-fx="gal"] .minirow.galcal .mcg button{padding-top:5px;padding-bottom:5
 .ltover .lthint{margin-bottom:28px;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.25);color:rgba(255,255,255,.85);font-size:.8rem;font-weight:700}
 .otaiken{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0 4px}
 .otaiken small{font-size:.75rem;font-weight:600;opacity:.85}
+.tpdel{margin-left:6px;vertical-align:middle;font-size:.8rem}
