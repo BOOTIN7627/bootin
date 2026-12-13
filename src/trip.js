@@ -76,7 +76,7 @@ function vTrips(id){
       <div class="two"><div class="f"><label for="tp-ad">大人の人数</label><input id="tp-ad" name="adults" type="number" min="0" value="${h(x.adults||'')}" placeholder="例：2"></div><div class="f"><label for="tp-ch">子どもの人数</label><input id="tp-ch" name="children" type="number" min="0" value="${h(x.children||'')}" placeholder="例：1"></div></div>
       <div class="f"><label for="tp-kd">小さい子ども</label><select id="tp-kd" name="kids">${KIDS.map(([k,n])=>`<option value="${k}" ${k===(x.kids||'')?'selected':''}>${n}</option>`).join('')}</select><span class="small muted">子ども連れだと、休憩を多めに・見学の時間を長めにして組み立て、持ち物の例も変わります。</span></div>
       <div class="sec tpwish" style="margin:4px 0 10px"><h3 style="margin-top:0">✨ 旅の希望（わかる所だけ）</h3>
-      <div class="f"><label for="tp-pl">行きたい場所（いくつでも）</label><textarea id="tp-pl" name="places" rows="3" placeholder="1行に1か所、またはスペースや「、」で区切って&#10;例：新潟 富山 黒部ダム">${h(tr?'':(x.places||''))}</textarea><span class="small muted">${tr?'ここに書いた場所は、行程に足されます（今ある場所はそのまま）。':'書いた場所は、そのまま行程に入ります。順番や何日目かは後で直せます。'}</span></div>
+      <div class="f"><label for="tp-pl">行きたい場所</label><span class="small muted" style="display:block;margin:-2px 0 4px">1か所ずつ入れてください。足りなければ「＋ 行きたい場所を足す」で増やせます。</span><div id="tp-pls">${[1,2,3].map(n=>`<input ${n===1?'id="tp-pl" ':''}name="places" placeholder="${n===1?'例：黒部ダム':n===2?'例：富山駅':'例：兼六園'}" style="margin-bottom:6px">`).join('')}</div><button class="btn plain" type="button" data-act="tpplus">＋ 行きたい場所を足す</button><span class="small muted" style="display:block">${tr?'ここに入れた場所は行程に足されます（今ある場所はそのまま）。':'入れた場所は、そのまま行程に並びます。順番や何日目かは後で直せます。'}</span></div>
       <div class="f"><label for="tp-eat">食べたいもの</label><input id="tp-eat" name="weat" value="${h((x.wish||{}).eat||'')}" placeholder="例：寿司、白えび、ブラックラーメン"></div>
       <div class="f"><label for="tp-see">見たい・したいこと</label><input id="tp-see" name="wsee" value="${h((x.wish||{}).see||'')}" placeholder="例：トロッコ電車、温泉、紅葉"></div>
       <div class="f"><label for="tp-mvw">移動の希望</label><input id="tp-mvw" name="wmove" value="${h((x.wish||{}).move||'')}" placeholder="例：富山までは新幹線、そこからレンタカー"></div>
@@ -164,6 +164,7 @@ function vTripPrint(id){
 }
 function tripOf(el){ return (S.trips||[]).find(x=>x.id===el.dataset.id); }
 Object.assign(ACTS,{
+  tpplus:()=>{ const b=$('#tp-pls'); if(!b) return; const i=document.createElement('input'); i.name='places'; i.style.marginBottom='6px'; b.appendChild(i); i.focus(); },
   triphome:()=>{ const a=homeAddr(); const i=$('#tp-s'); if(a&&i){ i.value=a; toast('自宅の住所を入れました'); } else { toast('自宅の住所がまだです。登録すると、次から押すだけで入ります'); homeSetSheet(); } },
   tripunko:()=>{ $('#a4unko')?.scrollIntoView({behavior:'smooth'}); },
   tripai:async el=>{ const t=tripOf(el); if(!t) return; const tx='次の旅行計画を、旅の希望に合わせて組み立て直してください。実在する場所・お店の名前で、移動手段（電車・レンタカーなど）と移動時間の目安も入れてください。答えは「1日目」「2日目」の見出しと、「08:00 場所の名前」の形の行で、全部を書き直してください。住所が分かれば次の行に「住所：」で書いてください。\n\n'+tripText(t)+(tripWishTxt(t)?'\n【旅の希望】\n'+tripWishTxt(t)+'\n':'')+'\n【ほかの希望】\n';
@@ -197,7 +198,7 @@ FORMS.trip=(f,fd)=>{ S.trips=S.trips||[]; const id=f.dataset.id; const t=id?S.tr
   Object.assign(t,{name:String(fd.get('name')).trim(),from:fd.get('from')||'',to:fd.get('to')||fd.get('from')||'',memo:String(fd.get('memo')||'').trim(),
     adults:fd.get('adults')||'',children:fd.get('children')||'',kids:fd.get('kids')||'',start:st,startTime:fd.get('startTime')||'08:00',dayStart:fd.get('dayStart')||'09:00',mode:fd.get('mode')||'',members:String(fd.get('members')||'').trim()});
   t.wish={eat:String(fd.get('weat')||'').trim(),see:String(fd.get('wsee')||'').trim(),move:String(fd.get('wmove')||'').trim()};
-  const pl=String(fd.get('places')||'').split(/[\n、，,\s　]+/).map(x=>x.trim()).filter(Boolean); t.stops=t.stops||[];
+  const pl=fd.getAll('places').join('\n').split(/[\n、，,]+/).map(x=>x.trim()).filter(Boolean); t.stops=t.stops||[];
   for(const n of pl) if(!t.stops.some(x=>x.name===n)) t.stops.push({id:uid(),day:1,ord:tripStops(t,1).length,name:n,stay:60});
   if(!id) S.trips.push(t); UI.tripEdit=''; save(); toast(pl.length?`保存しました。行きたい場所を${pl.length}か所入れました`:'保存しました'); go('trips/'+t.id,true); };
 FORMS.stop=(f,fd)=>{ const t=tripOf(f); if(!t) return; const hp=String(fd.get('hp')||'').trim(); const sid=f.dataset.s;
