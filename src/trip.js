@@ -3,10 +3,10 @@
    費用ゼロ版：AIは使わず、行きたい場所の順番と「移動の目安（国土地理院の住所検索で距離→交通手段ごとの速さ）」で組み立てる。
    クロにゃん（AI）が自動で組み立てる形は後の段階（CC♥♥）。
    S.trips=[{id,name,from,to,memo,start,startTime,dayStart,mode,members,stops:[{id,day,ord,time,name,addr,tel,hp,memo,move,mv,stay,km,lat,lon,driver}]}] */
-const MOVES=['','🚃 電車','🚗 車','🚌 バス','🚢 船','✈️ 飛行機','🚶 歩き','🚕 タクシー'];
-const MOVE_KMH={'🚃 電車':45,'🚗 車':40,'🚌 バス':25,'🚢 船':25,'✈️ 飛行機':450,'🚶 歩き':4,'🚕 タクシー':30};
+const MOVES=['','🚃 電車','🚗 車','🚙 レンタカー','🚌 バス','🚢 船','✈️ 飛行機','🚶 歩き','🚕 タクシー'];
+const MOVE_KMH={'🚃 電車':45,'🚗 車':40,'🚙 レンタカー':40,'🚌 バス':25,'🚢 船':25,'✈️ 飛行機':450,'🚶 歩き':4,'🚕 タクシー':30};
 const MOVE_ADD={'🚃 電車':15,'✈️ 飛行機':90,'🚢 船':20,'🚌 バス':10};   /* 乗りかえ・待ち時間の目安 */
-const isCar=m=>m==='🚗 車'||m==='🚕 タクシー';
+const isCar=m=>m==='🚗 車'||m==='🚙 レンタカー'||m==='🚕 タクシー';
 /* 移動時間の目安（分）。車は長い距離なら高速道路の速さで */
 function mvEst(km,mode){ if(km==null||!MOVE_KMH[mode]) return 0; let v=MOVE_KMH[mode]; if(isCar(mode)) v=km>60?75:km>20?50:30; return Math.max(5,Math.round(km/v*60+(MOVE_ADD[mode]||0))); }
 const t2m=t=>{ if(!t) return null; const [a,b]=t.split(':').map(Number); return a*60+(b||0); };
@@ -58,6 +58,7 @@ function tripPlan(tr){
   }
   return days;
 }
+function tripWishTxt(tr){ const w=tr.wish||{}; return [w.eat?'食べたいもの：'+w.eat:'',w.see?'見たい・したいこと：'+w.see:'',w.move?'移動の希望：'+w.move:''].filter(Boolean).join('\n'); }
 const tripHasCar=tr=>[tr.mode,...(tr.stops||[]).map(s=>s.move)].some(isCar);
 function tripPeople(tr){ const a=+tr.adults||0, c=+tr.children||0; if(!a&&!c) return ''; return `${a+c}人（大人${a}${c?`・子ども${c}`:''}）`+(tr.kids==='baby'?'・乳幼児連れ':tr.kids==='small'?'・子ども連れ':''); }
 function tripDateTxt(tr){ return tr.from?jpDate(tr.from)+(tr.to&&tr.to!==tr.from?' 〜 '+jpDate(tr.to):''):'日にち未定'; }
@@ -74,6 +75,12 @@ function vTrips(id){
       <div class="f"><label for="tp-mo">主な交通手段</label><select id="tp-mo" name="mode">${MOVES.map(m=>`<option value="${m}" ${m===(x.mode||'')?'selected':''}>${m||'― 選ばない ―'}</option>`).join('')}</select></div>
       <div class="two"><div class="f"><label for="tp-ad">大人の人数</label><input id="tp-ad" name="adults" type="number" min="0" value="${h(x.adults||'')}" placeholder="例：2"></div><div class="f"><label for="tp-ch">子どもの人数</label><input id="tp-ch" name="children" type="number" min="0" value="${h(x.children||'')}" placeholder="例：1"></div></div>
       <div class="f"><label for="tp-kd">小さい子ども</label><select id="tp-kd" name="kids">${KIDS.map(([k,n])=>`<option value="${k}" ${k===(x.kids||'')?'selected':''}>${n}</option>`).join('')}</select><span class="small muted">子ども連れだと、休憩を多めに・見学の時間を長めにして組み立て、持ち物の例も変わります。</span></div>
+      <div class="sec tpwish" style="margin:4px 0 10px"><h3 style="margin-top:0">✨ 旅の希望（わかる所だけ）</h3>
+      <div class="f"><label for="tp-pl">行きたい場所（いくつでも）</label><textarea id="tp-pl" name="places" rows="3" placeholder="1行に1か所、またはスペースや「、」で区切って&#10;例：新潟 富山 黒部ダム">${h(tr?'':(x.places||''))}</textarea><span class="small muted">${tr?'ここに書いた場所は、行程に足されます（今ある場所はそのまま）。':'書いた場所は、そのまま行程に入ります。順番や何日目かは後で直せます。'}</span></div>
+      <div class="f"><label for="tp-eat">食べたいもの</label><input id="tp-eat" name="weat" value="${h((x.wish||{}).eat||'')}" placeholder="例：寿司、白えび、ブラックラーメン"></div>
+      <div class="f"><label for="tp-see">見たい・したいこと</label><input id="tp-see" name="wsee" value="${h((x.wish||{}).see||'')}" placeholder="例：トロッコ電車、温泉、紅葉"></div>
+      <div class="f"><label for="tp-mvw">移動の希望</label><input id="tp-mvw" name="wmove" value="${h((x.wish||{}).move||'')}" placeholder="例：富山までは新幹線、そこからレンタカー"></div>
+      <span class="small muted">希望は、旅行の画面の「💬 ジェミニに相談する」で一緒に渡して、行程を作ってもらえます。</span></div>
       <div class="f"><label for="tp-mb">行く人（しおりに載ります）</label><input id="tp-mb" name="members" value="${h(x.members||'')}" placeholder="例：父・母・ゆうた"></div>
       <div class="f"><label for="tp-m">持ち物・ひとこと（しおりに載ります）</label><textarea id="tp-m" name="memo" rows="3" placeholder="例：保険証、充電器、雨具">${h(x.memo||'')}</textarea></div>
       <div class="btns"><button class="btn" type="submit">登録する</button>${tr?`<button class="btn danger" type="button" data-act="tripdel" data-id="${tr.id}">削除</button>`:''}</div></form>`,{crumb:'おたのしみ › 旅行'}); }
@@ -94,12 +101,12 @@ function vTrips(id){
       <button class="mini" data-act="stopedit" data-id="${tr.id}" data-s="${s.id}">✏️ 直す</button><button class="mini" data-act="stopdel" data-id="${tr.id}" data-s="${s.id}">削除</button></span></span></div>`; }).join('')||'<p class="small muted" style="margin:0">まだありません。</p>'; }
   const sf=ed||{name:'',day:1,time:'',move:'',mv:'',stay:60,addr:'',tel:'',hp:'',memo:''};
   return sub(tr.name,`<div class="sec"><h3>🧳 ${h(tr.name)} <button class="more" data-act="tripedit" data-id="${tr.id}">✏️ 直す</button></h3>
-    <p style="margin:0">${tripDateTxt(tr)}</p><p class="small muted" style="margin:4px 0 0">出発：${h(tr.start||'（未入力）')} ${h(tr.startTime||'08:00')}・主な交通：${h(tr.mode||'未選択')}${tripPeople(tr)?'・'+h(tripPeople(tr)):''}${tr.members?'（'+h(tr.members)+'）':''}</p>${tr.memo?`<p class="small" style="white-space:pre-wrap;margin:6px 0 0">${h(tr.memo)}</p>`:''}</div>
+    <p style="margin:0">${tripDateTxt(tr)}</p><p class="small muted" style="margin:4px 0 0">出発：${h(tr.start||'（未入力）')} ${h(tr.startTime||'08:00')}・主な交通：${h(tr.mode||'未選択')}${tripPeople(tr)?'・'+h(tripPeople(tr)):''}${tr.members?'（'+h(tr.members)+'）':''}</p>${tr.memo?`<p class="small" style="white-space:pre-wrap;margin:6px 0 0">${h(tr.memo)}</p>`:''}${tripWishTxt(tr)?`<p class="small" style="white-space:pre-wrap;margin:6px 0 0">✨ ${h(tripWishTxt(tr))}</p>`:''}</div>
   <div class="btns"><button class="btn w" data-act="tripbuild" data-id="${tr.id}">🧭 時間の目安を出して行程を組み立てる</button></div>
   ${UI.tripBuilt===tr.id?`<div class="tripdone"><b>✅ 行程を組み立てて、旅のしおりができました</b><button class="btn w" data-go="tripprint/${tr.id}">📄 できた旅のしおりを開く</button></div>`:(tr.stops||[]).length?`<div class="btns"><button class="btn plain w" data-go="tripprint/${tr.id}">📄 旅のしおりを開く</button></div>`:''}
-  <details class="sec tpai"><summary><b>💬 「2日目にここへ行きたい」など、相談して直す</b></summary>
+  <details class="sec tpai"><summary><b>💬 希望を伝えて、ジェミニに行程を作ってもらう・直してもらう</b></summary>
     <p class="small" style="margin:6px 0">ふつうの直しは、行程の各場所の「✏️ 直す」（何日目・時間を変えられます）と ▲▼ でできます。<br>言葉で相談して全体を組み直したいときは、ジェミニ（Googleの無料のAI）に頼めます。</p>
-    <ol class="small" style="margin:0 0 6px;padding-left:1.3em;line-height:1.7"><li>下の「ジェミニに相談する」を押す（今の行程がコピーされ、ジェミニが開きます）</li><li>ジェミニの入力欄に<b>貼り付けて</b>、続けて「2日目に金閣寺を足して」などと書いて送る</li><li>ジェミニの答えをコピーして、BOOTINに戻り「📋 貼り付ける」へ</li></ol>
+    <ol class="small" style="margin:0 0 6px;padding-left:1.3em;line-height:1.7"><li>下の「ジェミニに相談する」を押す（今の行程がコピーされ、ジェミニが開きます）</li><li>ジェミニの入力欄に<b>貼り付けて</b>、続けて「2日目に金閣寺を足して」「富山からはレンタカーで」などと書いて送る（旅の希望もいっしょにコピーされます）</li><li>ジェミニの答えをコピーして、BOOTINに戻り「📋 貼り付ける」へ</li></ol>
     <div class="btns"><button class="btn" data-act="tripai" data-id="${tr.id}">💬 ジェミニに相談する</button><button class="btn plain" data-go="trippaste/${tr.id}">📋 答えを貼り付ける</button></div></details>
   <div class="btns"><button class="btn plain w" data-go="trippaste/${tr.id}">📋 ジェミニなどで作った計画を貼り付ける</button></div>
   <p class="small muted" style="margin:-2px 0 8px">場所と交通手段から、移動時間の目安（地図の直線距離から計算）を入れて並べます。着く時間・いる時間・移動時間は「✏️ 直す」で自由に変えられます。</p>
@@ -159,7 +166,7 @@ function tripOf(el){ return (S.trips||[]).find(x=>x.id===el.dataset.id); }
 Object.assign(ACTS,{
   triphome:()=>{ const a=homeAddr(); const i=$('#tp-s'); if(a&&i){ i.value=a; toast('自宅の住所を入れました'); } else { toast('自宅の住所がまだです。登録すると、次から押すだけで入ります'); homeSetSheet(); } },
   tripunko:()=>{ $('#a4unko')?.scrollIntoView({behavior:'smooth'}); },
-  tripai:async el=>{ const t=tripOf(el); if(!t) return; const tx='次の旅行計画を、このあと書く希望に合わせて直してください。答えは「1日目」「2日目」の見出しと、「08:00 場所の名前」の形の行で、全部を書き直してください。\n\n'+tripText(t)+'\n【希望】\n';
+  tripai:async el=>{ const t=tripOf(el); if(!t) return; const tx='次の旅行計画を、旅の希望に合わせて組み立て直してください。実在する場所・お店の名前で、移動手段（電車・レンタカーなど）と移動時間の目安も入れてください。答えは「1日目」「2日目」の見出しと、「08:00 場所の名前」の形の行で、全部を書き直してください。住所が分かれば次の行に「住所：」で書いてください。\n\n'+tripText(t)+(tripWishTxt(t)?'\n【旅の希望】\n'+tripWishTxt(t)+'\n':'')+'\n【ほかの希望】\n';
     try{ await navigator.clipboard.writeText(tx); toast('今の行程をコピーしました。ジェミニの入力欄に貼り付けてください'); }catch(e){ toast('コピーできませんでした'); }
     window.open('https://gemini.google.com/app','_blank','noopener'); },
   tripedit:el=>{ UI.tripEdit=el.dataset.id; render(); },
@@ -189,7 +196,10 @@ FORMS.trip=(f,fd)=>{ S.trips=S.trips||[]; const id=f.dataset.id; const t=id?S.tr
   const inn=String(fd.get('inn')||'').trim(); if(inn!==(t.inn||'')){ t.ilat=null; t.ilon=null; } t.inn=inn;
   Object.assign(t,{name:String(fd.get('name')).trim(),from:fd.get('from')||'',to:fd.get('to')||fd.get('from')||'',memo:String(fd.get('memo')||'').trim(),
     adults:fd.get('adults')||'',children:fd.get('children')||'',kids:fd.get('kids')||'',start:st,startTime:fd.get('startTime')||'08:00',dayStart:fd.get('dayStart')||'09:00',mode:fd.get('mode')||'',members:String(fd.get('members')||'').trim()});
-  if(!id) S.trips.push(t); UI.tripEdit=''; save(); toast('保存しました'); go('trips/'+t.id,true); };
+  t.wish={eat:String(fd.get('weat')||'').trim(),see:String(fd.get('wsee')||'').trim(),move:String(fd.get('wmove')||'').trim()};
+  const pl=String(fd.get('places')||'').split(/[\n、，,\s　]+/).map(x=>x.trim()).filter(Boolean); t.stops=t.stops||[];
+  for(const n of pl) if(!t.stops.some(x=>x.name===n)) t.stops.push({id:uid(),day:1,ord:tripStops(t,1).length,name:n,stay:60});
+  if(!id) S.trips.push(t); UI.tripEdit=''; save(); toast(pl.length?`保存しました。行きたい場所を${pl.length}か所入れました`:'保存しました'); go('trips/'+t.id,true); };
 FORMS.stop=(f,fd)=>{ const t=tripOf(f); if(!t) return; const hp=String(fd.get('hp')||'').trim(); const sid=f.dataset.s;
   const v={day:+fd.get('day')||1,time:fd.get('time')||'',name:String(fd.get('name')).trim(),addr:String(fd.get('addr')||'').trim(),tel:String(fd.get('tel')||'').trim(),hp:/^https?:\/\//.test(hp)?hp:'',memo:String(fd.get('memo')||'').trim(),move:fd.get('move')||'',transit:String(fd.get('transit')||'').trim(),
     mv:fd.get('mv')===''?'':+fd.get('mv'),stay:fd.get('stay')===''?60:+fd.get('stay')};
