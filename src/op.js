@@ -134,7 +134,7 @@ function opCoolBlack3(){ return `<svg width="0" height="0" style="position:absol
     <div class="cb3-t cb3-t3">男は常に戦場にある</div>
     <div class="cb3-logo">BOOTIN</div><div class="cb3-sub">LIFE SUPPORT APP</div></div>`; }
 /* 12/13 本人：クラフトホワイト2本目（丸めた紙が転がって開く→スケッチのぶーちん・BOOTIN、上に LIFE SUPPORT APP）。1本目と半々（UI.wcNext 1/2） */
-function opWhite2(){ return `<div class="wc2-seq" style="background-image:url(${WC2_SEQ})"></div><div class="wc2-en">Life is like navigating<br>a bumpy road.</div><div class="wc2-fin"><img src="${WC2_FIN}" alt="スケッチのぶーちん"></div><div class="wc2-logo">LIFE SUPPORT APP</div>`; }
+function opWhite2(){ return `<div class="wc2-seq" style="background-image:url(${WC2_SEQ})"></div><div class="wc2-en">Life is like navigating<br>a bumpy road.</div><div class="wc2-fin"><img src="${WC2_FIN}" alt="スケッチのぶーちん"></div><div class="wc2-logo">LIFE SUPPORT APP</div><div class="wc2-name">BOOTIN</div>`; }
 /* 12/13 本人：アクア2本目（夕陽の海を見つめる後ろ姿→イルカが2回はねて消える→暗転→LIFE SUPPORT APP・BOOTIN→夕陽を受けて立つぶーちん）。1本目と半々（UI.aqNext 1/2） */
 function opAqua2(){ return `<div class="aq2-sc aq2-s1"><img src="${AQ2_SIL}" alt="夕陽の海を見つめるぶーちんの後ろ姿"><div class="aq2-dw"><div class="aq2-mv"><div class="aq2-jp"><img src="${AQ2_DOL}" alt="はねるイルカ"></div></div></div></div><div class="aq2-sc aq2-s2"><img src="${AQ2_BG2}" alt=""><div class="aq2-txt aq2-sub">LIFE SUPPORT APP</div><div class="aq2-txt aq2-logo">BOOTIN</div><img class="aq2-boo" src="${AQ2_BOO}" alt="夕陽を受けて立つぶーちん"></div>`; }
 /* 12/13 本人：クールレディース4本目「湖上」（中原中也）。レディースは4本からランダム（UI.ldNext 1〜4） */

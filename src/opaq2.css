@@ -21,4 +21,4 @@
 @keyframes aq2Out2{to{transform:scale(1)}}
 @keyframes aq2Bleed{to{opacity:1;filter:blur(0)}}
 @keyframes aq2Swim{to{transform:translateX(-62vw)}}
-@keyframes aq2Jump{0%{transform:translateY(130%) rotate(-35deg)}18%{transform:translateY(-120%) rotate(5deg)}34%{transform:translateY(130%) rotate(45deg)}62%{transform:translateY(130%) rotate(-35deg)}78%{transform:translateY(-120%) rotate(5deg)}94%,100%{transform:translateY(130%) rotate(45deg)}}
+@keyframes aq2Jump{0%{transform:translateY(130%) rotate(40deg)}18%{transform:translateY(-120%) rotate(0deg)}34%{transform:translateY(130%) rotate(-45deg)}62%{transform:translateY(130%) rotate(40deg)}78%{transform:translateY(-120%) rotate(0deg)}94%,100%{transform:translateY(130%) rotate(-45deg)}}
