@@ -137,9 +137,59 @@ function opCoolBlack3(){ return `<svg width="0" height="0" style="position:absol
 function opWhite2(){ return `<div class="wc2-seq" style="background-image:url(${WC2_SEQ})"></div><div class="wc2-en">Life is like navigating<br>a bumpy road.</div><div class="wc2-fin"><img src="${WC2_FIN}" alt="スケッチのぶーちん"></div><div class="wc2-logo">LIFE SUPPORT APP</div>`; }
 /* 12/13 本人：アクア2本目（夕陽の海を見つめる後ろ姿→イルカが2回はねて消える→暗転→LIFE SUPPORT APP・BOOTIN→夕陽を受けて立つぶーちん）。1本目と半々（UI.aqNext 1/2） */
 function opAqua2(){ return `<div class="aq2-sc aq2-s1"><img src="${AQ2_SIL}" alt="夕陽の海を見つめるぶーちんの後ろ姿"><div class="aq2-dw"><img src="${AQ2_DOL}" alt="はねるイルカ"></div></div><div class="aq2-sc aq2-s2"><img src="${AQ2_BG2}" alt=""><div class="aq2-txt aq2-sub">LIFE SUPPORT APP</div><div class="aq2-txt aq2-logo">BOOTIN</div><img class="aq2-boo" src="${AQ2_BOO}" alt="夕陽を受けて立つぶーちん"></div>`; }
+/* 12/13 本人：クールレディース4本目「湖上」（中原中也）。レディースは4本からランダム（UI.ldNext 1〜4） */
+function opLadies4(){ return `<div class="kj-sc kj-s1"><img src="${KJ_BG}" alt="月の湖と小舟の恋人たち">
+<div class="kj-poem"><div class="kj-t">湖上</div><div class="kj-l" style="animation-delay:5.0s">ポッカリ月が出ましたら、</div><div class="kj-l" style="animation-delay:8.4s">舟を浮べて出掛けませう。</div><div class="kj-l" style="animation-delay:11.8s">波はヒタヒタ打つでせう、</div><div class="kj-l" style="animation-delay:15.2s">風も少しはあるでせう。</div><div class="kj-a">中原中也</div></div></div>
+<div class="kj-sc kj-s2"><img src="${KJ_BG2}" alt=""><div class="kj-lamp"></div><div class="kj-txt kj-sub">LIFE SUPPORT APP</div><div class="kj-txt kj-logo">BOOTIN</div><div class="kj-boo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 270">
+<g stroke="#6B4A3A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<!-- chair -->
+<path d="M58 70 L58 236 M182 70 L182 236" fill="none" stroke="#7A5236" stroke-width="7"/>
+<path d="M54 66 Q120 54 186 66 L186 84 Q120 72 54 84 Z" fill="#A9774E"/>
+<path d="M62 120 Q120 112 178 120" fill="none" stroke="#7A5236" stroke-width="5"/>
+<path d="M44 190 L196 190 L190 206 L50 206 Z" fill="#B98558"/>
+<path d="M56 206 L52 262 M184 206 L188 262 M80 206 L80 250 M160 206 L160 250" fill="none" stroke="#7A5236" stroke-width="6"/>
+<!-- body -->
+<path d="M163 196 q14 2 12 -9 q-2 -7 -9 -3" fill="none"/>
+<ellipse cx="120" cy="168" rx="46" ry="36" fill="#FAD4D8"/>
+<ellipse cx="98" cy="206" rx="14" ry="9" fill="#FAD4D8"/>
+<ellipse cx="142" cy="206" rx="14" ry="9" fill="#FAD4D8"/>
+<!-- ears, tuft, head -->
+<path d="M78 66 Q70 44 88 48 Q100 52 98 64" fill="#F5B8C1"/>
+<path d="M162 66 Q170 44 152 48 Q140 52 142 64" fill="#F5B8C1"/>
+<path d="M120 58 Q112 42 124 36 Q120 46 130 48" fill="none"/>
+<ellipse cx="120" cy="98" rx="56" ry="46" fill="#FAD4D8"/>
+<path d="M80 134 Q120 152 160 134 L158 146 Q120 164 82 146 Z" fill="#6FA8DC" stroke-width="3"/>
+<ellipse cx="86" cy="112" rx="8" ry="5" fill="#F4A0A8" opacity=".8" stroke="none"/>
+<ellipse cx="154" cy="112" rx="8" ry="5" fill="#F4A0A8" opacity=".8" stroke="none"/>
+<ellipse cx="120" cy="112" rx="15" ry="10" fill="#F5B8C1" stroke-width="3"/>
+<ellipse cx="115" cy="112" rx="2.2" ry="3.2" fill="#6B4A3A" stroke="none"/>
+<ellipse cx="125" cy="112" rx="2.2" ry="3.2" fill="#6B4A3A" stroke="none"/>
+<!-- teary eyes, looking down at the book -->
+<circle cx="98" cy="98" r="5" fill="#6B4A3A" stroke="none"/>
+<circle cx="142" cy="98" r="5" fill="#6B4A3A" stroke="none"/>
+<circle cx="99.6" cy="96.2" r="1.8" fill="#fff" stroke="none"/>
+<circle cx="143.6" cy="96.2" r="1.8" fill="#fff" stroke="none"/>
+<path d="M92 104 Q98 107 104 104" fill="none" stroke="#9CC8EA" stroke-width="2.6"/>
+<path d="M136 104 Q142 107 148 104" fill="none" stroke="#9CC8EA" stroke-width="2.6"/>
+<path d="M88 86 Q96 82 104 86 M136 86 Q144 82 152 86" fill="none" stroke-width="2.6"/>
+<path d="M115 126 Q120 123 125 126" fill="none" stroke-width="3"/>
+<!-- the book of poems, cover toward us -->
+<g transform="rotate(-4 120 170)">
+<rect x="84" y="140" width="72" height="62" rx="3" fill="#2F3E5C" stroke="#3A2A20"/>
+<rect x="89" y="144" width="62" height="54" rx="2" fill="none" stroke="#C9B37A" stroke-width="1.4"/>
+<text x="133" y="150" writing-mode="tb" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-size="9.5" fill="#EFE2B8" stroke="none" letter-spacing="1">在りし日の歌</text>
+<text x="104" y="166" writing-mode="tb" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif" font-size="7" fill="#EFE2B8" stroke="none" letter-spacing=".5">中原中也</text>
+</g>
+<ellipse cx="84" cy="176" rx="9" ry="11" fill="#FAD4D8" stroke-width="3"/>
+<ellipse cx="156" cy="172" rx="9" ry="11" fill="#FAD4D8" stroke-width="3"/>
+</g>
+<!-- tear that rolls down -->
+<path class="tear" d="M101 104 Q97 112 101 116 Q105 112 101 104 Z" fill="#BFE0F7" stroke="#7FB3D9" stroke-width="1.2"/>
+</svg>
+</div></div>`; }
 function playOpeningStyle(st){
   $('.op-bg')?.remove();
-  const [cls,html]=st==='black'?((n=>n===3?['cb3-bg',opCoolBlack3()]:n===2?['cb-bg cb2-bg',opCoolBlack2()]:['cb-bg',opCoolBlack()])(UI.cbNext||1+Math.floor(Math.random()*3))):st==='gal'?((n=>n===5?['g4-bg',opGal4()]:n===4?['g5-bg',opGal5()]:n===3?['gl3-bg',opGal3()]:['gl2-bg',opGal2()])(UI.glNext>=2&&UI.glNext<=5?UI.glNext:2+Math.floor(Math.random()*4))):st==='wafu'?(UI.waNext===2||(UI.waNext!==1&&Math.random()<.5)?['wa-bg wa2-bgc',opWa2()]:['wa-bg',opWa()]):st==='ladies'?((n=>n===3?['gl-bg',opGal('')]:n===2?['ld2-bg',opLadies2()]:['ld-bg',opLadies()])(UI.ldNext||1+Math.floor(Math.random()*3))):st==='fashion'?(UI.aqNext===2||(UI.aqNext!==1&&Math.random()<.5)?['aq2-bg',opAqua2()]:['aq-bg',opAqua()]):st==='sepia'?((n=>n===4?['sp4-bg',opSepia4()]:n===3?['sp3-bg',opSepia3()]:n===2?['sp2-bg',opSepia2()]:['sp-bg',opSepia()])(UI.spNext||1+Math.floor(Math.random()*4))):(UI.wcNext===2||(UI.wcNext!==1&&Math.random()<.5)?['wc2-bg',opWhite2()]:['wc-bg',opWhite()]);
+  const [cls,html]=st==='black'?((n=>n===3?['cb3-bg',opCoolBlack3()]:n===2?['cb-bg cb2-bg',opCoolBlack2()]:['cb-bg',opCoolBlack()])(UI.cbNext||1+Math.floor(Math.random()*3))):st==='gal'?((n=>n===5?['g4-bg',opGal4()]:n===4?['g5-bg',opGal5()]:n===3?['gl3-bg',opGal3()]:['gl2-bg',opGal2()])(UI.glNext>=2&&UI.glNext<=5?UI.glNext:2+Math.floor(Math.random()*4))):st==='wafu'?(UI.waNext===2||(UI.waNext!==1&&Math.random()<.5)?['wa-bg wa2-bgc',opWa2()]:['wa-bg',opWa()]):st==='ladies'?((n=>n===4?['kj-bg',opLadies4()]:n===3?['gl-bg',opGal('')]:n===2?['ld2-bg',opLadies2()]:['ld-bg',opLadies()])(UI.ldNext||1+Math.floor(Math.random()*4))):st==='fashion'?(UI.aqNext===2||(UI.aqNext!==1&&Math.random()<.5)?['aq2-bg',opAqua2()]:['aq-bg',opAqua()]):st==='sepia'?((n=>n===4?['sp4-bg',opSepia4()]:n===3?['sp3-bg',opSepia3()]:n===2?['sp2-bg',opSepia2()]:['sp-bg',opSepia()])(UI.spNext||1+Math.floor(Math.random()*4))):(UI.wcNext===2||(UI.wcNext!==1&&Math.random()<.5)?['wc2-bg',opWhite2()]:['wc-bg',opWhite()]);
   const bg=document.createElement('div'); bg.className='op-bg '+cls; bg.setAttribute('role','dialog'); bg.setAttribute('aria-label','オープニング');
   bg.innerHTML=html+`<button class="op-close" aria-label="閉じる">タップで閉じる ✕</button>`;
   const close=()=>{ bg.classList.add('op-out'); setTimeout(()=>bg.remove(),250); };

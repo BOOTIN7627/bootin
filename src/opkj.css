@@ -1,0 +1,26 @@
+/* 12/13 クールレディース4本目「湖上」（月夜の湖、中原中也の詩を縦書きで、詩集を読んで涙ぐむぶーちん） */
+.op-bg.kj-bg{background:#05070C}
+.kj-sc{position:absolute;inset:0;overflow:hidden;opacity:0}
+.kj-sc>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 50%}
+.kj-s1{animation:kjIn 2.4s forwards,kjOut 2s 23.2s forwards}
+.kj-s1>img{transform-origin:50% 40%;animation:kjZoom 26s linear forwards}
+.kj-poem{position:absolute;top:6%;height:50%;right:44%;left:2%;display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:min(1.6vw,8px);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:#ECE8DA;text-shadow:0 0 8px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)}
+.kj-poem>div{writing-mode:vertical-rl;font-size:min(4.6vw,22px);letter-spacing:.1em;line-height:1.3;opacity:0}
+.kj-t{align-self:center;font-size:min(7.4vw,34px)!important;letter-spacing:.5em!important;margin-left:min(3vw,14px);animation:kjFade 3s 1.6s ease-out forwards}
+.kj-l{align-self:flex-start;clip-path:inset(0 0 100% 0);animation:kjWrite 3.2s linear forwards}
+.kj-a{align-self:flex-end;margin-right:min(3vw,14px);font-size:min(4.8vw,22px)!important;animation:kjFade 2.6s 19.2s ease-out forwards}
+.kj-s2{animation:kjIn 2s 24.8s forwards}
+.kj-txt{position:absolute;left:0;right:0;text-align:center;opacity:0;filter:blur(10px);color:#F2EEDC;text-shadow:0 0 12px rgba(160,170,210,.6)}
+.kj-sub{top:9%;font:700 min(4.2vw,18px)/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.42em;animation:kjBleed 1.6s 25.0s ease-out forwards}
+.kj-logo{top:13%;font:800 min(16vw,80px)/1.1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.08em;animation:kjBleed 1.8s 25.4s ease-out forwards}
+.kj-boo{position:absolute;left:50%;bottom:6%;width:74vw;max-width:400px;transform:translateX(-50%);opacity:0;animation:kjIn 2s 26.2s ease-out forwards}
+.kj-boo svg{display:block;width:100%;height:auto}
+.kj-boo .tear{opacity:0;transform-box:fill-box;transform-origin:50% 0;animation:kjTear 3.4s 28.4s ease-in forwards}
+.kj-lamp{position:absolute;left:50%;bottom:10%;width:120vw;height:90vw;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,214,150,.30),rgba(255,214,150,0));opacity:0;animation:kjIn 2s 25.8s forwards}
+@keyframes kjIn{to{opacity:1}}
+@keyframes kjOut{to{opacity:0}}
+@keyframes kjZoom{to{transform:scale(1.07)}}
+@keyframes kjFade{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:blur(0)}}
+@keyframes kjWrite{0%{opacity:1;clip-path:inset(0 0 100% 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes kjBleed{to{opacity:1;filter:blur(0)}}
+@keyframes kjTear{0%{opacity:0;transform:translateY(0) scale(.6)}25%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(260%) scale(1)}}
