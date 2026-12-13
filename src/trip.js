@@ -121,7 +121,7 @@ function vTrips(id){
       <div class="two"><div class="f"><label for="tp-ad">大人の人数</label><input id="tp-ad" name="adults" type="number" min="0" value="${h(x.adults||'')}" placeholder="例：2"></div><div class="f"><label for="tp-ch">子どもの人数</label><input id="tp-ch" name="children" type="number" min="0" value="${h(x.children||'')}" placeholder="例：1"></div></div>
       <div class="f"><label for="tp-kd">小さい子ども</label><select id="tp-kd" name="kids">${KIDS.map(([k,n])=>`<option value="${k}" ${k===(x.kids||'')?'selected':''}>${n}</option>`).join('')}</select><span class="small muted">子ども連れだと、休憩を多めに・見学の時間を長めにして組み立て、持ち物の例も変わります。</span></div>
       <div class="sec tpwish" style="margin:4px 0 10px"><h3 style="margin-top:0">✨ 旅の希望（わかる所だけ）</h3>
-      <div class="f"><label for="tp-pl">行きたい場所</label><span class="small muted" style="display:block;margin:-2px 0 4px">1か所ずつ入れてください。足りなければ「＋ 行きたい場所を足す」で増やせます。</span><div id="tp-pls">${[1,2,3].map(n=>`<input ${n===1?'id="tp-pl" ':''}name="places" placeholder="${n===1?'例：黒部ダム':n===2?'例：富山駅':'例：兼六園'}" style="margin-bottom:6px">`).join('')}</div><button class="btn plain" type="button" data-act="tpplus">＋ 行きたい場所を足す</button><span class="small muted" style="display:block">${tr?'ここに入れた場所は行程に足されます（今ある場所はそのまま）。':'入れた場所は、そのまま行程に並びます。順番や何日目かは後で直せます。'}</span></div>
+      <div class="f"><label for="tp-pl">行きたい場所</label><span class="small muted" style="display:block;margin:-2px 0 4px">1か所ずつ入れてください。足りなければ「＋ 行きたい場所を足す」で増やせます。</span><div id="tp-pls">${[1,2,3].map(n=>`<input ${n===1?'id="tp-pl" ':''}name="places" placeholder="${n===1?'例：黒部ダム':n===2?'例：富山駅':'例：兼六園'}" style="margin-bottom:6px">`).join('')}</div><button class="btn plain" type="button" data-act="tpplus">＋ 行きたい場所を足す</button><button class="btn plain" type="button" data-act="tpsights" style="margin-top:6px">🗺️ 観光名所の候補を見る</button><span class="small muted" style="display:block">${tr?'ここに入れた場所は行程に足されます（今ある場所はそのまま）。':'入れた場所は、そのまま行程に並びます。順番や何日目かは後で直せます。'}</span></div>
       <div class="f"><label for="tp-eat">食べたいもの</label><input id="tp-eat" name="weat" value="${h((x.wish||{}).eat||'')}" placeholder="例：寿司、白えび、ブラックラーメン"></div>
       <div class="f"><label for="tp-see">見たい・したいこと</label><input id="tp-see" name="wsee" value="${h((x.wish||{}).see||'')}" placeholder="例：トロッコ電車、温泉、紅葉"></div>
       <div class="f"><label for="tp-mvw">移動の希望</label><input id="tp-mvw" name="wmove" value="${h((x.wish||{}).move||'')}" placeholder="例：富山までは新幹線、そこからレンタカー"></div>
@@ -155,7 +155,7 @@ function vTrips(id){
     <p class="small" style="margin:6px 0">ふつうの直しは、行程の各場所の「✏️ 直す」（何日目・時間を変えられます）と ▲▼ でできます。<br>言葉で相談して全体を組み直したいときは、ジェミニ（Googleの無料のAI）に頼めます。</p>
     <ol class="small" style="margin:0 0 6px;padding-left:1.3em;line-height:1.7"><li>下の「ジェミニに相談する」を押す（今の行程がコピーされ、ジェミニが開きます）</li><li>ジェミニの入力欄に<b>貼り付けて</b>、続けて「2日目に金閣寺を足して」「富山からはレンタカーで」などと書いて送る（旅の希望もいっしょにコピーされます）</li><li>ジェミニの答えをコピーして、BOOTINに戻り「📋 貼り付ける」へ</li></ol>
     <div class="btns"><button class="btn" data-act="tripai" data-id="${tr.id}">💬 ジェミニに相談する</button><button class="btn plain" data-go="trippaste/${tr.id}">📋 答えを貼り付ける</button></div></details>
-  <div class="btns"><button class="btn plain w" data-go="trippaste/${tr.id}">📋 ジェミニなどで作った計画を貼り付ける</button></div>
+  <div class="btns"><button class="btn plain w" data-act="tpsights" data-q="${h(((tr.stops||[]).find(x=>!x.inn)||{}).name||tr.name)}">🗺️ 観光名所の候補を見る<small>Googleマップで、近くの観光スポットを探します</small></button></div><div class="btns"><button class="btn plain w" data-go="trippaste/${tr.id}">📋 ジェミニなどで作った計画を貼り付ける</button></div>
   <p class="small muted" style="margin:-2px 0 8px">場所と交通手段から、移動時間の目安（地図の直線距離から計算）を入れて並べます。着く時間・いる時間・移動時間は「✏️ 直す」で自由に変えられます。</p>
   ${(()=>{ const n=(tr.stops||[]).filter(s=>!s.addr).length; return n?`<div class="camnote warn" style="margin:0 0 8px">⚠️ 住所が入っていない場所が <b>${n}か所</b> あります。車のナビに入れるため、各場所の「✏️ 直す」で住所と電話番号（あれば）を入れてください。「MAP」を押すとGoogleマップで住所や電話番号を確かめられます。</div>`:''; })()}
   <div class="sec"><h3>📍 行程</h3>${body}</div>
@@ -223,6 +223,8 @@ Object.assign(ACTS,{
   stwhere:el=>{ UI.stA=el.dataset.a||''; UI.stOther=false; render(); },
   stother:()=>{ UI.stOther=true; UI.stA=''; render(); setTimeout(()=>$('#sta')?.focus(),50); },
   stgo:el=>{ const i=$('#sta'); if(i) UI.stA=i.value.trim(); window.open(stayUrl(el.dataset.s||''),'_blank','noopener'); },
+  /* 12/13 本人：行き先を入れたら、ほかの観光名所の候補も見たい → Googleマップで「○○ 観光スポット」（無料、アプリ内に一覧は持たない） */
+  tpsights:el=>{ const q=(el.dataset.q||[...document.querySelectorAll('#tp-pls input')].map(i=>i.value.trim()).find(Boolean)||'').trim(); if(!q){ toast('先に「行きたい場所」に行き先を入れてください（例：富山）'); $('#tp-pl')?.focus(); return; } window.open(mapUrl(q+' 観光スポット'),'_blank','noopener'); },
   tpplus:()=>{ const b=$('#tp-pls'); if(!b) return; const i=document.createElement('input'); i.name='places'; i.style.marginBottom='6px'; b.appendChild(i); i.focus(); },
   triphome:()=>{ const a=homeAddr(); const i=$('#tp-s'); if(a&&i){ i.value=a; toast('自宅の住所を入れました'); } else { toast('自宅の住所がまだです。登録すると、次から押すだけで入ります'); homeSetSheet(); } },
   tripunko:()=>{ $('#a4unko')?.scrollIntoView({behavior:'smooth'}); },
