@@ -31,18 +31,37 @@ function fmtTs(t){ const d=new Date(t); if(isNaN(d)) return ''; return `${d.getM
 function vRoom(){
   const body=!FB_URL?'<p>受け渡し場所の設定がまだです。</p>'
    :FB.room===null?`<form class="sec" data-form="room"><h3>🔑 合言葉</h3><div class="f"><input id="rm-p" name="pass" type="password" autocomplete="current-password" aria-label="合言葉" required></div><div class="btns"><button class="btn" type="submit">入る</button></div>${FB.err?`<p class="small" style="color:var(--warn)">${h(FB.err)}</p>`:''}</form>`
-   :`<p class="small muted">届いたご意見 ${FB.room.length}件（新しい順）</p>${FB.room.slice().reverse().map(m=>`<div class="sec ikrow"><div class="small muted">${h(fmtTs(m.time))}　<b>${h(m.name||'名前なし')}</b></div><div style="white-space:pre-wrap">${h(m.text)}</div>
+   :`<div class="roomtab">${[['iken','📮 ご意見'],['meibo','📋 名簿・コード']].map(([k,t])=>`<button class="btn ${(UI.roomTab||'iken')===k?'':'plain'}" data-act="roomtab" data-k="${k}">${t}</button>`).join('')}</div>`+((UI.roomTab||'iken')==='meibo'?roomMeibo():`<p class="small muted">届いたご意見 ${FB.room.length}件（新しい順）</p>${FB.room.slice().reverse().map(m=>`<div class="sec ikrow"><div class="small muted">${h(fmtTs(m.time))}　<b>${h(m.name||'名前なし')}</b></div><div style="white-space:pre-wrap">${h(m.text)}</div>
      <form data-form="rreply" data-id="${h(m.id)}"><textarea name="text" rows="2" placeholder="返事を書く" aria-label="返事">${h(m.reply||'')}</textarea><div class="btns"><button class="btn plain" type="submit">${m.reply?'返事を直す':'返事を送る'}</button></div></form></div>`).join('')}
-     <div class="btns"><button class="btn plain" data-act="roomreload">新しく読み直す 🔄</button><button class="btn plain" data-act="roomout">部屋を出る</button></div>`;
+     <div class="btns"><button class="btn plain" data-act="roomreload">新しく読み直す 🔄</button><button class="btn plain" data-act="roomout">部屋を出る</button></div>`)+(UI.roomTab==='meibo'?`<div class="btns"><button class="btn plain" data-act="roomout">部屋を出る</button></div>`:'');
   return sub('管理者専用室',`<p class="small muted" style="margin:0 0 8px">（管理者以外はご遠慮ください）</p>${body}`,{crumb:'設定・機能'});
 }
 function roomLoad(){ return fbCall({a:'list',pass:FB.pass}).then(d=>{FB.room=d.rows||[];FB.err='';}).catch(e=>{FB.room=null;FB.err=e.message==='pass'?'合言葉がちがいます':'読み込めませんでした';}).finally(()=>render()); }
 Object.assign(ACTS,{
   ikreload:()=>{ FB.mine=null; FB.err=''; render(); },
   roomreload:()=>{ roomLoad(); },
-  roomout:()=>{ FB.room=null; FB.pass=''; render(); }
+  roomout:()=>{ FB.room=null; FB.pass=''; FB.meibo=null; UI.roomTab=''; render(); }
 });
 FORMS.iken=(f,fd)=>{ const text=String(fd.get('text')||'').trim(); if(!text) return; UI.ikName=String(fd.get('name')||'').trim(); UI.ikSending=true; render();
   fbCall({a:'send',uid:fbId(),name:UI.ikName,text}).then(()=>{toast('送りました。ありがとう！'); FB.mine=null;}).catch(()=>toast('送れませんでした。電波のよいところでもう一度')).finally(()=>{UI.ikSending=false; render();}); };
 FORMS.room=(f,fd)=>{ FB.pass=String(fd.get('pass')||''); roomLoad(); };
 FORMS.rreply=(f,fd)=>{ const text=String(fd.get('text')||'').trim(); fbCall({a:'reply',pass:FB.pass,id:f.dataset.id,text}).then(()=>{toast('返事を送りました'); roomLoad();}).catch(()=>toast('送れませんでした')); };
+
+/* 12/14 本人：名簿と個人コードの表を管理者専用室に（名簿は受付の表の中だけ。合言葉が合ったときだけ取ってくる） */
+function roomMeibo(){
+  if(FB.meibo===undefined||FB.meibo===null){ if(!FB.mbLoading){ FB.mbLoading=1; fbCall({a:'meibo',pass:FB.pass}).then(d=>{FB.meibo=d.rows||[];FB.mbErr='';}).catch(e=>{FB.meibo=[];FB.mbErr=e.message==='pass'?'合言葉がちがいます':'名簿を読み込めませんでした（受付の台本が新しい版か確かめてください）';}).finally(()=>{FB.mbLoading=0;render();}); }
+    return '<p class="small muted">名簿を読み込んでいます…</p>'; }
+  const rows=FB.meibo; const nu=rows.filter(r=>r.used).length;
+  return `${FB.mbErr?`<p class="small" style="color:var(--warn)">${h(FB.mbErr)}</p>`:''}<p class="small muted" style="margin:0 0 8px">${rows.length}人（登録済み ${nu}人・まだ ${rows.length-nu}人）。コードはお一人さま1回だけ使えます。</p>
+  <div class="mbtbl">${rows.map((r,i)=>`<div class="mbrow ${r.used?'used':''}"><div class="mbn">${h(r.name)}<span class="small muted">${r.used?'✅ 登録済み '+h(fmtTs(r.used)):(r.memo?h(r.memo):'まだ')}</span></div><div class="mbc">${h(r.code||'―')}</div>${r.code&&!r.used&&!/コード不要/.test(r.memo)?`<div class="mbb"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">📋 コード</button><button class="mini" data-act="mbcopy" data-i="${i}" data-f="line">📋 LINEの文</button></div>`:''}</div>`).join('')}</div>
+  <form class="sec" data-form="mbadd"><h3>＋ お名前を足す</h3><div class="f"><input name="name" required placeholder="例：山田花子" aria-label="足すお名前"></div><div class="btns"><button class="btn" type="submit">名簿に足す</button></div><p class="small muted">足すと、4けたのコードが自動で付きます。下の名前が後で分かったら、受付の表の「名簿」で書き直してください（コードはそのまま使えます）。</p></form>
+  <div class="btns"><button class="btn plain" data-act="mbreload">名簿を読み直す 🔄</button></div>`;
+}
+function mbLine(r){ return `${r.name}様の個人コードは「${r.code}」です。\n最初の登録のときに、お名前「${r.name}」と一緒に入れてください。このコードは${r.name}様専用で、1回だけ使えます。\nご家族も使いたいときは、お名前を教えてください。ご家族の分のコードをお送りします。`; }
+Object.assign(ACTS,{
+  roomtab:el=>{ UI.roomTab=el.dataset.k; render(); },
+  mbreload:()=>{ FB.meibo=null; render(); },
+  mbcopy:el=>{ const r=(FB.meibo||[])[+el.dataset.i]; if(!r) return; const t=el.dataset.f==='code'?r.code:mbLine(r);
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(el.dataset.f==='code'?'コードをコピーしました':'LINEの文をコピーしました。LINEに貼りつけてください')).catch(()=>sheet('コピーできませんでした',`<p>下の文を長押しして選んでください。</p><textarea rows="6" style="width:100%">${h(t)}</textarea>`)); }
+});
+FORMS.mbadd=(f,fd)=>{ const name=String(fd.get('name')||'').trim(); if(!name) return; fbCall({a:'meiboAdd',pass:FB.pass,name}).then(d=>{FB.meibo=d.rows||[]; toast('名簿に足しました'); render();}).catch(()=>toast('足せませんでした。電波のよいところでもう一度')); };
