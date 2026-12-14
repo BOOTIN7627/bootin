@@ -44,7 +44,7 @@ Object.assign(ACTS,{
 });
 FORMS.iken=(f,fd)=>{ const text=String(fd.get('text')||'').trim(); if(!text) return; UI.ikName=String(fd.get('name')||'').trim(); UI.ikSending=true; render();
   fbCall({a:'send',uid:fbId(),name:UI.ikName,text}).then(()=>{toast('送りました。ありがとう！'); FB.mine=null;}).catch(()=>toast('送れませんでした。電波のよいところでもう一度')).finally(()=>{UI.ikSending=false; render();}); };
-FORMS.room=(f,fd)=>{ FB.pass=String(fd.get('pass')||''); roomLoad(); };
+FORMS.room=(f,fd)=>{ FB.pass=String(fd.get('pass')||'').normalize('NFKC').trim(); /* 12/14 全角で打っても半角と同じに */ roomLoad(); };
 FORMS.rreply=(f,fd)=>{ const text=String(fd.get('text')||'').trim(); fbCall({a:'reply',pass:FB.pass,id:f.dataset.id,text}).then(()=>{toast('返事を送りました'); roomLoad();}).catch(()=>toast('送れませんでした')); };
 
 /* 12/14 本人：名簿と個人コードの表を管理者専用室に（名簿は受付の表の中だけ。合言葉が合ったときだけ取ってくる） */
