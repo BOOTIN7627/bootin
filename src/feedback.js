@@ -51,9 +51,9 @@ FORMS.rreply=(f,fd)=>{ const text=String(fd.get('text')||'').trim(); fbCall({a:'
 function roomMeibo(){
   if(FB.meibo===undefined||FB.meibo===null){ if(!FB.mbLoading){ FB.mbLoading=1; fbCall({a:'meibo',pass:FB.pass}).then(d=>{FB.meibo=d.rows||[];FB.mbErr='';}).catch(e=>{FB.meibo=[];FB.mbErr=e.message==='pass'?'合言葉がちがいます':'名簿を読み込めませんでした（受付の台本が新しい版か確かめてください）';}).finally(()=>{FB.mbLoading=0;render();}); }
     return '<p class="small muted">名簿を読み込んでいます…</p>'; }
-  const rows=FB.meibo; const nu=rows.filter(r=>r.used).length;
+  const rows=FB.meibo; const nu=rows.filter(r=>r.used||/コード不要/.test(r.memo)).length;
   return `${FB.mbErr?`<p class="small" style="color:var(--warn)">${h(FB.mbErr)}</p>`:''}<p class="small muted" style="margin:0 0 8px">${rows.length}人（登録済み ${nu}人・まだ ${rows.length-nu}人）。コードはお一人さま1回だけ使えます。</p>
-  <div class="mbtbl">${rows.map((r,i)=>`<div class="mbrow ${r.used?'used':''}"><div class="mbn">${h(r.name)}<span class="small muted">${r.used?'✅ 登録済み '+h(fmtTs(r.used)):(r.memo?h(r.memo):'まだ')}</span></div><div class="mbc">${h(r.code||'―')}</div>${r.code&&!r.used&&!/コード不要/.test(r.memo)?`<div class="mbb"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">📋 コード</button><button class="mini" data-act="mbcopy" data-i="${i}" data-f="line">📋 LINEの文</button></div>`:''}</div>`).join('')}</div>
+  <div class="mbtbl">${rows.map((r,i)=>`<div class="mbrow ${r.used?'used':''}"><div class="mbn">${h(r.name)}<span class="small muted">${r.used?'✅ 登録済み '+h(fmtTs(r.used)):(r.memo?h(r.memo):'まだ')}</span></div><div class="mbc">${h(r.code||'―')}</div>${r.code&&!r.used&&!/コード不要/.test(r.memo)?`<div class="mbb"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">📋 コード</button><button class="mini" data-act="mbcopy" data-i="${i}" data-f="line">📋 LINEの文</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`:''}</div>`).join('')}</div>
   <form class="sec" data-form="mbadd"><h3>＋ お名前を足す</h3><div class="f"><input name="name" required placeholder="例：山田花子" aria-label="足すお名前"></div><div class="btns"><button class="btn" type="submit">名簿に足す</button></div><p class="small muted">足すと、4けたのコードが自動で付きます。下の名前が後で分かったら、受付の表の「名簿」で書き直してください（コードはそのまま使えます）。</p></form>
   <div class="btns"><button class="btn plain" data-act="mbreload">名簿を読み直す 🔄</button></div>`;
 }
@@ -61,6 +61,7 @@ function mbLine(r){ return `${r.name}様の個人コードは「${r.code}」で�
 Object.assign(ACTS,{
   roomtab:el=>{ UI.roomTab=el.dataset.k; render(); },
   mbreload:()=>{ FB.meibo=null; render(); },
+  mbmark:el=>{ const r=(FB.meibo||[])[+el.dataset.i]; if(!r) return; fbCall({a:'meiboMark',pass:FB.pass,name:r.name}).then(d=>{FB.meibo=d.rows||[]; toast('✅ 使用中にしました'); render();}).catch(()=>toast('できませんでした。受付の台本が新しい版か確かめてください')); },
   mbcopy:el=>{ const r=(FB.meibo||[])[+el.dataset.i]; if(!r) return; const t=el.dataset.f==='code'?r.code:mbLine(r);
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(el.dataset.f==='code'?'コードをコピーしました':'LINEの文をコピーしました。LINEに貼りつけてください')).catch(()=>sheet('コピーできませんでした',`<p>下の文を長押しして選んでください。</p><textarea rows="6" style="width:100%">${h(t)}</textarea>`)); }
 });
