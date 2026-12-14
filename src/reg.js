@@ -39,7 +39,7 @@ const AIS_BOX=[
  ['💡 BOOTINの開発コンセプト',['一つのアプリで何でもできる。このアプリさえ覚えれば困らない（広く浅く、いろいろな機能が入っています）','高齢者だけのアプリにしない。皆が使える、つながる、家族で使ってもらえる、そんなアプリに','今からなじんでおけば、将来も便利に暮らしを支えてもらえる']],
  ['📅 これからの予定',['12月下旬：試験運用の公開（家族・友人）','1月：暫定公開','3月：一般公開。その後も改良を続けます']],
  ['🔒 安心してお使いください',['登録いただくお名前と紹介者以外の個人情報は、私からは見えない仕組みです','無料の公開場所に置いており、私が運用をやめない限り閉じることはありません','使用料はいただきません（趣味で作っています）']],
- ['🙇 100人限定のお願い',['無料の仕組みで動かしているため、利用者は100人が限界となります','したがって、このアプリをほかの方に広めていただいても、今は対応ができません','もしもご家族やお友達関係で「使いたい」という方がいらっしゃる場合は、私まで一応連絡をください[[（ホーム画面の「お便り」または「管理者より」から、「ご意見・ご要望を送る」を押せば送れます。利用者様の氏名と紹介者とのご関係を記入いただくことになります）]]','いずれにしても100人で終了となりますので、悪しからずご了承ください']],
+ ['🙇 100人限定のお願い',['今回の試験版は、身近な方にだけお送りしています。無料の仕組みで動かしているため、利用者は100人までとさせていただいております','お知り合いへのご紹介は、1月下旬の暫定公開まで、恐れ入りますがお控えいただけますようお願いいたします。1月下旬以降に、少しですが新しい方の枠をご用意する予定です','ご家族の方の追加は、喜んでお受けします。BOOTINはご家族で使っていただいてこそ力を発揮するアプリです。ご家族のお名前を藤原にお知らせください（アプリの「ご意見・ご要望を送る」かLINEで）。その方の個人コードをお送りします']],
  ['✉️ ご意見をお寄せください',['「もっと使いやすく」「こんな機能があったら」など、アプリの中からぶーちんに届けられます。できる限り改良して参ります']]
 ];
 function aisatsuHtml(){ return AISATSU.split('\n\n').map(p=>`<p>${p.split('\n').map(l=>`<span class="al">${h(l)}</span>`).join('')}</p>`).join('')+'<p class="sign">開発者・ぶーちんより</p>'
@@ -54,6 +54,7 @@ function vReg(){
   <details class="sec aisatsu" ${UI.regOpen===false?'':'open'}><summary><b>ぶーちんからのごあいさつとお願い</b></summary>${aisatsuHtml()}</details>
   <form class="sec" data-form="reg"><h3>登録すること</h3>
     ${f('name','お名前',1,'text','例：山田 花子')}
+    <div class="f"><label for="rg-code">個人コード <span class="need">必須</span></label><input id="rg-code" name="code" type="text" inputmode="numeric" maxlength="4" pattern="[0-9０-９]{4}" required value="${h(v.code||'')}" placeholder="例：1234" autocomplete="off" style="font-size:1.4rem;letter-spacing:.3em;max-width:9em"><div class="small muted">藤原からLINEでお送りした4けたの数字です。お名前は、そのLINEに書いたお名前と同じように入れてください。</div></div>
     ${f('addr','ご住所',1,'text','例：静岡県静岡市葵区…')}
     ${f('age','年齢',1,'number','例：65')}
     <div class="f"><span class="lb">性別 <span class="small muted">（押すだけ。女性の健康の記録を出すかどうかに使います）</span></span><div class="choose">${['女性','男性'].map(x=>`<label><input type="radio" name="sex" value="${x}">${x}</label>`).join('')}</div></div>
@@ -67,7 +68,22 @@ FORMS.reg=(f,fd)=>{
   const g=k=>String(fd.get(k)||'').trim();
   const reg={name:g('name'),addr:g('addr'),age:g('age'),intro:g('intro'),tel:g('tel'),mail:g('mail'),date:today(),sent:false};
   if(!reg.name||!reg.addr||!reg.age||!reg.intro){ toast('必須のところを入れてください'); return; }
-  S.set.reg=reg; UI.regDraft=null;
+  const code=g('code').normalize('NFKC').replace(/\D/g,'');
+  if(code.length!==4){ toast('個人コード（4けたの数字）を入れてください'); return; }
+  /* 12/14 本人：名簿（受付の表の中だけ）と個人コードが合った人だけ登録できる。コードは1回だけ有効 */
+  if(UI.regBusy) return;
+  if(!navigator.onLine){ regNg('インターネットにつながっていないようです。','電波の届く所で、もう一度「登録して始める」を押してください。'); return; }
+  UI.regBusy=1; const bt=f.querySelector('button[type=submit]'); if(bt){ bt.disabled=true; bt.textContent='確かめています…'; }
+  fbCall({a:'code',uid:fbId(),name:reg.name,code}).then(()=>{ UI.regBusy=0; regDone(reg,fd); })
+   .catch(e=>{ UI.regBusy=0; if(bt){ bt.disabled=false; bt.textContent='登録して始める'; } const m=String(e&&e.message||'');
+     if(m==='nomatch') regNg('お名前と個人コードが合いませんでした。','お手数ですが、数字とお名前をもう一度お確かめください。それでも進めないときは、藤原にお問い合わせください。');
+     else if(m==='used') regNg('この個人コードは、すでに使われています。','個人コードは、お一人さま1回だけ使えます。お手数ですが、藤原にお問い合わせください。');
+     else if(m==='many') regNg('何度もうまくいかなかったため、しばらく受け付けを止めています。','1時間ほどおいてから、もう一度お試しください。お急ぎのときは、藤原にお問い合わせください。');
+     else regNg('受付とつながりませんでした。','少し時間をおいて、もう一度「登録して始める」を押してください。続くときは、藤原にお問い合わせください。'); });
+};
+function regNg(t,b){ sheet('🙇 ご登録の前に',`<p style="font-size:1.15rem;font-weight:800;margin:0 0 10px">${h(t)}</p><p style="font-size:1.05rem;line-height:1.8">${h(b)}</p><div class="btns"><button class="btn" data-act="closesheet">わかりました</button></div>`); }
+function regDone(reg,fd){ const g=k=>String(fd.get(k)||'').trim();
+  reg.coded=1; S.set.reg=reg; UI.regDraft=null;
   /* 「私のこと」カードがまだ空なら、名前と住所を写しておく */
   S.set.me=S.set.me||{}; S.set.me.sex=g('sex')||'未選択'; if(!S.set.me.name) S.set.me.name=reg.name; if(!S.set.me.addr) S.set.me.addr=reg.addr;
   if(reg.tel&&!(S.set.me.tels||[]).length){ S.set.me.tels=[reg.tel]; S.set.me.tel=reg.tel; }
