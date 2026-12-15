@@ -54,7 +54,7 @@ function vReg(){
   <details class="sec aisatsu" ${UI.regOpen===false?'':'open'}><summary><b>ぶーちんからのごあいさつとお願い</b></summary>${aisatsuHtml()}</details>
   <form class="sec" data-form="reg"><h3>登録すること</h3>
     ${f('name','お名前',1,'text','例：山田 花子')}
-    <div class="f"><label for="rg-code">個人コード <span class="need">必須</span></label><input id="rg-code" name="code" type="text" inputmode="numeric" maxlength="4" pattern="[0-9０-９]{4}" required value="${h(v.code||'')}" placeholder="例：1234" autocomplete="off" style="font-size:1.4rem;letter-spacing:.3em;max-width:9em"><div class="small muted">藤原からLINEでお送りした4けたの数字です。お名前は、そのLINEに書いたお名前と同じように入れてください。</div></div>
+    <div class="f"><label for="rg-code">個人コード <span class="need">必須</span></label><input id="rg-code" name="code" type="text" inputmode="numeric" maxlength="4" pattern="[0-9０-９]{4}" required value="${h(v.code||'')}" placeholder="例：1234" autocomplete="off" style="font-size:1.4rem;letter-spacing:.3em;max-width:9em"><div class="small muted">藤原からLINEでお送りした、あなた専用の4けたの数字です。一度使うと、ほかの方は使えなくなります（ご家族にはそれぞれ別のコードをお送りします）。お名前は、そのLINEに書いたお名前と同じように入れてください。</div></div>
     ${f('addr','ご住所',1,'text','例：静岡県静岡市葵区…')}
     ${f('age','年齢',1,'number','例：65')}
     <div class="f"><span class="lb">性別 <span class="small muted">（押すだけ。女性の健康の記録を出すかどうかに使います）</span></span><div class="choose">${['女性','男性'].map(x=>`<label><input type="radio" name="sex" value="${x}">${x}</label>`).join('')}</div></div>
@@ -77,7 +77,7 @@ FORMS.reg=(f,fd)=>{
   fbCall({a:'code',uid:fbId(),name:reg.name,code}).then(()=>{ UI.regBusy=0; regDone(reg,fd); })
    .catch(e=>{ UI.regBusy=0; if(bt){ bt.disabled=false; bt.textContent='登録して始める'; } const m=String(e&&e.message||'');
      if(m==='nomatch') regNg('お名前と個人コードが合いませんでした。','お手数ですが、数字とお名前をもう一度お確かめください。それでも進めないときは、藤原にお問い合わせください。');
-     else if(m==='used') regNg('この個人コードは、すでに使われています。','個人コードは、お一人さま1回だけ使えます。お手数ですが、藤原にお問い合わせください。');
+     else if(m==='used') regNg('この個人コードは、すでに使われています。','個人コードは、その方専用で1回だけ使えます。ご家族など別の方が先に使ったのかもしれません。お手数ですが、藤原にお問い合わせください（新しいコードをお送りします）。');
      else if(m==='many') regNg('何度もうまくいかなかったため、しばらく受け付けを止めています。','1時間ほどおいてから、もう一度お試しください。お急ぎのときは、藤原にお問い合わせください。');
      else regNg('受付とつながりませんでした。','少し時間をおいて、もう一度「登録して始める」を押してください。続くときは、藤原にお問い合わせください。'); });
 };
