@@ -57,7 +57,7 @@ function roomMeibo(){
   <form class="sec" data-form="mbadd"><h3>＋ お名前を足す</h3><div class="f"><input name="name" required placeholder="例：山田花子" aria-label="足すお名前"></div><div class="btns"><button class="btn" type="submit">名簿に足す</button></div><p class="small muted">足すと、4けたのコードが自動で付きます。下の名前が後で分かったら、受付の表の「名簿」で書き直してください（コードはそのまま使えます）。</p></form>
   <div class="btns"><button class="btn plain" data-act="mbreload">名簿を読み直す 🔄</button></div>`;
 }
-function mbLine(r){ return `${r.name}様の個人コードは「${r.code}」です。\n最初の登録のときに、お名前「${r.name}」と一緒に入れてください。このコードは${r.name}様専用で、1回だけ使えます。\nご家族も使いたいときは、お名前を教えてください。ご家族の分のコードをお送りします。`; }
+function mbLine(r){ return `${r.name}様の個人コードは「${r.code}」です。\n最初の登録のときに、お名前「${r.name}」と一緒に入れてください。\nこのコードは${r.name}様だけにお送りしたもので、一度使うと、ほかの方は使えなくなります。お子さんなどが先に試すと、${r.name}様ご本人が入れなくなってしまいますので、必ずご本人が最初に入れてください。\nご家族も使いたいときは、お名前を教えてください。ご家族の分のコードを別にお送りします。`; }
 Object.assign(ACTS,{
   roomtab:el=>{ UI.roomTab=el.dataset.k; render(); },
   mbreload:()=>{ FB.meibo=null; render(); },
