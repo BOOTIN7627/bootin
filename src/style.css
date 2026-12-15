@@ -2252,3 +2252,8 @@ html[data-fx="gal"] .minirow.galcal .mcg button{padding-top:5px;padding-bottom:5
 .mbn{font-size:1.15rem;font-weight:800;display:flex;flex-direction:column}
 .mbc{font-size:1.9rem;font-weight:900;letter-spacing:.15em;font-variant-numeric:tabular-nums;user-select:all}
 .mbb{grid-column:1/-1;display:flex;gap:8px}.mbb .mini{flex:1;font-size:1rem;padding:8px}
+
+/* 12/15 本人：登録画面の大事なお知らせ（目立つが原色の帯にしない） */
+.regsafe,.regwarn{border-radius:12px;padding:10px 12px;margin:0 0 10px;line-height:1.7;font-size:1rem}
+.regsafe{background:color-mix(in srgb,var(--pickc,#3E7D5A) 12%,#fff);border:2px solid color-mix(in srgb,var(--pickc,#3E7D5A) 45%,#fff)}
+.regwarn{background:#FFF6E0;border:2px solid #E9C46A}

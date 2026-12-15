@@ -53,6 +53,8 @@ function vReg(){
   ${sayBoo('ようこそ！ 使い始める前に、ぶーちんからのごあいさつと、かんたんな登録をお願いします。')}
   <details class="sec aisatsu" ${UI.regOpen===false?'':'open'}><summary><b>ぶーちんからのごあいさつとお願い</b></summary>${aisatsuHtml()}</details>
   <form class="sec" data-form="reg"><h3>登録すること</h3>
+    <div class="regsafe">🔒 <b>ここに入れた内容は、藤原からは見えません。</b><br>ご住所・年齢・電話・メールは、このスマホの中だけに保存されます。<br>藤原に届くのは「お名前」と「紹介してくれた人」の2つだけです。</div>
+    <div class="regwarn">⚠️ <b>個人コードは、ご本人専用です。</b>一度使うと、ほかの方は使えなくなります。お子さんなど別の方が先に試さず、<b>必ずご本人が最初に登録してください。</b></div>
     ${f('name','お名前',1,'text','例：山田 花子')}
     <div class="f"><label for="rg-code">個人コード <span class="need">必須</span></label><input id="rg-code" name="code" type="text" inputmode="numeric" maxlength="4" pattern="[0-9０-９]{4}" required value="${h(v.code||'')}" placeholder="例：1234" autocomplete="off" style="font-size:1.4rem;letter-spacing:.3em;max-width:9em"><div class="small muted">藤原からLINEでお送りした、あなた専用の4けたの数字です。一度使うと、ほかの方は使えなくなります（ご家族にはそれぞれ別のコードをお送りします）。お名前は、そのLINEに書いたお名前と同じように入れてください。</div></div>
     ${f('addr','ご住所',1,'text','例：静岡県静岡市葵区…')}
@@ -61,7 +63,7 @@ function vReg(){
     ${f('intro','このアプリを紹介してくれた人',1,'text','例：藤原さん')}
     ${f('tel','電話番号',0,'tel')}
     ${f('mail','メールアドレス',0,'email')}
-    <p class="small muted">ぶーちんに届くのは「お名前」と「紹介してくれた人」だけです。ご住所・年齢・電話・メールは、このスマホの中だけに保存され、ほかの人には見えません。</p>
+
     <div class="btns"><button class="btn" type="submit">登録して始める</button></div></form>`;
 }
 FORMS.reg=(f,fd)=>{
