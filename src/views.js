@@ -112,9 +112,11 @@ function vHome(){
   <div class="mobile-only">${nw?todayN:todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${nw?'':myBtns()}
   ${nw?'':`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
   ${/* 12/6 本人：「ホームに出すものを変える」はお知らせのように見えるので、ホームからは外し、決まった場所（設定・機能／≡メニューの一番下）に置く */ nw||UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・ホームに出すもの・データ・使い方</small></span><span class="go">›</span></button>${otaMini()?`<div class="editbar end">${otaMini()}</div>`:''}`}
-  ${newsBox()}
+  ${newsBox()}${UI.editGrid?'':featBig()}
   </div><div class="hcol2 pc-only">${todaySec}${topCal()}</div>`;
 }
+/* 12/17 本人：ホームの一番下（ニュースの下）に、目立つ「機能の一覧を見る」 */
+function featBig(){ return `<button class="setbig featbig" data-go="feats"><span class="em">📋</span><span class="t"><b>機能の一覧を見る</b><small>BOOTINでできることを、カテゴリーごとに全部見られます</small></span><span class="go">›</span></button>`; }
 /* 時計を光らせる：off／night（夜6時〜朝6時）／on */
 function clockGlowOn(){ const g=S.set.clockGlow||'off'; if(g==='on') return true; if(g==='night'){ const hr=new Date().getHours(); return hr>=18||hr<6; } return false; }
 /* ホームの小さい天気：マークと気温だけ。雨のときだけ「今 雨」 */

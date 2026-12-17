@@ -2257,3 +2257,7 @@ html[data-fx="gal"] .minirow.galcal .mcg button{padding-top:5px;padding-bottom:5
 .regsafe,.regwarn{border-radius:12px;padding:10px 12px;margin:0 0 10px;line-height:1.7;font-size:1rem}
 .regsafe{background:color-mix(in srgb,var(--pickc,#3E7D5A) 12%,#fff);border:2px solid color-mix(in srgb,var(--pickc,#3E7D5A) 45%,#fff)}
 .regwarn{background:#FFF6E0;border:2px solid #E9C46A}
+
+/* 12/17 機能の一覧ボタン（ホーム最下部） */
+.featbig{margin:10px 0 4px}
+.bizhome .featbig{margin:4px 0 10px}
