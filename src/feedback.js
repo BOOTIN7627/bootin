@@ -3,7 +3,7 @@
    受け渡し場所は Google スプレッドシート＋Apps Script（無料）。FB_URL にその公開アドレスを入れる。
    合言葉はスクリプトの側だけで確かめる（このファイルは誰でも見られるので、合言葉は書かない）。
    S.set.fbId＝このスマホの目印（返事を受け取るため） S.fbSeen＝読んだ返事のid */
-const FB_URL='https://script.google.com/macros/s/AKfycbz9YMTPCQp1yDTRI8_16fJbOVr585rWHployK7Hrr4gKOdX6Mxo68j2pCjtCXQmvsnfYg/exec';
+const FB_URL='https://script.google.com/macros/s/AKfycby9dHC_t_959Zwu6ojmpVs-vy1rkSOv8zGtFG6fzaf_vD0wdR_FcMFlr7BBiqa4MRp1Qg/exec';
 function fbId(){ if(!S.set.fbId){ S.set.fbId='u'+uid()+uid(); save(); } return S.set.fbId; }
 async function fbCall(body){
   /* 12/17 「読み込めませんでした」の原因が分かるよう、どこで止まったかを FB.why に残す */
