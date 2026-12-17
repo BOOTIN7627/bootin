@@ -26,7 +26,7 @@ function vBizHome(){
   ${td.length?`<div class="bzsec"><h2>やること <button class="bzmore" data-go="todo">一覧 ›</button></h2>${td.map(x=>todoRow(x)).join('')}</div>`:''}
   <div class="bzsec"><h2>仕事の道具</h2><div class="bzgrid">${typeof fbOn==='function'&&fbOn()?`<button class="bztile" data-go="fb"><span class="em">🏢</span><b>富士防専用</b><small>物件・顧客・売上（富士防の社員用）</small></button>`:''}${BIZ_TILES.map(tile).join('')}</div>
     <p class="bzempty" style="margin-top:8px">「公開予定」の道具は準備中です。押すと、何ができるようになるかが見られます。</p></div>
-  <div class="bzfoot"><button class="bzbtn ghost" data-act="bizoff">🏠 ノーマルへ</button><button class="bzbtn ghost" data-act="menu">≡ メニュー</button></div>
+  ${featBig()}<div class="bzfoot"><button class="bzbtn ghost" data-act="bizoff">🏠 ノーマルへ</button><button class="bzbtn ghost" data-act="menu">≡ メニュー</button></div>
   </div>`;
 }
 function vBizSoon(name){
