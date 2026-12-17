@@ -6,8 +6,11 @@
 const FB_URL='https://script.google.com/macros/s/AKfycbz9YMTPCQp1yDTRI8_16fJbOVr585rWHployK7Hrr4gKOdX6Mxo68j2pCjtCXQmvsnfYg/exec';
 function fbId(){ if(!S.set.fbId){ S.set.fbId='u'+uid()+uid(); save(); } return S.set.fbId; }
 async function fbCall(body){
-  const r=await fetch(FB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'});
-  if(!r.ok) throw new Error('http'); const d=await r.json(); if(d.err) throw new Error(d.err); return d;
+  /* 12/17 「読み込めませんでした」の原因が分かるよう、どこで止まったかを FB.why に残す */
+  let r; try{ r=await fetch(FB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'}); }catch(e){ FB.why='受付まで届きませんでした（通信）'; throw new Error('net'); }
+  if(!r.ok){ FB.why='受付の返事が「'+r.status+'」でした'; throw new Error('http'); }
+  const t=await r.text(); let d; try{ d=JSON.parse(t); }catch(e){ FB.why='受付の返事が読めませんでした（'+(/<title>([^<]*)/i.exec(t)||[,t.slice(0,40)])[1].trim()+'）'; throw new Error('json'); }
+  if(d.err){ FB.why='受付の返事：'+d.err; throw new Error(d.err); } FB.why=''; return d;
 }
 let FB={mine:null,loading:false,err:'',room:null,pass:''};
 function fbLoadMine(){ if(!FB_URL||FB.loading) return; FB.loading=true; FB.at=Date.now();
@@ -36,7 +39,7 @@ function vRoom(){
      <div class="btns"><button class="btn plain" data-act="roomreload">新しく読み直す 🔄</button><button class="btn plain" data-act="roomout">部屋を出る</button></div>`)+(UI.roomTab==='meibo'?`<div class="btns"><button class="btn plain" data-act="roomout">部屋を出る</button></div>`:'');
   return sub('管理者専用室',`<p class="small muted" style="margin:0 0 8px">（管理者以外はご遠慮ください）</p>${body}`,{crumb:'設定・機能'});
 }
-function roomLoad(){ return fbCall({a:'list',pass:FB.pass}).then(d=>{FB.room=d.rows||[];FB.err='';}).catch(e=>{FB.room=null;FB.err=e.message==='pass'?'合言葉がちがいます':'読み込めませんでした';}).finally(()=>render()); }
+function roomLoad(){ return fbCall({a:'list',pass:FB.pass}).then(d=>{FB.room=d.rows||[];FB.err='';}).catch(e=>{FB.room=null;FB.err=e.message==='pass'?'合言葉がちがいます':'読み込めませんでした'+(FB.why?'：'+FB.why:'');}).finally(()=>render()); }
 Object.assign(ACTS,{
   ikreload:()=>{ FB.mine=null; FB.err=''; render(); },
   roomreload:()=>{ roomLoad(); },
