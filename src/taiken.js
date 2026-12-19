@@ -27,7 +27,7 @@ const TAIKEN_MSG=`ごあいさつ
 
 ぶーちん（と、作った私）より`;
 const TAIKEN_SPEED=13; /* 流れる速さ（1秒に動く点の数）。遅くするなら数を小さく */
-const TAIKEN_NEW=false;
+const TAIKEN_NEW=true; /* 12/19 本人「ポスターはOK」 */
 const TAIKEN_BUBBLES=[ /* [文, 左%, 上%, 幅%] 本人の見本の絵の吹き出しの位置 */
   ['あ、嫌な奴モードだ。',2,31,36],
   ['何で上から目線なの!!<br>怒るよ!',63,28,35],
