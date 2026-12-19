@@ -36,3 +36,25 @@ document.addEventListener('input',ev=>{ const t=ev.target; if(t.id!=='featq'||ev
   document.querySelectorAll('.ftrow').forEach(b=>{ const id=b.dataset.id; b.hidden=!!q&&!tsQ(NODES[id].name+' '+featItems(id).join(' '),q); });
   document.querySelectorAll('.ftb2').forEach(g=>{ g.hidden=![...g.querySelectorAll('.ftrow')].some(b=>!b.hidden); });
   document.querySelectorAll('.ftcat').forEach(c=>{ const any=[...c.querySelectorAll('.ftrow')].some(b=>!b.hidden); c.hidden=!any; if(q) c.open=true; }); });
+/* 12/18 本人：「機能の一覧を見る」を押したら2択（全機能一覧／おすすめの便利機能）。
+   おすすめの中身は本人があとで選ぶ → OSUSUME_FEATS の並び（機能の名前＝NODES の id）を差し替えるだけ。
+   おすすめからは、その場で「🏠 ホームに出す」（マイボタンに足す）ができる。 */
+const OSUSUME_FEATS=[ /* 仮の6つ（本人が選んだら差し替え） */
+  '生活管理/日常管理/ゴミ出し','店・利用施設/近くを探す/近くを探す','私と家族/プライベート/パスワード金庫',
+  'おたのしみ/旅行/旅行計画','設定・機能/その他の機能/さらっとメモ（メモの一元管理）','設定・機能/その他の機能/QRコードを読む'];
+function vFeatPick(){
+  return sub('機能の一覧',`<div class="fpick">
+   <button class="setbig" data-go="feats"><span class="em">📋</span><span class="t"><b>全機能一覧を見る</b><small>9つのカテゴリーごとに、全部の機能</small></span><span class="go">›</span></button>
+   <button class="setbig" data-go="featosu"><span class="em">⭐</span><span class="t"><b>おすすめの便利機能を見る</b><small>まず使ってほしい機能。その場でホームに出せます</small></span><span class="go">›</span></button></div>`,{crumb:'設定・機能'}); }
+function vFeatOsu(){
+  const g=S.set.grid||[];
+  const L=OSUSUME_FEATS.filter(id=>NODES[id]&&!isOff(id));
+  return sub('おすすめの便利機能',`<p class="small muted" style="margin:0 0 8px">「🏠 ホームに出す」を押すと、ホームのマイボタンに入ります。</p>
+  <div class="list">${L.map(id=>{ const on=g.indexOf(id)>=0; const d=(featItems(id)[0]||'');
+    return `<div class="osurow"><button class="row" data-act="featopen" data-id="${h(id)}"><span class="em">${emojiOf(id)}</span><span class="t"><b>${h(NODES[id].name.replace(/（.*?）/g,''))}</b><span>${h(d)}</span></span><span class="go">›</span></button>
+    <button class="mini ${on?'':'edit'}" data-act="osuhome" data-id="${h(id)}">${on?'✓ ホームに出ています（外す）':'🏠 ホームに出す'}</button></div>`; }).join('')}</div>
+  <button class="btn plain" data-go="feats" style="width:100%;margin-top:10px">📋 全機能一覧を見る</button>`,{crumb:'設定・機能 › 機能の一覧'}); }
+ACTS.osuhome=(el,d)=>{ const g=S.set.grid=S.set.grid||[]; while(g.length<9) g.push(''); const id=d.id; const i=g.indexOf(id);
+  if(i>=0){ if(i<9){ toast('メニューの9つの枠に入っています。外すときは「ホームに出すもの」から'); return; } g[i]=''; save(); toast('🏠 ホームから外しました'); render(); return; }
+  const f=myFree(); if(f==null){ toast('マイボタンがいっぱいです（9つまで）。「ホームに出すもの」で外してから足してください'); return; }
+  g[f]=id; save(); toast('🏠 ホームに出しました'); render(); };

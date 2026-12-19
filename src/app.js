@@ -34,6 +34,8 @@ function routeView(r){
     case 'games': return vGames();
     case 'menumap': return vMenuMap();
     case 'feats': return vFeats();
+    case 'featpick': return vFeatPick();
+    case 'featosu': return vFeatOsu();
     case 'osusume': return vOsusume();
     case 'dests': return vDests();
     case 'zip': return vZip();

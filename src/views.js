@@ -107,7 +107,7 @@ function vHome(){
     <div class="quick"><button class="qb q-cal" data-go="cal/${t.slice(0,7)}"><span class="em">📅</span><span>カレンダー</span></button>
     <button class="qb q-day" data-go="day/${t}"><span class="em">🗓️</span><span>1日のカード</span></button>
     <button class="qb q-navi ${elder?'nabi':''}" data-go="navi"><span class="em">🧭</span><span>ナビ</span></button></div></div>`}
-  ${elder&&!UI.editGrid?`<div class="elgo"><button class="btn big" data-act="gohome">🏠 家に帰る</button><button class="btn big plain" data-go="dests">📍 登録地への案内</button></div>`:''}${quickRows()}
+  ${elder&&!UI.editGrid?`<div class="elgo"><button class="btn big" data-act="gohome">🏠 家に帰る</button><button class="btn big plain" data-go="dests">📍 登録地への案内</button></div>`:''}${quickRows()}${UI.editGrid?'':nearStrip()}
   ${nw?miniRowN(tsh,th):''}${rainNote()}${laundryBar()}${nw?'':bkBar()}
   <div class="mobile-only">${nw?todayN:todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${nw?'':myBtns()}
   ${nw?'':`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
@@ -117,7 +117,7 @@ function vHome(){
 }
 const TAIKEN_NOTE='<p class="tknote">現在このアプリは体験版です</p>';
 /* 12/17 本人：ホームの一番下（ニュースの下）に、目立つ「機能の一覧を見る」 */
-function featBig(){ return `<button class="setbig featbig" data-go="feats"><span class="em">📋</span><span class="t"><b>機能の一覧を見る</b><small>できることを一覧で見られます</small></span><span class="go">›</span></button>`; }
+function featBig(){ return `<button class="setbig featbig" data-go="featpick"><span class="em">📋</span><span class="t"><b>機能の一覧を見る</b><small>できることを一覧で見られます</small></span><span class="go">›</span></button>`; }
 /* 時計を光らせる：off／night（夜6時〜朝6時）／on */
 function clockGlowOn(){ const g=S.set.clockGlow||'off'; if(g==='on') return true; if(g==='night'){ const hr=new Date().getHours(); return hr>=18||hr<6; } return false; }
 /* ホームの小さい天気：マークと気温だけ。雨のときだけ「今 雨」 */

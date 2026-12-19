@@ -81,6 +81,7 @@ function vNavi(){
     <button class="btn big gohomeb" data-act="gohome" style="width:100%"><span class="em">🏠</span> 家に帰る<small>${ha?h(ha.length>26?ha.slice(0,26)+'…':ha):'自宅の場所を入れてください'}</small></button>
     ${ha?`<p class="small muted" style="margin:4px 0 8px">押すとGoogleマップの道案内がすぐ始まります。<button class="linkb" data-act="homeset">自宅を直す</button></p>`:''}
     <button class="btn big plain destsb" data-go="dests" style="width:100%;margin-top:8px">📍 登録地への案内<small>${(S.dests||[]).length?`${(S.dests||[]).length}か所 登録ずみ`:`よく行く場所を${DEST_MAX}か所まで`}</small></button>
+    ${nearSec()}
     <div class="chips cwrap">${Object.entries(NAVIMODE).map(([k,[em,n]])=>`<button class="chip" aria-pressed="${md===k}" data-act="navimode" data-c="${k}">${em} ${n}</button>`).join('')}</div>
     <h3 style="margin:10px 0 6px">行き先を入れる</h3>
     <form data-form="navi" class="navi-f"><input class="search" name="dest" type="search" placeholder="行き先（例：静岡駅、○○病院）" aria-label="行き先" data-nomic>
@@ -95,8 +96,6 @@ function vNavi(){
     <input class="search" id="mxq" type="search" placeholder="場所（空のときは今いる場所）" aria-label="場所">
     <div class="mxrow">${Object.entries(MAPX).map(([k,[em,n]])=>`<button class="btn plain" data-act="mapx" data-k="${k}">${em} ${n}</button>`).join('')}</div>
     <p class="small muted" style="margin:6px 0 0">Google Earth＝立体の地球で、建物や地形まで見られます。航空写真＝上から写した写真の地図。ゼンリンの地図＝Yahoo!マップで開きます（地図はゼンリンのくわしい住宅地図のデータ）。</p></div>
-   <div class="sec"><h3>近くを探す</h3><div class="qgrid">${[['🏥','病院','今やっている病院 診療所'],['🚻','トイレ','トイレ'],['🚬','喫煙所','喫煙所 喫煙スペース'],['🏧','ATM','ATM'],['🏪','コンビニ','コンビニ'],['💊','ドラッグストア','ドラッグストア'],['⚕️','調剤薬局','調剤薬局'],['🛍️','100円ショップ','100円ショップ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場']].map(([em,n,q])=>`<a class="qgb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('近くの'+q)}"><span class="em">${em}</span>${n}</a>`).join('')}</div>
-    <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。駅の中や駅前の公共の喫煙所は、Googleマップに載っていないことが多く、出ない場合があります。</p></div>
    <div class="sec"><h3>📍 現在地メモリー</h3><p class="small" style="margin:0 0 8px">今いる場所を覚えて、あとで戻れます。今いる場所を地図で見たり、LINEやメールで送ったりもここでできます。</p>
     <button class="btn big" data-act="park" style="width:100%">📍 現在地メモリーを開く</button></div></div>`,{crumb:'店・利用施設 › 近くを探す'});
 }
@@ -368,3 +367,11 @@ Object.assign(ACTS,{
   notiall:()=>{ $('.sheet-bg')?.remove(); go('notiset'); },
   notireset:()=>{ S.set.noti={}; save(); render(); toast('🔔 すべての知らせを元に戻しました'); }
 });
+
+/* 12/14 本人：ガソリンスタンド・トイレ・喫煙所がすぐ探せないと意味がない → ナビの上の方と、ホームにいつも見える1列 */
+const NEAR_S={'ドラッグストア':'ドラッグ','100円ショップ':'100均','ガソリン':'ガソリン'};
+const NEAR=[['🏥','病院','今やっている病院 診療所'],['🚻','トイレ','トイレ'],['🚬','喫煙所','喫煙所 喫煙スペース'],['🏧','ATM','ATM'],['🏪','コンビニ','コンビニ'],['💊','ドラッグストア','ドラッグストア'],['⚕️','調剤薬局','調剤薬局'],['🛍️','100円ショップ','100円ショップ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場']];
+const nearUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('近くの'+q);
+function nearSec(){ return `<div class="nearsec"><h3 style="margin:10px 0 6px">🔎 近くを探す</h3><div class="qgrid">${NEAR.map(([em,n,q])=>`<a class="qgb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('近くの'+q)}"><span class="em">${em}</span>${NEAR_S[n]||n}</a>`).join('')}</div>
+    <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。駅の中や駅前の公共の喫煙所は、Googleマップに載っていないことが多く、出ない場合があります。</p></div>`; }
+function nearStrip(){ if(S.set.nearOff) return ''; return `<div class="nearstrip" aria-label="近くを探す"><span class="nsl">🔎近く</span>${NEAR.map(([em,n,q])=>`<a class="nsb" target="_blank" rel="noopener" href="${nearUrl(q)}"><span>${em}</span><small>${NEAR_S[n]||n}</small></a>`).join('')}</div>`; }
