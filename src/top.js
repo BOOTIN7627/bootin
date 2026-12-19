@@ -33,7 +33,7 @@ function vKuro(q){
   return sub(cool?'AIに聞く':'クロにゃんに聞く',`${cool?`<p class="kuro-cool">${q?`「${h(q)}」について、わかることを並べました。`:'何でも聞いてください。アプリの使い方も、調べものの手がかりもご案内します。'}</p>`:`<div class="kuro-hero"><img src="${charaImg('kuro')}" alt="クロにゃん"><div class="b">${q?`「${h(q)}」だにゃ。わかることを並べたにゃ。`:'何でも聞いてにゃ。アプリの使い方も、調べものの手がかりも教えるにゃ。'}</div></div>`}
    <button class="btn kmic1" data-act="kmic">🎤 話して聞く（押して話す）</button>
    <form data-form="kuro" class="kuro-f"><input class="search" id="kq" data-nomic name="q" type="search" value="${h(q)}" placeholder="例：薬の飲み忘れ、ゴミの日、静岡の天気"><button class="btn">聞く</button></form>
-   ${res}<p class="small muted">${cool?'いまは、アプリの説明書と中身から答えます。会話して答える機能は、もう少し先にできる予定です。':'いまのクロにゃんは、アプリの説明書と中身から答えます。会話して答えるクロにゃんは、もう少し先にできる予定です。'}</p>`,{crumb:'設定・機能 › その他の機能'});
+   ${res}${typeof aiAskBox==='function'?aiAskBox(q):''}<p class="small muted">${cool?'いまは、アプリの説明書と中身から答えます。会話して答える機能は、もう少し先にできる予定です。':'いまのクロにゃんは、アプリの説明書と中身から答えます。会話して答えるクロにゃんは、もう少し先にできる予定です。'}</p>`,{crumb:'設定・機能 › その他の機能'});
 }
 /* --- ナビ：話して行き先→地図アプリで道案内、今いる場所を送る、近くのトイレ・喫煙所 --- */
 const NAVIMODE={car:['🚗','車','driving'],walk:['🚶','歩き','walking'],train:['🚃','電車','transit']};

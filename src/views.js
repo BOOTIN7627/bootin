@@ -78,7 +78,7 @@ function vHome(){
     return `<${tag} class="cell" ${UI.editGrid?'':`data-act="open" data-id="${h(id)}"`}><span class="em">${emojiOf(id)}</span><span class="nm">${h(shortName(id))}</span>${ctl}</${tag}>`;
   }).join('');
   const star=S.events.filter(e=>e.top&&occurs(e,t));
-  const todaySec=`${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}<div class="sec t-today"><h2>今日の予定 <button class="detb" data-go="day/${t}">詳細を見る ›</button></h2>${tobanTag()}
+  const todaySec=`${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}${typeof cdRows==='function'?cdRows():''}<div class="sec t-today"><h2>今日の予定 <button class="detb" data-go="day/${t}">詳細を見る ›</button></h2>${tobanTag()}
     ${items.length?`<div class="evs">${items.map(it=>evRow(it,t,true)).join('')}</div>`:`<p class="muted" style="margin:0">今日の予定はまだありません。</p>`}
     <div class="btns evaddrow">${(()=>{const cc=choreCells();return `<button class="btn evadd" data-go="evnew/${t}">${cc?'＋ 予定':'＋ 予定を入れる'}</button>${cc}`;})()}</div>${medLow()}</div>`;
   /* 12/5 本人OK：通常・学生のホームでは今日の予定を1行に（次の予定だけ、押すと1日のカード） */
@@ -86,7 +86,7 @@ function vHome(){
     const nx=all.find(it=>it.time&&it.time>=now)||all.find(it=>!it.time)||null;
     const nm=it=>it.k==='ev'?it.e.title:it.k==='bd'?it.p.name+'さんの誕生日':it.a.name;
     const gmN=gomiOn(t).length?1:0; const rest=nx?all.length-1+gmN:0; const cc=choreCells();
-    return `${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}<div class="sec t-today tdn"><button class="tdl" data-go="day/${t}"><span class="tdh">今日の予定</span><span class="tdx">${nx?`${nx.time?`<b>${nx.time.replace(/^0/,'')}</b> `:''}${h(nm(nx))}${rest>0?`<small>ほか${rest}件</small>`:''}`:gmN?'🗑️ ゴミ出し':'<span class="muted">なし</span>'}</span><span class="go">›</span></button><button class="tdadd" data-go="evnew/${t}" aria-label="予定を入れる">＋</button></div>${cc?`<div class="btns evaddrow tdcc">${cc}</div>`:''}${tobanTag()}${medLow()}`; })();
+    return `${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}${typeof cdRows==='function'?cdRows():''}<div class="sec t-today tdn"><button class="tdl" data-go="day/${t}"><span class="tdh">今日の予定</span><span class="tdx">${nx?`${nx.time?`<b>${nx.time.replace(/^0/,'')}</b> `:''}${h(nm(nx))}${rest>0?`<small>ほか${rest}件</small>`:''}`:gmN?'🗑️ ゴミ出し':'<span class="muted">なし</span>'}</span><span class="go">›</span></button><button class="tdadd" data-go="evnew/${t}" aria-label="予定を入れる">＋</button></div>${cc?`<div class="btns evaddrow tdcc">${cc}</div>`:''}${tobanTag()}${medLow()}`; })();
   const fav=elder?S.people.filter(p=>p.fav&&p.phones&&p.phones[0]&&p.phones[0].num):[];
   const glow=clockGlowOn();
   const head0=elder?`<button class="ib hb moshi" data-go="moshi">🚨 もしものとき</button><button class="ib hb help" data-act="otasuke">🆘 おたすけ</button><button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">聞く</button>`
@@ -146,8 +146,8 @@ function evRow(it,s,compact){
   const e=it.e; const pl=placeOf(e); const ppl=(e.people||[]).map(id=>S.people.find(p=>p.id===id)).filter(Boolean);
   const tm=e.time?(e.time+(e.etime&&!compact?`<br><span class="small muted">〜${e.etime}</span>`:'')):(e.tmode==='unknown'?'<span class="unk">時刻<br>不明</span>':'終日');
   return `<div class="ev" style="border-left-color:${it.color}"><span class="tm">${tm}</span><span class="bd">
-    <button style="all:unset;cursor:pointer;display:block" data-go="ev/${e.id}"><b>${h(e.title)}</b>
-    <span>${h(evCat(e.cat).name)}${e.rep?'・'+REP_LABEL[e.rep]:''}${pl?'・📍'+h(pl.name):''}${ppl.length?'・'+ppl.map(p=>h(p.name)).join('、'):''}</span>
+    <button style="all:unset;cursor:pointer;display:block" data-go="ev/${e.id}${e.rep&&s?'~'+s:''}"><b>${h(e.title)}</b>
+    <span>${h(evCat(e.cat).name)}${e.rep?'・'+repLabel(e):''}${pl?'・📍'+h(pl.name):''}${ppl.length?'・'+ppl.map(p=>h(p.name)).join('、'):''}</span>
     ${e.memo&&!compact?`<span>${h(e.memo)}</span>`:''}</button>
     ${!compact&&(pl||ppl.some(p=>p.phones&&p.phones[0]&&p.phones[0].num))?`<span class="minis">${pl?mapBtns(pl.q):''}${ppl.filter(p=>p.phones&&p.phones[0]&&p.phones[0].num).map(p=>`<a class="mini tel" href="${telHref(p.phones[0].num)}">📞 ${h(p.name)}</a>`).join('')}</span>`:''}
   </span></div>`;
@@ -279,20 +279,32 @@ function timeSel(name,val,id){
   return `<span class="tsel"><select id="${id}" name="${name}_h" aria-label="時"><option value="">--</option>${main.map(opt).join('')}${other.length?`<optgroup label="早朝・深夜">${other.map(opt).join('')}</optgroup>`:''}</select><select name="${name}_m" aria-label="分">${mins.map(m=>`<option value="${pad(m)}" ${vm===pad(m)?'selected':''}>${pad(m)}分</option>`).join('')}</select></span>`;
 }
 function vEvent(id,date){
+  let od=''; if(id&&id.includes('~')) [id,od]=id.split('~');
   const isNew=!id; const dcat=UI.evNewCat||'home'; if(UI.evNewCat) setTimeout(()=>{UI.evNewCat='';},0); const e=isNew?{date:date||today(),time:'',etime:'',cat:dcat,title:'',place:'',placeId:'',people:[],memo:'',rep:'',until:''}:S.events.find(x=>x.id===id);
   if(!e) return sub('予定','<p>この予定は見つかりませんでした。</p>');
   const pls=S.places.slice().sort((a,b)=>a.name.localeCompare(b.name,'ja'));
   const ppl=S.people.slice().sort((a,b)=>(a.kana||a.name).localeCompare(b.kana||b.name,'ja'));
-  return sub(isNew?'予定を入れる':'予定を直す',`<form data-form="event" data-id="${id||''}">
+  const repOpts=d=>[['','なし'],['d','毎日'],['wd','平日だけ（月〜金）'],['w','毎週'],['2w','隔週（2週に1回）'],['mn',repLabel({rep:'mn',date:d})+'（第○曜日）'],['m','毎月'+(+d.slice(8))+'日'],['y','毎年']];
+  const rpBox=!isNew&&e.rep&&od?`<div class="sec evrep1"><b>🔁 くり返しの予定です（${jpDate(od,false)}の分）</b>
+    <p class="small" style="margin:4px 0 8px">下で直すと、くり返しの<b>全部の日</b>が変わります。この日だけ変えたいときは、このボタンを使ってください。</p>
+    <div class="btns" style="margin:0"><button class="btn plain" type="button" data-act="evskip" data-id="${id}" data-d="${od}">💤 この日だけ休みにする</button><button class="btn plain" type="button" data-act="evonly" data-id="${id}" data-d="${od}">✏️ この日だけ変える</button></div></div>`:'';
+  const skips=!isNew&&e.rep&&(e.skip||[]).length?`<div class="f"><span class="lb">休みにした日</span><div class="chips" style="flex-wrap:wrap;overflow:visible">${e.skip.slice().sort().map(d=>`<button type="button" class="chip" data-act="evunskip" data-id="${id}" data-d="${d}">${jpDate(d,false)} ↩️ 戻す</button>`).join('')}</div></div>`:'';
+  const quick=isNew?`<details class="sec evquick" ${UI.evQuick?'open':''}><summary><b>✍️ 一言で入れる・LINEやメールの文を貼って入れる</b></summary>
+    <p class="small" style="margin:6px 0">例：「明日10時 歯医者」「12/24 18時半 クリスマス会」「来週火曜 町内会」。LINEやメールの文を長押しで貼り付けてもOKです。</p>
+    <textarea id="evq" rows="3" placeholder="例：明日10時 歯医者"></textarea>
+    <div class="btns" style="margin:6px 0 0"><button class="btn" type="button" data-act="evquick">🔍 読み取って下に入れる</button></div></details>`:'';
+  return sub(isNew?'予定を入れる':'予定を直す',`${rpBox}${quick}<form data-form="event" data-id="${id||''}">
   <div class="f"><label for="ev-title">なにをする</label><input id="ev-title" name="title" required value="${h(e.title)}" placeholder="例：歯医者、町内会の溝掃除"></div>
   <div class="two"><div class="f"><label for="ev-date">日にち</label><input id="ev-date" type="date" name="date" required value="${e.date}"></div>
-    <div class="f"><label for="ev-rep">くり返し</label><select id="ev-rep" name="rep">${[['','なし'],['w','毎週'],['m','毎月'],['y','毎年']].map(([v,t])=>`<option value="${v}" ${e.rep===v?'selected':''}>${t}</option>`).join('')}</select></div></div>
+    <div class="f"><label for="ev-rep">くり返し</label><select id="ev-rep" name="rep">${repOpts(e.date).map(([v,t])=>`<option value="${v}" ${(e.rep||'')===v?'selected':''}>${t}</option>`).join('')}</select></div></div>
+  <div class="f" id="ev-untilw" ${e.rep?'':'hidden'}><label for="ev-until">くり返すのはいつまで（なくてもよい）</label><input id="ev-until" type="date" name="until" value="${h(e.until||'')}"></div>
+  ${skips}
   <div class="f"><span class="lb">時刻</span><div class="choose" id="ev-tmode">${[['set','🕘 時刻を決める'],['allday','☀️ 終日'],['unknown','❓ 時刻不明']].map(([v,t])=>`<label><input type="radio" name="tmode" value="${v}" ${(e.time?'set':(e.tmode==='unknown'?'unknown':(isNew?'set':'allday')))===v?'checked':''}>${t}</label>`).join('')}</div>
   <p class="small muted" style="margin:4px 0 0">終日＝一日じゅうの予定。時刻不明＝あるのは決まっているが、時間がまだわからない予定。</p></div>
   <div id="ev-times" ${e.time||isNew?'':'hidden'}><div class="two"><div class="f"><label for="ev-time">始まり</label>${timeSel('time',e.time,'ev-time')}</div>
     <div class="f"><label for="ev-etime">終わり（なくてもよい）</label>${timeSel('etime',e.etime,'ev-etime')}</div></div>
   <p class="small muted" style="margin:2px 0 0">分は${S.set.minStep||15}分きざみ。きざみ方とよく使う時間帯は「設定」で変えられます。</p></div>
-  <div class="f"><button type="button" class="evspbtn" data-act="evsp"><span class="em">⭐🔔</span><span><b>大事な予定・音で知らせる</b><small id="ev-spsum">${[e.top?'⭐ 大事な予定':'',e.alarm!==''&&e.alarm!=null?'🔔 音で知らせる':''].filter(Boolean).join('・')||'押すと、特別な設定ができます'}</small></span><span class="go">›</span></button></div>
+  <div class="f"><button type="button" class="evspbtn" data-act="evsp"><span class="em">⭐🔔</span><span><b>大事な予定・音で知らせる・あと○日</b><small id="ev-spsum">${[e.top?'⭐ 大事な予定':'',e.alarm!==''&&e.alarm!=null?'🔔 音で知らせる':'',e.cd?'⏳ あと○日':''].filter(Boolean).join('・')||'押すと、特別な設定ができます'}</small></span><span class="go">›</span></button></div>
   <div class="evsp" id="ev-sp" hidden><div class="evsp-in"><h2>⭐🔔 特別な設定</h2>
     <p class="small" style="margin:0 0 10px">この予定だけの特別な設定です。使うものに✓を付けて、下の「決めて戻る」を押してください。</p>
     <div class="evsp-box"><b>⭐ 大事な予定</b><p class="small" style="margin:2px 0 6px">✓を付けると、その日のホームのいちばん上に、目立つ色で出ます。忘れてはいけない予定に。</p></div>
@@ -301,6 +313,8 @@ function vEvent(id,date){
     <label class="ck"><input type="checkbox" name="top" ${e.top?'checked':''}> ⭐ 大事な予定にする<span class="small muted">（その日、ホームにいちばん目立つように出ます）</span></label>
     <label class="ck"><input type="checkbox" name="alon" id="ev-alon" ${e.alarm!==''&&e.alarm!=null?'checked':''}> 🔔 音で知らせる<span class="small muted">（時刻がある予定だけ。アプリを開いている間、ピピッと鳴ります）</span></label>
     <div id="ev-alw" class="evalw" ${e.alarm!==''&&e.alarm!=null?'':'hidden'}><label for="ev-al">鳴らす時間</label><select id="ev-al" name="alarm">${[['0','その時刻に'],['5','5分前'],['10','10分前'],['15','15分前'],['30','30分前'],['60','1時間前'],['120','2時間前']].map(([v,n])=>`<option value="${v}" ${String(e.alarm??'10')===v?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div class="evsp-box"><b>⏳ あと○日を出す</b><p class="small" style="margin:2px 0 6px">✓を付けると、その日まで毎日、ホームに「旅行まで あと5日」のように出ます。楽しみな予定や、準備のいる予定に。</p></div>
+    <label class="ck"><input type="checkbox" name="cd" ${e.cd?'checked':''}> ⏳ あと○日を出す<span class="small muted">（その日まで、ホームに出ます）</span></label>
     <button type="button" class="btn big" data-act="evspok" style="width:100%;margin-top:14px">✓ 決めて、予定の画面に戻る</button></div></div>
   <div class="f"><span class="lb">カテゴリー（色）</span><div class="choose">${S.set.evcats.map(c=>`<label><input type="radio" name="cat" value="${c.id}" ${e.cat===c.id?'checked':''}><span class="dot" style="background:${c.color}"></span>${h(c.name)}</label>`).join('')}</div></div>
   <div class="f"><label for="ev-pid">場所（施設帳から選ぶ）</label><select id="ev-pid" name="placeId"><option value="">― 選ばない ―</option>${pls.map(p=>`<option value="${p.id}" ${e.placeId===p.id?'selected':''}>${h(p.name)}</option>`).join('')}</select></div>
@@ -521,7 +535,7 @@ function vPlace(id){
     return `<p class="small muted naviwhere">🧭 NAVIは「今いる場所」から道案内します。${pc?'パソコンでは今いる場所がずれることがあります（スマホのほうが正確です）。':''}${ha?` <a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(ha)}&destination=${encodeURIComponent(q)}" target="_blank" rel="noopener">🏠 自宅からの道順を見る</a>`:''}</p>`; })()}
   <div class="sec"><dl class="kv">${p.addr?`<dt>住所</dt><dd>${h(p.addr)}</dd>`:''}${p.tel?`<dt>電話</dt><dd><a href="${telHref(p.tel)}">${h(p.tel)}</a></dd>`:''}${p.hours?`<dt>営業時間</dt><dd>${h(p.hours)}</dd>`:''}${p.hp?`<dt>HP</dt><dd><a href="${h(p.hp)}" target="_blank" rel="noopener">${h(p.hp)}</a></dd>`:''}</dl>
   ${!p.addr&&!p.tel&&!p.hours&&!p.hp?'<p class="small muted" style="margin:0">住所や電話はまだ入っていません。</p>':''}</div>
-  ${evs.length?`<div class="sec"><h3>ここでの予定</h3><div class="list">${evs.map(e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}${e.time?' '+e.time:''}${e.rep?'・'+REP_LABEL[e.rep]:''}</span></span><span class="go">›</span></button>`).join('')}</div></div>`:''}
+  ${evs.length?`<div class="sec"><h3>ここでの予定</h3><div class="list">${evs.map(e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}${e.time?' '+e.time:''}${e.rep?'・'+repLabel(e):''}</span></span><span class="go">›</span></button>`).join('')}</div></div>`:''}
   ${logBox('place',p)}
   <div class="btns"><button class="btn plain" data-go="pledit/${p.id}">✏️ 直す</button><button class="btn plain" data-act="evat" data-id="${p.id}">＋ ここで予定</button><button class="btn plain" data-act="plfav" data-id="${p.id}">${p.often?'⭐ よく行く店（外す）':'☆ よく行く店に入れる'}</button></div>`,{crumb:'店・利用施設 › 施設帳'});
 }
