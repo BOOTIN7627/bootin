@@ -52,20 +52,59 @@ FORMS.rreply=(f,fd)=>{ const text=String(fd.get('text')||'').trim(); fbCall({a:'
 
 /* 12/14 本人：名簿と個人コードの表を管理者専用室に（名簿は受付の表の中だけ。合言葉が合ったときだけ取ってくる） */
 function roomMeibo(){
-  if(FB.meibo===undefined||FB.meibo===null){ if(!FB.mbLoading){ FB.mbLoading=1; fbCall({a:'meibo',pass:FB.pass}).then(d=>{FB.meibo=d.rows||[];FB.mbErr='';}).catch(e=>{FB.meibo=[];FB.mbErr=e.message==='pass'?'合言葉がちがいます':'名簿を読み込めませんでした（受付の台本が新しい版か確かめてください）';}).finally(()=>{FB.mbLoading=0;render();}); }
+  if(FB.meibo===undefined||FB.meibo===null){ if(!FB.mbLoading){ FB.mbLoading=1; fbCall({a:'meibo',pass:FB.pass}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[];FB.mbErr='';}).catch(e=>{FB.meibo=[];FB.mbErr=e.message==='pass'?'合言葉がちがいます':'名簿を読み込めませんでした（受付の台本が新しい版か確かめてください）';}).finally(()=>{FB.mbLoading=0;render();}); }
     return '<p class="small muted">名簿を読み込んでいます…</p>'; }
-  const rows=FB.meibo; const nu=rows.filter(r=>r.used||/コード不要/.test(r.memo)).length;
-  return `${FB.mbErr?`<p class="small" style="color:var(--warn)">${h(FB.mbErr)}</p>`:''}<p class="small muted" style="margin:0 0 8px">${rows.length}人（登録済み ${nu}人・まだ ${rows.length-nu}人）。コードはお一人さま1回だけ使えます。</p>
-  <div class="mbtbl">${rows.map((r,i)=>`<div class="mbrow ${r.used?'used':''}"><div class="mbn">${h(r.name)}<span class="small muted">${r.used?'✅ 登録済み '+h(fmtTs(r.used)):(r.memo?h(r.memo):'まだ')}</span></div><div class="mbc">${h(r.code||'―')}</div>${r.code&&!r.used&&!/コード不要/.test(r.memo)?`<div class="mbb"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">📋 コード</button><button class="mini" data-act="mbcopy" data-i="${i}" data-f="line">📋 LINEの文</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`:''}</div>`).join('')}</div>
+  const rows=FB.meibo; const isIn=r=>(r.used||/コード不要/.test(r.memo))&&!r.out; const nu=rows.filter(isIn).length, no=rows.filter(r=>r.out).length, mc=(FB.machi||[]).length;
+  /* 12/18 本人：登録者数・退会者数は管理者専用室だけ。表向きは「原則100人」、裏では予備枠100（101人目から予備枠） */
+  return `${FB.mbErr?`<p class="small" style="color:var(--warn)">${h(FB.mbErr)}</p>`:''}<div class="mbsum"><div><b>${nu}</b><span>登録者</span></div><div><b>${Math.min(nu,100)}<small>/100</small></b><span>通常枠</span></div><div><b>${Math.max(0,nu-100)}<small>/100</small></b><span>予備枠</span></div><div><b>${no}</b><span>退会者</span></div><div><b>${mc}</b><span>順番待ち</span></div></div>
+  <p class="small muted" style="margin:0 0 8px">名簿 ${rows.length}人（まだ登録していない方 ${rows.length-nu-no}人）。コードはお一人さま1回だけ使えます。</p>
+  <div class="mbtbl">${rows.map((r,i)=>`<div class="mbrow ${r.used?'used':''}"><div class="mbn">${h(r.name)}<span class="small muted">${r.out?'🚪 退会 '+h(fmtTs(r.out))+(r.used?'（登録 '+h(fmtTs(r.used))+'）':''):r.used?'✅ 登録 '+h(fmtTs(r.used)):(r.memo?h(r.memo):'まだ')}</span></div><div class="mbc">${h(r.code||'―')}</div>${r.code&&!r.used&&!r.out&&!/コード不要/.test(r.memo)?`<div class="mbb"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">📋 コード</button><button class="mini" data-act="mbcopy" data-i="${i}" data-f="line">📋 LINEの文</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`:''}</div>`).join('')}</div>
   <form class="sec" data-form="mbadd"><h3>＋ お名前を足す</h3><div class="f"><input name="name" required placeholder="例：山田花子" aria-label="足すお名前"></div><div class="btns"><button class="btn" type="submit">名簿に足す</button></div><p class="small muted">足すと、4けたのコードが自動で付きます。下の名前が後で分かったら、受付の表の「名簿」で書き直してください（コードはそのまま使えます）。</p></form>
+  <div class="sec"><h3>⏳ 順番待ち（${mc}人）</h3><p class="small muted" style="margin:0 0 6px">枠が空いたら、上から順にお声がけします。「枠に入れる」を押すと名簿に移り、コードが付きます。</p>
+  ${(FB.machi||[]).map((m,i)=>`<div class="mbrow"><div class="mbn">${i+1}. ${h(m.name)}<span class="small muted">${m.memo?h(m.memo)+'・':''}${m.at?h(fmtTs(m.at)):''}</span></div><div class="mbb"><button class="mini" data-act="mcmove" data-i="${i}">➡ 枠に入れる</button><button class="mini" data-act="mcdel" data-i="${i}">外す</button></div></div>`).join('')||'<p class="small muted">まだいません。</p>'}
+  <form data-form="mcadd" style="margin-top:8px"><div class="f"><input name="name" required placeholder="お名前（例：山田花子）" aria-label="順番待ちに足すお名前"></div><div class="f"><input name="memo" placeholder="メモ（例：東野さんの奥さま）" aria-label="メモ"></div><div class="btns"><button class="btn" type="submit">順番待ちに足す</button></div></form></div>
   <div class="btns"><button class="btn plain" data-act="mbreload">名簿を読み直す 🔄</button></div>`;
 }
 function mbLine(r){ return `${r.name}様の個人コードは「${r.code}」です。\n最初の登録のときに、お名前「${r.name}」と一緒に入れてください。\nこのコードは${r.name}様だけにお送りしたもので、一度使うと、ほかの方は使えなくなります。お子さんなどが先に試すと、${r.name}様ご本人が入れなくなってしまいますので、必ずご本人が最初に入れてください。\nご家族も使いたいときは、お名前を教えてください（上限があるため、すべてのご希望にはお応えできないことがあります）。`; }
 Object.assign(ACTS,{
   roomtab:el=>{ UI.roomTab=el.dataset.k; render(); },
   mbreload:()=>{ FB.meibo=null; render(); },
+  mcmove:el=>{ const m=(FB.machi||[])[+el.dataset.i]; if(!m) return; fbCall({a:'machiMove',pass:FB.pass,name:m.name}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[]; toast('✅ 名簿に入れました（コードが付きました）'); render();}).catch(()=>toast('できませんでした。受付の台本が新しい版か確かめてください')); },
+  mcdel:el=>{ const m=(FB.machi||[])[+el.dataset.i]; if(!m) return; askDel(`${h(m.name)}さんを順番待ちから外しますか？`,()=>fbCall({a:'machiDel',pass:FB.pass,name:m.name}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[]; toast('🗑 外しました'); render();}).catch(()=>toast('できませんでした'))); },
   mbmark:el=>{ const r=(FB.meibo||[])[+el.dataset.i]; if(!r) return; fbCall({a:'meiboMark',pass:FB.pass,name:r.name}).then(d=>{FB.meibo=d.rows||[]; toast('✅ 使用中にしました'); render();}).catch(()=>toast('できませんでした。受付の台本が新しい版か確かめてください')); },
   mbcopy:el=>{ const r=(FB.meibo||[])[+el.dataset.i]; if(!r) return; const t=el.dataset.f==='code'?r.code:mbLine(r);
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(el.dataset.f==='code'?'コードをコピーしました':'LINEの文をコピーしました。LINEに貼りつけてください')).catch(()=>sheet('コピーできませんでした',`<p>下の文を長押しして選んでください。</p><textarea rows="6" style="width:100%">${h(t)}</textarea>`)); }
 });
+FORMS.mcadd=(f,fd)=>{ const name=String(fd.get('name')||'').trim(); if(!name) return; fbCall({a:'machiAdd',pass:FB.pass,name,memo:String(fd.get('memo')||'')}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[]; toast('✅ 順番待ちに足しました'); render();}).catch(()=>toast('足せませんでした。受付の台本が新しい版か確かめてください')); };
 FORMS.mbadd=(f,fd)=>{ const name=String(fd.get('name')||'').trim(); if(!name) return; fbCall({a:'meiboAdd',pass:FB.pass,name}).then(d=>{FB.meibo=d.rows||[]; toast('名簿に足しました'); render();}).catch(()=>toast('足せませんでした。電波のよいところでもう一度')); };
+
+/* ===== 12/19 退会（枠をゆずる）。本人 12/18：100人枠なので、あまり使わない方は気兼ねなく退会して枠をゆずってほしい =====
+   ①先にバックアップを案内 ②確かめを2回 ③受付の名簿に「退会日」を記録（その個人コードは使えなくなり、枠が空く）
+   ④このスマホのデータを消す。受付に届かないとき（電波がない等）は消さない */
+function vTaikai(){
+  const r=S.set.reg||{};
+  return sub('退会（枠をゆずる）',`<div class="sec" style="line-height:1.75">
+    <p style="margin:0 0 8px">BOOTINは、無料でお使いいただけるのが原則100人までです。「あまり使わないな」と思った方は、遠慮なく退会して、必要としている方へ枠をおゆずりください。</p>
+    <p style="margin:0 0 8px">退会すると、<b>このスマホの中のBOOTINのデータ（予定・メモ・写真など）はすべて消えます。</b>あとで見返したいものがあれば、先にバックアップを取ってください。</p>
+    <div class="btns"><button class="btn plain big" type="button" data-act="bkgo">💾 先にバックアップを取る</button></div>
+  </div>
+  <div class="sec"><div class="btns"><button class="btn big red" type="button" data-act="taikai1">退会する</button></div>
+  <p class="small muted" style="margin:6px 0 0">${r.name?h(r.name)+' さんの登録を外します。':''}退会したあと、もう一度使いたくなったときは、藤原にご連絡ください（空きがあればご案内します）。</p></div>`,{crumb:'設定・機能 › 使い方・お問い合わせ'});
+}
+async function taikaiWipe(){
+  SAVE_OFF=true; clearTimeout(saveTm);
+  try{ Object.keys(localStorage).filter(k=>k.startsWith('bootin')).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  try{ const db=await ddb(); db.close(); }catch(e){}
+  try{ indexedDB.deleteDatabase('bootin-data'); }catch(e){}
+}
+Object.assign(ACTS,{
+  taikai1:()=>sheet('退会の確認',`<div class="emconf"><p class="emq">本当に退会しますか？</p><p class="small muted" style="margin:-6px 0 14px">このスマホのBOOTINのデータはすべて消え、元に戻せません。</p>
+    <div class="btns" style="justify-content:center"><button class="btn big red" data-act="taikai2">はい、退会する</button><button class="btn plain big" data-act="closesheet">やめる</button></div></div>`),
+  taikai2:()=>sheet('最後の確認',`<div class="emconf"><p class="emq">枠をゆずって、退会します。<br>よろしいですか？</p>
+    <div class="btns" style="justify-content:center"><button class="btn big red" data-act="taikai3">退会する</button><button class="btn plain big" data-act="closesheet">やめる</button></div></div>`),
+  taikai3:async()=>{ $('.sheet-bg')?.remove(); toast('受付に知らせています…');
+    try{ const d=await fbCall({a:'taikai',uid:fbId(),name:(S.set.reg||{}).name||''}); if(!d||!d.ok) throw new Error(d&&d.err||'x'); }
+    catch(e){ sheet('退会できませんでした',`<p>受付に届きませんでした。電波のよい所で、もう一度お試しください。<br>データは消していません。</p><div class="btns"><button class="btn big" data-act="closesheet">とじる</button></div>`); return; }
+    await taikaiWipe();
+    document.body.innerHTML=`<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;line-height:1.8;font-size:1.1rem"><img src="${BOO_F}" alt="" style="width:120px"><p><b>退会しました。</b><br>枠をゆずってくださり、ありがとうございました。<br>またいつか、どこかで。</p><p class="small" style="color:#666">ホーム画面のBOOTINのアイコンは、長押しして「削除」（またはアンインストール）で消せます。</p></div>`; }
+});

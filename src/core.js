@@ -150,12 +150,12 @@ async function ddbGet(k){ const db=await ddb(); return new Promise((ok,ng)=>{ co
 async function ddbDel(k){ const db=await ddb(); return new Promise((ok,ng)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete=()=>ok(); tx.onerror=()=>ng(tx.error); }); }
 async function ddbKeys(){ const db=await ddb(); return new Promise((ok,ng)=>{ const r=db.transaction('kv').objectStore('kv').getAllKeys(); r.onsuccess=()=>ok(r.result||[]); r.onerror=()=>ng(r.error); }); }
 function saveStr(){ const o={...S,_t:Date.now()}; if(S.vaultLock) delete o.vault; S._t=o._t; return JSON.stringify(o); }
-let lsFull=false, idbOk=null, saveTm=null, saveLast='';
-function save(){ const str=saveStr(); saveLast=str;
+let lsFull=false, idbOk=null, saveTm=null, saveLast='', SAVE_OFF=false;
+function save(){ if(SAVE_OFF) return; const str=saveStr(); saveLast=str;
   try{ localStorage.setItem(KEY,str); lsFull=false; }catch(e){ lsFull=true; }
   clearTimeout(saveTm); saveTm=setTimeout(()=>{ ddbPut('main',saveLast).then(()=>{ idbOk=true; }).catch(()=>{ idbOk=false; if(lsFull&&!saveWarned){ saveWarned=true; toast('⚠️ 保存できませんでした。スマホの空き容量を確かめてください'); } }); },250);
 }
-window.addEventListener('pagehide',()=>{ if(saveTm){ clearTimeout(saveTm); try{ ddbPut('main',saveLast); }catch(e){} } });
+window.addEventListener('pagehide',()=>{ if(saveTm&&!SAVE_OFF){ clearTimeout(saveTm); try{ ddbPut('main',saveLast); }catch(e){} } });
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---- 小道具 ---- */

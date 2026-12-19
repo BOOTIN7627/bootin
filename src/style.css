@@ -2298,3 +2298,7 @@ html[data-fx="gal"] .minirow.galcal .mcg button{padding-top:5px;padding-bottom:5
 .regplace p{margin:4px 0}
 .regplace.stop{border-color:#b23b3b;background:#fff3f1;color:#4a1612}
 .regstopf{font-size:1rem;line-height:1.6;text-align:center}
+/* 12/19 管理者専用室：人数のまとめ */
+.mbsum{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 8px}
+.mbsum>div{border:1.5px solid var(--line,#ccc);border-radius:10px;padding:6px 2px;text-align:center;background:var(--paper)}
+.mbsum b{display:block;font-size:1.25rem;line-height:1.1}.mbsum b small{font-size:.7rem;opacity:.7}.mbsum span{font-size:.72rem;opacity:.85}
