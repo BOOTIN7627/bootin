@@ -139,3 +139,10 @@ function regAgree(){ return `<div class="sec regagree"><h3>📄 ご利用にあ�
   ${REG_AGREE.map(([em,t,b])=>`<p class="rgai"><span class="em">${em}</span><span><b>${t}</b>　${b}</span></p>`).join('')}
   <details class="rgmore"><summary>くわしく読む</summary>${REG_AGREE_MORE}</details>
   <label class="rgck"><input type="checkbox" name="agree" value="1" required> 上の内容を読み、同意します</label></div>`; }
+/* 12/19 本人：仮登録の画面ができる前から使っている人（予定などのデータがすでにある端末）は、登録済みとみなして通す。
+   データは一切さわらない。受付には何も送らない（sent:true）。新しく入れた人はデータが空なので、ここは通らない */
+function regLegacy(){ if(S.set.reg||IN_FRAME) return;
+  const n=k=>Array.isArray(S[k])?S[k].length:0;
+  const has=['events','people','places','memos','meds','gomi','todos','kakei','trips','kids','vault'].some(k=>n(k)>0)||!!S.vaultEnc||!!S.set.lastBackup;
+  if(!has) return;
+  S.set.reg={name:(S.set.me&&S.set.me.name)||'',legacy:1,date:today(),sent:true,coded:1}; save(); }
