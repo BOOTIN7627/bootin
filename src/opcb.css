@@ -38,3 +38,11 @@
 @keyframes cbBang{to{opacity:1;transform:none}}
 @keyframes cbGlow{50%{text-shadow:0 0 6px #fff,0 0 18px #FF5A4A,0 0 36px #FF2A1A,0 0 60px rgba(255,40,20,.8)}}
 @keyframes cbFlash{0%{opacity:.55}100%{opacity:0}}
+
+/* 12/19 本人：夜景を差し替えたので、街のあちこちから空へ放たれるサーチライトをCSSで（前の写真に写っていた分）。両側の強い2本は今のまま */
+.cb-sl{position:absolute;width:7vmin;height:95vh;margin-left:-3.5vmin;transform-origin:50% 100%;opacity:0;mix-blend-mode:screen;filter:blur(2px);
+  background:linear-gradient(to top,rgba(255,255,255,.75),rgba(255,255,255,.28) 50%,rgba(255,255,255,0));clip-path:polygon(44% 100%,56% 100%,100% 0,0 0);
+  transform:rotate(var(--a1));animation:cbSlOn .8s calc(.5s + var(--d)) forwards,cbSlSway var(--t) calc(.5s + var(--d)) ease-in-out infinite alternate}
+@keyframes cbSlOn{to{opacity:.55}}
+@keyframes cbSlSway{from{transform:rotate(var(--a1))}to{transform:rotate(var(--a2))}}
+@media (prefers-reduced-motion: reduce){.cb-sl{animation:cbSlOn .8s .5s forwards}}
