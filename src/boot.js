@@ -13,5 +13,7 @@ if('serviceWorker' in navigator && !IN_FRAME && location.protocol==='https:'){ c
   document.addEventListener('visibilitychange',()=>{ if(want&&document.hidden&&!rl){ rl=true; location.reload(); } });
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}); }
 
+/* 12/19 体験版のポスター（カードから来たとき・初めての人に1回だけ） */
+taikenPoster();
 /* 立ち上がりの画面を、そっと消す */
 (function(){ const sp=document.getElementById('splash'); if(!sp) return; setTimeout(()=>{ sp.style.opacity='0'; setTimeout(()=>sp.remove(),400); },700); })();

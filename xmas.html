@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Merry Christmas - ライフサポートアプリ BOOTIN</title>
+<meta name="description" content="いつも、キミの側にいたい― BOOTINからのクリスマスプレゼント">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Merry Christmas - ライフサポートアプリ BOOTIN">
+<meta property="og:description" content="いつも、キミの側にいたい― BOOTINからのクリスマスプレゼント">
+<meta property="og:image" content="https://bootin7627.github.io/bootin/xmas/og.jpg">
+<meta property="og:url" content="https://bootin7627.github.io/bootin/xmas.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#071327">
+<link rel="preload" href="xmas/c1.webp" as="image">
+<style>
+/* 12/19 BOOTINのクリスマスカード（登録なしで開ける1枚のページ。アプリ本体・sw.js とは別） */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#071327;color:#fff;overflow:hidden;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;overflow:hidden}
+.sc{position:absolute;inset:0;opacity:0;transition:opacity 2.2s ease;pointer-events:none}
+.sc.on{opacity:1}
+.pic{position:absolute;top:0;left:0;height:100%;width:auto;max-width:none;will-change:transform}
+/* 横長の画面：絵を画面いっぱいに（はみ出す分は上下を少し切る） */
+@media (min-aspect-ratio:4/3){ .pic{width:100%;height:100%;object-fit:cover} }
+/* 縦長の画面：高さいっぱい、左右にゆっくり動かして全体を見せる */
+@media (max-aspect-ratio:4/3){ .sc.on .pic{animation:pan var(--pan,22s) ease-in-out infinite alternate} }
+@keyframes pan{from{transform:translateX(0)}to{transform:translateX(calc(100vw - 100%))}}
+/* 押すと絵の全体が見える */
+body.fit .pic{width:100%!important;height:100%!important;object-fit:contain;animation:none!important;transform:none!important}
+.txt{position:absolute;z-index:3;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
+.ln{display:block;opacity:0;transform:translateY(10px);transition:opacity 1.4s ease,transform 1.4s ease}
+.ln.show{opacity:1;transform:none}
+/* 1枚目：左の紺の部分に */
+#t1{left:5%;top:9%;width:40%;text-align:center}
+@media (max-aspect-ratio:4/3){ #t1{left:0;width:100%;top:0;padding:7vh 6% 18vh;background:linear-gradient(180deg,rgba(7,19,39,.8),rgba(7,19,39,.5) 60%,rgba(7,19,39,0))} #t1 .p{font-size:clamp(15px,4.2vw,22px)} }
+.mc{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(34px,7.2vw,92px);line-height:1.05;color:#f3d98b;
+ background:linear-gradient(180deg,#fff3c4,#e8c56a 55%,#c9993c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.75))}
+.bt{font-family:Georgia,serif;font-weight:700;letter-spacing:.06em;color:#bff9f2;font-size:clamp(30px,5.6vw,74px);margin:.12em 0 .3em;
+ text-shadow:0 0 6px #3ff,0 0 18px #19d3c5,0 0 36px #0fb5a8,0 0 60px rgba(15,181,168,.6);animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{text-shadow:0 0 8px #6ff,0 0 26px #2ee,0 0 50px #19d3c5,0 0 80px rgba(25,211,197,.7)}}
+.p{font-size:clamp(14px,1.9vw,24px);line-height:1.8;font-weight:700}
+/* 2枚目・3枚目：下に寄せた文 */
+.low{left:0;right:0;top:0;padding:calc(6vh + env(safe-area-inset-top)) 8% 16vh;text-align:center;background:linear-gradient(0deg,rgba(7,19,39,0),rgba(7,19,39,.5) 40%,rgba(7,19,39,.78))}
+.low .p{font-size:clamp(16px,2.3vw,28px);line-height:1.9}
+@media (max-aspect-ratio:4/3){ .low{padding-left:4%;padding-right:4%} .low .p{font-size:clamp(14px,3.8vw,18px)} }
+@media (min-aspect-ratio:4/3){ .kime{margin-top:.5em} #s2 .pic{object-position:50% 92%} #s3 .pic{object-position:50% 62%} }
+.kime{display:block;margin-top:1.2em;font-size:clamp(22px,4.2vw,54px);font-weight:900;letter-spacing:.06em;color:#fff4cf;opacity:0;transform:scale(.92);transition:opacity 2.4s ease,transform 2.4s ease;
+ text-shadow:0 0 6px #ffe9a8,0 0 20px #f6c94a,0 0 44px #e8a82a,0 0 80px rgba(232,168,42,.6)}
+.kime.show{opacity:1;transform:none;animation:kglow 3.2s ease-in-out infinite 2.4s}
+@keyframes kglow{50%{text-shadow:0 0 10px #fff2c0,0 0 30px #ffd45e,0 0 60px #f0b232,0 0 100px rgba(240,178,50,.7)}}
+/* おわり：BOOTIN */
+#end{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#0d2a4a 0%,#071327 70%);pointer-events:none}
+#end.on{pointer-events:auto}
+#end .bt{font-size:clamp(54px,13vw,150px);margin:0;opacity:0;transition:opacity 3s ease}
+#end .sub{font-size:clamp(12px,1.8vw,18px);letter-spacing:.3em;color:#9fd9d3;opacity:0;transition:opacity 2s ease 1s;margin-top:.4em}
+#end.on .bt,#end.on .sub{opacity:1}
+.go{margin-top:6vh;display:inline-block;padding:16px 28px;border-radius:999px;border:2px solid #9ff3ea;background:rgba(15,181,168,.18);color:#fff;font-size:18px;font-weight:700;text-decoration:none;
+ box-shadow:0 0 18px rgba(25,211,197,.45);opacity:0;transition:opacity 1.5s ease 2.5s}
+#end.on .go{opacity:1}
+.again{margin-top:18px;background:none;border:0;color:#9fb7d6;font-size:14px;text-decoration:underline;opacity:0;transition:opacity 1.5s ease 3s}
+#end.on .again{opacity:1}
+/* 右上：音のオン・オフ、右下：♪（曲の名前） */
+.ui{position:fixed;z-index:20;border:0;border-radius:999px;background:rgba(7,19,39,.55);color:#fff;width:46px;height:46px;font-size:20px;display:grid;place-items:center;backdrop-filter:blur(4px)}
+#snd{top:calc(10px + env(safe-area-inset-top));right:10px}
+#note{bottom:calc(10px + env(safe-area-inset-bottom));right:10px;font-size:22px}
+#cred{position:fixed;z-index:21;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));max-width:300px;background:rgba(7,19,39,.92);border:1px solid #2f4d75;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7;display:none}
+#cred.on{display:block}
+/* はじめの画面 */
+#start{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#071327 url(xmas/c1.webp) center/cover;cursor:pointer}
+#start::before{content:"";position:absolute;inset:0;background:rgba(7,19,39,.62)}
+#start>*{position:relative}
+#start .mc{font-size:clamp(40px,10vw,96px);text-align:center}
+#start .tap{margin-top:5vh;padding:16px 30px;border-radius:999px;background:rgba(255,255,255,.12);border:2px solid #f3d98b;font-size:19px;font-weight:700;animation:pul 1.8s ease-in-out infinite}
+#start .hint{margin-top:14px;font-size:13px;color:#c9d6ea}
+@keyframes pul{50%{transform:scale(1.05);box-shadow:0 0 24px rgba(243,217,139,.5)}}
+#start.off{opacity:0;transition:opacity 1s;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="sc" id="s1"><img class="pic" src="xmas/c1.webp" alt="カフェの前のベンチに座るぶーちんとクロにゃん" style="--pan:26s">
+    <div class="txt" id="t1">
+      <span class="ln mc">Merry<br>Christmas</span>
+      <span class="ln bt">BOOTIN</span>
+      <span class="ln p">「BOOTIN」はみんなの生活を<br>便利にサポートする</span>
+      <span class="ln p">ライフサポート万能アプリです。</span>
+    </div></div>
+  <div class="sc" id="s2"><img class="pic" src="xmas/c2.webp" alt="雪の山の町を歩くぶーちんとクロにゃん" style="--pan:24s">
+    <div class="txt low" id="t2">
+      <span class="ln p">お役に立ちたい…。</span>
+      <span class="ln p">キミと一緒に歳を重ねたい…。</span>
+      <span class="ln p">いつもお世話になってるキミに恩返ししたい。</span>
+      <span class="ln p">そんな思いから生まれた「趣味」のアプリです。</span>
+    </div></div>
+  <div class="sc" id="s3"><img class="pic" src="xmas/c3.webp" alt="運河の橋の上のぶーちんとクロにゃん" style="--pan:24s">
+    <div class="txt low" id="t3">
+      <span class="ln p">キミの願いをかなえるために、</span>
+      <span class="ln p">「BOOTIN」はまだまだ成長していきます。</span>
+      <span class="ln p">末永くよろしくお願いします。</span>
+      <span class="kime" id="kime">―いつもキミの傍らにいたい―</span>
+    </div></div>
+  <div class="sc" id="end">
+    <div class="bt">BOOTIN</div>
+    <div class="sub">LIFE SUPPORT APP</div>
+    <a class="go" href="./?from=xmas">🎁 BOOTIN体験版を開く</a>
+    <button class="again" type="button" id="again">もう一度見る</button>
+  </div>
+</div>
+<button class="ui" id="snd" type="button" aria-label="音を消す">🔊</button>
+<button class="ui" id="note" type="button" aria-label="曲について">♪</button>
+<div id="cred">BGM：Winter Insomnia／Masuo（DOVA-SYNDROME）<br>音源の取り出し・転用はご遠慮ください。</div>
+<div id="start"><div class="mc">Merry<br>Christmas</div><div class="tap">🎄 タップしてひらく</div><div class="hint">音が出ます（右上でオン・オフできます）</div></div>
+<audio id="bgm" src="xmas/bgm.mp3" loop preload="auto"></audio>
+<script>
+(function(){
+const $=s=>document.querySelector(s), A=$('#bgm');
+let T=[], started=false, muted=false;
+const at=(ms,f)=>T.push(setTimeout(f,ms));
+function scene(id){ document.querySelectorAll('.sc').forEach(e=>e.classList.toggle('on',e.id===id)); document.body.classList.remove('fit'); }
+function lines(id,start,step){ document.querySelectorAll('#'+id+' .ln').forEach((e,i)=>at(start+i*step,()=>e.classList.add('show'))); }
+function reset(){ T.forEach(clearTimeout); T=[]; document.querySelectorAll('.ln,.kime').forEach(e=>e.classList.remove('show')); }
+function play(){
+  reset();
+  scene('s1'); lines('t1',1200,2600);                       /* 0〜26秒：1枚目 */
+  at(26000,()=>scene('s2')); lines('t2',28500,3800);        /* 26〜52秒：2枚目 */
+  at(52000,()=>scene('s3')); lines('t3',54500,3800);        /* 52〜82秒：3枚目 */
+  at(70000,()=>$('#kime').classList.add('show'));           /* 少しおいて、キメの一言 */
+  at(84000,()=>scene('end'));                               /* おわり：BOOTIN */
+}
+$('#start').addEventListener('click',()=>{ if(started) return; started=true; $('#start').classList.add('off'); setTimeout(()=>$('#start').remove(),1100);
+  A.volume=.8; A.play().catch(()=>{}); play(); });
+$('#again').addEventListener('click',e=>{ e.stopPropagation(); A.currentTime=0; if(!muted) A.play().catch(()=>{}); play(); });
+$('#snd').addEventListener('click',e=>{ e.stopPropagation(); muted=!muted; A.muted=muted; if(!muted&&A.paused) A.play().catch(()=>{});
+  e.currentTarget.textContent=muted?'🔇':'🔊'; e.currentTarget.setAttribute('aria-label',muted?'音を出す':'音を消す'); });
+$('#note').addEventListener('click',e=>{ e.stopPropagation(); $('#cred').classList.toggle('on'); });
+/* 絵を押すと、全体が見える／もう一度押すと元に戻る */
+$('#stage').addEventListener('click',e=>{ if(!started||e.target.closest('a,button')) return; $('#cred').classList.remove('on'); if(!$('#end').classList.contains('on')) document.body.classList.toggle('fit'); });
+/* 音源をそのまま保存されにくくする（右クリック・長押しのメニュー） */
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{ if(!started) return; if(document.hidden) A.pause(); else if(!muted) A.play().catch(()=>{}); });
+})();
+</script>
+</body>
+</html>
