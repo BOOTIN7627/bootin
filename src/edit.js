@@ -56,6 +56,7 @@ Object.assign(ACTS,{
     recEdit({title:'やること',val:x,fields:[{k:'t',label:'やること',req:1},{k:'due',label:'いつまで',type:'date'}],save:v=>{ Object.assign(x,v); }, del:()=>{ S.todos=S.todos.filter(y=>y!==x); }, delMsg:'このやることを削除しますか？'}); },
   gameedit:el=>{ const g=(S.set.games||[])[+el.dataset.i]; if(!g) return;
     recEdit({title:'よく使うゲーム',val:g,fields:[{k:'name',label:'名前',req:1},{k:'url',label:'アドレス（https://〜）',req:1}],save:v=>{ if(!/^https?:\/\//.test(v.url)){ toast('https:// で始まるアドレスを入れてください'); return false; } Object.assign(g,v); }}); },
+  logdel:el=>{ const arr=el.dataset.kind==='person'?S.people:S.places; const o=arr.find(x=>x.id===el.dataset.id); const x=o&&(o.log||[])[+el.dataset.i]; if(!x) return; if(!sure(el,'この記録を<br>削除しますか？')) return; o.log=o.log.filter(y=>y!==x); save(); toast('🗑️ 削除しました'); render(); },
   logedit:el=>{ const arr=el.dataset.kind==='person'?S.people:S.places; const o=arr.find(x=>x.id===el.dataset.id); const x=o&&(o.log||[])[+el.dataset.i]; if(!x) return;
     recEdit({title:'記録',val:{date:x.d.slice(0,10),text:x.text,met:x.met},fields:[{k:'date',label:'日にち',type:'date',req:1},{k:'text',label:'内容',type:'area',req:1},{k:'met',label:el.dataset.kind==='person'?'会った記録にする':'行った記録にする',type:'check'}],
       save:v=>{ x.d=v.date+x.d.slice(10); x.text=v.text; x.met=v.met; }, del:()=>{ o.log=o.log.filter(y=>y!==x); }, delMsg:'この記録を削除しますか？'}); },

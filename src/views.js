@@ -368,15 +368,15 @@ function vPerson(id){
   </dl></div>
   ${evs.length?`<div class="sec"><h3>いっしょの予定</h3><div class="evs">${evs.map(e=>evRow({k:'ev',e,color:evCat(e.cat).color},e.date,true).replace('<span class="tm">',`<span class="tm"><span class="small">${+e.date.slice(5,7)}/${+e.date.slice(8)}</span><br>`)).join('')}</div></div>`:''}
   ${logBox('person',p)}
-  <div class="btns"><button class="btn plain" data-go="pedit/${p.id}">✏️ 直す</button><button class="btn plain" data-act="evwith" data-id="${p.id}">＋ この人と予定</button></div>
-  <div class="btns"><button class="btn danger" data-act="delperson" data-id="${p.id}">🗑️ この人を人物帳から削除</button></div>`,{crumb:'交友・アドレス › 人物帳'});
+  <div class="btns"><button class="btn plain" data-go="pedit/${p.id}">✏️ 直す</button><button class="btn plain delsoft" data-act="delperson" data-id="${p.id}">削除</button><button class="btn plain" data-act="evwith" data-id="${p.id}">＋ この人と予定</button></div>
+  `,{crumb:'交友・アドレス › 人物帳'});
 }
 function logBox(kind,obj){
   const log=(obj.log||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
   return `<div class="sec"><h3>📒 ${kind==='person'?'この人':'この場所'}の記録（日付つき）</h3>
   <form data-form="log" data-kind="${kind}" data-id="${obj.id}"><textarea class="search" id="logtext" name="text" style="min-height:90px" placeholder="${kind==='person'?'好きなもの、話したこと、会った記録など':'感想、頼んだもの、担当の人など'}"></textarea>
   <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px">${kind==='person'?'<label class="ck"><input type="checkbox" name="met"> 会った記録にする</label>':'<label class="ck"><input type="checkbox" name="met"> 行った記録にする</label>'}<button class="btn" type="submit">書き足す</button></div></form>
-  ${log.length?`<ul class="log" style="margin-top:10px">${log.map(x=>`<li><span class="minis" style="float:right"><button class="mini edit" data-act="logedit" data-kind="${kind}" data-id="${obj.id}" data-i="${obj.log.indexOf(x)}">✏️ 直す</button></span><time>${jpDate(x.d.slice(0,10))}${x.met?(kind==='person'?'　🤝会った':'　👣行った'):''}</time>${h(x.text)}</li>`).join('')}</ul>`:''}</div>`;
+  ${log.length?`<ul class="log" style="margin-top:10px">${log.map(x=>`<li><span class="minis" style="float:right"><button class="mini edit" data-act="logedit" data-kind="${kind}" data-id="${obj.id}" data-i="${obj.log.indexOf(x)}">✏️ 直す</button><button class="mini del" data-act="logdel" data-kind="${kind}" data-id="${obj.id}" data-i="${obj.log.indexOf(x)}">削除</button></span><time>${jpDate(x.d.slice(0,10))}${x.met?(kind==='person'?'　🤝会った':'　👣行った'):''}</time>${h(x.text)}</li>`).join('')}</ul>`:''}</div>`;
 }
 function vPEdit(id){
   const isNew=id==='new'; const p=isNew?{name:'',kana:'',cats:[],phones:[],emails:[],zip:'',addr:'',bday:'',blood:'',line:'',fb:'',wechat:'',photo:'',fav:false}:S.people.find(x=>x.id===id);
@@ -421,7 +421,7 @@ function placeRow(p){ const b=(p.big||[])[0]||'その他';
 function vPlaces(){
   const chips=[''].concat(PLACE_BIG).map(b=>`<button class="chip" aria-pressed="${UI.plBig===b}" data-act="plbig" data-c="${b}">${b?BIG_EMOJI[b]+' '+b:'すべて'}</button>`).join('');
   /* 12/7 本人OK（整理案②）：自分の帳面だけを探す。ネットの話は出さない。カテゴリーはボタンを押したときだけ開く */
-  return sub('登録したお店',`${more('<p>ここは<b>自分で登録したお店・病院など（施設帳）</b>だけを探す画面です。</p><p>上の欄に名前の一部（例：かず）を打つと、打つたびにすぐ下に出ます。ひらがな・カタカナ・漢字のどれでも探せます。</p><p>種類から探すときは「🗂️ カテゴリーから選ぶ」を押してください。</p><p>帳面にない店は「🔎 お店をさがす」でGoogleマップから探せます。見つけた店は、Googleマップの「共有」→「BOOTIN」で、ここに自動で入ります。</p><p>自分で書いて入れるときは、いちばん下の「＋ 登録する」です。</p>')}
+  return sub('施設帳（登録したお店）',`${more('<p>ここは<b>自分で登録したお店・病院など（施設帳）</b>だけを探す画面です。</p><p>上の欄に名前の一部（例：かず）を打つと、打つたびにすぐ下に出ます。ひらがな・カタカナ・漢字のどれでも探せます。</p><p>種類から探すときは「🗂️ カテゴリーから選ぶ」を押してください。</p><p>帳面にない店は「🔎 お店をさがす」でGoogleマップから探せます。見つけた店は、Googleマップの「共有」→「BOOTIN」で、ここに自動で入ります。</p><p>自分で書いて入れるときは、いちばん下の「＋ 登録する」です。</p>')}
   ${plFindBox('plq',UI.plQ,'pllist')}
   <div id="pllist">${placeList()}</div>
   <details class="sec plfilter" ${UI.plBig||UI.plNear||UI.plMin||(UI.plArea&&UI.plArea!=='home')?'open':''}><summary><b>細かい条件（エリア・評価・分け方）</b></summary>
@@ -500,7 +500,7 @@ function plListBody(q,ha){
 /* 12/4 本人：施設帳で「よく行く」に印 → ホームなどから押すと一覧、押した店は施設帳の店のページ（電話・道案内）へ */
 function vOften(){
   const L=S.places.filter(p=>p.often).sort((a,b)=>((S.plRecent||[]).indexOf(a.id)+1||99)-((S.plRecent||[]).indexOf(b.id)+1||99)||a.name.localeCompare(b.name,'ja'));
-  return sub('よく行く店',`${L.length?`<div class="list">${L.map(p=>placeRow(p)).join('')}</div>`:`<div class="empty">${BOO_IMG}まだありません。<br>施設帳で店を開き、「☆ よく行く店に入れる」を押すと、ここに並びます。</div>`}
+  return sub('よく行く店',`${L.length?`<div class="list">${L.map(p=>placeRow(p)).join('')}</div>`:`<div class="empty">${BOO_IMG}まだありません。<br>施設帳で店を開き、「⭐ よく行く印をつける」を押すと、ここに並びます。</div>`}
   ${more('<p>店を押すと、電話・地図・道案内のある店のページが開きます。</p><p>ホームに置くには、設定の「ホームに出すもの」のマイボタンで「よく行く店」を選んでください。</p>')}
   <div class="btns"><button class="btn plain" data-go="places">施設帳を開く</button></div>`,{crumb:'店・利用施設 › 施設帳'});
 }
@@ -508,7 +508,7 @@ function vShops(){
   const tabs=[['often','よく行く'],['want','行ってみたい'],['all','すべて']];
   const base=S.places.filter(p=>(p.big||[]).some(b=>b==='食事'||b==='買い物'));
   /* 12/6 本人U14：しぼり込みの形をそろえる（上に検索欄、その下に「細かい条件」をたたむ＝施設帳と同じ） */
-  return sub('お店の帳',`<p class="small muted" style="margin:0">施設帳の「食事」「買い物」のお店を集めて見る帳面です。</p>
+  return sub('施設帳（食事・買い物）',`<p class="small muted" style="margin:0">施設帳の「食事」「買い物」のお店を集めて見る帳面です。</p>
   ${plFindBox('shq',UI.shopQ||'','shwrap')}
   <div id="shwrap">${shopList()}</div>
   <details class="sec plfilter" ${UI.shopTab!=='all'?'open':''}><summary><b>細かい条件（よく行く・行ってみたい）</b></summary><div class="chips">${tabs.map(([k,t])=>`<button class="chip" aria-pressed="${UI.shopTab===k}" data-act="shoptab" data-c="${k}">${t}</button>`).join('')}</div></details>
@@ -538,7 +538,7 @@ function vPlace(id){
   ${!p.addr&&!p.tel&&!p.hours&&!p.hp?'<p class="small muted" style="margin:0">住所や電話はまだ入っていません。</p>':''}</div>
   ${evs.length?`<div class="sec"><h3>ここでの予定</h3><div class="list">${evs.map(e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}${e.time?' '+e.time:''}${e.rep?'・'+repLabel(e):''}</span></span><span class="go">›</span></button>`).join('')}</div></div>`:''}
   ${logBox('place',p)}
-  <div class="btns"><button class="btn plain" data-go="pledit/${p.id}">✏️ 直す</button><button class="btn plain" data-act="evat" data-id="${p.id}">＋ ここで予定</button><button class="btn plain" data-act="plfav" data-id="${p.id}">${p.often?'⭐ よく行く店（外す）':'☆ よく行く店に入れる'}</button></div>`,{crumb:'店・利用施設 › 施設帳'});
+  <div class="btns"><button class="btn plain" data-go="pledit/${p.id}">✏️ 直す</button><button class="btn plain delsoft" data-act="delplace" data-id="${p.id}">削除</button><button class="btn plain" data-act="evat" data-id="${p.id}">＋ ここで予定</button><button class="btn plain" data-act="plfav" data-id="${p.id}">${p.often?'⭐ よく行く印を外す':'⭐ よく行く印をつける'}</button></div>`,{crumb:'店・利用施設 › 施設帳'});
 }
 function genreChips(bigs,sel,q){
   q=(q||'').trim(); const seen=new Set();
@@ -891,7 +891,7 @@ const TOPB={
   people:{ja:'人物帳',en:'PEOPLE',ic:'📇',go:()=>'people'},
   circle:{ja:'交流の輪',en:'CIRCLES',ic:'⭕',node:'交友・アドレス/交流の輪'},
   places:{ja:'施設帳',en:'PLACES',ic:'🏢',go:()=>'places'},
-  shops:{ja:'お店の帳',en:'SHOPS',ic:'🏪',go:()=>'shops'},
+  shops:{ja:'施設帳（お店）',en:'SHOPS',ic:'🏪',go:()=>'shops'},
   calc:{ja:'計算機',en:'CALC',ic:'🧮',go:()=>'tools/calc'},
   qr:{ja:'QRコード|読み取り',en:'QR',ic:'🔳',go:()=>'tools/qr'},
   light:{ja:'ライト',en:'LIGHT',ic:'🔦',go:()=>'tools/light'},
@@ -908,7 +908,7 @@ const TOPB0_STU=['menu','day','cal','wx','todo','school','dict','famcall'];
 /* 表に出すものはモードごとに覚える（通常＝topShow、学生＝topShowStu）。12/5 本人：高齢者をのぞく全モード */
 const tsKey=()=>S.set.mode==='student'?'topShowStu':'topShow';
 const TOPB0=['menu','day','cal','wx','navi','set','search','mail'];
-const EN_NAME={"私と家族": "FAMILY", "プライベート": "PRIVATE", "マイプロフィール": "PROFILE", "ふるさと・ゆかりの地": "HOMETOWN", "大切な書類と期限": "DOCUMENTS", "パスワード金庫": "VAULT", "もしものとき": "EMERGENCY", "家族のプロフィール": "FAMILY", "家族の予定・連絡": "FAMILY PLAN", "サイズ帳（本人と家族ごと）": "SIZES", "子ども": "KIDS", "介護": "CARE", "ペット": "PETS", "美容・おしゃれ": "BEAUTY", "健康": "HEALTH", "健康管理": "HEALTH", "からだと心": "BODY & MIND", "女性の健康": "WOMEN'S HEALTH", "定期点検": "CHECKUP", "心の記録": "MOOD", "挑戦表": "CHALLENGE", "自身の通所介護施設": "DAY CARE", "通所の毎日": "DAY CARE", "助成と手続き": "SUPPORT", "運動管理": "EXERCISE", "トレーニングメニュー": "TRAINING", "自転車の走行記録": "CYCLING", "体育館・スポーツ施設": "GYM", "生活管理": "LIFE", "カレンダー": "CALENDAR", "暦と色": "KOYOMI", "重ねて表示": "OVERLAY", "日常管理": "DAILY", "料理": "COOKING", "マイレシピ": "RECIPES", "掃除・洗濯": "CHORES", "ゴミ出し": "GARBAGE", "地域コミュニティ": "COMMUNITY", "お買い物メモ": "SHOPPING", "家の在庫（ストック）": "STOCK", "家計管理": "BUDGET", "おトク帳": "DEALS", "ローン状況": "LOANS", "天気・防災": "WEATHER", "天気": "WEATHER", "防災情報": "DISASTER", "住まい管理": "HOME", "住まいと物": "HOME", "家電": "APPLIANCES", "引っ越し・リフォーム": "MOVING", "交通（定期券・ICカード）": "TRANSIT", "車両管理": "CAR", "運転免許証": "LICENSE", "探し物": "LOST ITEMS", "仏事": "MEMORIAL", "防犯": "SECURITY", "交友・アドレス": "FRIENDS", "人物帳": "PEOPLE", "交流の輪": "CIRCLES", "輪のページ": "CIRCLES", "連絡（トーク・メール）": "MESSAGES", "集まりとお祝い": "PARTIES", "飲み会・会食の一覧": "DINNERS", "幹事帳": "ORGANIZER", "幹事帳（進行と係）": "ORGANIZER", "店・利用施設": "PLACES", "お店をネットでさがす": "FIND SHOPS", "施設帳": "PLACES", "よく行く店": "FAVORITES", "すべての場所の元": "PLACES", "お店の帳": "SHOPS", "食の記録・利用の記録": "FOOD LOG", "近くを探す": "NEARBY", "おたのしみ": "FUN", "ゲーム": "GAMES", "簡単ゲーム": "GAMES", "アプリ外ゲーム": "GAMES", "ゲームコーナー": "GAMES", "頭と対局": "BRAIN", "TV": "TV", "番組": "TV", "試合": "SPORTS", "旅行": "TRAVEL", "旅行計画": "TRAVEL", "日記・ブログ": "DIARY", "日記": "DIARY", "ぶーちん劇場": "THEATER", "劇場": "THEATER", "趣味": "HOBBIES", "私の利用サイト": "MY SITES", "趣味の記録": "HOBBIES", "園芸": "GARDEN", "習い事・巡り": "LESSONS", "推しの帳": "OSHI", "スポーツ": "SPORTS", "NEWS・知識": "NEWS", "NEWS": "NEWS", "天気の詳細": "WEATHER", "辞書": "DICTIONARY", "翻訳": "TRANSLATE", "教養・知識": "KNOWLEDGE", "すぐ使える知識": "TIPS", "便利豆知識": "TIPS", "学び": "LEARN", "ビジネス": "BUSINESS", "仕事のカレンダー": "WORK CAL", "プロジェクト帳": "PROJECTS", "ビジネス人物帳": "CONTACTS", "商談と取引先": "DEALS", "商談・面談": "MEETINGS", "贈答": "GIFTS", "会議レコーダー": "RECORDER", "会議": "MEETINGS", "出張計画": "BUSINESS TRIP", "書類とメール": "DOCS & MAIL", "仕事の道具": "WORK TOOLS", "やること": "TO DO", "記録と雛形": "TEMPLATES", "飲み会・会食": "DINNERS", "報告と記録": "REPORTS", "設定・機能": "SETTINGS", "マイルームの設定": "MY ROOM", "ホーム画面の設定": "HOME SET", "お知らせ": "NOTICES", "共有": "SHARE", "写真管理": "PHOTOS", "写真": "PHOTOS", "その他の機能": "MORE", "さらっとメモ（メモの一元管理）": "MEMO", "便利道具": "TOOLS", "聞く・探す": "ASK"};
+const EN_NAME={"私と家族": "FAMILY", "プライベート": "PRIVATE", "マイプロフィール": "PROFILE", "ふるさと・ゆかりの地": "HOMETOWN", "大切な書類と期限": "DOCUMENTS", "パスワード金庫": "VAULT", "もしものとき": "EMERGENCY", "家族のプロフィール": "FAMILY", "家族の予定・連絡": "FAMILY PLAN", "サイズ帳（本人と家族ごと）": "SIZES", "子ども": "KIDS", "介護": "CARE", "ペット": "PETS", "美容・おしゃれ": "BEAUTY", "健康": "HEALTH", "健康管理": "HEALTH", "からだと心": "BODY & MIND", "女性の健康": "WOMEN'S HEALTH", "定期点検": "CHECKUP", "心の記録": "MOOD", "挑戦表": "CHALLENGE", "自身の通所介護施設": "DAY CARE", "通所の毎日": "DAY CARE", "助成と手続き": "SUPPORT", "運動管理": "EXERCISE", "トレーニングメニュー": "TRAINING", "自転車の走行記録": "CYCLING", "体育館・スポーツ施設": "GYM", "生活管理": "LIFE", "カレンダー": "CALENDAR", "暦と色": "KOYOMI", "重ねて表示": "OVERLAY", "日常管理": "DAILY", "料理": "COOKING", "マイレシピ": "RECIPES", "掃除・洗濯": "CHORES", "ゴミ出し": "GARBAGE", "地域コミュニティ": "COMMUNITY", "お買い物メモ": "SHOPPING", "家の在庫（ストック）": "STOCK", "家計管理": "BUDGET", "おトク帳": "DEALS", "ローン状況": "LOANS", "天気・防災": "WEATHER", "天気": "WEATHER", "防災情報": "DISASTER", "住まい管理": "HOME", "住まいと物": "HOME", "家電": "APPLIANCES", "引っ越し・リフォーム": "MOVING", "交通（定期券・ICカード）": "TRANSIT", "車両管理": "CAR", "運転免許証": "LICENSE", "探し物": "LOST ITEMS", "仏事": "MEMORIAL", "防犯": "SECURITY", "交友・アドレス": "FRIENDS", "人物帳": "PEOPLE", "交流の輪": "CIRCLES", "輪のページ": "CIRCLES", "連絡（トーク・メール）": "MESSAGES", "集まりとお祝い": "PARTIES", "飲み会・会食の一覧": "DINNERS", "幹事帳": "ORGANIZER", "幹事帳（進行と係）": "ORGANIZER", "店・利用施設": "PLACES", "お店をネットでさがす": "FIND SHOPS", "施設帳": "PLACES", "よく行く店": "FAVORITES", "すべての場所の元": "PLACES", "お店の帳": "SHOPS", "施設帳（お店）": "SHOPS", "食の記録・利用の記録": "FOOD LOG", "近くを探す": "NEARBY", "おたのしみ": "FUN", "ゲーム": "GAMES", "簡単ゲーム": "GAMES", "アプリ外ゲーム": "GAMES", "ゲームコーナー": "GAMES", "頭と対局": "BRAIN", "TV": "TV", "番組": "TV", "試合": "SPORTS", "旅行": "TRAVEL", "旅行計画": "TRAVEL", "日記・ブログ": "DIARY", "日記": "DIARY", "ぶーちん劇場": "THEATER", "劇場": "THEATER", "趣味": "HOBBIES", "私の利用サイト": "MY SITES", "趣味の記録": "HOBBIES", "園芸": "GARDEN", "習い事・巡り": "LESSONS", "推しの帳": "OSHI", "スポーツ": "SPORTS", "NEWS・知識": "NEWS", "NEWS": "NEWS", "天気の詳細": "WEATHER", "辞書": "DICTIONARY", "翻訳": "TRANSLATE", "教養・知識": "KNOWLEDGE", "すぐ使える知識": "TIPS", "便利豆知識": "TIPS", "学び": "LEARN", "ビジネス": "BUSINESS", "仕事のカレンダー": "WORK CAL", "プロジェクト帳": "PROJECTS", "ビジネス人物帳": "CONTACTS", "商談と取引先": "DEALS", "商談・面談": "MEETINGS", "贈答": "GIFTS", "会議レコーダー": "RECORDER", "会議": "MEETINGS", "出張計画": "BUSINESS TRIP", "書類とメール": "DOCS & MAIL", "仕事の道具": "WORK TOOLS", "やること": "TO DO", "記録と雛形": "TEMPLATES", "飲み会・会食": "DINNERS", "報告と記録": "REPORTS", "設定・機能": "SETTINGS", "マイルームの設定": "MY ROOM", "ホーム画面の設定": "HOME SET", "お知らせ": "NOTICES", "共有": "SHARE", "写真管理": "PHOTOS", "写真": "PHOTOS", "その他の機能": "MORE", "さらっとメモ（メモの一元管理）": "MEMO", "便利道具": "TOOLS", "聞く・探す": "ASK"};
 function enName(id){ const n=NODES[id]; return n&&EN_NAME[n.name]||shortName(id); }
 /* 12/5 本人：クール系（ブラック・レディース・ホワイト・クールファッション）は表のボタンを6つまで（少なめで、すっきり大きく） */
 const TOPB_MAX=9, TOPB_COOLMAX=6;
@@ -1029,7 +1029,7 @@ function plNorm(s){ return String(s||'').normalize('NFKC').toLowerCase().replace
 function plHit(p,q){ const n=plNorm(q); return !n||plNorm(plText(p)+' '+(p.memo||'')).includes(n); }
 function plFindBox(id,val,wrap){ return `<div class="plfind">${searchBox(id,'例：かず、歯医者',val,false,'autocomplete="off" data-wrap="'+wrap+'"','data-act="plfgo" data-l="'+wrap+'"')}</div>`; }
 function plNetBar(id,q,n){ const e=h(q);
-  return `<div class="plnet ${n?'':'none'}">${n?'':`<p class="plhit">📒 ${id==='shq'?'お店の帳':'施設帳'}には「${e}」はありません</p>`}
+  return `<div class="plnet ${n?'':'none'}">${n?'':`<p class="plhit">📒 施設帳には「${e}」はありません</p>`}
   <button class="btn ${n?'plain':''} plnetgo" data-act="plnet" data-q="${e}" data-s="map">🌐 ネットで探す「${e}」<small>Googleマップ（今いる場所のまわり）</small></button>
   <div class="plnetsub"><span class="small muted">ほかのサイト：</span><button class="mini" data-act="plnet" data-q="${e}" data-s="tabelog">🍽️ 食べログ</button><button class="mini" data-act="plnet" data-q="${e}" data-s="hp">🌶️ ホットペッパー</button></div>
   <p class="small muted plsharehint">気に入ったお店は、Googleマップなどの「共有」→「BOOTIN」で施設帳に入ります。</p></div>`; }

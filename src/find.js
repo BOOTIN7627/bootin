@@ -25,7 +25,7 @@ function vFind(){
   const P=fdPurps().filter(x=>x[1]!=='急に具合が悪い');
   const hist=(S.set.fdHist||[]).slice(0,4); const ha=homeArea(); const hm=[ha.pref,ha.city].filter(Boolean).join('');
   const where=[['','📍 今いる場所'],...(hm?[[hm,'🏠 自宅のまわり']]:[])];
-  return sub('店・施設を探す',`${more('<p>ネットの店・施設（知らない所）を探す画面です。自分で登録したお店は「📒 登録したお店」で探してください（ここには混ぜません）。</p><p>①外食〜⑨その他の分類を押すと、中の種類（スーパー・内科・市役所など）が出ます。種類を押してから、すぐ下の「🔍 さがす」を押します。</p><p>上の欄に店の種類か名前（例：居酒屋）を書いて「さがす」を押すだけです。カテゴリーや場所を選んだあとは、すぐ下の大きな「🔍 さがす」を押します。Googleマップが開き、今いる場所のまわりのお店が出ます。</p><p>場所を変えたいときだけ「🏠 自宅のまわり」「✏️ ほかの場所」を押します。</p><p>打った名前が自分の帳面にあれば、緑の「帳面にあります」が出ます。押すとその店のページです。</p><p><b>見つけた店を帳面に入れる</b>：Googleマップでお店を開き「共有」→「BOOTIN」を選ぶと、自動で入って「✅ 施設帳に入れました」と出ます（ホーム画面に入れたBOOTINで使えます）。iPhoneなどで出ないときは「共有」→「コピー」して、登録したお店の「＋ 登録する」の「貼りつけ」に入れてください。</p>','使い方・帳面に入れるには')}
+  return sub('店・施設を探す',`${more('<p>ネットの店・施設（知らない所）を探す画面です。自分で登録したお店は「📒 登録したお店」（施設帳）で探してください（ここには混ぜません）。</p><p>①外食〜⑨その他の分類を押すと、中の種類（スーパー・内科・市役所など）が出ます。種類を押してから、すぐ下の「🔍 さがす」を押します。</p><p>上の欄に店の種類か名前（例：居酒屋）を書いて「さがす」を押すだけです。カテゴリーや場所を選んだあとは、すぐ下の大きな「🔍 さがす」を押します。Googleマップが開き、今いる場所のまわりのお店が出ます。</p><p>場所を変えたいときだけ「🏠 自宅のまわり」「✏️ ほかの場所」を押します。</p><p>打った名前が自分の帳面にあれば、緑の「帳面にあります」が出ます。押すとその店のページです。</p><p><b>見つけた店を帳面に入れる</b>：Googleマップでお店を開き「共有」→「BOOTIN」を選ぶと、自動で入って「✅ 施設帳に入れました」と出ます（ホーム画面に入れたBOOTINで使えます）。iPhoneなどで出ないときは「共有」→「コピー」して、登録したお店の「＋ 登録する」の「貼りつけ」に入れてください。</p>','使い方・帳面に入れるには')}
   ${searchBox('fdw','例：居酒屋、ラーメン',UI.fdW,false,'autocomplete="off"','data-act="fdgo"')}
   <div class="chips cwrap fdwh"><span class="small muted">場所：</span>${where.map(([v2,t])=>`<button class="chip" aria-pressed="${UI.fdA===v2&&!UI.fdOther}" data-act="fdwhere" data-a="${h(v2)}">${t}</button>`).join('')}<button class="chip" aria-pressed="${!!UI.fdOther}" data-act="fdother">✏️ ほかの場所</button><button class="chip" aria-pressed="${UI.fdC.includes('今営業中')}" data-act="fdcond" data-c="今営業中">🕒 今営業中</button></div>
   ${UI.fdOther?`<div class="sbrow fdwhere"><input id="fda" type="search" enterkeyhint="search" value="${h(UI.fdA)}" placeholder="駅や町の名前（例：静岡駅）" aria-label="場所を自分で入れる"><button type="button" class="btn sgo" data-act="fdgo">さがす</button></div>`:''}
@@ -108,10 +108,11 @@ function shareIn(){ try{ const q=new URLSearchParams(location.search); if(!q.has
 /* 12/8 本人「共有したのに何とも出ない」：アプリの更新で開き直したとき知らせが消えていた。1回見せるまで残す */
 function shareKeep(){ try{ sessionStorage.setItem('bootinShare',JSON.stringify({m:UI.shareMsg,raw:UI.shareRaw||'',at:Date.now()})); }catch(e){} }
 function shareRestore(){ try{ const o=JSON.parse(sessionStorage.getItem('bootinShare')||'null'); if(o&&Date.now()-o.at<10*60*1000&&!UI.shareMsg){ UI.shareMsg=o.m; UI.shareRaw=o.raw; } }catch(e){} }
+/* 12/13 本人：共有で開いたら真ん中に大きく「✅ 施設帳に登録しました」→ お店のカード。長い説明はやめて小さく1行 */
 function shareBanner(p){ const m=UI.shareMsg; if(!m||m.id!==p.id) return '';
+  if(!m.popped){ m.popped=1; shareKeep(); setTimeout(()=>toast(m.dup?'📒 施設帳にあるお店を開きました':'✅ 施設帳に登録しました'),60); }
   const miss=[!p.addr&&'住所',!p.tel&&'電話'].filter(Boolean);
-  return `<div class="sharebn ${m.dup?'dup':''}"><b>${m.dup?'📒 このお店は、前に施設帳に入れてあります':'✅ 施設帳に入れました'}</b><span>${m.dup?(m.add?'届いた住所などを書き足しました。':'前に入れたものを開きました。'):'「📒 登録したお店」（施設帳）の一覧のいちばん上に出ます。よく行くなら下の「☆ よく行く店に入れる」も押せます。'}${miss.length?`<br>${miss.join('・')}は届きませんでした。下の「🗺️ MAP」で地図を開いて確かめ、「✏️ 直す」で入れられます。`:''}</span>
-  <div class="minis"><button class="mini" data-go="pledit/${p.id}">✏️ 直す</button><button class="mini" data-act="sharebnx">閉じる</button></div>${UI.shareRaw?`<details class="small muted"><summary>届いた文を見る</summary><pre style="white-space:pre-wrap;margin:4px 0">${h(UI.shareRaw)}</pre></details>`:''}</div>`; }
+  return `<p class="sharebn1 small">${m.dup?(m.add?'📒 前に登録したお店です。届いた住所などを書き足しました。':'📒 前に登録したお店です。'):'✅ 施設帳に登録しました。'}${miss.length?` ${miss.join('・')}は届かなかったので「✏️ 直す」で入れられます。`:''}${UI.shareRaw?` <details class="sharebnraw"><summary>届いた文</summary><pre>${h(UI.shareRaw)}</pre></details>`:''}<button class="x" data-act="sharebnx" aria-label="閉じる">×</button></p>`; }
 ACTS.sharebnx=()=>{ UI.shareMsg=null; try{ sessionStorage.removeItem('bootinShare'); }catch(e){} render(); };
 
 /* 施設帳・お店の帳の「さがす」と外のサイト（plFindBox は views.js）。12/7 本人：さがすを押したらキーボードを閉じて候補を見せる */

@@ -22,7 +22,7 @@ function vOshi(id){
       <div class="f"><label for="os-m">ひとこと（好きなところ、公式サイトなど）</label><textarea id="os-m" name="memo" rows="3">${h(x.memo||'')}</textarea></div>
       <div class="btns"><button class="btn" type="submit">登録する</button>${o?`<button class="btn danger" type="button" data-act="oshidel" data-id="${o.id}">削除</button>`:''}</div></form>`,{crumb:'おたのしみ › 推しの帳'}); }
   const lives=(o.lives||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)); const t=today();
-  return sub(o.name,`<div class="sec"><h3>💖 ${h(o.name)} <button class="more" data-act="oshiedit" data-id="${o.id}">✏️ 直す</button></h3>
+  return sub(o.name,`<div class="sec"><h3>💖 ${h(o.name)} <button class="more" data-act="oshiedit" data-id="${o.id}">✏️ 直す</button><button class="mini del tpdel" data-act="oshidel" data-id="${o.id}">削除</button></h3>
     <dl class="kv">${o.kind?`<dt>種類</dt><dd>${h(o.kind)}</dd>`:''}${o.bday?`<dt>誕生日</dt><dd>${+o.bday.slice(5,7)}月${+o.bday.slice(8)}日</dd>`:''}${o.memo?`<dt>ひとこと</dt><dd style="white-space:pre-wrap">${linkify(o.memo)}</dd>`:''}</dl></div>
   ${oshiPhotos(o)}
   ${oshiYear(o)}
@@ -60,7 +60,7 @@ Object.assign(ACTS,{
   oshiminedel:el=>{ if(!sure(el)) return; const o=oshiOf(el); if(o){ o.mine.splice(+el.dataset.i,1); save(); render(); } },
   oshishopdel:el=>{ if(!sure(el)) return; const o=oshiOf(el); if(o){ o.shops.splice(+el.dataset.i,1); save(); render(); } },
   oshiedit:el=>{ UI.oshiEdit=el.dataset.id; render(); },
-  oshidel:el=>{ if(!sure(el)) return; S.oshi=(S.oshi||[]).filter(x=>x.id!==el.dataset.id); UI.oshiEdit=''; save(); go('oshi',true); },
+  oshidel:el=>{ const o0=(S.oshi||[]).find(x=>x.id===el.dataset.id); if(!sure(el,'「'+h(o0?o0.name:'')+'」を<br>推しの帳から削除しますか？')) return; toast('🗑️ 削除しました'); S.oshi=(S.oshi||[]).filter(x=>x.id!==el.dataset.id); UI.oshiEdit=''; save(); go('oshi',true); },
   oshidaydel:el=>{ if(!sure(el,'この記念日を<br>削除しますか？')) return; const o=oshiOf(el); if(o){ o.days.splice(+el.dataset.i,1); save(); render(); } },
   livedel:el=>{ if(!sure(el)) return; const o=oshiOf(el); if(o){ o.lives=o.lives.filter(l=>l.id!==el.dataset.l); save(); render(); } }
 });
