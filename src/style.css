@@ -2357,3 +2357,5 @@ html[data-style] .mhb.box{background:color-mix(in srgb,var(--accent) 10%,var(--c
 .tkctl{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px}
 .tkctl button{margin:0;opacity:1;animation:none;padding:11px 22px;border-radius:999px;border:2px solid #9ff3ea;background:rgba(0,0,0,.45);color:#fff;font:inherit;font-size:16px;font-weight:700}
 .tkctl .tknext.glow{background:rgba(15,181,168,.55);box-shadow:0 0 18px rgba(159,243,234,.8)}
+.tkcrawl p{text-align:left}
+.tkcrawl p.tkttl{text-align:center}
