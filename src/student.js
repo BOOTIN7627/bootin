@@ -19,7 +19,7 @@ function stuTop(){
     ${wd>=1&&wd<=6&&per?`<h3 class="stuh">🏫 今日の時間割</h3><div class="ttday">${per}</div>`:''}</div>`;
 }
 function todoRow(x){ const t=today(); const late=x.due&&x.due<t&&!x.done;
-  return `<div class="todo ${x.done?'done':''}"><button class="ck" data-act="todock" data-id="${x.id}" aria-label="${x.done?'やっていないに戻す':'できた'}">${x.done?'✓':''}</button><span class="tdt">${h(x.t)}${x.due?`<small class="${late?'late':''}">${x.due===t?'今日まで':late?'期限すぎ '+(+x.due.slice(5,7))+'/'+(+x.due.slice(8)):'〜'+(+x.due.slice(5,7))+'/'+(+x.due.slice(8))}</small>`:''}</span><button class="mini edit" data-act="todoedit" data-id="${x.id}">✏️ 直す</button></div>`; }
+  return `<div class="todo ${x.done?'done':''}"><button class="ck" data-act="todock" data-id="${x.id}" aria-label="${x.done?'やっていないに戻す':'できた'}">${x.done?'✓':''}</button><span class="tdt">${h(x.t)}${x.due?`<small class="${late?'late':''}">${x.due===t?'今日まで':late?'期限すぎ '+(+x.due.slice(5,7))+'/'+(+x.due.slice(8)):'〜'+(+x.due.slice(5,7))+'/'+(+x.due.slice(8))}</small>`:''}</span><button class="mini edit" data-act="todoedit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="tododel" data-id="${x.id}">削除</button></div>`; }
 function vTodo(){
   const L=(S.todos||[]).slice().sort((a,b)=>(a.done-b.done)||(a.due||'9').localeCompare(b.due||'9'));
   const done=L.filter(x=>x.done).length;
@@ -109,6 +109,7 @@ function vFamCall(){
     <div class="btns"><button class="btn plain" data-go="people">人物帳を開く</button></div>`,{crumb:'交友・アドレス'});
 }
 Object.assign(ACTS,{
+  tododel:el=>{ const x=(S.todos||[]).find(y=>y.id===el.dataset.id); if(!x) return; if(!sure(el,'「'+h(x.t)+'」を<br>削除しますか？')) return; S.todos=S.todos.filter(y=>y!==x); save(); toast('🗑️ 削除しました'); render(); },
   todock:el=>{ const x=(S.todos||[]).find(t=>t.id===el.dataset.id); if(x){ x.done=!x.done; save(); render(); } },
   tododone:()=>{ S.todos=(S.todos||[]).filter(x=>!x.done); save(); render(); },
   ttedit:()=>{ UI.ttEdit=true; render(); },

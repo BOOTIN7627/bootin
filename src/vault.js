@@ -63,7 +63,7 @@ function vVault(){
   return sub('パスワード金庫',`<div class="vbar"><span>🔓 開いています</span><button class="mini" data-act="vlocknow">🔒 鍵を掛ける</button></div>${ask}
   ${L.length>5?`${searchBox('vq','名前で探す',q)}`:''}
   <div class="list">${F.map(x=>`<div class="sec vrow">
-    <div class="vhd"><span class="em">${vkEm(x.kind)}</span><b>${h(x.name)}</b>${edBtn('vaultedit','data-id="'+x.id+'"')}</div>
+    <div class="vhd"><span class="em">${vkEm(x.kind)}</span><b>${h(x.name)}</b>${edBtn('vaultedit','data-id="'+x.id+'"')}<button class="mini del" data-act="vaultdel" data-id="${x.id}">削除</button></div>
     ${x.uid?`<div class="vline"><span class="lb">ID</span><span class="vv">${h(x.uid)}</span><button class="mini move" data-act="vcopy" data-id="${x.id}" data-f="uid">📋 IDをコピー</button></div>`:''}
     ${x.pw?`<div class="vline"><span class="lb">パスワードのヒント</span><span class="vv">${UI.vshow===x.id?h(x.pw):'●●●●●●'}</span><button class="mini" data-act="vshow" data-id="${x.id}">${UI.vshow===x.id?'隠す':'見る'}</button><button class="mini move" data-act="vcopy" data-id="${x.id}" data-f="pw">📋 コピー</button></div>`:''}
     ${x.last4?`<div class="vline"><span class="lb">カード番号</span><span class="vv">＊＊＊＊ ${h(x.last4)}</span></div>`:''}
@@ -87,6 +87,7 @@ FORMS.vpin=async(f,fd)=>{ const p=String(fd.get('pin')||''); const L=S.vaultLock
   catch(e){ UI.vMiss=(UI.vMiss||0)+1; if(UI.vMiss>=5){ UI.vWait=Date.now()+30000; UI.vMiss=0; setTimeout(()=>{ if(cur()==='vault') render(); },30500); render(); } else toast('暗証番号がちがいます'); } };
 const _vSave=save; save=function(){ if(S.vaultLock){ const v=S.vault; delete S.vault; try{ _vSave(); } finally{ if(v) S.vault=v; } vSeal(); } else _vSave(); };
 Object.assign(ACTS,{
+  vaultdel:el=>{ if(!vOpen()) return; const x=S.vault.find(y=>y.id===el.dataset.id); if(!x) return; if(!sure(el,'「'+h(x.name)+'」を<br>金庫から削除しますか？')) return; S.vault=S.vault.filter(y=>y!==x); save(); toast('🗑️ 削除しました'); render(); },
   vcopy:el=>{ const x=(S.vault||[]).find(y=>y.id===el.dataset.id); if(x) copyText(x[el.dataset.f]||''); },
   vshow:el=>{ UI.vshow=UI.vshow===el.dataset.id?null:el.dataset.id; render(); },
   vlocknow:()=>{ vLock(); toast('鍵を掛けました'); render(); },

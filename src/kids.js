@@ -103,24 +103,28 @@ function kidEvList(k){ const [y,m,d]=k.bday.split('-').map(Number); const iso=dt
   const sek=(()=>{ const a=new Date(y,m-1,d); const g=k.boy?5:3; let yy=a.getFullYear(); const dt=new Date(yy,g-1,g===5?5:3); if(dt<=new Date(y,m-1,d+30)) yy++; return yy+'-'+pad(g)+'-'+pad(g===5?5:3); })();
   return [['お七夜',add(6)],['お宮参り',add(30)],['お食い初め',add(99)],['初節句',sek],['1歳の誕生日（一升餅）',(y+1)+'-'+pad(m)+'-'+pad(d)],
     ['七五三（3歳）',(y+3)+'-11-15'],['七五三（5歳）',(y+5)+'-11-15'],['七五三（7歳）',(y+7)+'-11-15'],['小学校の入学',apr(7)],['小学校の卒業',mar(13)],
-    ['中学校の入学',apr(13)],['中学校の卒業',mar(16)],['高校の入学',apr(16)],['高校の卒業',mar(19)],['成人式（はたちのつどい）',(y+20)+'-01-12']].concat((k.fev||[]).map(x=>[x.name,x.date,1])); }
+    ['中学校の入学',apr(13)],['中学校の卒業',mar(16)],['高校の入学',apr(16)],['高校の卒業',mar(19)],['成人式（はたちのつどい）',(y+20)+'-01-12']].concat((k.fev||[]).map(x=>[x.name,x.date,1])).filter(x=>!((k.evs||{})[x[0]]||{}).hide); }
 function kidEvents(k){ const E=k.evs||{}; const t=today(); const L=kidEvList(k).sort((a,b)=>(E[a[0]]&&E[a[0]].date||a[1]).localeCompare(E[b[0]]&&E[b[0]].date||b[1]));
   const row=([n,dd,own])=>{ const e=E[n]||{}; const date=e.date||dd;
     return `<div class="kdev ${e.done?'on':''}"><button class="ck ${e.done?'on':''}" data-act="kevck" data-k="${k.id}" data-n="${h(n)}" aria-label="${h(n)} 済み">${e.done?'✓':''}</button>
      <span class="t"><b>${h(n)}</b><small>${e.date?jpDate(date,false):jpDate(date,false).replace(/\d+日$/,'')+'ごろ'}${e.memo?'　'+h(e.memo):''}</small></span>
-     ${e.photo?`<img class="kdevph" src="${e.photo}" alt="${h(n)}の写真">`:''}<label class="mini kdphbtn" aria-label="${h(n)}の写真を入れる">📷<input type="file" accept="image/*" data-kevph="${k.id}" data-n="${h(n)}" hidden></label><button class="mini edit" data-act="kevedit" data-k="${k.id}" data-n="${h(n)}">✏️ 直す</button></div>`; };
+     ${e.photo?`<img class="kdevph" src="${e.photo}" alt="${h(n)}の写真">`:''}<label class="mini kdphbtn" aria-label="${h(n)}の写真を入れる">📷<input type="file" accept="image/*" data-kevph="${k.id}" data-n="${h(n)}" hidden></label><button class="mini edit" data-act="kevedit" data-k="${k.id}" data-n="${h(n)}">✏️ 直す</button><button class="mini del" data-act="kevdel" data-k="${k.id}" data-n="${h(n)}">削除</button></div>`; };
   const next=L.filter(x=>!(E[x[0]]||{}).done&&((E[x[0]]||{}).date||x[1])>=t)[0];
   const done=L.filter(x=>(E[x[0]]||{}).done);
   return `<div class="sec kidhub"><h3>🎎 ${h(k.name)}の家族の行事</h3>
    ${next?`<p class="small" style="margin:0 0 4px;font-weight:700">次の行事</p>${row(next)}`:''}
    ${done.length?`<p class="small" style="margin:8px 0 4px;font-weight:700">済んだ行事</p>${done.map(row).join('')}`:''}
    <details class="hadd"><summary>すべての行事（${L.length}）・行事を足す</summary>${L.map(row).join('')}
-    <form class="kdadd" data-form="kev" data-id="${k.id}"><input name="name" required placeholder="行事の名前（例：ハーフ成人式）"><input name="date" type="date" required aria-label="日にち"><div class="btns" style="margin:0"><button class="btn" type="submit">登録する</button></div></form></details>
+    <form class="kdadd" data-form="kev" data-id="${k.id}"><input name="name" required placeholder="行事の名前（例：ハーフ成人式）"><input name="date" type="date" required aria-label="日にち"><div class="btns" style="margin:0"><button class="btn" type="submit">登録する</button></div></form>${Object.values(k.evs||{}).some(e=>e.hide)?`<button class="mini" data-act="kevback" data-k="${k.id}">↩ 削除した行事を元に戻す</button>`:''}</details>
    ${more('<p>お宮参り・お食い初め・七五三・入学などのおおよその日を、生まれた日から出しています。行ったら□を押して✓。「✏️ 直す」で本当の日・ひとことを、📷で写真を残せます。</p><p>初節句は、名前と生まれた日の「✏️ 直す」で男の子にすると5月5日になります。</p>')}</div>`; }
 Object.assign(ACTS,{
   kevck:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.k); if(!k) return; k.evs=k.evs||{}; const e=k.evs[el.dataset.n]=k.evs[el.dataset.n]||{}; e.done=!e.done; save(); render(); },
   kevedit:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.k); if(!k) return; const n=el.dataset.n; k.evs=k.evs||{}; const e=k.evs[n]||{}; const def=(kidEvList(k).find(x=>x[0]===n)||[])[1]||'';
-    recEdit({title:n,val:{date:e.date||def,memo:e.memo||'',done:!!e.done},fields:[{k:'date',label:'行った日（行く日）',type:'date'},{k:'memo',label:'ひとこと（場所・来てくれた人など）',type:'area'},{k:'done',label:'済んだ',type:'check'}],save:v=>{ k.evs[n]=Object.assign(k.evs[n]||{},v); }}); }
+    recEdit({title:n,val:{date:e.date||def,memo:e.memo||'',done:!!e.done},fields:[{k:'date',label:'行った日（行く日）',type:'date'},{k:'memo',label:'ひとこと（場所・来てくれた人など）',type:'area'},{k:'done',label:'済んだ',type:'check'}],save:v=>{ k.evs[n]=Object.assign(k.evs[n]||{},v); }}); },
+  kevdel:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.k); if(!k) return; const n=el.dataset.n; if(!sure(el,'「'+h(n)+'」を<br>行事の一覧から削除しますか？')) return;
+    if((k.fev||[]).some(x=>x.name===n)){ k.fev=k.fev.filter(x=>x.name!==n); if(k.evs) delete k.evs[n]; } else { k.evs=k.evs||{}; k.evs[n]=Object.assign(k.evs[n]||{},{hide:true}); }
+    save(); toast('🗑️ 削除しました'); render(); },
+  kevback:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.k); if(!k) return; Object.values(k.evs||{}).forEach(e=>{ delete e.hide; }); save(); toast('↩ 元に戻しました'); render(); }
 });
 FORMS.kev=(f,fd)=>{ const k=(S.kids||[]).find(x=>x.id===f.dataset.id); if(!k) return; k.fev=k.fev||[]; k.fev.push({name:String(fd.get('name')).trim(),date:fd.get('date')}); save(); toast('登録しました'); render(); };
 document.addEventListener('change',async e=>{ const t=e.target; if(!t.dataset||!t.dataset.kevph) return; const k=(S.kids||[]).find(x=>x.id===t.dataset.kevph); const f=t.files[0]; if(!k||!f) return;

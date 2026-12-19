@@ -200,7 +200,7 @@ function quickRows(){
 function vGames(){
   const gs=S.set.games||[];
   return sub('アプリ外ゲーム',`${sayBoo('よく遊ぶゲームのページを8つまで登録できるよ。押すとそのゲームが開くよ。ゲームのページを開いて、上のアドレスを写して貼り付けてね。')}
-   <div class="list">${gs.map((g,i)=>`<div class="row"><span class="em">🎮</span><a class="t" target="_blank" rel="noopener" href="${h(g.url)}"><b>${h(g.name)}</b><span>${h(g.url)}</span></a><button class="mini edit" data-act="gameedit" data-i="${i}">✏️ 直す</button><button class="mini del" data-act="gamedel" data-i="${i}">消す</button></div>`).join('')||'<p class="muted">まだありません。</p>'}</div>
+   <div class="list">${gs.map((g,i)=>`<div class="row"><span class="em">🎮</span><a class="t" target="_blank" rel="noopener" href="${h(g.url)}"><b>${h(g.name)}</b><span>${h(g.url)}</span></a><button class="mini edit" data-act="gameedit" data-i="${i}">✏️ 直す</button><button class="mini del" data-act="gamedel" data-i="${i}">削除</button></div>`).join('')||'<p class="muted">まだありません。</p>'}</div>
    <p class="small muted">BOOTINの中で遊べるゲームは「簡単ゲーム」にあります。${S.set.mode==='student'?'先頭の4つはホームにも並びます。':''}</p>
    ${gs.length<8?`<form data-form="game" class="sec"><div class="f"><label>名前</label><input name="name" placeholder="例：パズル" required></div><div class="f"><label>アドレス（https://〜）</label><input name="url" type="url" placeholder="https://" required></div><button class="btn">登録する</button></form>`:''}`,{crumb:'おたのしみ › ゲーム'});
 }

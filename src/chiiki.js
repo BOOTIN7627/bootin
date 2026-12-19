@@ -59,7 +59,7 @@ function tobanTag(){
 function vToban(){
   const L=S.tobans||[]; const ed=UI.tbEdit?L.find(x=>x.id===UI.tbEdit):null; const t=ed||{name:'',members:[],me:'',unit:'w',every:1,start:today()};
   return sub('当番の順番表',`
-  ${L.map(x=>{const n=tobanNow(x);return `<div class="sec"><h3>${h(x.name)} <button class="more" data-act="tbedit" data-id="${x.id}">✏️ 直す</button></h3>
+  ${L.map(x=>{const n=tobanNow(x);return `<div class="sec"><h3>${h(x.name)} <button class="more" data-act="tbedit" data-id="${x.id}">✏️ 直す</button><button class="mini del tpdel" data-act="tbdel" data-id="${x.id}">削除</button></h3>
     <p style="margin:0 0 6px">今の当番：<b class="tbnow">${h(n.who)||'―'}</b>さん　<span class="small muted">次：${h(n.next)}さん（${x.every>1?x.every:''}${x.unit==='m'?'か月':'週'}ごとに交代）</span></p>
     <div class="tblist">${x.members.map((m,i)=>`<span class="${i===n.i?'on':''}">${i+1}. ${h(m)}${m===x.me?'（自分）':''}</span>`).join('')}</div></div>`;}).join('')}
   <form class="sec" data-form="toban" data-id="${ed?ed.id:''}"><h3>${ed?'直す':'＋ 順番表を作る'}</h3>
@@ -85,7 +85,7 @@ function vKairan(){
 Object.assign(ACTS,{
   tbedit:el=>{ UI.tbEdit=el.dataset.id; render(); setTimeout(()=>{const f=$('form[data-form=toban]'); if(f) f.scrollIntoView();},30); },
   tbcancel:()=>{ UI.tbEdit=''; render(); },
-  tbdel:el=>{ if(!sure(el)) return; S.tobans=(S.tobans||[]).filter(x=>x.id!==el.dataset.id); UI.tbEdit=''; save(); render(); },
+  tbdel:el=>{ const x0=(S.tobans||[]).find(x=>x.id===el.dataset.id); if(!sure(el,'当番表「'+h(x0?x0.name:'')+'」を<br>削除しますか？')) return; toast('🗑️ 削除しました'); S.tobans=(S.tobans||[]).filter(x=>x.id!==el.dataset.id); UI.tbEdit=''; save(); render(); },
   krck:el=>{ const x=(S.kairan||[]).find(k=>k.id===el.dataset.id); if(x){ x.done=!x.done; save(); render(); } },
   krdel:el=>{ if(!sure(el)) return; S.kairan=(S.kairan||[]).filter(k=>k.id!==el.dataset.id); save(); render(); },
   localevnew:()=>{ UI.evNewCat='local'; go('evnew/'+today()); },
