@@ -160,6 +160,7 @@ function vTrips(id){
   ${(()=>{ const n=(tr.stops||[]).filter(s=>!s.addr).length; return n?`<div class="camnote warn" style="margin:0 0 8px">⚠️ 住所が入っていない場所が <b>${n}か所</b> あります。車のナビに入れるため、各場所の「✏️ 直す」で住所と電話番号（あれば）を入れてください。「MAP」を押すとGoogleマップで住所や電話番号を確かめられます。</div>`:''; })()}
   <div class="sec"><h3>📍 行程</h3>${body}</div>
   <div class="btns"><button class="btn w" data-go="tripprint/${tr.id}">📄 旅のしおり${tripHasCar(tr)?'・運行計画表':''}を見る（A4で印刷・PDF）</button></div>
+  <div class="btns"><button class="btn plain w" data-act="trip2cal" data-id="${tr.id}">📅 この旅行をカレンダーに入れる<small>行く日〜帰る日に入り、行程はメモに。ホームに「あと○日」も出ます</small></button></div>
   <form class="sec" data-form="stop" data-id="${tr.id}" data-s="${ed?ed.id:''}" id="stopform"><h3>${ed?'✏️ 行き先を直す':'＋ 行きたい場所を足す'}</h3>
     <div class="f"><label for="sp-n">場所・施設の名前</label><input id="sp-n" name="name" required value="${h(sf.name)}" placeholder="例：清水寺"></div>
     <div class="f"><label for="sp-a">住所（入れると時間の目安が正確になります）</label><input id="sp-a" name="addr" value="${h(sf.addr||'')}"></div>

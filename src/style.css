@@ -2261,3 +2261,7 @@ html[data-fx="gal"] .minirow.galcal .mcg button{padding-top:5px;padding-bottom:5
 /* 12/17 機能の一覧ボタン（ホーム最下部） */
 .featbig{margin:10px 0 4px}
 .bizhome .featbig{margin:4px 0 10px}
+/* 12/19 予定の改善：あと○日・くり返しの1日分・一言入力・AIにくわしく聞く（色はモードになじむ部品のまま） */
+.cdrows{margin-top:8px}.cdrows .ev.cdrow{border-left-width:4px;padding:6px 10px}.cdrow .tm{font-size:1.2em}
+.evrep1 .btns .btn{flex:1}.evquick summary{cursor:pointer}.evquick textarea{width:100%}
+.aiask .chip{font-size:1rem;padding:8px 14px}
