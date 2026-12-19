@@ -118,3 +118,11 @@ function regSend(){ const r=S.set.reg; if(!r||r.sent||!FB_URL) return;
   fbCall({a:'reg',uid:fbId(),name:r.name,intro:r.intro}).then(()=>{ r.sent=true; save(); }).catch(()=>{}); }
 document.addEventListener('input',ev=>{ const el=ev.target; if(el.id&&el.id.startsWith('rg-')){ UI.regDraft=UI.regDraft||{}; UI.regDraft[el.name]=el.value; } });
 setTimeout(regSend,3000);
+
+/* 12/19 本人：仮登録の画面ができる前から使っている人（予定などのデータがすでにある端末）は、登録済みとみなして通す。
+   データは一切さわらない。受付には何も送らない（sent:true）。新しく入れた人はデータが空なので、ここは通らない */
+function regLegacy(){ if(S.set.reg||IN_FRAME) return;
+  const n=k=>Array.isArray(S[k])?S[k].length:0;
+  const has=['events','people','places','memos','meds','gomi','todos','kakei','trips','kids','vault'].some(k=>n(k)>0)||!!S.vaultEnc||!!S.set.lastBackup;
+  if(!has) return;
+  S.set.reg={name:(S.set.me&&S.set.me.name)||'',legacy:1,date:today(),sent:true,coded:1}; save(); }
