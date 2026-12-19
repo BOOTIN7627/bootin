@@ -46,13 +46,33 @@ function aisatsuHtml(){ return AISATSU.split('\n\n').map(p=>`<p>${p.split('\n').
   +AIS_BOX.map(([t,l])=>`<div class="aisbox"><b>${t}</b><ul>${l.map(x=>`<li>${h(x).replace(/\[\[(.*?)\]\]/g,'<span style="opacity:.55">$1</span>')}</li>`).join('')}</ul></div>`).join('')
   +'<p class="aisend">開発コンセプトが引き継がれていくことを、切に望みます。</p>'
   +`<details class="aisfull"><summary>📜 ごあいさつ正式バージョン（全文を読む）</summary>${AISATSU_FULL.split('\n\n').map(p=>`<p>${p.split('\n').map(l=>`<span class="al">${h(l)}</span>`).join('')}</p>`).join('')}<p class="sign">開発者・ぶーちんより</p></details>`; }
+/* 12/19 登録の前に：LINEの中ならブラウザで開き直す／ホーム画面にアイコンを置く（Android・iPhone）
+   LINEの中やiPhoneのSafariで登録すると、個人コードが使われたのにアイコンの方は未登録になるので、登録の欄を出さない */
+const REG_UA=navigator.userAgent||'';
+const REG_IOS=/iPhone|iPad|iPod/.test(REG_UA)||(/Macintosh/.test(REG_UA)&&navigator.maxTouchPoints>1);
+const REG_AND=/Android/.test(REG_UA);
+function inApp(){ return /Line\/|FBAN|FBAV|Instagram/i.test(REG_UA); }
+function isStand(){ try{ return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }catch(e){ return false; } }
+function regStop(){ if(IN_FRAME) return ''; if(inApp()) return 'line'; if(REG_IOS&&!isStand()) return 'ios'; return ''; }
+function regPlace(){
+  if(IN_FRAME||isStand()) return '';
+  if(inApp()) return `<div class="regplace stop"><b>⚠️ いまはLINEの中で開いています</b>
+    <p>このままでは登録できません。先に、ふだんのブラウザで開き直してください。</p>
+    <ol>${REG_IOS?'<li>右下（または右上）の「…」か共有のボタンを押す</li><li>「Safariで開く」を押す</li>':'<li>右上の「︙」（点3つ）を押す</li><li>「ブラウザで開く」を押す（Chromeで開きます）</li>'}</ol></div>`;
+  const and=`<ol><li>右上の「︙」（点3つ）を押す</li><li>「ホーム画面に追加」を押す</li><li>「インストール」（または「追加」）を押す</li><li>ホーム画面にできた<b>BOOTINのアイコン</b>から開き直す</li></ol>`;
+  const ios=`<ol><li>画面の下（または上）の<b>共有ボタン</b>（四角に↑の印）を押す</li><li>下に動かして「ホーム画面に追加」を押す</li><li>右上の「追加」を押す</li><li>ホーム画面にできた<b>BOOTINのアイコン</b>から開き直して、そこで登録する</li></ol>`;
+  return `<div class="regplace"><b>📲 まず、スマホのホーム画面にBOOTINのアイコンを置きましょう</b>
+    ${REG_IOS?ios:REG_AND?and:`<p class="small">スマホの方：Androidは右上の「︙」→「ホーム画面に追加」、iPhoneはSafariの共有ボタン→「ホーム画面に追加」。パソコンの方は、このまま登録できます。</p>`}
+    ${REG_AND?'<p class="small muted">アイコンを置いたら、そこから開くといつでもすぐ使えます（このまま下で登録しても大丈夫です）。</p>':''}</div>`;
+}
 function vReg(){
   const r=S.set.reg||{}; const v=UI.regDraft||{};
   const f=(k,label,need,type='text',ph='')=>`<div class="f"><label for="rg-${k}">${label}${need?' <span class="need">必須</span>':' <span class="small muted">（書かなくてもよい）</span>'}</label><input id="rg-${k}" name="${k}" type="${type}" ${need?'required':''} value="${h(v[k]??r[k]??'')}" placeholder="${ph}" ${type==='number'?'min="1" max="120" inputmode="numeric"':''}></div>`;
   return `<div class="hd"><div class="grow"><h1>はじめに（仮登録）</h1><div class="small muted">ライフサポート万能アプリ BOOTIN</div></div></div>
+  ${regPlace()}
   ${sayBoo('ようこそ！ 使い始める前に、ぶーちんからのごあいさつと、かんたんな登録をお願いします。')}
   <details class="sec aisatsu" ${UI.regOpen===false?'':'open'}><summary><b>ぶーちんからのごあいさつとお願い</b></summary>${aisatsuHtml()}</details>
-  <form class="sec" data-form="reg"><h3>登録すること</h3>
+  ${regStop()?`<div class="sec regstopf"><b>登録は、上の手順のあとでできます。</b><br>${regStop()==='line'?'LINEの中で登録すると、個人コードがむだになってしまいます。':'iPhoneは、ホーム画面のアイコンから開いたBOOTINで登録しないと、データが別々になってしまいます。'}</div>`:`<form class="sec" data-form="reg"><h3>登録すること</h3>
     <div class="regsafe">🔒 <b>ここに入れた内容は、藤原からは見えません。</b><br>ご住所・年齢・電話・メールは、このスマホの中だけに保存されます。<br>藤原に届くのは「お名前」と「紹介してくれた人」の2つだけです。</div>
     <div class="regwarn">⚠️ <b>個人コードは、ご本人専用です。</b>一度使うと、ほかの方は使えなくなります。お子さんなど別の方が先に試さず、<b>必ずご本人が最初に登録してください。</b></div>
     ${f('name','お名前',1,'text','例：山田 花子')}
@@ -64,7 +84,7 @@ function vReg(){
     ${f('tel','電話番号',0,'tel')}
     ${f('mail','メールアドレス',0,'email')}
 
-    <div class="btns"><button class="btn" type="submit">登録して始める</button></div></form>`;
+    <div class="btns"><button class="btn" type="submit">登録して始める</button></div></form>`}`;
 }
 FORMS.reg=(f,fd)=>{
   const g=k=>String(fd.get(k)||'').trim();
