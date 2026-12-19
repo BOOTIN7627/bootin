@@ -169,7 +169,13 @@ const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return ymd(d);}
 const today=()=>ymd(new Date());
 const WD='日月火水木金土';
 function jpDate(s,withWd=true){const d=parseD(s);return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`+(withWd?`（${WD[d.getDay()]}）`:'');}
-function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+/* 12/13 本人：登録・削除・直す・移すなど「〜しました」は、画面の中ほどに大きく1.5秒ポンと出す。注意（〜してください等）は下の帯のまま字を大きく */
+function toast(msg){ const m=String(msg); const pop=(/ました[！!。]?(（[^）]*）)?$/.test(m)||/完了$/.test(m))&&!/でき(ません|なかった)|失敗/.test(m);
+  document.querySelectorAll('.toast.pop').forEach(e=>e.remove());
+  const t=document.createElement('div'); t.className='toast'+(pop?' pop':''); t.setAttribute('role','status');
+  if(pop){ const em=/^[^\p{L}\p{N}]+/u.exec(m); const body=em?m.slice(em[0].length).trim():m; t.innerHTML=`<span class="tpe">${h(em?em[0].trim():/削除|外し|空に/.test(m)?'🗑️':'✅')}</span><span>${h(body)}</span>`; }
+  else t.textContent=m;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),pop?1500:2800); }
 const mapUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 /* 12/12 本人：Google Earth・ゼンリンの地図も（費用ゼロ＝その場所を外の地図で開くだけ。ゼンリンの地図はYahoo!マップ＝地図データがゼンリン） */
 const MAPX={earth:['🌍','Google Earth',q=>'https://earth.google.com/web/search/'+encodeURIComponent(q)],sat:['🛰️','航空写真',q=>'https://www.google.com/maps?t=k&q='+encodeURIComponent(q)],zen:['🗾','ゼンリンの地図',q=>'https://map.yahoo.co.jp/search?q='+encodeURIComponent(q)]};
@@ -262,7 +268,14 @@ function occurs(e,s){
   if(r==='y') return s.slice(5)===e.date.slice(5);
   return false;
 }
-function itemsOn(s,catFilter){
+/* 12/18 本人：ホームやカレンダーに自動で出る知らせは、人によって要る・要らないが違う。種類ごとに「ホームに出す」「カレンダーに出す」を選べる。
+   どちらもオフ＝1日のカードだけ。ホームの知らせを押すと、すぐ切りかえの画面（notiSheet）が出る。新しい知らせもここに足すだけ */
+const NOTI=[ /* [key, 名前, カレンダーにも出るか] */
+  ['gomi','🗑️ ゴミ出し',0],['med','💊 お薬の時間',0],['medlow','💊 お薬の残りが少ない',0],['rain','☔ まもなく雨',0],['laundry','👕 洗濯物の取り込み',0],
+  ['backup','💾 バックアップのおすすめ',0],['star','⭐ 大事な予定',0],['cd','⏳ カウントダウン',0],['bday','🎂 誕生日・記念日',1],['kids','👶 子どもの行事・検診',1],['oshi','🌟 推しの予定',1]];
+function notiOn(k,w){ const o=(S.set.noti||{})[k]; return !o||o[w]!==false; }
+const NOTI_KIND={bd:'bday',an:'bday'};
+function itemsOn(s,catFilter,where){
   const out=[];
   for(const e of S.events){ if(occurs(e,s)&&(!catFilter||e.cat===catFilter)) out.push({k:'ev',e,allday:!e.time,unk:!e.time&&e.tmode==='unknown',time:e.time||'',color:evCat(e.cat).color}); }
   if(!catFilter||catFilter==='home'){
@@ -270,10 +283,11 @@ function itemsOn(s,catFilter){
     const mb=S.set.me&&S.set.me.bday; if(/^\d{4}-\d\d-\d\d$/.test(mb||'')&&mb.slice(5)===s.slice(5)&&mb<=s) out.push({k:'an',a:{name:'あなたの誕生日',me:true},allday:true,time:'',color:'#D6457A',yrs:age(mb,s)});
     for(const a of (S.annivs||[])){ if(a.date&&a.date.slice(5)===s.slice(5)&&a.date<=s){ const y=+s.slice(0,4)-+a.date.slice(0,4); out.push({k:'an',a,allday:true,time:'',color:'#C07A00',yrs:a.date.startsWith('0000')||y<=0?null:y}); } }
   }
-  if(!catFilter||catFilter==='kids') out.push(...kidItemsOn(s));
-  if(!catFilter||catFilter==='hobby') out.push(...oshiItemsOn(s));
+  if(!catFilter||catFilter==='kids') out.push(...kidItemsOn(s).map(x=>({...x,nk:'kids'})));
+  if(!catFilter||catFilter==='hobby') out.push(...oshiItemsOn(s).map(x=>({...x,nk:'oshi'})));
   out.sort((a,b)=>(a.allday===b.allday?0:a.allday?-1:1)||(!!a.unk-!!b.unk)||a.time.localeCompare(b.time));
-  return out;
+  const w=where||'cal'; if(w==='day') return out;
+  return out.filter(it=>{ if(it.k==='ev') return true; const k=it.nk||NOTI_KIND[it.k]||''; return !k||notiOn(k,w); });
 }
 const REP_LABEL={'':'','d':'毎日','wd':'平日だけ','w':'毎週','2w':'隔週','mn':'毎月','m':'毎月','y':'毎年'};
 /* 12/19 本人OK（他の予定アプリと比べて）：第n曜日・隔週・平日・毎日のくり返し */

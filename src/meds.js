@@ -45,6 +45,7 @@ function doseGroupBtn(gr,s,plain){ const all=gr.ds.every(d=>taken(s,d.key)); con
   <button class="mini ${all?'':'navi'}" data-act="medtakeg" data-k="${h(keys)}" data-s="${s}" style="align-self:center">${all?'✓ 飲んだ':plain?'飲んだ':'まとめて飲んだ'}</button></div>`; }
 function medTop(){
   if(S.set.mode!=='elder') return medLine();
+  if(!notiOn('med','home')) return '';
   const t=today(); if(isOff('健康')||isOff('健康/健康管理')) return '';
   const ds=dosesOn(t); if(!ds.length&&!(S.meds||[]).some(lowStock)) return '';
   const now=new Date(); const hm=pad(now.getHours())+':'+pad(now.getMinutes());

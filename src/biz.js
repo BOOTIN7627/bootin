@@ -14,7 +14,7 @@ const BIZ_TILES=[
 function bizRoute(x){ return x[2]==='cal'?'cal/'+today().slice(0,7):x[2]==='soon'?'bizsoon/'+encodeURIComponent(x[1]):x[2]; }
 function vBizHome(){
   const t=today(); const now=new Date();
-  const work=itemsOn(t).filter(it=>it.k==='ev').sort((a,b)=>(!a.time-!b.time)||a.time.localeCompare(b.time)).slice(0,5);
+  const work=itemsOn(t,undefined,'home').filter(it=>it.k==='ev').sort((a,b)=>(!a.time-!b.time)||a.time.localeCompare(b.time)).slice(0,5);
   const td=(S.todos||[]).filter(x=>!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,3);
   const tile=x=>`<button class="bztile ${x[2]==='soon'?'soon':''}" data-go="${bizRoute(x)}"><span class="em">${x[0]}</span><b>${h(x[1])}</b><small>${h(x[3])}</small>${x[2]==='soon'?`<i class="bzsoon">${x[4]}公開予定</i>`:''}</button>`;
   return `<div class="bizhome">

@@ -79,6 +79,7 @@ function routeView(r){
     case 'iken': return vIken();
     case 'room': return vRoom();
     case 'taikai': return vTaikai();
+    case 'notiset': return vNotiSet();
     case 'school': return vSchool();
     case 'kidschool': return vKidSchool(arg);
     case 'brain': return vBrain();

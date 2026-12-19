@@ -2302,3 +2302,15 @@ html[data-fx="gal"] .minirow.galcal .mcg button{padding-top:5px;padding-bottom:5
 .mbsum{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 8px}
 .mbsum>div{border:1.5px solid var(--line,#ccc);border-radius:10px;padding:6px 2px;text-align:center;background:var(--paper)}
 .mbsum b{display:block;font-size:1.25rem;line-height:1.1}.mbsum b small{font-size:.7rem;opacity:.7}.mbsum span{font-size:.72rem;opacity:.85}
+/* 12/19 知らせの出し方 */
+.notisw{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.notirow .notisw{flex-direction:row;margin:6px 0 0}
+.nsw{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;border:2px solid var(--line,#bbb);background:var(--paper);color:inherit;font:inherit;font-size:1rem}
+.nsw b{min-width:3.2em;padding:4px 8px;border-radius:999px;background:#ddd;color:#555;text-align:center;font-size:.9rem}
+.nsw.on{border-color:var(--ink)}.nsw.on b{background:var(--ink);color:var(--paper)}
+.notirow{padding:10px 0;border-bottom:1px solid var(--line,#ddd)}
+/* 12/19 「〜しました」の大きな表示（画面の中ほど、1.5秒） */
+.toast{font-size:1.05rem}
+.toast.pop{top:42%;bottom:auto;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 26px;border-radius:22px;font-size:1.3rem;line-height:1.45;min-width:60vw;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:tpop 1.5s ease forwards;pointer-events:none;z-index:9500}
+.toast.pop .tpe{font-size:2.4rem;line-height:1}
+@keyframes tpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
