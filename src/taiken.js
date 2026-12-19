@@ -7,29 +7,25 @@ const TAIKEN_MSG=`ごあいさつ
 
 ようこそ、BOOTINの世界へ。
 
-「栄枯盛衰」なんて言葉は当てはまらないかもしれませんが、咲き誇った花もやがて朽ちて散りゆくように、
-生あるものはその法則から免れるすべを知りません。人も同じです。
+人は誰でも年を重ね、能力も体力も、いつまでも絶頂には留まれません。
+年とともに、家族のこと、健康のこと、お金のこと、孤独のこと、人生の締めくくりのこと…さまざまな不安が頭をもたげます。
 
-能力的にも体力的にもいつまでも絶頂に留まることはできません。
-年を重ねるごとにさまざまな不安も頭をもたげます。
-家族について、健康について、老いについて、資金について、彼岸について、孤独について…。
+これらの不安をすべて解決できるものはありません。
+でも、私たちは生きている限り、前向きに、楽しく過ごしていきたいものですね。
 
-これらの不安をすべて解決できるものなんてありません。
-でも、私たちは生ある限り、前向きに楽しく過ごして生を全うしないとなりませんね。
+そこに寄り添い、少しでも暮らしに役立つアプリを作ってみようと思いました。
+このアプリは、昭和生まれの私が、同じ世代とその前後の中高年の方々を対象に作っています。
+専門アプリほど深くはありませんが、暮らしに必要なことを、幅広くひとまとめにしました。
 
-そこに寄り添い、少しでも生活に役立ててもらえるアプリを作ってみようと思いました。
-このアプリは、昭和38年生まれの私が、前後10～15歳の中高年の方々を対象として作っています。
-専門性のあるアプリではないけれど、浅くても幅広い機能を詰め込んでいます。
-
-これ一つの操作を今から覚えておけば、年を重ねても便利にお役立ていただける
-―これがこのアプリの開発コンセプトです。
-もちろん、学生さんだって、若い皆さんだって誰でも使えるものですが、特に高齢者に優しいアプリを目指しています。
+このアプリ一つの使い方を今から覚えておけば、年を重ねても、ずっと便利にお役立ていただけます。
+―これが、このアプリの開発コンセプトです。
+学生さんも、若い皆さんも、もちろん誰でも使えますが、特に高齢者にやさしいアプリを目指しています。
 
 これは、体験版です。
-皆さんのご意見、ご要望をお聞かせください。
-でき得る限り、応えて参ります。
+ご意見・ご要望は、アプリの「📮 ご意見・ご要望を送る」ボタンからお聞かせください。
+できる限り、お応えしてまいります。
 
-ぶーちんより`;
+ぶーちん（と、作った私）より`;
 const TAIKEN_SPEED=13; /* 流れる速さ（1秒に動く点の数）。遅くするなら数を小さく */
 const TAIKEN_NEW=false;
 const TAIKEN_BUBBLES=[ /* [文, 左%, 上%, 幅%] 本人の見本の絵の吹き出しの位置 */
@@ -45,7 +41,7 @@ function taikenPoster(force){
   if(!force&&(S.set.posterSeen&&!/poster=1/.test(location.search)||!(fromX||(TAIKEN_NEW&&!S.set.reg)))) return;
   if(document.querySelector('.tkp')) return;
   const el=document.createElement('div'); el.className='tkp';
-  const paras=TAIKEN_MSG.split(/\n\s*\n/).map((p,i)=>`<p class="${i===0?'tkttl':''}${/^ぶーちんより$/.test(p.trim())?' tksign':''}">${p.split('\n').map(h).join('<br>')}</p>`).join('');
+  const paras=TAIKEN_MSG.split(/\n\s*\n/).map((p,i)=>`<p class="${i===0?'tkttl':''}${/^ぶーちん.*より$/.test(p.trim())?' tksign':''}">${p.split('\n').map(h).join('<br>')}</p>`).join('');
   el.innerHTML=`<div class="tkp1"><div class="tkcrawl"><div class="tkpad"></div>${paras}<div class="tkpad2"></div></div>
     <div class="tkctl"><button class="tkpause" type="button">⏸ 止める</button><button class="tknext" type="button">つぎへ ›</button></div></div>
    <div class="tkp2" hidden><div class="tkwel">ようこそ！ BOOTINの世界へ</div><div class="tkbt">BOOTIN</div><div class="tkls">LIFE SUPPORT APP</div><div class="tkver">体験版</div>
