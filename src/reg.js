@@ -58,10 +58,12 @@ function regPlace(){
   if(IN_FRAME||isStand()) return '';
   if(inApp()) return `<div class="regplace stop"><b>⚠️ いまはLINEの中で開いています</b>
     <p>このままでは登録できません。先に、ふだんのブラウザで開き直してください。</p>
+    <p class="small"><b>すでにBOOTINをお使いの方は</b>、このページは閉じて、スマホのホーム画面のBOOTINのアイコンから開いてください。</p>
     <ol>${REG_IOS?'<li>右下（または右上）の「…」か共有のボタンを押す</li><li>「Safariで開く」を押す</li>':'<li>右上の「︙」（点3つ）を押す</li><li>「ブラウザで開く」を押す（Chromeで開きます）</li>'}</ol></div>`;
   const and=`<ol><li>右上の「︙」（点3つ）を押す</li><li>「ホーム画面に追加」を押す</li><li>「インストール」（または「追加」）を押す</li><li>ホーム画面にできた<b>BOOTINのアイコン</b>から開き直す</li></ol>`;
   const ios=`<ol><li>画面の下（または上）の<b>共有ボタン</b>（四角に↑の印）を押す</li><li>下に動かして「ホーム画面に追加」を押す</li><li>右上の「追加」を押す</li><li>ホーム画面にできた<b>BOOTINのアイコン</b>から開き直して、そこで登録する</li></ol>`;
   return `<div class="regplace"><b>📲 まず、スマホのホーム画面にBOOTINのアイコンを置きましょう</b>
+    <p class="small" style="margin:4px 0"><b>すでにBOOTINをお使いの方は</b>、このページは閉じて、ホーム画面のBOOTINのアイコンから開いてください（ここで登録し直す必要はありません）。</p>
     ${REG_IOS?ios:REG_AND?and:`<p class="small">スマホの方：Androidは右上の「︙」→「ホーム画面に追加」、iPhoneはSafariの共有ボタン→「ホーム画面に追加」。パソコンの方は、このまま登録できます。</p>`}
     ${REG_AND?'<p class="small muted">アイコンを置いたら、そこから開くといつでもすぐ使えます（このまま下で登録しても大丈夫です）。</p>':''}</div>`;
 }
