@@ -1,0 +1,121 @@
+/* ===== 12/19 予定の改善（本人OK 12/16「劣っているものはすべてやりましょう」）=====
+   ・くり返しの「この日だけ休み・この日だけ変える」
+   ・一言で入れる／LINEやメールの文を貼って入れる
+   ・あと○日（ホームに出す）
+   ・クロにゃん「AIにくわしく聞く」（使うAIを選ぶ）
+   ・旅行の行程をカレンダーに入れる */
+
+/* ---- 一言・貼り付けの読み取り ---- */
+function yNorm(t){ return String(t||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[：]/g,':').replace(/[／]/g,'/').replace(/[～〜]/g,'〜').replace(/\r/g,''); }
+function yParse(text){
+  const t=yNorm(text); const now=parseD(today()); const out={date:'',time:'',etime:'',place:'',title:''}; const cut=[];
+  const ds=d=>ymd(d); const WDS='日月火水木金土'; let m;
+  if((m=t.match(/(\d{4})[年\/.\-](\d{1,2})[月\/.\-](\d{1,2})日?/))){ out.date=ds(new Date(+m[1],+m[2]-1,+m[3])); cut.push(m[0]); }
+  else if((m=t.match(/(\d{1,2})月(\d{1,2})日/))||(m=t.match(/(?<![\d\/:])(\d{1,2})\/(\d{1,2})(?![\d\/])/))){ let d=new Date(now.getFullYear(),+m[1]-1,+m[2]); if(d<now) d=new Date(now.getFullYear()+1,+m[1]-1,+m[2]); out.date=ds(d); cut.push(m[0]); }
+  else if((m=t.match(/明後日|あさって/))){ out.date=addDays(today(),2); cut.push(m[0]); }
+  else if((m=t.match(/明日|あした|あす/))){ out.date=addDays(today(),1); cut.push(m[0]); }
+  else if((m=t.match(/今日|きょう|本日/))){ out.date=today(); cut.push(m[0]); }
+  else if((m=t.match(/(再来週|来週|今週)の?\s*([日月火水木金土])曜?日?/))){ const sun=addDays(today(),-now.getDay()); const add={今週:0,来週:7,再来週:14}[m[1]]; out.date=addDays(sun,add+WDS.indexOf(m[2])); cut.push(m[0]); }
+  else if((m=t.match(/(?:次の|今度の)?([日月火水木金土])曜日?/))){ let n=(WDS.indexOf(m[1])-now.getDay()+7)%7; out.date=addDays(today(),n); cut.push(m[0]); }
+  else if((m=t.match(/(?<![\d月\/])(\d{1,2})日(?!間)/))){ let d=new Date(now.getFullYear(),now.getMonth(),+m[1]); if(d<now) d=new Date(now.getFullYear(),now.getMonth()+1,+m[1]); out.date=ds(d); cut.push(m[0]); }
+  /* 時刻 */
+  const re=/(午前|午後|朝|夕方|夜)?\s*(\d{1,2})(?::(\d{2})|時(?:(\d{1,2})分|(半))?)/g; const tms=[];
+  while((m=re.exec(t))){ let hh=+m[2]; const mm=m[3]?+m[3]:m[4]?+m[4]:m[5]?30:0; if(hh>24||mm>59) continue; if(/午後|夕方|夜/.test(m[1]||'')&&hh<12) hh+=12; tms.push({v:pad(hh%24)+':'+pad(mm),i:m.index,e:m.index+m[0].length,s:m[0]}); }
+  if(tms.length){ out.time=tms[0].v; cut.push(tms[0].s);
+    if(tms[1]&&/〜|~|-|ー|から/.test(t.slice(tms[0].e,tms[1].i+1))&&tms[1].i-tms[0].e<6){ out.etime=tms[1].v; cut.push(t.slice(tms[0].e,tms[1].e)); } }
+  if((m=t.match(/(?:場所|会場|集合場所|集合)\s*[:は]?\s*([^\n]+)/))){ out.place=m[1].trim().slice(0,40); cut.push(m[0]); }
+  else if((m=t.match(/[@＠]\s*(\S+)/))){ out.place=m[1]; cut.push(m[0]); }
+  /* なにをする */
+  if((m=t.match(/(?:件名|用件|タイトル|内容|行事)\s*[:は]\s*([^\n]+)/))) out.title=m[1].trim();
+  else { const lines=t.split('\n').map(x=>x.trim()).filter(Boolean); const clean=l=>{ let x=l; for(const c of cut) x=x.split(c).join(' '); x=x.replace(/[（(][日月火水木金土祝][）)]/g,' ').replace(/[「」『』【】、。,.!！?？]/g,' ').replace(/\s+/g,' ').trim(); x=x.replace(/^(に|から|で|は|の|を)\s*/,'').replace(/\s*(に|から|で|は|を|です|があります|あります|します|しましょう|予定)$/,'').trim(); return x; };
+    const hit=lines.find(l=>cut.some(c=>c&&l.includes(c.split('\n')[0])))||lines[0]||''; out.title=clean(hit)||(lines.map(clean).find(Boolean)||''); }
+  out.title=out.title.slice(0,40); return out;
+}
+function yFill(r){
+  const set=(sel,v)=>{ const el=$(sel); if(el&&v) el.value=v; };
+  set('#ev-title',r.title); if(r.date){ set('#ev-date',r.date); $('#ev-date')?.dispatchEvent(new Event('change',{bubbles:true})); } set('#ev-place',r.place);
+  const tsel=(nm,v)=>{ if(!v) return; const [hh,mm]=v.split(':'); const H=$(`[name=${nm}_h]`), M=$(`[name=${nm}_m]`); if(!H||!M) return; H.value=hh; if(![...M.options].some(o=>o.value===mm)){ const o=document.createElement('option'); o.value=mm; o.textContent=mm+'分'; M.appendChild(o); } M.value=mm; };
+  if(r.time){ const rd=$('#ev-tmode input[value=set]'); if(rd){ rd.checked=true; $('#ev-times').hidden=false; } tsel('time',r.time); tsel('etime',r.etime); }
+}
+
+/* ---- くり返しの選び方：日にちを変えたら「毎月第○○曜」の名前も変える ---- */
+document.addEventListener('change',ev=>{ const tg=ev.target; if(!tg) return;
+  if(tg.id==='ev-rep'){ const w=$('#ev-untilw'); if(w) w.hidden=!tg.value; }
+  if(tg.id==='ev-date'&&tg.value){ const sel=$('#ev-rep'); if(!sel) return; for(const o of sel.options){ if(o.value==='mn') o.textContent=repLabel({rep:'mn',date:tg.value})+'（第○曜日）'; if(o.value==='m') o.textContent='毎月'+(+tg.value.slice(8))+'日'; } }
+});
+
+/* ---- あと○日（ホーム） ---- */
+function cdRows(){
+  const t=today(); const L=S.events.filter(e=>e.cd&&!e.rep&&e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  if(!L.length) return '';
+  return `<div class="evs cdrows">${L.map(e=>{ const n=Math.round((parseD(e.date)-parseD(t))/864e5);
+    return `<button class="ev cdrow" data-go="ev/${e.id}"><span class="tm">⏳</span><span class="bd"><b>${n?`${h(e.title)}まで あと${n}日`:`${h(e.title)}は 今日です`}</b><span>${jpDate(e.date)}</span></span></button>`; }).join('')}</div>`;
+}
+
+/* ---- AIにくわしく聞く ---- */
+const AIS=[['gemini','ジェミニ','https://gemini.google.com/app',false],['claude','Claude','https://claude.ai/new?q=',true],['chatgpt','ChatGPT','https://chatgpt.com/?q=',true]];
+function aiAskBox(q){
+  const cur=S.set.aiPick||'gemini';
+  return `<div class="sec aiask"><h3>🤖 AIにくわしく聞く</h3>
+    <p class="small" style="margin:0 0 6px">会話で答えてほしいときは、使うAIを押してください。${q?'いまの質問':'質問'}がコピーされ、そのAIが開きます。</p>
+    <div class="chips" style="flex-wrap:wrap;overflow:visible">${AIS.map(([k,n])=>`<button class="chip" aria-pressed="${cur===k}" data-act="aiask" data-k="${k}">${n}</button>`).join('')}</div>
+    <p class="small muted" style="margin:6px 0 0">どれも無料で使えます（はじめに登録が要ることがあります）。BOOTINの外のサービスなので、名前や住所など大事なことは書かないでください。</p></div>`;
+}
+
+Object.assign(ACTS,{
+  evskip:(el,d)=>{ const e=S.events.find(x=>x.id===d.id); if(!e) return; e.skip=e.skip||[]; if(!e.skip.includes(d.d)) e.skip.push(d.d); save(); toast('✅ '+jpDate(d.d,false)+'だけ休みにしました'); stack=['home']; go('day/'+d.d,true); },
+  evunskip:(el,d)=>{ const e=S.events.find(x=>x.id===d.id); if(!e) return; e.skip=(e.skip||[]).filter(x=>x!==d.d); save(); toast('✅ '+jpDate(d.d,false)+'を元に戻しました'); render(); },
+  evonly:(el,d)=>{ const e=S.events.find(x=>x.id===d.id); if(!e) return; e.skip=e.skip||[]; if(!e.skip.includes(d.d)) e.skip.push(d.d);
+    const c={...JSON.parse(JSON.stringify(e)),id:uid(),date:d.d,rep:'',until:'',end:'',skip:[]}; S.events.push(c); save();
+    toast('この日だけの予定を作りました。直して「登録する」を押してください'); go('ev/'+c.id); },
+  evquick:()=>{ const v=($('#evq')||{}).value||''; if(!v.trim()){ toast('上の枠に「明日10時 歯医者」のように書いてください'); return; }
+    const r=yParse(v); yFill(r); UI.evQuick=true;
+    toast(r.date||r.time?`読み取りました：${r.date?jpDate(r.date,false):''} ${r.time||''}。確かめて「登録する」を押してください`:'日にちが読み取れませんでした。下で選んでください');
+    $('#ev-title')?.scrollIntoView({block:'center'}); },
+  aiask:(el,d)=>{ const a=AIS.find(x=>x[0]===d.k); if(!a) return; S.set.aiPick=a[0]; save();
+    const q=(($('#kq')||{}).value||'').trim(); const tx=q?q+'\n\n（やさしい日本語で、要点を短く答えてください）':'';
+    if(tx&&navigator.clipboard) navigator.clipboard.writeText(tx).catch(()=>{});
+    window.open(a[3]&&tx?a[2]+encodeURIComponent(tx):a[2].replace(/\?q=$/,''),'_blank','noopener');
+    toast(tx?(a[3]?a[1]+'を開きました。質問が入っていなければ、入力欄を長押しして「貼り付け」てください':'質問をコピーしました。'+a[1]+'の入力欄を長押しして「貼り付け」→送ってください'):a[1]+'を開きました'); },
+  trip2cal:(el,d)=>{ const tr=(S.trips||[]).find(x=>x.id===d.id); if(!tr) return;
+    if(!tr.from){ toast('先に「✏️ 直す」で「行く日」を入れてください'); return; }
+    const lines=[]; try{ for(const dy of tripPlan(tr)){ lines.push(dy.d+'日目'+(dy.date?'（'+(+dy.date.slice(5,7))+'/'+(+dy.date.slice(8))+'）':'')); for(const r of dy.rows) if(r.kind==='stop'&&!r.s.inn) lines.push('　'+m2t(r.arr)+' '+r.s.name); } }catch(e){ (tr.stops||[]).forEach(s=>lines.push((s.day||1)+'日目 '+(s.time||'')+' '+s.name)); }
+    let e=S.events.find(x=>x.tripId===tr.id); const isNew=!e; if(!e){ e={id:uid(),tripId:tr.id}; S.events.push(e); }
+    Object.assign(e,{title:'🧳 '+tr.name,date:tr.from,end:tr.to&&tr.to>tr.from?tr.to:'',time:'',etime:'',tmode:'',cat:'hobby',rep:'',until:'',placeId:'',place:'',people:e.people||[],memo:lines.join('\n'),top:false,alarm:'',cd:true});
+    save(); toast(isNew?'✅ カレンダーに入れました（ホームに「あと○日」も出ます）':'✅ カレンダーの旅行の予定を新しい行程に直しました'); go('day/'+tr.from); },
+});
+
+/* ---- ぶーちんカード（12/16 本人：24日に合わせて送れるように。今ある絵に一言を重ねた1枚の画像） ---- */
+const BC_CH=[['boo','ぶーちん'],['en','エンちん'],['kuro','クロにゃん'],['teru','てるチン'],['eri','チビえり'],['ton','トンじい']];
+const BC_MSG=['メリークリスマス','あけましておめでとう','お誕生日おめでとう','ありがとう','おつかれさま','また会おうね'];
+const BC_BG=[['#FFF3C4','#E0A800'],['#FDE2E4','#D6457A'],['#DFF1E6','#2E8B57'],['#E3EEFB','#2D6CDF'],['#F3EDE2','#7A7363']];
+UI.bc=UI.bc||{ch:'boo',msg:BC_MSG[0],sub:'',bg:0};
+function vBCard(){ const c=UI.bc;
+  return sub('ぶーちんカード',`${sayBoo('絵と一言を選ぶと、カードの画像ができるよ。LINEで送ってね。')}
+  <div class="sec bcard"><canvas id="bc-cv" width="1080" height="1080" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:12px"></canvas>
+  <div class="btns"><button class="btn big w" data-act="bcsend">📤 LINEなどで送る</button></div>
+  <p class="small muted" style="margin:0">送る先が出ないときは「💾 画像を保存する」で保存して、LINEで写真として送ってください。</p>
+  <div class="btns"><button class="btn plain w" data-act="bcsave">💾 画像を保存する</button></div></div>
+  <div class="sec"><div class="f"><span class="lb">絵</span><div class="chips" style="flex-wrap:wrap;overflow:visible">${BC_CH.map(([k,n])=>`<button class="chip" aria-pressed="${c.ch===k}" data-act="bcset" data-k="ch" data-v="${k}">${n}</button>`).join('')}</div></div>
+  <div class="f"><span class="lb">一言</span><div class="chips" style="flex-wrap:wrap;overflow:visible">${BC_MSG.map(m=>`<button class="chip" aria-pressed="${c.msg===m}" data-act="bcset" data-k="msg" data-v="${m}">${m}</button>`).join('')}</div>
+    <input id="bc-msg" value="${h(c.msg)}" maxlength="16" placeholder="自分で書いてもOK（16文字まで）" style="margin-top:6px"></div>
+  <div class="f"><label for="bc-sub">小さく添える言葉（なくてもよい）</label><input id="bc-sub" value="${h(c.sub)}" maxlength="24" placeholder="例：いつもありがとう　〇〇より"></div>
+  <div class="f"><span class="lb">色</span><div class="chips">${BC_BG.map((b,i)=>`<button class="chip" aria-pressed="${c.bg===i}" data-act="bcset" data-k="bg" data-v="${i}" aria-label="色${i+1}"><span class="dot" style="background:${b[1]}"></span></button>`).join('')}</div></div></div>`,{crumb:'おたのしみ › ぶーちん劇場'}); }
+function bcDraw(){ const cv=$('#bc-cv'); if(!cv) return; const x=cv.getContext('2d'), c=UI.bc, [bg,fg]=BC_BG[c.bg]||BC_BG[0];
+  x.fillStyle=bg; x.fillRect(0,0,1080,1080); x.strokeStyle=fg; x.lineWidth=18; x.beginPath(); x.roundRect?x.roundRect(36,36,1008,1008,48):x.rect(36,36,1008,1008); x.stroke();
+  for(let i=0;i<14;i++){ x.fillStyle=fg+'33'; x.beginPath(); x.arc(90+((i*173)%900),90+((i*311)%900),10+(i%4)*6,0,7); x.fill(); }
+  const fit=(t,max,sz)=>{ let s=sz; do{ x.font=`900 ${s}px "Zen Maru Gothic","BIZ UDPGothic",sans-serif`; s-=4; }while(x.measureText(t).width>max&&s>30); };
+  x.textAlign='center'; x.fillStyle=fg; fit(c.msg,920,130); x.fillText(c.msg,540,210);
+  if(c.sub){ x.fillStyle='#4a4237'; fit(c.sub,900,58); x.fillText(c.sub,540,990); }
+  x.font='700 30px sans-serif'; x.fillStyle=fg+'AA'; x.textAlign='right'; x.fillText('BOOTIN',1000,90);
+  const im=new Image(); im.onload=()=>{ if(UI.bc!==c||!$('#bc-cv')) return; const H=c.sub?640:700, W=im.width*H/im.height; x.drawImage(im,540-W/2,c.sub?270:290,W,H); }; im.src=charaImg(c.ch); }
+function bcBlob(){ return new Promise(r=>{ const cv=$('#bc-cv'); if(!cv) return r(null); cv.toBlob(r,'image/png'); }); }
+document.addEventListener('input',ev=>{ const tg=ev.target; if(!tg) return; if(tg.id==='bc-msg'){ UI.bc={...UI.bc,msg:tg.value}; bcDraw(); } if(tg.id==='bc-sub'){ UI.bc={...UI.bc,sub:tg.value}; bcDraw(); } });
+new MutationObserver(()=>{ const cv=$('#bc-cv'); if(cv&&!cv.dataset.done){ cv.dataset.done=1; bcDraw(); } }).observe(document.documentElement,{childList:true,subtree:true});
+Object.assign(ACTS,{
+  bcset:(el,d)=>{ const v=d.k==='bg'?+d.v:d.v; UI.bc={...UI.bc,[d.k]:v}; render(); },
+  bcsend:async()=>{ const b=await bcBlob(); if(!b) return; const f=new File([b],'bootin-card.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); }catch(e){} }
+    else ACTS.bcsave(); },
+  bcsave:async()=>{ const b=await bcBlob(); if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='bootin-card.png'; document.body.appendChild(a); a.click(); a.remove(); toast('✅ 画像を保存しました。LINEで写真として送れます'); },
+});

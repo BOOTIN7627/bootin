@@ -20,7 +20,7 @@ const IMPL={
   '設定・機能/ホーム画面の設定':'settings','設定・機能/ホーム画面の設定/出すものと見た目':'settings',
   '設定・機能/マイルームの設定/データと見やすさ':'data',
   'NEWS・知識/NEWS/天気の詳細':'weather','NEWS・知識/NEWS/分野':'news','生活管理/天気・防災/天気':'weather','生活管理/天気・防災/防災情報':'bosai',
-  'おたのしみ/ぶーちん劇場/劇場':'gekijo','設定・機能/写真管理/写真管理':'photos','設定・機能/写真管理/写真':'photos',
+  'おたのしみ/ぶーちん劇場/劇場':'gekijo','おたのしみ/ぶーちん劇場/ぶーちんカード':'bcard','設定・機能/写真管理/写真管理':'photos','設定・機能/写真管理/写真':'photos',
   '私と家族/プライベート/マイプロフィール':'profile','生活管理/日常管理/地域コミュニティ':'chiiki','生活管理/家計管理/家計管理':'kakei','私と家族/家族のプロフィール/子ども':'kids','おたのしみ/推しの帳/推し活の道具':'oshi','おたのしみ/推しの帳/スポーツ':'oshi','おたのしみ/推しの帳/人と作品':'oshi','おたのしみ/旅行/旅行計画':'trips','おたのしみ/旅行/宿・キャンプ・車中泊をさがす':'stay','おたのしみ/ゲーム/簡単ゲーム':'hajime','おたのしみ/ゲーム/アプリ外ゲーム':'games','NEWS・知識/辞書/辞書':'dict','生活管理/日常管理/ゴミ出し':'gomi','私と家族/プライベート/もしものとき':'moshi'
 };
 /* 外せない土台 */
@@ -181,7 +181,8 @@ function gcalUrl(e){ const d=(e.date||'').replace(/-/g,''); if(!d) return '';
   if(e.time){ const st=d+'T'+e.time.replace(':','')+'00'; let et=e.etime; if(!et){ const [hh,mm]=e.time.split(':').map(Number); const m=hh*60+mm+60; et=String(Math.min(23,Math.floor(m/60))).padStart(2,'0')+':'+String(m>=24*60?59:m%60).padStart(2,'0'); } dates=st+'/'+d+'T'+et.replace(':','')+'00'; }
   else { const nx=new Date(e.date+'T00:00:00'); nx.setDate(nx.getDate()+1); dates=d+'/'+nx.getFullYear()+String(nx.getMonth()+1).padStart(2,'0')+String(nx.getDate()).padStart(2,'0'); }
   const det=[e.memo||'','（BOOTINから）'].filter(Boolean).join('\n');
-  const rr={w:'RRULE:FREQ=WEEKLY',m:'RRULE:FREQ=MONTHLY',y:'RRULE:FREQ=YEARLY'}[e.rep||''];
+  const BD=['SU','MO','TU','WE','TH','FR','SA'], d0=parseD(e.date);
+  const rr={d:'RRULE:FREQ=DAILY',wd:'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',w:'RRULE:FREQ=WEEKLY','2w':'RRULE:FREQ=WEEKLY;INTERVAL=2',mn:'RRULE:FREQ=MONTHLY;BYDAY='+Math.ceil(d0.getDate()/7)+BD[d0.getDay()],m:'RRULE:FREQ=MONTHLY',y:'RRULE:FREQ=YEARLY'}[e.rep||''];
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title||'予定')+'&dates='+dates+'&ctz=Asia%2FTokyo&details='+encodeURIComponent(det)+(e.place?'&location='+encodeURIComponent(e.place):'')+(rr?'&recur='+encodeURIComponent(rr):''); }
 const naviUrl=q=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
 function mapBtns(q){ if(!q) return ''; return `<a class="mini map" href="${mapUrl(q)}" target="_blank" rel="noopener">🗺️ MAP</a><a class="mini navi" href="${naviUrl(q)}" target="_blank" rel="noopener">🧭 NAVI</a>`; }
@@ -250,7 +251,13 @@ function occurs(e,s){
   const r=e.rep||'';
   if(!r) return s<=(e.end||e.date);
   if(e.until&&s>e.until) return false;
-  if(r==='w') return parseD(s).getDay()===parseD(e.date).getDay();
+  if(e.skip&&e.skip.includes(s)) return false;
+  const sd=parseD(s), ed=parseD(e.date);
+  if(r==='d') return true;
+  if(r==='wd') return sd.getDay()>0&&sd.getDay()<6;
+  if(r==='w') return sd.getDay()===ed.getDay();
+  if(r==='2w') return sd.getDay()===ed.getDay()&&Math.round((sd-ed)/864e5)%14===0;
+  if(r==='mn') return sd.getDay()===ed.getDay()&&Math.ceil(sd.getDate()/7)===Math.ceil(ed.getDate()/7);
   if(r==='m') return s.slice(8)===e.date.slice(8);
   if(r==='y') return s.slice(5)===e.date.slice(5);
   return false;
@@ -268,7 +275,9 @@ function itemsOn(s,catFilter){
   out.sort((a,b)=>(a.allday===b.allday?0:a.allday?-1:1)||(!!a.unk-!!b.unk)||a.time.localeCompare(b.time));
   return out;
 }
-const REP_LABEL={'':'','w':'毎週','m':'毎月','y':'毎年'};
+const REP_LABEL={'':'','d':'毎日','wd':'平日だけ','w':'毎週','2w':'隔週','mn':'毎月','m':'毎月','y':'毎年'};
+/* 12/19 本人OK（他の予定アプリと比べて）：第n曜日・隔週・平日・毎日のくり返し */
+function repLabel(e,date){ const r=e.rep||''; if(r!=='mn') return REP_LABEL[r]||''; const d=parseD(date||e.date); return '毎月第'+Math.ceil(d.getDate()/7)+'日月火水木金土'[d.getDay()]+'曜'; }
 function placeOf(e){ if(e.placeId){const p=S.places.find(x=>x.id===e.placeId); if(p) return {name:p.name,q:p.addr||p.name,id:p.id};} return e.place?{name:e.place,q:e.place}:null; }
 
 /* ---- 顔 ---- */
