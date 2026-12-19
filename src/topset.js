@@ -283,7 +283,7 @@ function vModeSet(arg){
   return sub(first?'はじめに：モード設定':'モード設定（ホームデザイン）',`${first?'<p class="msfirst">最初に、ホームの並び方（配置モード）と見た目（モードスタイル）を選びましょう。あとで「設定・機能 › モード設定」から、同じ順番でいつでも変えられます。</p>':''}${msNow()}<div class="sec"><h3><span class="tsno">1</span> 配置モード</h3><p class="small muted" style="margin:0 0 6px">ホームのボタンの並び方が変わります。</p>
     ${locked?`<p class="small" style="margin:0 0 6px">ジュニアを変えるには、親の合言葉（4けた）を入れてください。</p><div class="two"><input id="pin-in" inputmode="numeric" maxlength="4" aria-label="親の合言葉" class="pinin"><button class="btn plain" data-act="pinunlock">開ける</button></div>`
     :`<div class="choose">${r('mode','normal',s.mode,'ノーマル（普通）')}${r('mode','elder',s.mode,'シルバー（高齢者向け）')}${r('mode','student',s.mode,'ジュニア（学生向け）')}${r('mode','biz',s.mode,'ビジネス（仕事向け）')}</div>`}
-    ${more('<p>ノーマル（普通）：自分で選んだボタンがホームに並びます。</p><p>シルバー（高齢者向け）：ボタンと字を大きくして、「よく電話する人」やお薬を上に出します。</p><p>ジュニア（学生向け）：カレンダー・やること・時間割とテスト・脳トレ・辞書・家族に連絡などが並びます。ビジネスのカテゴリーは出ません。</p><p>ビジネス（仕事向け）：ホームが仕事用の画面になります（道具の多くは1月公開予定）。</p>','配置モードの説明')}</div>
+    ${more('<p>ノーマル（普通）：自分で選んだボタンがホームに並びます。</p><p>シルバー（高齢者向け）：ボタンと字を大きくして、「よく電話する人」やお薬を上に出します。</p><p>ジュニア（学生向け）：カレンダー・やること・時間割とテスト・脳トレ・辞書・家族に連絡などが並びます。ビジネスのカテゴリーは出ません。</p><p>ビジネス（仕事向け）：ホームが仕事用の画面になります（1月新機能追加予定）。</p>','配置モードの説明')}</div>
   <div class="sec"><h3><span class="tsno">2</span> モードスタイル</h3><p class="small muted" style="margin:0 0 6px">見た目だけが変わります。中身や入れたデータはそのままです。</p>
     <div class="choose">${STYLE_LIST.map(([k,t])=>r('style',k,s.style||'',t)).join('')}</div>
     ${more('<p>BOOTINシアターは、キャラが出て、ボタンがカテゴリーごとの色になります。</p><p>クール系（ブラック・レディース・クラフトホワイト・クールファッション）は、キャラは出ず、ボタンはデザインに合った色になります。</p>','モードスタイルの説明')}</div>
