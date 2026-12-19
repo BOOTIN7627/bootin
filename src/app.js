@@ -8,6 +8,7 @@ function routeView(r){
     case 'cal': return vCal(arg);
     case 'ev': return vEvent(arg);
     case 'evnew': return vEvent('',arg);
+    case 'bcard': return vBCard();
     case 'node': return vNode(arg);
     case 'people': return vPeople();
     case 'person': return vPerson(arg);
@@ -275,8 +276,8 @@ const ACTS={
   otasuke:()=>otasuke(),
   evsp:()=>{ const o=$('#ev-sp'); if(o){ o.hidden=false; o.scrollTop=0; } },
   evspok:()=>{ const o=$('#ev-sp'); if(!o) return; o.hidden=true; const f=o.closest('form');
-    const t=f&&f.querySelector('[name=top]')?.checked, a=f&&f.querySelector('[name=alon]')?.checked;
-    const sm=$('#ev-spsum'); if(sm) sm.textContent=[t?'⭐ 大事な予定':'',a?'🔔 音で知らせる':''].filter(Boolean).join('・')||'押すと、特別な設定ができます';
+    const t=f&&f.querySelector('[name=top]')?.checked, a=f&&f.querySelector('[name=alon]')?.checked, c=f&&f.querySelector('[name=cd]')?.checked;
+    const sm=$('#ev-spsum'); if(sm) sm.textContent=[t?'⭐ 大事な予定':'',a?'🔔 音で知らせる':'',c?'⏳ あと○日':''].filter(Boolean).join('・')||'押すと、特別な設定ができます';
     $('.evspbtn')?.scrollIntoView({block:'center'}); },
   qmemomic:()=>{ quickMemo(); setTimeout(()=>{ const ta=$('#qm-text'); if(ta) listen(t=>{ ta.value+=(ta.value?'\n':'')+t; ta.focus(); }); },150); },
   det:(el,d)=>{ UI.det=UI.det||{}; UI.det[d.c]=!UI.det[d.c]; render(); },
@@ -336,7 +337,7 @@ const FORMS={
   event:(f,fd)=>{
     const id=f.dataset.id; const e=id?S.events.find(x=>x.id===id):{id:uid()};
     const tm=k=>fd.get(k+'_h')?fd.get(k+'_h')+':'+fd.get(k+'_m'):'';
-    Object.assign(e,{title:fd.get('title').trim(),date:fd.get('date'),time:fd.get('tmode')==='set'?tm('time'):'',etime:fd.get('tmode')==='set'&&tm('time')?tm('etime'):'',tmode:fd.get('tmode')==='unknown'?'unknown':'',cat:fd.get('cat')||'other',rep:fd.get('rep')||'',placeId:fd.get('placeId')||'',place:fd.get('place').trim(),people:fd.getAll('people'),memo:fd.get('memo').trim(),top:!!fd.get('top'),alarm:fd.get('alon')?(fd.get('alarm')||'0'):''});
+    Object.assign(e,{title:fd.get('title').trim(),date:fd.get('date'),time:fd.get('tmode')==='set'?tm('time'):'',etime:fd.get('tmode')==='set'&&tm('time')?tm('etime'):'',tmode:fd.get('tmode')==='unknown'?'unknown':'',cat:fd.get('cat')||'other',rep:fd.get('rep')||'',until:fd.get('rep')?(fd.get('until')||''):'',cd:!!fd.get('cd'),placeId:fd.get('placeId')||'',place:fd.get('place').trim(),people:fd.getAll('people'),memo:fd.get('memo').trim(),top:!!fd.get('top'),alarm:fd.get('alon')?(fd.get('alarm')||'0'):''});
     if(!id) S.events.push(e); save(); toast('予定を登録しました'); stack=['home']; go('day/'+e.date,true);
   },
   person:(f,fd)=>{
