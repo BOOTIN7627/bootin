@@ -93,7 +93,7 @@ function vHome(){
     :stu?`<button class="ib hb dic" data-go="dict/kokugo">国語</button><button class="ib hb dic" data-go="dict/kanwa">漢和</button><button class="ib hb dic" data-go="dict/waei">和英</button><button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">聞く</button>`
     :`<button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">クロにゃんに聞く</button>`;
   return `
-  <div class="hcol1"><div class="hd hhd"><button class="brand grow" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt=""><span>BOOTIN</span></button>${impLight()}
+  <div class="hcol1"><div class="hd hhd"><button class="brand grow" data-act="opening" aria-label="BOOTIN（オープニングを見る）"><img src="${BOO_F}" alt=""><span class="bn">BOOTIN<i class="tkmark">体験版</i></span></button>${impLight()}
     ${elder||stu?'':head0}${stu&&nw?menuBtn():elder||stu?'<button class="ib hb gear gtxt" data-go="node/設定・機能" aria-label="設定・機能（モードの切りかえもここ）">⚙️ 設定・機能</button>':nw?menuBtn():'<button class="ib hb ghost icon gear" data-go="node/設定・機能" aria-label="設定・機能">⚙️</button>'}</div>${elder||stu?`<div class="hbtns ${elder?'el':'st'}">${head0}</div>`:''}
   ${fxOn()?fxHero():''}${th?'<div class="tth"><div class="tthl">':''}<div class="clockrow ${nw&&!tsh.cam?'nocam':''} ${nw&&cbPhotoTop(tsh,th)?'cbph':''}" ${fxOn()||(nw&&!tsh.clock)?'hidden':''}>${nw&&cbPhotoTop(tsh,th)?`<div class="cbphw">${topImgBox(1)}</div>`:''}<div class="clockw"><button class="clock ${glow?'glow':''}" id="clockBox" data-go="tools/clock"><span class="d" id="clockD">${jpDate(t)}</span><span class="t" id="clockT">--:--</span>
     <span class="k">${wareki(t)}${l?`・旧暦${l.leap?'閏':''}${l.m}月${l.d}日・${rokuyo(t)}`:''}${sekki(t)?`・${sekki(t)}`:''}${holJP(t)?`・${holJP(t)}`:''}</span></button>
@@ -786,7 +786,7 @@ function vSettings(){
     <button class="row" data-go="install"><span class="em">📲</span><span class="t"><b>ホーム画面に置く方法</b><span>アプリのように1回押しで開けます</span></span><span class="go">›</span></button>
   </div>
   </div></details>
-  <p class="small muted">BOOTIN 試作版 ${VERSION}</p>
+  <p class="small muted">BOOTIN 体験版 ${VERSION}</p>
   <p class="small muted" style="text-align:center">この画面の版：${BUILD}</p>`,{crumb:'設定・機能'});
 }
 function vFeatures(){

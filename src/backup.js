@@ -22,7 +22,7 @@ async function bkPhotos(){ try{ const db=await phdb(); return await new Promise(
 async function bkFile(){
   const o={...S,cache:{},_bk:{at:new Date().toISOString(),build:typeof BUILD!=='undefined'?BUILD:''}}; delete o.vault; /* 金庫は鍵のかかった形（vaultEnc）だけ入れる */
   o._photos=await bkPhotos();
-  const name='BOOTIN-backup-'+today()+'.txt';
+  const name='BOOTIN体験版_バックアップ_'+today()+'.txt';
   return new File([JSON.stringify(o)],name,{type:'text/plain'});
 }
 function bkDone(){ S.set.lastBackup=today(); delete S.set.bkSnooze; save(); render(); }
