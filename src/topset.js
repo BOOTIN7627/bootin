@@ -132,7 +132,7 @@ function topSetN(){
   <div class="sec"><h3>外のアプリ（下に小さく一列）</h3><p class="small muted" style="margin:0 0 6px">押すとそのアプリが開きます（アプリが入っていないときはホームページが開きます）。</p>
     <div class="chips cwrap">${Object.entries(EXTAPPS).map(([k,a])=>`<button class="chip" aria-pressed="${(S.set.extApps||['line']).includes(k)}" data-act="extt" data-k="${k}">${a.ic} ${h(a.n)}</button>`).join('')}${(S.set.extMine||[]).map((m,i)=>`<button class="chip" aria-pressed="true" data-act="extdel" data-i="${i}">🔗 ${h(m.n)} ✕</button>`).join('')}</div>
     <form class="extadd" data-form="extadd"><input name="n" placeholder="名前（例：楽天）" aria-label="足すアプリの名前"><input name="u" placeholder="アドレス（https://…）" aria-label="足すアプリのアドレス" inputmode="url"><button class="btn" type="submit">登録する</button></form></div>
-  <div class="sec"><h3>表に出すお知らせ</h3><p class="small muted" style="margin:0 0 6px">大事な予定・雨の注意・新着のお便り・防災は、いつも自動で出ます。下の3つは選べます。</p>${sh('gomi','ゴミの日')}${sh('med','お薬（今日の分）')}${sh('laundry','洗濯物の取り込み')}<label class="ck"><input type="checkbox" data-act="tsnews" ${S.set.newsOff?'':'checked'}> ニュースの見出し（下に5本）</label></div>`;
+  <div class="sec"><h3>表に出すお知らせ</h3><p class="small muted" style="margin:0 0 6px">大事な予定・雨の注意・新着のお便り・防災は、いつも自動で出ます。下の3つは選べます。</p>${sh('gomi','ゴミの日')}${sh('med','お薬（今日の分）')}${sh('laundry','洗濯物の取り込み')}<label class="ck"><input type="checkbox" data-act="tsnews" ${S.set.newsOff?'':'checked'}> ニュース（サイトを開くボタン）</label></div>`;
 }
 Object.assign(ACTS,{
   tsbtn:(el,d)=>{ const t=topShow(); const a=t.btns; const i=a.indexOf(d.k); if(i>=0) a.splice(i,1); else { if(a.length>=t.max){ toast('表には'+t.max+'つまでです。先にどれかを外してください'); render(); return; } a.push(d.k); } S.set[tsKey()]={...(S.set[tsKey()]||{}),btns:a}; save(); render(); },
