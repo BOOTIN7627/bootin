@@ -2,7 +2,7 @@
 function routeView(r){
   const [a,...rest]=r.split('/'); const arg=decodeURIComponent(rest.join('/'));
   switch(a){
-    case 'home': return (!S.set.reg&&!IN_FRAME)?vReg():(!S.set.msFirst&&!S.set.tsFirst&&!IN_FRAME)?vModeSet():(!S.set.tsFirst&&!IN_FRAME&&(S.set.mode==='normal'||S.set.mode==='student'))?vTsFirst():vHome();
+    case 'home': regLegacy(); return (!S.set.reg&&!IN_FRAME)?vReg():(!S.set.msFirst&&!S.set.tsFirst&&!IN_FRAME)?vModeSet():(!S.set.tsFirst&&!IN_FRAME&&(S.set.mode==='normal'||S.set.mode==='student'))?vTsFirst():vHome();
     case 'tsfirst': return vTsFirst();
     case 'day': return vDay(arg);
     case 'cal': return vCal(arg);
