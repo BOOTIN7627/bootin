@@ -39,7 +39,7 @@ function fxHands(){ const now=new Date(), s=now.getSeconds(), mi=now.getMinutes(
   set('fxHh',ho*30); set('fxHm',mi*6); set('fxHs',s*6); }
 setInterval(()=>{ if(fxOn()) fxHands(); },1000);
 function fxToday(){
-  const t=today(); const its=itemsOn(t).slice(0,3);
+  const t=today(); const its=itemsOn(t,undefined,'home').slice(0,3);
   const tt=it=>it.k==='ev'?`${it.e.time?it.e.time.replace(/^0/,''):'終日'}　${h(it.e.title)}`:it.k==='bd'?`🎂 ${h(it.p.name)}さんの誕生日`:h((it.a&&it.a.name)||'');
   return `<button class="fxw fxtoday" data-go="day/${t}"><b class="ttl">TODAY</b>${its.length?its.map(it=>`<span class="it">${tt(it)}</span>`).join(''):'<span class="it none">今日の予定はありません</span>'}</button>`;
 }

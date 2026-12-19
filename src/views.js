@@ -67,7 +67,7 @@ function vHome(){
   const nw=(S.set.mode==='normal'||S.set.mode==='student')&&!UI.editGrid; const tsh=topShow();
   /* 12/5 本人：BOOTINシアター（キャラありのいつものデザイン）では、好きな画像を時計と天気の右3分の1に */
   const th=nw&&!(typeof coolStyle==='function'&&coolStyle())&&!fxOn(); tsh.th=th;
-  const items=itemsOn(t).slice(0,4);
+  const items=itemsOn(t,undefined,'home').slice(0,4);
   let grid=S.set.grid.slice(0,9); while(grid.length<9) grid.push('');
   const show=grid;
   const cells=show.map((id,i)=>{
@@ -78,14 +78,14 @@ function vHome(){
     return `<${tag} class="cell" ${UI.editGrid?'':`data-act="open" data-id="${h(id)}"`}><span class="em">${emojiOf(id)}</span><span class="nm">${h(shortName(id))}</span>${ctl}</${tag}>`;
   }).join('');
   const star=S.events.filter(e=>e.top&&occurs(e,t));
-  const todaySec=`${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}${typeof cdRows==='function'?cdRows():''}<div class="sec t-today"><h2>今日の予定 <button class="detb" data-go="day/${t}">詳細を見る ›</button></h2>${tobanTag()}
+  const todaySec=`${(notiOn('star','home')?star:[]).map(e=>`<button class="evstar" data-noti="star" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}${typeof cdRows==='function'&&notiOn('cd','home')?`<div data-noti="cd">${cdRows()}</div>`:''}<div class="sec t-today"><h2>今日の予定 <button class="detb" data-go="day/${t}">詳細を見る ›</button></h2>${tobanTag()}
     ${items.length?`<div class="evs">${items.map(it=>evRow(it,t,true)).join('')}</div>`:`<p class="muted" style="margin:0">今日の予定はまだありません。</p>`}
     <div class="btns evaddrow">${(()=>{const cc=choreCells();return `<button class="btn evadd" data-go="evnew/${t}">${cc?'＋ 予定':'＋ 予定を入れる'}</button>${cc}`;})()}</div>${medLow()}</div>`;
   /* 12/5 本人OK：通常・学生のホームでは今日の予定を1行に（次の予定だけ、押すと1日のカード） */
-  const todayN=(()=>{ const all=itemsOn(t); const now=new Date().toTimeString().slice(0,5);
+  const todayN=(()=>{ const all=itemsOn(t,undefined,'home'); const now=new Date().toTimeString().slice(0,5);
     const nx=all.find(it=>it.time&&it.time>=now)||all.find(it=>!it.time)||null;
     const nm=it=>it.k==='ev'?it.e.title:it.k==='bd'?it.p.name+'さんの誕生日':it.a.name;
-    const gmN=gomiOn(t).length?1:0; const rest=nx?all.length-1+gmN:0; const cc=choreCells();
+    const gmN=gomiOn(t).length&&notiOn('gomi','home')?1:0; const rest=nx?all.length-1+gmN:0; const cc=choreCells();
     return `${star.map(e=>`<button class="evstar" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}${typeof cdRows==='function'?cdRows():''}<div class="sec t-today tdn"><button class="tdl" data-go="day/${t}"><span class="tdh">今日の予定</span><span class="tdx">${nx?`${nx.time?`<b>${nx.time.replace(/^0/,'')}</b> `:''}${h(nm(nx))}${rest>0?`<small>ほか${rest}件</small>`:''}`:gmN?'🗑️ ゴミ出し':'<span class="muted">なし</span>'}</span><span class="go">›</span></button><button class="tdadd" data-go="evnew/${t}" aria-label="予定を入れる">＋</button></div>${cc?`<div class="btns evaddrow tdcc">${cc}</div>`:''}${tobanTag()}${medLow()}`; })();
   const fav=elder?S.people.filter(p=>p.fav&&p.phones&&p.phones[0]&&p.phones[0].num):[];
   const glow=clockGlowOn();
@@ -179,7 +179,7 @@ function vDay(s){
   if(!/^\d{4}-\d\d-\d\d$/.test(s)) s=today();
   const l=lunar(s); const hj=holJP(s); const hc=holCN(s); const sk=sekki(s);
   /* 12/4 本人：色の説明はやめ、色の○だけ。時刻順、時刻のないものは下。ゴミは燃えるゴミ以外だけ脇に小さく。下は大カテゴリー9つ */
-  const items=itemsOn(s,'').slice().sort((a,b)=>(!a.time-!b.time)||a.time.localeCompare(b.time));
+  const items=itemsOn(s,'','day').slice().sort((a,b)=>(!a.time-!b.time)||a.time.localeCompare(b.time));
   /* 12/6 本人：ゴミ出しは（燃えるゴミも含めて全部）予定のいちばん最後に出す */
   const gm=gomiOn(s);
   return sub('1日のカード',`
@@ -666,13 +666,14 @@ function rainSoon(d){
 const RAINCODES=[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
 function rainNote(){
   const w=S.cache.wx&&S.cache.wx.data; const r=rainSoon(w); if(!r||r.now) return '';
-  return `<button class="rainnote" data-go="weather/h"><img src="${charaImg('teru','sad')}" alt="てるチン"><b>まもなく雨</b><span>${h(r.at)}ごろから${r.p!=null?`（${r.p}%）`:''}　傘と洗濯物に注意</span><span class="go">›</span></button>`;
+  if(!notiOn('rain','home')) return '';
+  return `<button class="rainnote" data-noti="rain" data-go="weather/h"><img src="${charaImg('teru','sad')}" alt="てるチン"><b>まもなく雨</b><span>${h(r.at)}ごろから${r.p!=null?`（${r.p}%）`:''}　傘と洗濯物に注意</span><span class="go">›</span></button>`;
 }
 function laundryBar(){
   if(S.set.laundry===false) return ''; const w=S.cache.wx&&S.cache.wx.data; const nd=new Date(); const hr=nd.getHours();
   const ss=w&&w.daily&&w.daily.sunset&&w.daily.time[0]===today()?w.daily.sunset[0]:null;
   if(ss){ const [H,M]=ss.slice(11,16).split(':').map(Number); const m=hr*60+nd.getMinutes(), s=H*60+M;
-    if(m>=s-30&&m<=s+90) return `<button class="laundry sun" data-go="weather"><span class="em">🌇👕</span><span class="t"><b>時間です、洗濯物取り込んで！</b><span>今日の日の入り ${H}:${String(M).padStart(2,'0')}（${h(S.set.wx.name)}）</span></span><span class="go">›</span></button>`; }
+    if(m>=s-30&&m<=s+90&&notiOn('laundry','home')) return `<button class="laundry sun" data-noti="laundry" data-go="weather"><span class="em">🌇👕</span><span class="t"><b>時間です、洗濯物取り込んで！</b><span>今日の日の入り ${H}:${String(M).padStart(2,'0')}（${h(S.set.wx.name)}）</span></span><span class="go">›</span></button>`; }
   return '';
 }
 function vWeather(mode){

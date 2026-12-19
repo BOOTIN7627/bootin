@@ -13,8 +13,8 @@ function bkDue(){
   return last===null?used>=3:last>=7;
 }
 function bkBar(){
-  if(!bkDue()) return ''; const last=bkDays(S.set.lastBackup);
-  return `<div class="laundry bkbar"><span class="t"><b>💾 バックアップしますか？</b><span>${last===null?'まだ一度もしていません':'最後は'+last+'日前'}</span></span>
+  if(!bkDue()||!notiOn('backup','home')) return ''; const last=bkDays(S.set.lastBackup);
+  return `<div class="laundry bkbar" data-noti="backup" data-ngo="setdata"><span class="t"><b>💾 バックアップしますか？</b><span>${last===null?'まだ一度もしていません':'最後は'+last+'日前'}</span></span>
     <span class="bkbtns"><button class="btn" data-act="bkgo">する</button><button class="btn plain" data-act="bklater">あとで</button></span></div>`;
 }
 /* 写真帳（IndexedDB）の写真を全部とり出す */

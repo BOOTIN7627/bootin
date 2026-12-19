@@ -114,21 +114,23 @@ function medCell(){
   const due=ds.filter(d=>!taken(t,d.key)&&d.time<=addMin(hm,60));
   const next=ds.find(d=>!taken(t,d.key));
   const keys=due.map(d=>d.key).join(',');
-  return `<div class="chore ${!next?'ok':''} ${due.length?'due':''}"><button class="cic" data-go="meds" aria-label="お薬">💊</button>${!next?'<span class="cok">✓ OK！</span>':due.length?`<button class="cdone" data-act="medtakeg" data-k="${h(keys)}" data-s="${t}">完了</button>`:`<span class="cnx">${ds.some(d=>taken(t,d.key))?'✓ OK！<small>':'<small>'}次は ${next.time}</small></span>`}</div>`;
+  if(!notiOn('med','home')) return '';
+  return `<div class="chore ${!next?'ok':''} ${due.length?'due':''}" data-noti="med"><button class="cic" data-go="meds" aria-label="お薬">💊</button>${!next?'<span class="cok">✓ OK！</span>':due.length?`<button class="cdone" data-act="medtakeg" data-k="${h(keys)}" data-s="${t}">完了</button>`:`<span class="cnx">${ds.some(d=>taken(t,d.key))?'✓ OK！<small>':'<small>'}次は ${next.time}</small></span>`}</div>`;
 }
 function gomiCell(){
   if(S.set.mode!=='elder'&&S.set.mode!=='biz'&&!topShow().gomi) return '';
   const t=today(); const td=gomiOn(t); const hr=new Date().getHours();
   const tm=hr>=15?gomiOn(addDays(t,1)):[];
   const done=((S.gomiDone||{})[t]);
-  if(td.length&&!done) return `<div class="chore due"><button class="cic" data-go="gomi" aria-label="ゴミ出し（${td.map(g=>h(g.name)).join('・')}）">🗑️</button><span class="cty">${td.map(g=>g.em||'').join('')}</span><button class="cdone" data-act="gomidone">完了</button></div>`;
-  if(td.length&&done) return `<div class="chore ok"><button class="cic" data-go="gomi" aria-label="ゴミ出し">🗑️</button><span class="cok">✓ OK！</span>${tm.length?`<span class="cnx"><small>明日 ${tm.map(g=>g.em||'').join('')}</small></span>`:''}</div>`;
-  if(tm.length) return `<div class="chore"><button class="cic" data-go="gomi" aria-label="ゴミ出し（明日：${tm.map(g=>h(g.name)).join('・')}）">🗑️</button><span class="cnx"><small>明日</small> ${tm.map(g=>g.em||'').join('')}</span></div>`;
+  if(!notiOn('gomi','home')) return '';
+  if(td.length&&!done) return `<div class="chore due" data-noti="gomi"><button class="cic" data-go="gomi" aria-label="ゴミ出し（${td.map(g=>h(g.name)).join('・')}）">🗑️</button><span class="cty">${td.map(g=>g.em||'').join('')}</span><button class="cdone" data-act="gomidone">完了</button></div>`;
+  if(td.length&&done) return `<div class="chore ok" data-noti="gomi"><button class="cic" data-go="gomi" aria-label="ゴミ出し">🗑️</button><span class="cok">✓ OK！</span>${tm.length?`<span class="cnx"><small>明日 ${tm.map(g=>g.em||'').join('')}</small></span>`:''}</div>`;
+  if(tm.length) return `<div class="chore" data-noti="gomi"><button class="cic" data-go="gomi" aria-label="ゴミ出し（明日：${tm.map(g=>h(g.name)).join('・')}）">🗑️</button><span class="cnx"><small>明日</small> ${tm.map(g=>g.em||'').join('')}</span></div>`;
   return '';
 }
 /* 12/4 本人：薬とゴミは「今日の予定」の中、予定を入れるボタンと同じ1行に */
 function choreCells(){ return [S.set.mode==='elder'?'':medCell(),gomiCell()].filter(Boolean).join(''); }
-function medLow(){ return S.set.mode!=='elder'&&!isOff('健康')&&(S.meds||[]).some(lowStock)?`<p class="small" style="margin:6px 0 0;color:var(--warn);font-weight:700">⚠ 残りが少ないお薬があります</p>`:''; }
+function medLow(){ return S.set.mode!=='elder'&&!isOff('健康')&&notiOn('medlow','home')&&(S.meds||[]).some(lowStock)?`<p class="small" data-noti="medlow" data-ngo="meds" style="margin:6px 0 0;color:var(--warn);font-weight:700">⚠ 残りが少ないお薬があります</p>`:''; }
 /* カレンダーの右の空き：好きな画像（12/4 本人：ぶーちんよりは一番下の右へ） */
 function styleBtn(sm){ return `<button class="stylebar${sm?' sm':''}" data-act="stylepick" aria-label="モードスタイルを変える（今：${h(styleName())}）"><span class="sbl1">🎨 モードスタイル</span>${sm?'':`<span class="sbl2">${h(styleName())} ›</span>`}</button>`; }
 function topImgBox(noSt){ const img=S.set.topImg;
@@ -331,3 +333,38 @@ async function topImgTone(t){ const o=S.set.topImgOrig||S.set.topImg; if(!o) ret
 async function topImgPick(){ const o=S.set.topImgOrig; if(!o){ render(); return; } const cur=S.set.topImgTone||'mono';
   const pv=await Promise.all(TOPIMG_TONES.map(([k])=>topImgDraw(o,k)));
   sheet('🖼️ 写真の色を選ぶ',`<p class="small muted" style="margin:0 0 8px">ホームの雰囲気に合わせて、写真の色を選べます。あとで「色を変える」から何度でも選び直せます。</p><div class="tipal">${TOPIMG_TONES.map(([k,n],i)=>`<button class="tipc ${k===cur?'on':''}" data-act="topimgtone" data-c="${k}"><img src="${pv[i]}" alt="">${n}</button>`).join('')}</div>`); render(); }
+
+/* ===== 12/18 本人：ホームに出た知らせを押したら、すぐ「出す・出さない」を選べる画面 =====
+   知らせの中の「完了」「する」などのボタンは今まで通り。それ以外の所を押すとこの画面（いちばん上に元の「開く」） */
+window.addEventListener('click',ev=>{
+  const el=ev.target.closest('[data-noti]'); if(!el) return;
+  const b=ev.target.closest('button,a'); if(b&&b!==el&&(b.dataset.act||b.tagName==='A')) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const go=(b&&b!==el&&b.dataset.go)||el.dataset.go||el.dataset.ngo||el.querySelector('[data-go]')?.dataset.go||'';
+  notiSheet(el.dataset.noti,go);
+},true);
+function notiName(k){ const n=NOTI.find(x=>x[0]===k); return n?n[1]:k; }
+function notiSheet(k,go){ UI.notiK=k; UI.notiGo=go;
+  const n=NOTI.find(x=>x[0]===k)||[k,k,0]; const hm=notiOn(k,'home'), cl=notiOn(k,'cal');
+  sheet(`${n[1]}の知らせ`,`${go?`<div class="btns"><button class="btn big" data-act="notigo" style="width:100%">› 中身を開く</button></div>`:''}
+  <div class="notisw">
+   <button class="nsw ${hm?'on':''}" data-act="notiset" data-k="${k}" data-w="home"><span>ホームに出す</span><b>${hm?'オン':'オフ'}</b></button>
+   ${n[2]?`<button class="nsw ${cl?'on':''}" data-act="notiset" data-k="${k}" data-w="cal"><span>カレンダーに出す</span><b>${cl?'オン':'オフ'}</b></button>`:''}
+   <button class="btn plain" data-act="notiday" data-k="${k}" style="width:100%">1日のカードだけに出す</button>
+  </div>
+  <p class="small muted" style="margin:8px 0 6px">元に戻すときは「⚙️ 設定・機能」→「🏠 ホームのボタン」→「🔔 知らせの出し方」。</p>
+  <div class="btns"><button class="btn plain" data-act="notiall" style="width:100%">🔔 知らせの出し方（全部の設定のし直し）</button></div>`); }
+function vNotiSet(){
+  return sub('知らせの出し方',`<p class="small muted" style="margin:0 0 8px">ホームやカレンダーに自動で出る知らせを、種類ごとに選べます。両方オフにすると「1日のカード」の中だけに出ます。</p>
+  <div class="notilist">${NOTI.map(([k,nm,c])=>{ const hm=notiOn(k,'home'), cl=notiOn(k,'cal');
+    return `<div class="notirow"><b>${nm}</b><div class="notisw"><button class="nsw ${hm?'on':''}" data-act="notiset" data-k="${k}" data-w="home"><span>ホーム</span><b>${hm?'オン':'オフ'}</b></button>${c?`<button class="nsw ${cl?'on':''}" data-act="notiset" data-k="${k}" data-w="cal"><span>カレンダー</span><b>${cl?'オン':'オフ'}</b></button>`:''}</div></div>`; }).join('')}</div>
+  <div class="btns"><button class="btn plain" data-act="notireset">すべて元に戻す（全部オン）</button></div>`,{crumb:'設定・機能 › ホームのボタン'}); }
+Object.assign(ACTS,{
+  notigo:()=>{ $('.sheet-bg')?.remove(); if(UI.notiGo) go(UI.notiGo); },
+  notiset:(el,d)=>{ S.set.noti=S.set.noti||{}; const o=S.set.noti[d.k]=S.set.noti[d.k]||{}; const now=notiOn(d.k,d.w); o[d.w]=!now; save();
+    toast(`${now?'🔕':'🔔'} ${notiName(d.k)}を${d.w==='home'?'ホーム':'カレンダー'}に${now?'出さないようにしました':'出すようにしました'}`);
+    if($('.sheet-bg')){ $('.sheet-bg').remove(); notiSheet(d.k,UI.notiGo); } render(); },
+  notiday:(el,d)=>{ S.set.noti=S.set.noti||{}; S.set.noti[d.k]={home:false,cal:false}; save(); $('.sheet-bg')?.remove(); render(); toast(`🔕 ${notiName(d.k)}は1日のカードだけに出します`); },
+  notiall:()=>{ $('.sheet-bg')?.remove(); go('notiset'); },
+  notireset:()=>{ S.set.noti={}; save(); render(); toast('🔔 すべての知らせを元に戻しました'); }
+});

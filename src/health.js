@@ -95,7 +95,7 @@ function vHCheck(){
     <p class="small muted" style="margin:6px 0">わかる項目だけで大丈夫です。</p>
     <div class="btns"><button class="btn" type="submit">登録する</button></div></form>
   <form class="sec" data-form="hckitem"><h3>項目を足す</h3><div class="two"><div class="f"><label for="hi-n">項目の名前</label><input id="hi-n" name="name" required placeholder="例：γ-GTP"></div><div class="f"><label for="hi-u">単位</label><input id="hi-u" name="unit" placeholder="例：U/L"></div></div>
-    <div class="btns"><button class="btn plain" type="submit">登録する</button></div></form>`,{crumb:'健康 › 健康管理'});
+    <div class="btns"><button class="btn" type="submit">登録する</button></div></form>`,{crumb:'健康 › 健康管理'});
 }
 Object.assign(ACTS,{
   hckdel:el=>{ if(!sure(el)) return; hck().recs=hck().recs.filter(r=>r.id!==el.dataset.id); save(); render(); }
