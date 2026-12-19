@@ -15,7 +15,7 @@ const CAMEO_ROLE={
  ton:['家計簿、つけたか？','予定は前もって入れとけよ','ゴミの日、忘れるなよ'],
  eri:['今日の運勢、見てこ！','やること、片付けてこ！','星座占い、出てるよ'],
  aya:['今日、歩いた？','体重、記録しなさいよ','ストレッチくらいしなさい'],
- masi:['今朝も走ってきました！','水分とってます？','健康の記録、続いてます？'],
+ masi:['コンプラ違反ですよ、コンプラ大丈夫ですか？'], /* 12/19 本人：登場するときは必ずこの決めゼリフ */
  fa:['お兄さん、買い物リスト作った？','冷蔵庫の中、大丈夫？','ゴミの日、近いかも'],
  angie:['アンギエ、買い物いってくる！','アンギエ、お掃除したよ…たぶん','アンギエ、ゴミ出しまかせて！'],
  oz:['使い方で困ったら、説明を見てね','設定・機能から好きに変えられますよ','バックアップ、忘れずにね'],
@@ -24,7 +24,7 @@ const CAMEO_ROLE={
  koji:['いい写真、撮れた？','今日の空、絵になるねえ','美術館でも行かない？'],
  kane:['今日の商談、準備OK？','経済ニュースもチェックですよ','やること、優先順位つけましょう']
 };
-function cameoSay(k){ const r=CAMEO_ROLE[k]; const a=(r&&Math.random()<2/3)?r:CAMEO_SAY; return a[Math.floor(Math.random()*a.length)]; }
+function cameoSay(k){ if(k==='masi') return CAMEO_ROLE.masi[0]; const r=CAMEO_ROLE[k]; const a=(r&&Math.random()<2/3)?r:CAMEO_SAY; return a[Math.floor(Math.random()*a.length)]; }
 function cameoPick(){ let x=Math.random()*100; for(const [k,w] of CAMEO_W){ if((x-=w)<0) return k; } return 'boo'; }
 function cameoOff(){ document.querySelector('.cameo')?.remove(); }
 function cameoTry(r){
