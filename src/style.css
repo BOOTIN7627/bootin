@@ -2359,3 +2359,6 @@ html[data-style] .mhb.box{background:color-mix(in srgb,var(--accent) 10%,var(--c
 .tkctl .tknext.glow{background:rgba(15,181,168,.55);box-shadow:0 0 18px rgba(159,243,234,.8)}
 .tkcrawl p{text-align:left}
 .tkcrawl p.tkttl{text-align:center}
+
+.nwbtns{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px}.nwbtns a,.nwgrid a,.nwcats a{text-decoration:none;text-align:center}
+.nwgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
