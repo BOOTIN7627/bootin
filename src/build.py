@@ -15,29 +15,49 @@ body=f'<style>{css}</style>\n<div id="app"></div>\n<script>\n{js}\n</script>\n'
 open('bootin-art.html','w').write('<title>BOOTIN 試作版</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'+fonts+'\n'+body)
 # pwa
 os.makedirs('pwa',exist_ok=True)
+# 12/20 起動が遅い・固まる：大きな絵を index.html に埋め込まず、別のファイル（img/）にして必要なときだけ読む
+import hashlib
+shutil.rmtree('pwa/img',ignore_errors=True); os.makedirs('pwa/img',exist_ok=True)
+_EXT={'image/webp':'webp','image/png':'png','image/jpeg':'jpg','image/svg+xml':'svg','font/ttf':'ttf'}
+def _ext(m):
+    mt,b=m.group(1),m.group(2)
+    raw=base64.b64decode(b); fn='img/'+hashlib.sha1(raw).hexdigest()[:12]+'.'+_EXT[mt]
+    if not os.path.exists('pwa/'+fn): open('pwa/'+fn,'wb').write(raw)
+    return fn
+pbody=re.sub(r'<metadata>[\s\S]*?</metadata>','',body)
+pbody=re.sub(r"data:image/(webp|png|jpeg|svg\+xml);base64,'\+'","data:image/\\1;base64,",pbody)
+pbody=re.sub(r"data:font/ttf;base64,'\+'","data:font/ttf;base64,",pbody)
+pbody=re.sub(r"data:(image/webp|image/png|image/jpeg|image/svg\+xml|font/ttf);base64,([A-Za-z0-9+/=]{6000,})",_ext,pbody)
 head=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BOOTIN</title><meta name="theme-color" content="#F6C915"><link rel="manifest" href="manifest.webmanifest?v=6">
 <link rel="icon" href="icon4-192.png"><link rel="apple-touch-icon" href="icon4-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BOOTIN">
 {fonts}<style>:root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}[hidden]{{display:none!important}}img{{max-width:100%}}</style></head><body>'''
-open('pwa/index.html','w').write(head+body.replace('<div id="app"></div>','<div id="app"></div>'+SPLASH,1)+'</body></html>')
+open('pwa/index.html','w').write(head+pbody.replace('<div id="app"></div>','<div id="app"></div>'+SPLASH,1)+'</body></html>')
 json.dump({"name":"BOOTIN","short_name":"BOOTIN","start_url":"./?app=2","scope":"./","display":"standalone","background_color":"#1E1B14","theme_color":"#000000","lang":"ja",
  "id":"./?app=2","share_target":{"action":"./","method":"GET","params":{"title":"title","text":"text","url":"url"}},"icons":[{"src":"icon4-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon4-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon4-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},open('pwa/manifest.webmanifest','w'),ensure_ascii=False)
 import time
 ver=str(int(time.time()))
-open('pwa/sw.js','w').write(f"""const C='bootin-{ver}';
+open('pwa/sw.js','w').write(f"""const C='bootin-{ver}',IC='bootin-img';
 self.addEventListener('install',e=>{{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon4-192.png','icon4-512.png'].map(x=>new Request(x,{{cache:'reload'}})))));self.skipWaiting();}});
-self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim();}});
-/* 12/4 トンネルなど電波が弱いとき：3秒待っても全部届かなければ、スマホにしまってある版で開く */
+self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==IC).map(k=>caches.delete(k)))));self.clients.claim();imgFill();}});
+/* 絵は起動を待たせず、裏で少しずつスマホにしまう（電波のない所でも絵が出るように）。使わなくなった絵は消す */
+const IMGS={json.dumps(sorted(os.listdir('pwa/img')))};
+function imgFill(){{caches.open(IC).then(async c=>{{const ks=await c.keys();const have=new Set();for(const k of ks){{const n=new URL(k.url).pathname.split('/img/')[1];if(IMGS.includes(n))have.add(n);else c.delete(k);}}
+ for(const n of IMGS){{if(have.has(n))continue;try{{const r=await fetch('img/'+n);if(r.ok)await c.put('img/'+n,r);}}catch(x){{return;}}}}}}).catch(()=>{{}});}}
+/* 12/20 起動を速く：アイコンから開いたときは、スマホにしまってある版をすぐ出し、新しい版は裏で受け取って次に開いたときに使う。
+   絵（img/）は名前が中身で決まるので、一度受け取ったらスマホから出す */
 self.addEventListener('fetch',e=>{{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.includes('/icontest/')||u.pathname.includes('/xmas'))return;
-const nav=e.request.mode==='navigate';
-const cached=()=>caches.match(e.request,{{ignoreSearch:true}}).then(r=>r||caches.match('index.html'));
+if(u.pathname.includes('/img/')){{e.respondWith(caches.open(IC).then(c=>c.match(e.request,{{ignoreSearch:true}}).then(r=>r||fetch(e.request).then(n=>{{if(n.ok)c.put(e.request,n.clone());return n;}}))));return;}}
+if(e.request.mode==='navigate'){{
+ const net=fetch(u.pathname+'?v='+Date.now(),{{cache:'no-store',credentials:'same-origin'}}).then(r=>{{if(!r.ok)throw 0;return r.blob().then(b=>{{const ok=new Response(b,{{status:200,headers:{{'Content-Type':'text/html; charset=utf-8'}}}});caches.open(C).then(c=>c.put('index.html',ok.clone()));return ok;}});}});
+ e.respondWith(caches.match('index.html').then(r=>{{if(r){{e.waitUntil(net.catch(()=>{{}}));return r;}}return net.catch(()=>Response.error());}}));return;}}
 e.respondWith(new Promise(res=>{{let done=false;const fin=r=>{{if(!done&&r){{done=true;res(r);}}}};
- const t=setTimeout(()=>cached().then(fin),nav?3000:4000);
- fetch(nav?u.pathname+'?v='+Date.now():e.request.url,{{cache:nav?'no-store':'no-cache',credentials:'same-origin'}}).then(r=>{{if(!r.ok)throw 0;return nav?r.blob().then(b=>new Response(b,{{status:200,headers:r.headers}})):r;}}).then(r=>{{const cp=r.clone();const late=done;caches.open(C).then(async c=>{{const k=nav?'index.html':e.request;let old=null;if(nav&&late){{const o=await c.match(k);if(o)old=(await o.blob()).size;}}const nb=nav&&late?await cp.clone().blob():null;await c.put(k,cp);
-  /* 12/12 古い版で開いたあとに新しい版が届いたら、画面に「新しい版が届きました」を出す */
-  if(nb&&old!==null&&nb.size!==old){{const cl=await self.clients.matchAll({{type:'window'}});cl.forEach(x=>x.postMessage({{t:'fresh'}}));}}}});clearTimeout(t);fin(r);}})
+ const cached=()=>caches.match(e.request,{{ignoreSearch:true}});
+ const t=setTimeout(()=>cached().then(fin),4000);
+ fetch(e.request.url,{{cache:'no-cache',credentials:'same-origin'}}).then(r=>{{if(!r.ok)throw 0;const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));clearTimeout(t);fin(r);}})
  .catch(()=>{{clearTimeout(t);cached().then(r=>fin(r||Response.error()));}});}}));}});
 """)
+
 for f in ['icon-192.png','icon-512.png']: shutil.copy(f,'pwa/'+f.replace('icon-','icon4-'))
 for f in ['icon-192.png','icon-512.png']:
     if os.path.exists('pwa/'+f): os.remove('pwa/'+f)
