@@ -100,3 +100,15 @@ function vBosai(){
     <p class="small muted">情報のもと：気象庁・国土地理院・P2P地震情報（どれも無料）。このアプリは補助です。大事な判断は公式の発表で確かめてください。</p>`;
   return sub('防災情報',body,{crumb:'生活管理 › 天気・防災'});
 }
+
+/* 12/21 本人「今いる場所を押すと、静岡県静岡市などと出ないの？」→ 国土地理院（無料）で緯度経度→市区町村コード→名前（muni.js）
+   muni.js は使うときに1回だけ読む（ふだんの起動には影響しない） */
+let muniP=null;
+function muniLoad(){ if(muniP) return muniP; muniP=new Promise(res=>{ window.GSI=window.GSI||{}; GSI.MUNI_ARRAY=GSI.MUNI_ARRAY||{};
+  const s=document.createElement('script'); s.src='https://maps.gsi.go.jp/js/muni.js'; s.onload=()=>res(window.GSI&&GSI.MUNI_ARRAY||{}); s.onerror=()=>{muniP=null;res({});}; document.head.appendChild(s); }); return muniP; }
+async function placeName(lat,lon){
+  try{ const d=await getJSON(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`);
+    const r=d&&d.results; if(!r||!r.muniCd) return ''; const M=await muniLoad(); const c=String(r.muniCd);
+    const v=M[c]||M[String(+c)]||M[c.padStart(5,'0')]; if(!v) return '';
+    const a=String(v).split(','); return (a[1]+a[3]).replace(/[\s　]/g,'');
+  }catch(e){ return ''; } }

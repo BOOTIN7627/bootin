@@ -314,7 +314,14 @@ const ACTS={
     }catch(e){ T.calc=''; toast('式が正しくありません'); }
     D.textContent=T.calc||'0';
   },
-  wxhere:()=>{ if(!navigator.geolocation){toast('この画面では今いる場所が使えません');return;} navigator.geolocation.getCurrentPosition(p=>{S.set.wx={name:'今いる場所',lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)}; S.cache.wxErr=0; save(); render(); loadWx(true).then(()=>render());},()=>toast('今いる場所を使えませんでした。一覧から選んでください'),{timeout:10000}); },
+  /* 12/21 本人「今いる場所が反応しない」→ 調べている間も表示を出し、天気の読み込み中でも必ず読み直す。断られたときは直し方を言う */
+  wxhere:()=>{ if(!navigator.geolocation){toast('この画面では今いる場所が使えません');return;}
+    toast('📍 今いる場所を調べています…（数秒かかります）');
+    navigator.geolocation.getCurrentPosition(async p=>{S.set.wx={name:'今いる場所',lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)}; S.cache.wxErr=0; save(); render();
+      const nm=await placeName(S.set.wx.lat,S.set.wx.lon); if(nm){ S.set.wx.name=nm; S.set.wx.here=1; save(); render(); }
+      for(let k=0;k<40&&wxLoading;k++) await new Promise(r=>setTimeout(r,250));
+      const d=await loadWx(true); render(); toast(d?'✅ '+(nm?nm+'（今いる場所）':'今いる場所')+'の天気にしました':'場所は変えましたが、天気を読み込めませんでした。電波のある所で「最新情報に更新」を押してください');},
+      e=>toast(e&&e.code===1?'位置情報が許可されていません。スマホの設定で、位置情報をオンにし、BOOTIN（Chrome）に位置情報を許可してください':'今いる場所が分かりませんでした。少し待ってもう一度押すか、一覧から選んでください'),{timeout:15000,maximumAge:300000}); },
   bosaireload:()=>{ S.cache.bosaiErr=0; if(bosaiLoading) return; loadBosai(true).then(()=>render()).catch(()=>render()); render(); },
   wxreload:()=>{ S.cache.wxErr=0; S.cache.wx=null; render(); loadWx(true).then(()=>render()); },
   featall:()=>{ S.set.off={}; save(); render(); toast('すべて表示しました'); },
