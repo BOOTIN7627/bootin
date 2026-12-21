@@ -2362,3 +2362,10 @@ html[data-style] .mhb.box{background:color-mix(in srgb,var(--accent) 10%,var(--c
 
 .nwbtns{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px}.nwbtns a,.nwgrid a,.nwcats a{text-decoration:none;text-align:center}
 .nwgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+/* 12/21 天気の画面の整理：場所と更新を1行、ひとこと＋今日の目安を横並び */
+.wxtop.f{display:flex;gap:8px;align-items:center;margin:0 0 10px}.wxtop select{flex:1;min-width:0}.wxtop .btn{flex:none;margin:0;white-space:nowrap}
+.wxcm2{display:grid;grid-template-columns:1fr 8.6em;gap:10px;align-items:start}.wxcm2 h3{font-size:.92rem;margin:0 0 6px}
+.wxcmL{min-width:0}.wxcmR{border-left:1px dashed var(--line,#ccc);padding-left:9px}
+.wxcmR .kv{display:block;margin:0;font-size:.85rem}.wxcmR .kv dt{font-size:.72rem;color:var(--sub);margin:0}.wxcmR .kv dd{margin:0 0 5px;font-weight:700}
+.wxcm2 .wxteru{gap:6px}.wxcm2 .wxteru img{width:44px;height:44px}
+.bosairow.warnon{border:2px solid var(--accent,#c66)}
