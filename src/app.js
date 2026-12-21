@@ -141,7 +141,7 @@ function after(r){
   const sq=$('#sq'); if(sq){ let tm; sq.addEventListener('input',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const v=sq.value.trim(); $('#sres').innerHTML=searchRes(v); $('#sex').hidden=!!v; try{history.replaceState(null,'','#search/'+encodeURIComponent(v));}catch(e){} },250); }); }
   const mq=$('#mq'); if(mq) mq.addEventListener('input',()=>{UI.memoQ=mq.value;$('#mlist').innerHTML=memoList();});
   if(sq&&!sq.value) try{sq.focus();}catch(e){}
-  const wc=$('#wx-city'); if(wc) wc.addEventListener('change',()=>{const c=CITIES.find(x=>x[0]===wc.value); if(c){S.set.wx={name:c[0],lat:c[1],lon:c[2]}; S.cache.wxErr=0; save(); render(); loadWx(true).then(()=>render());}});
+  const wc=$('#wx-city'); if(wc) wc.addEventListener('change',()=>{ if(wc.value==='__here'){ ACTS.wxhere(); return; } const c=CITIES.find(x=>x[0]===wc.value); if(c){S.set.wx={name:c[0],lat:c[1],lon:c[2]}; S.cache.wxErr=0; save(); render(); loadWx(true).then(()=>render());}});
   const pf=$('#ph-file'); if(pf) pf.addEventListener('change',async()=>{const f=pf.files[0]; if(!f) return; try{const d=await readPhoto(f,320); $('#ph-data').value=d; $('#ph-prev').innerHTML=face({photo:d},72);}catch(e){toast('写真を読み込めませんでした');}});
   const big=$('#pl-big'); if(big){
     const regen=()=>{const bigs=$$('#pl-big input:checked').map(x=>x.value); const sel=[...new Set($$('#pl-genre input:checked').map(x=>x.value))]; $('#pl-genre').innerHTML=genreChips(bigs,sel,$('#pl-newg').value);};
@@ -321,7 +321,7 @@ const ACTS={
       const nm=await placeName(S.set.wx.lat,S.set.wx.lon); if(nm){ S.set.wx.name=nm; S.set.wx.here=1; save(); render(); }
       for(let k=0;k<40&&wxLoading;k++) await new Promise(r=>setTimeout(r,250));
       const d=await loadWx(true); render(); toast(d?'✅ '+(nm?nm+'（今いる場所）':'今いる場所')+'の天気にしました':'場所は変えましたが、天気を読み込めませんでした。電波のある所で「最新情報に更新」を押してください');},
-      e=>toast(e&&e.code===1?'位置情報が許可されていません。スマホの設定で、位置情報をオンにし、BOOTIN（Chrome）に位置情報を許可してください':'今いる場所が分かりませんでした。少し待ってもう一度押すか、一覧から選んでください'),{timeout:15000,maximumAge:300000}); },
+      e=>{render();toast(e&&e.code===1?'位置情報が許可されていません。スマホの設定で、位置情報をオンにし、BOOTIN（Chrome）に位置情報を許可してください':'今いる場所が分かりませんでした。少し待ってもう一度押すか、一覧から選んでください');},{timeout:15000,maximumAge:300000}); },
   bosaireload:()=>{ S.cache.bosaiErr=0; if(bosaiLoading) return; loadBosai(true).then(()=>render()).catch(()=>render()); render(); },
   wxreload:()=>{ S.cache.wxErr=0; S.cache.wx=null; render(); loadWx(true).then(()=>render()); },
   featall:()=>{ S.set.off={}; save(); render(); toast('すべて表示しました'); },
