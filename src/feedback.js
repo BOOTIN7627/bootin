@@ -59,7 +59,7 @@ function roomMeibo(){
   return `${FB.mbErr?`<p class="small" style="color:var(--warn)">${h(FB.mbErr)}</p>`:''}<div class="mbsum"><div><b>${nu}</b><span>登録者</span></div><div><b>${Math.min(nu,100)}<small>/100</small></b><span>通常枠</span></div><div><b>${Math.max(0,nu-100)}<small>/100</small></b><span>予備枠</span></div><div><b>${no}</b><span>退会者</span></div><div><b>${mc}</b><span>順番待ち</span></div></div>
   <p class="small muted" style="margin:0 0 8px">名簿 ${rows.length}人（まだ登録していない方 ${rows.length-nu-no}人${(()=>{const c=rows.filter(r=>!r.out&&!r.used&&mbSt(r.name).plan==='card').length;return c?`、そのうちカードだけの方 ${c}人`:''})()}）。コードはお一人さま1回だけ使えます。</p>
   ${mbSendBox(rows)}
-  <div class="mbtbl">${rows.map((r,i)=>mbShow(r)?`<div class="mbrow ${r.used?'used':''}"><div class="mbn">${h(r.name)}<span class="small muted">${r.out?'🚪 退会 '+h(fmtTs(r.out))+(r.used?'（登録 '+h(fmtTs(r.used))+'）':''):r.used?'✅ 登録 '+h(fmtTs(r.used)):(r.memo?h(r.memo):'まだ')}</span></div><div class="mbc">${h(r.code||'―')}</div>${r.code&&!r.used&&!r.out&&!/コード不要/.test(r.memo)&&mbSt(r.name).plan!=='card'?`<div class="mbb"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">📋 コード</button><button class="mini" data-act="mbcopy" data-i="${i}" data-f="line">📋 LINEの文</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`:''}${mbSendBtns(r)}</div>`:'').join('')}</div>
+  <div class="mbtbl">${mbOrder(rows).map(([r,i])=>mbShow(r)?`<div class="mbrow ${r.used?'used':''}"><div class="mbn">${h(r.name)}<span class="small muted">${r.out?'🚪 退会 '+h(fmtTs(r.out))+(r.used?'（登録 '+h(fmtTs(r.used))+'）':''):r.used?'✅ 登録 '+h(fmtTs(r.used)):(r.memo?h(r.memo):'まだ')}</span></div><div class="mbc">${h(r.code||'―')}</div>${r.code&&!r.used&&!r.out&&!/コード不要/.test(r.memo)&&mbSt(r.name).plan!=='card'?`<div class="mbb"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">📋 コード</button><button class="mini" data-act="mbcopy" data-i="${i}" data-f="line">📋 LINEの文</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`:''}${mbSendBtns(r)}</div>`:'').join('')}</div>
   ${cardOnlyBox()}
   <form class="sec" data-form="mbadd"><h3>＋ お名前を足す</h3><div class="f"><input name="name" required placeholder="例：山田花子" aria-label="足すお名前"></div><div class="btns"><button class="btn" type="submit">名簿に足す</button></div><p class="small muted">足すと、4けたのコードが自動で付きます。下の名前が後で分かったら、受付の表の「名簿」で書き直してください（コードはそのまま使えます）。</p></form>
   <div class="sec"><h3>⏳ 順番待ち（${mc}人）</h3><p class="small muted" style="margin:0 0 6px">枠が空いたら、上から順にお声がけします。「枠に入れる」を押すと名簿に移り、コードが付きます。</p>
@@ -94,7 +94,7 @@ Object.assign(ACTS,{
   mbmsg:el=>{ UI.mbOrd=1; mbCopyText(MB_MSG[el.dataset.k],el.dataset.k+'通目の文をコピーしました。LINEに貼りつけてください'); },
   mbplan:el=>{ const n=el.dataset.n, st=mbSt(n); S.mbSend[n]={...st,plan:st.plan===el.dataset.v?'':el.dataset.v}; if(S.mbSend[n].plan==='none') S.mbSend[n].sent=0; save(); render(); },
   mbsent:el=>{ const n=el.dataset.n, st=mbSt(n); S.mbSend[n]={...st,sent:st.sent?0:Date.now()}; save(); render(); },
-  mbflt:el=>{ UI.mbFilter=el.dataset.v; render(); }
+  mbflt:el=>{ UI.mbFilter=el.dataset.v; UI.mbOrd2=null; render(); }
 });
 
 /* 12/22 本人「カードだけ送る人と体験版に入れる人を分けないと」→ カードだけの人は名簿（受付の表・100人枠）に入れず、このスマホの中だけの一覧（S.cardOnly） */
@@ -111,10 +111,16 @@ Object.assign(ACTS,{
   codel:el=>{ const L=S.cardOnly||[], x=L[+el.dataset.i]; if(!x) return; askDel(`${h(x.name)}さんを「カードだけ送る方」から外しますか？`,()=>{ L.splice(+el.dataset.i,1); save(); toast('🗑 外しました'); render(); }); }
 });
 FORMS.coadd=(f,fd)=>{ const name=String(fd.get('name')||'').trim(); if(!name) return; S.cardOnly=S.cardOnly||[]; S.cardOnly.push({name,at:Date.now()}); UI.coOpen=1; save(); toast('✅ 足しました'); render(); };
+
+/* 12/22 本人「今回送る人を上に」→ ①体験版（未送信→送った）②カードだけ ③印なし ④送らない ⑤登録済み・退会。
+   押した瞬間に行が動かないよう、並びは絞り込み・読み直し・開き直しのときに決める（UI.mbOrd2） */
+function mbRank(r){ if(r.out||r.used) return 9; const st=mbSt(r.name); return st.plan==='trial'?(st.sent?1:0):st.plan==='card'?(st.sent?3:2):st.plan==='none'?5:4; }
+function mbOrder(rows){ const key=rows.map(r=>r.name).join('|'); if(!UI.mbOrd2||UI.mbOrd2.key!==key){ UI.mbOrd2={key,ix:rows.map((r,i)=>i).sort((a,b)=>mbRank(rows[a])-mbRank(rows[b])||a-b)}; }
+  return UI.mbOrd2.ix.filter(i=>rows[i]).map(i=>[rows[i],i]); }
 function mbLine(r){ return `${r.name}様の個人コードは「${r.code}」です。\n最初の登録のときに、お名前「${r.name}」と一緒に入れてください。\nこのコードは${r.name}様だけにお送りしたもので、一度使うと、ほかの方は使えなくなります。お子さんなどが先に試すと、${r.name}様ご本人が入れなくなってしまいますので、必ずご本人が最初に入れてください。\nご家族も使いたいときは、お名前を教えてください（上限があるため、すべてのご希望にはお応えできないことがあります）。`; }
 Object.assign(ACTS,{
-  roomtab:el=>{ UI.roomTab=el.dataset.k; render(); },
-  mbreload:()=>{ FB.meibo=null; render(); },
+  roomtab:el=>{ UI.roomTab=el.dataset.k; UI.mbOrd2=null; render(); },
+  mbreload:()=>{ FB.meibo=null; UI.mbOrd2=null; render(); },
   mcmove:el=>{ const m=(FB.machi||[])[+el.dataset.i]; if(!m) return; fbCall({a:'machiMove',pass:FB.pass,name:m.name}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[]; toast('✅ 名簿に入れました（コードが付きました）'); render();}).catch(()=>toast('できませんでした。受付の台本が新しい版か確かめてください')); },
   mcdel:el=>{ const m=(FB.machi||[])[+el.dataset.i]; if(!m) return; askDel(`${h(m.name)}さんを順番待ちから外しますか？`,()=>fbCall({a:'machiDel',pass:FB.pass,name:m.name}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[]; toast('🗑 外しました'); render();}).catch(()=>toast('できませんでした'))); },
   mbmark:el=>{ const r=(FB.meibo||[])[+el.dataset.i]; if(!r) return; fbCall({a:'meiboMark',pass:FB.pass,name:r.name}).then(d=>{FB.meibo=d.rows||[]; toast('✅ 使用中にしました'); render();}).catch(()=>toast('できませんでした。受付の台本が新しい版か確かめてください')); },
