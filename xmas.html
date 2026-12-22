@@ -26,9 +26,9 @@ html,body{margin:0;height:100%;background:#071327;color:#fff;overflow:hidden;fon
 /* 縦長の画面：高さいっぱい、左右にゆっくり動かして全体を見せる */
 @media (max-aspect-ratio:4/3){ .sc.on .pic{animation:pan var(--pan,22s) ease-in-out infinite alternate} }
 @keyframes pan{from{transform:translateX(0)}to{transform:translateX(calc(100vw - 100%))}}
-/* 12/22 本人：2枚目は左へ1回だけ流す。3枚目は左へ流し、右へ戻して、橋の上の2人が真ん中に来た所で止める */
+/* 12/22 本人：1・2枚目は左へ1回だけ流す。3枚目は左へ流し、右へ戻して、橋の上の2人が真ん中に来た所で止める */
 @media (max-aspect-ratio:4/3){
- #s2.sc.on .pic{animation:pan 25s ease-in-out forwards}
+ #s1.sc.on .pic,#s2.sc.on .pic{animation:pan 25s ease-in-out forwards}
  #s3.sc.on .pic{animation:pan3 26s ease-in-out forwards}
 }
 @keyframes pan3{0%{transform:translateX(0)}42%{transform:translateX(calc(100vw - 100%))}78%,100%{transform:translateX(calc((100vw - 100%) * .53))}}
