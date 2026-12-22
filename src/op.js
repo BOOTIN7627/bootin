@@ -2,6 +2,14 @@
 /* ---------- オープニング（BOOTINの文字を押したときだけ） ----------
    パターンを OP_PATTERNS に並べ、押すたびにランダムで1つ選ぶ（前回と同じものは続けて出さない） */
 let opLast=-1;
+/* 12/22 本人「ランダムのはずが5回くらい同じのが続く」→ ただのくじ引きをやめ、全部を一巡してから次の一巡（シャッフル袋）。
+   前に流したものはスマホに覚える（閉じても続く）。一巡の変わり目でも同じものが2回続かないようにする。1〜n を返す */
+function opBag(key,n){ let st={}; try{ st=JSON.parse(localStorage.getItem('bootin-opbag')||'{}'); }catch(e){}
+  let b=st[key]; if(!b||b.n!==n||!Array.isArray(b.q)||!b.q.length){ const q=[...Array(n)].map((_,i)=>i+1);
+    for(let i=q.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [q[i],q[j]]=[q[j],q[i]]; }
+    const last=b&&b.last; if(n>1&&q[0]===last){ const j=1+Math.floor(Math.random()*(n-1)); [q[0],q[j]]=[q[j],q[0]]; }
+    b={n,q,last}; }
+  const v=b.q.shift(); b.last=v; st[key]=b; try{ localStorage.setItem('bootin-opbag',JSON.stringify(st)); }catch(e){} return v; }
 /* 12/10 本人：Geminiで描き直した絵に。調子に乗っている＝gboo_god（サングラス・腕組み、前の腕とサングラスの重ね絵は不要）、しょんぼり＝gboo_sad */
 function opBooWrap(){
   return `<div class="op-booWrap"><div class="op-boo"><img class="op-b1" src="${CHARA_PNG.gboo_god}" alt="ぶーちん"><img class="op-b2" src="${CHARA_PNG.gboo_sad}" alt=""><span class="op-sweat">💧</span></div>
@@ -49,7 +57,7 @@ const OP_PATTERNS=[
 ];
 function playOpening(n){
   $('.op-bg')?.remove();
-  if(n==null){ do{ n=Math.floor(Math.random()*OP_PATTERNS.length); }while(OP_PATTERNS.length>1&&n===opLast); }
+  if(n==null) n=opBag('normal',OP_PATTERNS.length)-1;
   opLast=n;
   const bg=document.createElement('div'); bg.className='op-bg op-p'+(n+1); bg.setAttribute('role','dialog'); bg.setAttribute('aria-label','オープニング');
   bg.innerHTML=OP_PATTERNS[n]()+`<button class="op-close" aria-label="閉じる">タップで閉じる ✕</button>`;
@@ -147,7 +155,7 @@ function opWa3(){ return `<div class="mm-sc mm-s1"><img src="${MM1}" alt="きび
 function opWhite3(){ return `<div class="pc-sc pc-s1"><img src="${PC1}" alt="ひらめいたぶーちん"></div><div class="pc-sc pc-s2"><img src="${PC2}" alt="犬小屋を作るぶーちん"></div><div class="pc-sc pc-s3"><img src="${PC4}" alt="犬小屋に入ったぶーちんと犬"></div><div class="pc-sc pc-s4"><img class="pc-end" src="${PC5}" alt="並んで笑うぶーちんと犬"><div class="pc-txt pc-sub">LIFE SUPPORT APP</div><div class="pc-txt pc-logo">BOOTIN</div></div>`; }
 function playOpeningStyle(st){
   $('.op-bg')?.remove();
-  const [cls,html]=st==='black'?((n=>n===3?['cb3-bg',opCoolBlack3()]:n===2?['cb-bg cb2-bg',opCoolBlack2()]:['cb-bg',opCoolBlack()])(UI.cbNext||1+Math.floor(Math.random()*3))):st==='gal'?((n=>n===5?['g4-bg',opGal4()]:n===4?['g5-bg',opGal5()]:n===3?['gl3-bg',opGal3()]:['gl2-bg',opGal2()])(UI.glNext>=2&&UI.glNext<=5?UI.glNext:2+Math.floor(Math.random()*4))):st==='wafu'?((n=>n===3?['mm-bg',opWa3()]:n===2?['wa-bg wa2-bgc',opWa2()]:['wa-bg',opWa()])(UI.waNext||1+Math.floor(Math.random()*3))):st==='ladies'?((n=>n===4?['kj-bg',opLadies4()]:n===3?['gl-bg',opGal('')]:n===2?['ld2-bg',opLadies2()]:['ld-bg',opLadies()])(UI.ldNext||1+Math.floor(Math.random()*4))):st==='fashion'?((n=>n===3?['ur-bg',opAqua3()]:n===2?['aq2-bg',opAqua2()]:['aq-bg',opAqua()])(UI.aqNext||1+Math.floor(Math.random()*3))):st==='sepia'?((n=>n===4?['sp4-bg',opSepia4()]:n===3?['sp3-bg',opSepia3()]:n===2?['sp2-bg',opSepia2()]:['sp-bg',opSepia()])(UI.spNext||1+Math.floor(Math.random()*4))):((n=>n===3?['pc-bg',opWhite3()]:n===2?['wc2-bg',opWhite2()]:['wc-bg',opWhite()])(UI.wcNext||1+Math.floor(Math.random()*3)));
+  const [cls,html]=st==='black'?((n=>n===3?['cb3-bg',opCoolBlack3()]:n===2?['cb-bg cb2-bg',opCoolBlack2()]:['cb-bg',opCoolBlack()])(UI.cbNext||opBag('black',3))):st==='gal'?((n=>n===5?['g4-bg',opGal4()]:n===4?['g5-bg',opGal5()]:n===3?['gl3-bg',opGal3()]:['gl2-bg',opGal2()])(UI.glNext>=2&&UI.glNext<=5?UI.glNext:1+opBag('gal',4))):st==='wafu'?((n=>n===3?['mm-bg',opWa3()]:n===2?['wa-bg wa2-bgc',opWa2()]:['wa-bg',opWa()])(UI.waNext||opBag('wafu',3))):st==='ladies'?((n=>n===4?['kj-bg',opLadies4()]:n===3?['gl-bg',opGal('')]:n===2?['ld2-bg',opLadies2()]:['ld-bg',opLadies()])(UI.ldNext||opBag('ladies',4))):st==='fashion'?((n=>n===3?['ur-bg',opAqua3()]:n===2?['aq2-bg',opAqua2()]:['aq-bg',opAqua()])(UI.aqNext||opBag('fashion',3))):st==='sepia'?((n=>n===4?['sp4-bg',opSepia4()]:n===3?['sp3-bg',opSepia3()]:n===2?['sp2-bg',opSepia2()]:['sp-bg',opSepia()])(UI.spNext||opBag('sepia',4))):((n=>n===3?['pc-bg',opWhite3()]:n===2?['wc2-bg',opWhite2()]:['wc-bg',opWhite()])(UI.wcNext||opBag('white',3)));
   const bg=document.createElement('div'); bg.className='op-bg '+cls; bg.setAttribute('role','dialog'); bg.setAttribute('aria-label','オープニング');
   bg.innerHTML=html+`<button class="op-close" aria-label="閉じる">タップで閉じる ✕</button>`;
   const close=()=>{ bg.classList.add('op-out'); setTimeout(()=>bg.remove(),250); };
