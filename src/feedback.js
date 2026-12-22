@@ -73,8 +73,7 @@ function roomMeibo(){
 const MB_URL='https://bootin7627.github.io/bootin/';
 const MB_MSG={
  1:'メリークリスマス🎄\nhttps://bootin7627.github.io/bootin/xmas.html',
- /* 12/22 本人：カードだけの方には一言そえる（上司にも送るので丁寧版とくだけた版） */
- c1:'メリークリスマス🎄\nhttps://bootin7627.github.io/bootin/xmas.html\n4月1日の公開を、楽しみにお待ちください。',
+ /* 12/22 本人：カードだけの方には一言（ぶーちんのセリフなので「待っててね」1つに統一） */
  c2:'メリークリスマス🎄\nhttps://bootin7627.github.io/bootin/xmas.html\n4月1日の公開を、楽しみに待っててね。',
  2:'下のリンクから、僕が作っているアプリの体験版を開けます。\n体験版は、開発中であるため、一部の限られた方にお送りしています。\n入れたデータは、写真ごとGoogleドライブに保存できる「💾 バックアップ」で守れます。\nウィルスでも詐欺ラインでもないので安心してください。怪しいと思われたら、開く前にこのLINEで返信して、僕に問い合わせてください。\n上限100人のため、積極的に広めることはお控えください。SNSなどへの掲載はご遠慮ください。\n'+MB_URL,
  4:'【新規登録者を紹介いただく場合】\n1月15日から、ご家族・お友達の登録を受け付けます。\n1. 登録を希望される方のお名前を、LINEに出ているのと同じ書き方で、紹介者のあなたから、アプリの「📮 ご意見・ご要望を送る」または管理者（僕）へLINEでお知らせください。\n2. 僕が名簿にお名前を入れ、4けたの個人コードを作ります。\n3. 個人コードは、紹介者のあなたにLINEでお送りします。BOOTINのリンクと一緒に、ご本人へ渡してください。\n4. ご本人はBOOTINを開き、お名前と個人コードで登録します。紹介者の欄には、あなたのお名前を入れてもらってください。\n1月15日以降の登録へ向けて、ご家族やお友達で登録を希望される方を紹介いただく場合、まずは申請の順番に関わらず旦那様、奥様を最優先させていただきます。ただし、上限100人に達した場合は、空き枠が出るまでお待ちいただく形になります。何卒ご了承くださいますようお願いいたします。'};
@@ -105,7 +104,7 @@ function cardOnlyBox(){ const L=S.cardOnly||[]; const R=(FB.meibo||[]).filter(r=
   const nd=L.filter(x=>x.sent).length+R.filter(r=>mbSt(r.name).sent).length, n=L.length+R.length;
   return `<details class="sec mbcard" ${UI.coOpen?'open':''}><summary><b>🎄 予告カードだけ送る方（${n}人・送った ${nd}人）</b></summary>
   <p class="small muted" style="margin:6px 0">名簿で「🎄 カードだけ」を押した方は、ここにも自動で出ます。名簿にいない方は、下で名前を足せます（名簿・個人コード・100人の枠には入りません）。送るのは予告カード1通だけです。</p>
-  <div class="btns"><button class="btn plain" data-act="mbmsg" data-k="c1">📋 カードの文（ていねい）</button><button class="btn plain" data-act="mbmsg" data-k="c2">📋 カードの文（くだけた）</button></div>
+  <div class="btns"><button class="btn plain" data-act="mbmsg" data-k="c2">📋 予告カードの文をコピー</button></div>
   ${R.map(r=>{const st=mbSt(r.name);return `<div class="mbrow"><div class="mbn">${h(r.name)}<span class="small muted">名簿の方</span></div><div class="mbsend"><button class="mini ${st.sent?'on':''}" data-act="mbsent" data-n="${h(r.name)}">${st.sent?'✅ 送った '+h(fmtTs(st.sent)):'□ 送った'}</button></div></div>`;}).join('')}
   ${L.map((x,i)=>`<div class="mbrow"><div class="mbn">${h(x.name)}</div><div class="mbsend"><button class="mini ${x.sent?'on':''}" data-act="cosent" data-i="${i}">${x.sent?'✅ 送った '+h(fmtTs(x.sent)):'□ 送った'}</button><button class="mini del" data-act="codel" data-i="${i}">削除</button></div></div>`).join('')}
   <form data-form="coadd" style="margin-top:8px"><div class="f"><input name="name" required placeholder="名簿にいない方のお名前" aria-label="カードだけ送る方のお名前"></div><div class="btns"><button class="btn" type="submit">＋ 足す</button></div></form></details>`; }
