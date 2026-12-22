@@ -2372,3 +2372,9 @@ html[data-style] .mhb.box{background:color-mix(in srgb,var(--accent) 10%,var(--c
 /* 12/22 ホームの「近くを探す」ボタン（押すと施設のボタンが横に開く） */
 .nearbtn{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 2px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .nearbtn .em{font-size:1.3rem}.nearbtn b{font-size:1rem}.nearbtn small{flex:1;color:var(--sub);font-size:.78rem}.nearbtn .go{color:var(--sub)}
+/* 12/22 使い方：題はボタンに見えない見出しに、はじめの一歩を開いた形で */
+html:not([data-fx]) h2.gdcatch{background:none;border:0;}h2.gdcatch{padding:4px 2px;margin:0 0 6px;text-align:left;font-size:1.05rem;color:var(--ink)}
+.gdstep ol{margin:0;padding-left:1.3em}.gdstep li{margin:0 0 6px;line-height:1.55}
+.gdq{padding-top:10px}.gdq .gdqh{margin:0 0 4px;font-size:.98rem}
+.gdq.sec{background:var(--card)!important}
+html[data-style] h2.gdcatch{background:var(--card)!important;border-radius:12px;padding:8px 12px}
