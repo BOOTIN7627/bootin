@@ -2378,3 +2378,11 @@ html:not([data-fx]) h2.gdcatch{background:none;border:0;}h2.gdcatch{padding:4px 
 .gdq{padding-top:10px}.gdq .gdqh{margin:0 0 4px;font-size:.98rem}
 .gdq.sec{background:var(--card)!important}
 html[data-style] h2.gdcatch{background:var(--card)!important;border-radius:12px;padding:8px 12px}
+/* 12/22 説明書（章ごとに押すと開く） */
+.gdnote{margin:0 0 8px;font-size:.85rem;color:var(--sub)}
+details.gdch{border:1.5px solid var(--line);border-radius:12px;margin:0 0 8px;background:var(--card)}
+details.gdch>summary{padding:12px;font-weight:900;font-size:1.05rem;cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center}
+details.gdch>summary::after{content:'▼';margin-left:auto;font-size:.8rem;color:var(--sub)}details.gdch[open]>summary::after{content:'▲'}
+.gdn{font-size:.78rem;color:var(--sub);font-weight:700;flex:none}
+.gdit{padding:0 12px 10px}.gdit>b{display:block;margin:2px 0}.gdit p{margin:0;line-height:1.65}
+.gdsub{margin:16px 0 6px;font-size:1rem}
