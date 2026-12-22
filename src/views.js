@@ -189,10 +189,11 @@ function vDay(s){
   <div class="koyomi daykoyo"><span class="kk">${wareki(s)}</span>${l?`<span class="kk">旧暦 ${l.leap?'閏':''}${l.m}月${l.d}日</span><span class="kk">${rokuyo(s)}</span>`:''}${sk?`<span class="kk">${sk}</span>`:''}
     ${hj?`<button class="kk hol" data-act="explain" data-k="jp" data-n="${h(hj)}">🎌 ${h(hj)} ⓘ</button>`:''}${hc?`<button class="kk cn" data-act="explain" data-k="cn" data-n="${h(hc)}">中国：${h(hc)} ⓘ</button>`:''}
     ${s!==today()?`<button class="kk" data-go-r="day/${today()}">今日へ</button>`:''}</div>
-  ${dayInfo(s)}
+  <!-- 12/22 本人「予定を入れる・月のカレンダーがスクロールしないと出ない」→ 日付のすぐ下に。予定も天気より上に -->
+  <div class="btns daybtns"><button class="btn" data-go="evnew/${s}">＋ 予定を入れる</button><button class="btn plain" data-go="cal/${s.slice(0,7)}">📅 月のカレンダー</button></div>
   ${items.length||gm.length?`<div class="evs dayevs">${items.map(it=>evRow(it,s,false).replace('<b>',`<b><i class="evdot" style="background:${it.color}"></i>`)).join('')}${gm.length?`<button class="ev gomiev" data-go="gomi"><span class="tm">🗑️</span><span class="bd"><b>ゴミ出し</b><span>${gm.map(g=>`${g.em||''}${h(g.name)}`).join('・')}</span></span></button>`:''}</div>`:`<div class="empty">この日の予定はありません。</div>`}
+  ${dayInfo(s)}
   ${medDay(s)}
-  <div class="btns"><button class="btn" data-go="evnew/${s}">＋ 予定を入れる</button><button class="btn plain" data-go="cal/${s.slice(0,7)}">📅 月のカレンダー</button></div>
   <div class="sec"><div class="sh"><h3>📝 この日のメモ</h3><span class="mbtns">${speechOK()?'<button class="btn plain" data-act="qmemomic" style="flex:none">🎤 話して書く</button>':''}<button class="btn plain" data-act="memopick" style="flex:none">✏️ メモを書く</button></span></div>${dayMemos(s)}</div>
   ${nextNav([['❤️ 健康の記録','健康/健康管理/健康管理']])}`);
 }
@@ -698,13 +699,13 @@ function vWeather(mode){
     const radar=`<a class="row radar" target="_blank" rel="noopener" href="https://www.jma.go.jp/bosai/nowc/#lat:${(+S.set.wx.lat).toFixed(4)}/lon:${(+S.set.wx.lon).toFixed(4)}/zoom:8/colordepth:normal/elements:hrpns&slmcs"><span class="em">🌧️</span><span class="t"><b>雨雲レーダー（気象庁）</b><span>雨雲の今と1時間先の動き（雨がないと地図は無色）</span></span><span class="go">›</span></a>`;
     body=`<div class="sec" style="display:flex;gap:14px;align-items:center"><span style="font-size:3.2rem">${wxt(cu.weather_code)[0]}</span><div><b style="font-size:2rem;font-family:var(--f-disp)">${Math.round(cu.temperature_2m)}℃</b> ${h(wxt(cu.weather_code)[1])}<div class="small muted">体感 ${Math.round(cu.apparent_temperature)}℃・湿度 ${cu.relative_humidity_2m}%・風 ${Math.round(cu.wind_speed_10m/3.6)}m/s</div></div></div>
     ${bz.top?bz.html:''}<div class="sec"><h3>3時間ごと</h3><div class="hours">${hrs.map(i=>`<div><div class="small">${+d.hourly.time[i].slice(11,13)}時</div><div style="font-size:1.4rem">${wxt(d.hourly.weather_code[i])[0]}</div><b>${Math.round(d.hourly.temperature_2m[i])}℃</b><div class="small muted">☔${d.hourly.precipitation_probability[i]??'-'}%</div></div>`).join('')}</div></div>
-    ${rainNow?m15:''}${mode==='h'?hourSec:''}${wxBosaiSec(d,`<dl class="kv">${d.daily.sunset?`<dt>日の入り</dt><dd>${+d.daily.sunset[0].slice(11,13)}:${d.daily.sunset[0].slice(14,16)}</dd>`:''}<dt>紫外線</dt><dd>${uvText(d.daily.uv_index_max[0])}（${Math.round(d.daily.uv_index_max[0])}）</dd>${ht?`<dt>熱中症</dt><dd>${ht}</dd>`:''}<dt>花粉</dt><dd class="muted small">準備中</dd></dl>`)}
+    ${rainNow?m15:''}${mode==='h'?hourSec:''}${wxBosaiSec(d,`<dl class="kv">${d.daily.sunset?`<dt>日の入り</dt><dd>${+d.daily.sunset[0].slice(11,13)}:${d.daily.sunset[0].slice(14,16)}</dd>`:''}<dt>紫外線</dt><dd>${uvText(d.daily.uv_index_max[0])}（${Math.round(d.daily.uv_index_max[0])}）</dd>${ht?`<dt>熱中症</dt><dd>${ht}</dd>`:''}<dt>花粉</dt><dd><a href="https://tenki.jp/pollen/" target="_blank" rel="noopener">tenki.jpで見る ›</a></dd></dl>`)}
     ${radar}
     <div class="sec"><h3>1週間</h3>${d.daily.time.map((t,i)=>`<div class="wxday"><span class="${dayClass(t)}" style="font-weight:700">${+t.slice(5,7)}/${+t.slice(8)}（${WD[parseD(t).getDay()]}）</span><span style="font-size:1.3rem">${wxt(d.daily.weather_code[i])[0]}</span><span>${h(wxt(d.daily.weather_code[i])[1])} <span class="small muted">☔${d.daily.precipitation_probability_max[i]??'-'}%</span></span><span style="font-variant-numeric:tabular-nums"><b style="color:var(--sun)">${Math.round(d.daily.temperature_2m_max[i])}</b> / <b style="color:var(--sat)">${Math.round(d.daily.temperature_2m_min[i])}</b></span></div>`).join('')}</div>
     ${rainNow?'':m15}${mode==='h'?'':hourSec}${bz.top?'':bz.html}<p class="small muted">天気のデータ：Open-Meteo（無料）</p>`;
   }
   /* 12/21 本人：「今いる場所」は場所の選択の中だけに（下のボタンと重複していた） */
-  return sub('天気',`<div class="wxtop f"><select id="wx-city" aria-label="地域の選択"><option value="__here">📍 今いる場所（調べる）</option>${CITIES.map(([n])=>`<option ${S.set.wx.name===n?'selected':''}>${n}</option>`).join('')}${CITIES.some(c=>c[0]===S.set.wx.name)?'':`<option selected>${S.set.wx.here?'📍 ':''}${h(S.set.wx.name)}</option>`}</select><button class="btn wxrl" data-act="wxreload" aria-label="最新情報に更新"><span class="rl" aria-hidden="true">🔄</span> 更新</button></div>${body}`,{crumb:'NEWS・知識 › NEWS'});
+  return sub('天気',`<div class="wxtop f"><select id="wx-city" aria-label="地域の選択"><option value="__here">📍 今いる場所（調べる）</option>${CITIES.map(([n])=>`<option ${S.set.wx.name===n?'selected':''}>${n}</option>`).join('')}${CITIES.some(c=>c[0]===S.set.wx.name)?'':`<option selected>${S.set.wx.here?'📍 ':''}${h(S.set.wx.name)}</option>`}</select><button class="btn wxrl" data-act="wxreload" aria-label="最新情報に更新"><span class="rl" aria-hidden="true">🔄</span> 更新</button></div>${body}`,{crumb:'生活管理 › 天気・防災'});
 }
 
 /* ---------- お便り ---------- */
@@ -737,8 +738,8 @@ function searchRes(q){
 }
 function vSearch(q){
   q=(q||'').trim(); const res=searchRes(q);
-  return sub('アプリ内検索',`<form data-form="search">${searchBox('sq','例：歯医者、誕生日、ゴミの日',q,'機能・人・場所・予定・メモを、まとめて探します。入れると、すぐ下に出ます。','name="q" autofocus')}</form>
-  <h3 style="margin:12px 0 2px">🔎 近くを探す <span class="small muted" style="font-weight:400">（地図が開きます）</span></h3>${nearRow(false)}<div id="sex" ${q?'hidden':''}><p class="small" style="margin:8px 0 0;font-weight:700">ことばの例（押すとそのことばで探します）</p><div class="chips cwrap">${['予定','誕生日','メモ','病院','割り勘','天気','子ども','幹事'].map(w=>`<button class="chip" data-go="search/${w}">${w}</button>`).join('')}</div><p class="small muted">まだ準備中の機能も見つかります。</p></div><div id="sres">${res}</div>`);
+  return sub('探す（アプリ内検索）',`<form data-form="search">${searchBox('sq','例：歯医者、誕生日、ゴミの日',q,'機能・人・場所・予定・メモを、まとめて探します。入れると、すぐ下に出ます。','name="q" autofocus')}</form>
+  <div id="sex" ${q?'hidden':''}><div class="sec srnear"><h3 style="margin:0 0 2px">🔎 近くを探す</h3><p class="small muted" style="margin:0 0 4px">トイレ・コンビニなどを押すと、地図で今いる場所の近くが出ます。</p>${nearRow(false)}</div></div><div id="sres">${res}</div>`);
 }
 
 /* ---------- 設定 ---------- */

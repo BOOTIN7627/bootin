@@ -2386,3 +2386,4 @@ details.gdch>summary::after{content:'▼';margin-left:auto;font-size:.8rem;color
 .gdn{font-size:.78rem;color:var(--sub);font-weight:700;flex:none}
 .gdit{padding:0 12px 10px}.gdit>b{display:block;margin:2px 0}.gdit p{margin:0;line-height:1.65}
 .gdsub{margin:16px 0 6px;font-size:1rem}
+.daybtns{margin:6px 0 8px}.daybtns .btn{min-height:44px;padding:8px 10px}
