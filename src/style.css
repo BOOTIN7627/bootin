@@ -2369,3 +2369,6 @@ html[data-style] .mhb.box{background:color-mix(in srgb,var(--accent) 10%,var(--c
 .wxcmR .kv{display:block;margin:0;font-size:.85rem}.wxcmR .kv dt{font-size:.72rem;color:var(--sub);margin:0}.wxcmR .kv dd{margin:0 0 5px;font-weight:700}
 .wxcm2 .wxteru{gap:6px}.wxcm2 .wxteru img{width:44px;height:44px}
 .bosairow.warnon{border:2px solid var(--accent,#c66)}
+/* 12/22 ホームの「近くを探す」ボタン（押すと施設のボタンが横に開く） */
+.nearbtn{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 2px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.nearbtn .em{font-size:1.3rem}.nearbtn b{font-size:1rem}.nearbtn small{flex:1;color:var(--sub);font-size:.78rem}.nearbtn .go{color:var(--sub)}
