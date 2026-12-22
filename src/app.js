@@ -216,6 +216,7 @@ document.addEventListener('submit',async ev=>{
 });
 
 const ACTS={
+  nearopen:()=>{ UI.nearOpen=!UI.nearOpen; render(); },
   setdata:()=>{ UI.setOpen=new Set(['data']); go('settings'); setTimeout(()=>{ const d=document.querySelector('details.setgrp[data-g=data]'); if(d){ d.open=true; d.scrollIntoView({block:'start'}); } },60); },
   back:()=>back(),
   open:(el,d)=>openNode(d.id),

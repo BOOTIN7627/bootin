@@ -738,7 +738,7 @@ function searchRes(q){
 function vSearch(q){
   q=(q||'').trim(); const res=searchRes(q);
   return sub('アプリ内検索',`<form data-form="search">${searchBox('sq','例：歯医者、誕生日、ゴミの日',q,'機能・人・場所・予定・メモを、まとめて探します。入れると、すぐ下に出ます。','name="q" autofocus')}</form>
-  <div id="sex" ${q?'hidden':''}><p class="small" style="margin:8px 0 0;font-weight:700">ことばの例（押すとそのことばで探します）</p><div class="chips cwrap">${['予定','誕生日','メモ','病院','割り勘','天気','子ども','幹事'].map(w=>`<button class="chip" data-go="search/${w}">${w}</button>`).join('')}</div><p class="small muted">まだ準備中の機能も見つかります。</p></div><div id="sres">${res}</div>`);
+  <h3 style="margin:12px 0 2px">🔎 近くを探す <span class="small muted" style="font-weight:400">（地図が開きます）</span></h3>${nearRow(false)}<div id="sex" ${q?'hidden':''}><p class="small" style="margin:8px 0 0;font-weight:700">ことばの例（押すとそのことばで探します）</p><div class="chips cwrap">${['予定','誕生日','メモ','病院','割り勘','天気','子ども','幹事'].map(w=>`<button class="chip" data-go="search/${w}">${w}</button>`).join('')}</div><p class="small muted">まだ準備中の機能も見つかります。</p></div><div id="sres">${res}</div>`);
 }
 
 /* ---------- 設定 ---------- */
