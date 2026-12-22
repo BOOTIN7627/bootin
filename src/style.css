@@ -2387,3 +2387,7 @@ details.gdch>summary::after{content:'▼';margin-left:auto;font-size:.8rem;color
 .gdit{padding:0 12px 10px}.gdit>b{display:block;margin:2px 0}.gdit p{margin:0;line-height:1.65}
 .gdsub{margin:16px 0 6px;font-size:1rem}
 .daybtns{margin:6px 0 8px}.daybtns .btn{min-height:44px;padding:8px 10px}
+/* 12/22 名簿：送る順番と送った印 */
+.mbord summary{cursor:pointer}.mbol{margin:8px 0 0;padding-left:1.2em}.mbol li{margin:0 0 8px;line-height:1.6}.mbol .mini{margin-left:4px}
+.mbflt{margin:4px 0 8px}
+.mbsend{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;width:100%}.mbsend .mini.on{background:var(--accent,#2a7);color:#fff;border-color:transparent}
