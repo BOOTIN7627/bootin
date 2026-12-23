@@ -325,7 +325,7 @@ function vEvent(id,date){
   <div class="f"><label for="ev-place">場所（自由に書く）</label><input id="ev-place" name="place" value="${h(e.place||'')}" placeholder="例：静岡駅北口、〇〇公民館"></div>
   ${ppl.length?`<div class="f"><span class="lb">いっしょの人（人物帳から）</span><div class="choose">${ppl.map(p=>`<label><input type="checkbox" name="people" value="${p.id}" ${(e.people||[]).includes(p.id)?'checked':''}>${h(p.name)}</label>`).join('')}</div></div>`:''}
   <div class="f"><label for="ev-memo">ひとこと</label><textarea id="ev-memo" name="memo" placeholder="持ち物、話すことなど">${h(e.memo||'')}</textarea></div>
-  <div class="btns"><button class="btn" type="submit">登録する</button>${isNew?'':`<button class="btn danger" type="button" data-act="delev" data-id="${id}">${UI.confirm==='ev'+id?'本当に削除する':'この予定を削除'}</button>`}</div>
+  <div class="btns"><button class="btn" type="submit">${isNew?'登録する':'直した内容を保存する'}</button>${isNew?'':`<button class="btn danger" type="button" data-act="delev" data-id="${id}">${UI.confirm==='ev'+id?'本当に削除する':'この予定を削除'}</button>`}</div>
   </form>
   ${isNew?'':`<div class="sec gcalbox"><a class="btn plain" href="${gcalUrl(e)}" target="_blank" rel="noopener" style="width:100%">📅 Googleカレンダーにも入れる</a>
   <p class="small muted" style="margin:6px 0 0">Googleカレンダーに入れておくと、BOOTINを閉じていてもスマホが時間に知らせてくれます。家族とも共有できます。開いた画面で「保存」を押してください。</p></div>`}`);
@@ -399,7 +399,7 @@ function vPEdit(id){
   <div class="two"><div class="f"><label for="p-line">LINE ID</label><input id="p-line" name="line" value="${h(p.line||'')}"></div><div class="f"><label for="p-wc">WeChat ID</label><input id="p-wc" name="wechat" value="${h(p.wechat||'')}"></div></div>
   <div class="f"><label for="p-fb">Facebook（名前かアドレス）</label><input id="p-fb" name="fb" value="${h(p.fb||'')}"></div>
   <label class="ck"><input type="checkbox" name="fav" ${p.fav?'checked':''}> よく電話する人（シルバーのホームに顔と名前を出す）</label>
-  <div class="btns"><button class="btn" type="submit">登録する</button>${isNew?'':`<button class="btn danger" type="button" data-act="delperson" data-id="${p.id}">${UI.confirm==='p'+p.id?'本当に削除する':'この人を削除'}</button>`}</div></form>`);
+  <div class="btns"><button class="btn" type="submit">${isNew?'登録する':'直した内容を保存する'}</button>${isNew?'':`<button class="btn danger" type="button" data-act="delperson" data-id="${p.id}">${UI.confirm==='p'+p.id?'本当に削除する':'この人を削除'}</button>`}</div></form>`);
 }
 function vPCats(){
   return sub('カテゴリーと色',`<p class="small muted">人物帳の分け方です。1人をいくつにでも入れられます。「その他」は消せません。</p>
@@ -575,7 +575,7 @@ function vPlEdit(id){
   <label class="ck"><input type="checkbox" name="often" ${p.often?'checked':''}> よく行く</label>
   <label class="ck"><input type="checkbox" name="want" ${p.want?'checked':''}> 行ってみたい</label>
   <label class="ck"><input type="checkbox" name="silver" ${p.silver?'checked':''}> シルバー割引などがある</label>
-  <div class="btns"><button class="btn" type="submit">登録する</button>${isNew?'':`<button class="btn danger" type="button" data-act="delplace" data-id="${p.id}">${UI.confirm==='pl'+p.id?'本当に削除する':'この場所を削除'}</button>`}</div></form>`);
+  <div class="btns"><button class="btn" type="submit">${isNew?'登録する':'直した内容を保存する'}</button>${isNew?'':`<button class="btn danger" type="button" data-act="delplace" data-id="${p.id}">${UI.confirm==='pl'+p.id?'本当に削除する':'この場所を削除'}</button>`}</div></form>`);
 }
 
 /* ---------- さらっとメモ ---------- */
