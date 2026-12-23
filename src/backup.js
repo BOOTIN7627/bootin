@@ -73,11 +73,11 @@ async function bkStart(){
   if(main){ try{ const j=JSON.parse(main); if(j&&j.v&&j.set&&(j._t||0)>(S._t||0)&&(!lsHas||(j._t||0)>(S._t||0))){
       const recovered=!lsHas; bkApply(j); try{ localStorage.setItem(KEY,main); }catch(e){} render();
       if(recovered) toast('💾 スマホの保管場所からデータを戻しました'); } }catch(e){} }
-  else if(lsHas){ try{ await ddbPut('main',saveStr()); }catch(e){} }
+  else if(lsHas){ try{ await ddbPut('main',saveStr(1)); }catch(e){} }
   await bkSnapDaily();
 }
 const bkCount=j=>({p:(j.people||[]).length,pl:(j.places||[]).length,e:(j.events||[]).length,m:(j.memos||[]).length});
-async function bkSnap(key){ try{ await ddbPut(key,saveStr()); }catch(e){} }
+async function bkSnap(key){ try{ await ddbPut(key,saveStr(1)); }catch(e){} }
 async function bkSnapDaily(){
   try{ const ks=(await ddbKeys()).filter(k=>typeof k==='string'); const t='snap-'+today();
     const has=S.people.length+S.places.length+S.events.length+S.memos.length+S.meds.length>0;
@@ -87,7 +87,7 @@ async function bkSnapDaily(){
   }catch(e){}
 }
 /* 読み込み・すべて削除・前に戻す の前に、今の状態を控える（同じ文字列をすぐ取る） */
-function bkSnapPre(){ const str=saveStr(); const d=new Date(); const k='pre-'+ymd(d)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); ddbPut(k,str).catch(()=>{}); }
+function bkSnapPre(){ const str=saveStr(1); const d=new Date(); const k='pre-'+ymd(d)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); ddbPut(k,str).catch(()=>{}); }
 async function bkSnapList(){
   try{ const ks=(await ddbKeys()).filter(k=>typeof k==='string'&&/^(snap|pre)-/.test(k)).sort().reverse(); const out=[];
     for(const k of ks){ try{ const j=JSON.parse(await ddbGet(k)); out.push({k,c:bkCount(j)}); }catch(e){} } return out; }catch(e){ return null; }

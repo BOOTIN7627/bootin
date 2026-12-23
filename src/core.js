@@ -149,7 +149,7 @@ async function ddbPut(k,v){ const db=await ddb(); return new Promise((ok,ng)=>{ 
 async function ddbGet(k){ const db=await ddb(); return new Promise((ok,ng)=>{ const r=db.transaction('kv').objectStore('kv').get(k); r.onsuccess=()=>ok(r.result); r.onerror=()=>ng(r.error); }); }
 async function ddbDel(k){ const db=await ddb(); return new Promise((ok,ng)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete=()=>ok(); tx.onerror=()=>ng(tx.error); }); }
 async function ddbKeys(){ const db=await ddb(); return new Promise((ok,ng)=>{ const r=db.transaction('kv').objectStore('kv').getAllKeys(); r.onsuccess=()=>ok(r.result||[]); r.onerror=()=>ng(r.error); }); }
-function saveStr(){ const o={...S,_t:Date.now()}; if(S.vaultLock) delete o.vault; S._t=o._t; return JSON.stringify(o); }
+function saveStr(keep){ const o={...S,_t:keep?(S._t||0):Date.now()}; if(S.vaultLock) delete o.vault; if(!keep) S._t=o._t; return JSON.stringify(o); }
 let lsFull=false, idbOk=null, saveTm=null, saveLast='', SAVE_OFF=false;
 function save(){ if(SAVE_OFF) return; const str=saveStr(); saveLast=str;
   try{ localStorage.setItem(KEY,str); lsFull=false; }catch(e){ lsFull=true; }
