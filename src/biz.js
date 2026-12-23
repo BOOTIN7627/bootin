@@ -16,7 +16,7 @@ function vBizHome(){
   const t=today(); const now=new Date();
   const work=itemsOn(t,undefined,'home').filter(it=>it.k==='ev').sort((a,b)=>(!a.time-!b.time)||a.time.localeCompare(b.time)).slice(0,5);
   const td=(S.todos||[]).filter(x=>!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,3);
-  const tile=x=>`<button class="bztile ${x[2]==='soon'?'soon':''}" data-go="${bizRoute(x)}"><span class="em">${x[0]}</span><b>${h(x[1])}</b><small>${h(x[3])}</small>${x[2]==='soon'?`<i class="bzsoon">${x[4]}公開予定</i>`:''}</button>`;
+  const tile=x=>`<button class="bztile ${x[2]==='soon'?'soon':''}" data-go="${bizRoute(x)}"><span class="em">${x[0]}</span><b>${h(x[1])}</b>${x[2]==='soon'?'<i class="bzsoon">準備中</i>':''}</button>`;
   return `<div class="bizhome">
   <div class="bzhead"><span class="bzbrand"><img src="${BOO_F}" alt="">BOOTIN <em>BUSINESS</em></span><button class="bzgear" data-go="node/設定・機能" aria-label="設定・機能（モードを戻すのもここ）">⚙️</button></div>
   <div class="bzhero"><div><span class="bzdate">${jpDate(t)}</span><span class="bzclock" id="clockT">--:--</span></div>${wxMini()}</div>
@@ -24,14 +24,14 @@ function vBizHome(){
     ${work.length?`<div class="evs">${work.map(it=>evRow(it,t,true)).join('')}</div>`:'<p class="bzempty">今日の予定はありません。</p>'}
     <div class="bzbtns"><button class="bzbtn" data-go="evnew/${t}">＋ 予定</button><button class="bzbtn" data-go="todo">＋ やること</button><button class="bzbtn" data-act="qmemo">✏️ メモ</button></div></div>
   ${td.length?`<div class="bzsec"><h2>やること <button class="bzmore" data-go="todo">一覧 ›</button></h2>${td.map(x=>todoRow(x)).join('')}</div>`:''}
-  <div class="bzsec"><h2>仕事の道具</h2><div class="bzgrid">${typeof fbOn==='function'&&fbOn()?`<button class="bztile" data-go="fb"><span class="em">🏢</span><b>富士防専用</b><small>物件・顧客・売上（富士防の社員用）</small></button>`:''}${BIZ_TILES.map(tile).join('')}</div>
-    <p class="bzempty" style="margin-top:8px">「公開予定」の道具は準備中です。押すと、何ができるようになるかが見られます。</p></div>
+  <div class="bzsec"><h2>仕事の道具</h2><div class="bzgrid">${typeof fbOn==='function'&&fbOn()?`<button class="bztile" data-go="fb"><span class="em">🏢</span><b>富士防専用</b></button>`:''}${BIZ_TILES.map(tile).join('')}</div>
+    <p class="bzempty" style="margin-top:8px">「準備中」の道具は、押すと何ができるようになるかが見られます。</p></div>
   ${featBig()}${TAIKEN_NOTE}<div class="bzfoot"><button class="bzbtn ghost" data-act="bizoff">🏠 ノーマルへ</button><button class="bzbtn ghost" data-act="menu">≡ メニュー</button></div>
   </div>`;
 }
 function vBizSoon(name){
   const x=BIZ_TILES.find(y=>y[1]===name); if(!x) return sub('ビジネス','<p>見つかりませんでした。</p>');
-  return sub(x[1],`<div class="junbi">${BOO_IMG}<div><span class="stamp">【${x[4]}公開予定】</span></div><p><b>${h(x[3])}</b></p><p style="text-align:left">${h(x[5])}</p></div>
+  return sub(x[1],`<div class="junbi">${BOO_IMG}<div><span class="stamp">【準備中】</span></div><p><b>${h(x[3])}</b></p><p style="text-align:left">${h(x[5])}</p></div>
   <div class="btns"><button class="btn plain" data-act="qmemo">✏️ ここに欲しいことをさらっとメモ</button></div>`,{crumb:'ビジネス'});
 }
 Object.assign(ACTS,{ bizoff:()=>{ S.set.mode='normal'; save(); go('home'); toast('ノーマルに戻しました'); } });
