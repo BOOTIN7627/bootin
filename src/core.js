@@ -155,6 +155,9 @@ function save(){ if(SAVE_OFF) return; const str=saveStr(); saveLast=str;
   try{ localStorage.setItem(KEY,str); lsFull=false; }catch(e){ lsFull=true; }
   clearTimeout(saveTm); saveTm=setTimeout(()=>{ ddbPut('main',saveLast).then(()=>{ idbOk=true; }).catch(()=>{ idbOk=false; if(lsFull&&!saveWarned){ saveWarned=true; toast('⚠️ 保存できませんでした。スマホの空き容量を確かめてください'); } }); },250);
 }
+/* 12/23 本人「名簿の印が外れて順番も変わった」→ 原因：BOOTINを2つのタブ（窓）で開いていると、古い方のタブが保存したときに、もう一方で付けた印を上書きして消してしまう。
+   ほかのタブが新しく保存したら、こちらもすぐ読み直して、古い中身で上書きしないようにする */
+window.addEventListener('storage',ev=>{ if(ev.key!==KEY||!ev.newValue) return; try{ const j=JSON.parse(ev.newValue); if(j&&j.v&&j.set&&(j._t||0)>(S._t||0)){ clearTimeout(saveTm); S=j; const f=fresh(); for(const k in f) if(S[k]===undefined) S[k]=f[k]; for(const k in f.set) if(S.set[k]===undefined) S.set[k]=f.set[k]; saveLast=ev.newValue; if(typeof render==='function'&&!document.querySelector('.sheet-bg')) render(); } }catch(e){} });
 window.addEventListener('pagehide',()=>{ if(saveTm&&!SAVE_OFF){ clearTimeout(saveTm); try{ ddbPut('main',saveLast); }catch(e){} } });
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
