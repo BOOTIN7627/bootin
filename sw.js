@@ -1,4 +1,4 @@
-const C='bootin-1797987524',IC='bootin-img';
+const C='bootin-1797987683',IC='bootin-img';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon4-192.png','icon4-512.png'].map(x=>new Request(x,{cache:'reload'})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==IC).map(k=>caches.delete(k)))));self.clients.claim();imgFill();});
 /* 絵は起動を待たせず、裏で少しずつスマホにしまう（電波のない所でも絵が出るように）。使わなくなった絵は消す */

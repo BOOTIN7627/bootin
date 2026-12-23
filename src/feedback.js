@@ -84,11 +84,10 @@ function mbSendBtns(r){ if(r.out||r.used) return ''; const st=mbSt(r.name), n=h(
   return `<div class="mbsend">${b('trial','📱 体験版を送る')}${b('card','🎄 カードだけ')}${b('none','送らない')}${st.plan==='trial'||st.plan==='card'?`<button class="mini ${st.sent?'on':''}" data-act="mbsent" data-n="${n}">${st.sent?'✅ 送った '+h(fmtTs(st.sent)):'□ 送った'}</button>`:''}</div>`; }
 function mbSendBox(rows){ const live=rows.filter(r=>!r.out&&!r.used); const P=r=>mbSt(r.name).plan; const nt=live.filter(r=>P(r)==='trial').length, nc=live.filter(r=>P(r)==='card').length, ny=live.filter(r=>(P(r)==='trial'||P(r)==='card')&&!mbSt(r.name).sent).length, f=UI.mbFilter||'all';
   const cp=k=>`<button class="mini" data-act="mbmsg" data-k="${k}">📋 ${k}通目の文をコピー</button>`;
-  return `<details class="sec mbord" ${UI.mbOrd?'open':''}><summary><b>📨 LINEで送る順番（体験版の人は1〜4通目、カードだけの人は1通目だけ）</b></summary><ol class="mbol">
+  return `<details class="sec mbord" ${UI.mbOrd?'open':''}><summary><b>📨 LINEで送る順番（体験版の人は1〜3通目、カードだけの人は下の「🎄 予告カードだけ送る方」の文1通）</b></summary><ol class="mbol">
    <li><b>1通目</b>（予告カード。カードだけの人もこれだけ送ります）：${cp(1)}</li>
    <li><b>2通目</b>：先に画像「BOOTIN_かんたん紹介.jpg」をLINEの「写真」から送り、続けてこの文を貼ります。${cp(2)}</li>
-   <li><b>3通目</b>（お一人ずつ違う文）：下の名簿で、その方の行の「📋 LINEの文」を押して貼ります。</li>
-   <li><b>4通目</b>（ご家族・お友達の紹介について。皆さん同じ文）：${cp(4)}</li></ol>
+   <li><b>3通目</b>（お一人ずつ違う文）：下の名簿で、その方の行の「📋 LINEの文」を押して貼ります。</li></ol>
    <p class="small muted" style="margin:4px 0 0">コピーしたら、LINEのその方とのトークを開き、文を入れる欄を長押しして「貼り付け」→ 送信です。</p></details>
   <p class="small muted" style="margin:8px 0 4px">名簿の1人ずつに「📱 体験版を送る」「🎄 カードだけ」「送らない」のどれかを押し、送ったら「□ 送った」を押します。</p><div class="chips cwrap mbflt"><button class="chip" aria-pressed="${f==='all'}" data-act="mbflt" data-v="all">全員</button><button class="chip" aria-pressed="${f==='trial'}" data-act="mbflt" data-v="trial">📱 体験版を送る人（${nt}）</button><button class="chip" aria-pressed="${f==='card'}" data-act="mbflt" data-v="card">🎄 カードだけの人（${nc}）</button><button class="chip" aria-pressed="${f==='yet'}" data-act="mbflt" data-v="yet">まだ送っていない人（${ny}）</button></div>`; }
 function mbCopyText(t,msg){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg)).catch(()=>sheet('コピーできませんでした',`<p>下の文を長押しして選んでください。</p><textarea style="width:100%;min-height:200px">${h(t)}</textarea>`)); }
