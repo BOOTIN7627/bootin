@@ -112,6 +112,8 @@ function sideNav(){
   <div class="sn-h">いつでも</div>${it('memo','✏️','メモ',r==='memo')}${it('search/','🔍','探す',r.startsWith('search'))}${it('tools','🧰','便利道具',r==='tools')}${it('@otasuke','🆘','おたすけ')}</aside>`;
 }
 function render(){
+  /* 12/23 見本の予定「ゴミ出し（燃えるゴミ）」は本物のゴミ出しとまぎらわしいので、1回だけ消す（自分で入れた予定は消さない） */
+  if(S.events&&!(S.set||{}).mig1223){ S.set.mig1223=1; const n=S.events.length; S.events=S.events.filter(e=>!(e.sample&&e.title==='ゴミ出し（燃えるゴミ）')); save(); }
   const root=document.documentElement;
   /* シルバーは元が大きい（22px）ので、そこから「大きめ」「とても大きい」と段階を上げる */
   const eld=S.set.mode==='elder', fl=+S.set.font||1; root.classList.toggle('f2',!eld&&fl===2); root.classList.toggle('f3',eld||fl===3); root.classList.toggle('f4',eld&&fl===2); root.classList.toggle('f5',eld&&fl===3);
@@ -190,7 +192,9 @@ let swipeBlock=0;
 document.addEventListener('click',async ev=>{
   if(Date.now()-swipeBlock<400){ ev.preventDefault(); return; }
   const g=ev.target.closest('[data-go],[data-go-r]');
-  if(g&&!ev.target.closest('a')){ ev.preventDefault(); if(g.dataset.go==='home'||g.dataset.goR==='home') UI.editGrid=false; if(g.dataset.goR) go(g.dataset.goR,true); else go(g.dataset.go); return; }
+  /* 12/23 本人「カレンダーのマスを押すとゴミ出しに飛ぶ」→ 画面が変わった直後の2回目のタップ（同じ場所の別のボタン）を受け付けない */
+  if(g&&Date.now()-(window._goAt||0)<450){ ev.preventDefault(); return; }
+  if(g&&!ev.target.closest('a')){ ev.preventDefault(); window._goAt=Date.now(); if(g.dataset.go==='home'||g.dataset.goR==='home') UI.editGrid=false; if(g.dataset.goR) go(g.dataset.goR,true); else go(g.dataset.go); return; }
   const el=ev.target.closest('[data-act]'); if(!el) return;
   const A=el.dataset.act; const d=el.dataset;
   if(A==='none') { ev.stopPropagation(); return; }
@@ -233,6 +237,7 @@ const ACTS={
   memosrc:(el,d)=>{UI.memoSrc=d.c; render();},
   tooltab:(el,d)=>{UI.toolTab=d.c; render();},
   explain:(el,d)=>{const t=(d.k==='jp'?HOL_EXPLAIN:CN_EXPLAIN)[d.n]||''; sheet(`${d.k==='jp'?'🎌':'🇨🇳'} ${h(d.n)}`,`<p style="font-size:1.1rem">${h(t||'説明はまだありません。')}</p>`);},
+  evdel2:(el,d)=>{ const e=S.events.find(x=>x.id===d.id); if(!e) return; askDel(e.rep?'くり返しの予定「'+h(e.title)+'」を<br>すべて削除しますか？':'予定「'+h(e.title)+'」を<br>削除しますか？',()=>{ S.events=S.events.filter(x=>x.id!==d.id); save(); toast('🗑 削除しました'); render(); }); },
   delev:(el,d)=>askDel('この予定を<br>削除しますか？',()=>{ S.events=S.events.filter(e=>e.id!==d.id); save(); toast('予定を削除しました'); UI.confirm=''; back(); }),
   delperson:(el,d)=>askDel('この人を<br>削除しますか？',()=>{ S.people=S.people.filter(p=>p.id!==d.id); S.events.forEach(e=>{if(e.people)e.people=e.people.filter(x=>x!==d.id);}); save(); toast('削除しました'); stack=['home']; go('people',false); }),
   delplace:(el,d)=>askDel('このお店（場所）を<br>施設帳から外しますか？',()=>{ S.places=S.places.filter(p=>p.id!==d.id); S.events.forEach(e=>{if(e.placeId===d.id){e.place=e.place||'';e.placeId='';}}); save(); toast('削除しました'); stack=['home']; go('places',false); }),
@@ -331,7 +336,7 @@ const ACTS={
   exportcopy:async()=>{ const o={...S,cache:{}}; delete o.vault; const txt=JSON.stringify(o); try{ await navigator.clipboard.writeText(txt); toast('コピーしました。メモ帳などに貼って保存してください'); }catch(e){ const t=$('#imp-text'); t.value=txt; t.select(); toast('下の欄に出しました。全部選んでコピーしてください'); } },
   importtext:()=>doImport($('#imp-text').value),
   sample:()=>{ addSample(); toast('見本を入れました'); render(); },
-  unsample:(el)=>{ if(!sure(el,'見本のデータを<br>削除しますか？<br><small>自分で入れたものは消えません</small>')) return; S.people=S.people.filter(p=>!p.sample); S.places=S.places.filter(p=>!p.sample); S.events=S.events.filter(p=>!p.sample); S.memos=S.memos.filter(p=>!p.sample); S.meds=(S.meds||[]).filter(p=>!p.sample); save(); toast('見本を削除しました'); render(); },
+  unsample:(el)=>{ if(!sure(el,'見本のデータを<br>削除しますか？<br><small>自分で入れたものは消えません</small>')) return; S.people=S.people.filter(p=>!p.sample); S.places=S.places.filter(p=>!p.sample); S.events=S.events.filter(p=>!p.sample); S.memos=S.memos.filter(p=>!p.sample); S.meds=(S.meds||[]).filter(p=>!p.sample); S.gomi=(S.gomi||[]).filter(p=>!p.sample); save(); toast('見本を削除しました'); render(); },
   wipe:()=>{ if(UI.confirm!=='wipe'){UI.confirm='wipe'; render(); return;} if(typeof bkSnapPre==='function') bkSnapPre(); S=fresh(); save(); UI.confirm=''; toast('すべて削除しました'); stack=['home']; go('home',true); },
   topcal:(el,d)=>{S.set.topCal=d.c; UI.topYm=''; save(); render();},
   topym:(el,d)=>{UI.topYm=d.ym; render();},
@@ -444,11 +449,11 @@ function addSample(){
   S.places.push(s1,s2,s3,s4);
   const E=(o)=>({id:uid(),sample:true,time:'',etime:'',rep:'',place:'',placeId:'',people:[],memo:'',...o});
   S.events.push(E({title:'歯医者（見本）',date:t,time:'10:30',etime:'11:00',cat:'health',placeId:s2.id,memo:'保険証を持っていく'}),
-    E({title:'ゴミ出し（燃えるゴミ）',date:t,cat:'local',rep:'w'}),
     E({title:'一郎さんと昼ごはん（見本）',date:addDays(t,2),time:'12:00',cat:'hobby',placeId:s3.id,people:[b.id]}),
     E({title:'会議（見本）',date:addDays(t,1),time:'14:00',etime:'15:00',cat:'work'}));
   S.meds=S.meds||[]; S.meds.push({id:uid(),sample:true,name:'血圧の薬（見本）',purpose:'血圧を下げる',dose:'1',unit:'錠',freq:'daily',days:[],every:2,slots:['b'],timing:'after',times:[],start:t,end:'',left:20,low:5,placeId:s2.id,photo:'',memo:''});
   S.memos.push({id:uid(),sample:true,t:t+'T08:00',text:'見本のメモ：牛乳と卵を買う',from:'ホーム'});
+  S.gomi=S.gomi||[]; if(!S.gomi.length) S.gomi.push({id:uid(),sample:true,name:'燃えるゴミ（見本）',em:'🔥',type:'w',days:[parseD(t).getDay()]});
   save();
 }
 

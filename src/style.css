@@ -2397,3 +2397,11 @@ html .cal .dy.today{border-width:4px!important}
 /* 12/23 カレンダーのゴミ出し（小さく1行） */
 .cal .dy .gmc{display:block;font-size:.62rem;line-height:1.2;color:var(--mut,#777);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:auto}
 .gomisw .notisw{display:flex;gap:8px;flex-wrap:wrap}.gomisw .nsw{min-width:46%}
+
+/* 12/23 本人：1日のカードの予定の帯は押しても反応しない。右端に「✏️ 直す」とうす赤の「削除」。ゴミ出しは時刻のないうすい帯 */
+.dayevs .ev{align-items:center}.dayevs .evtx{display:block}
+.evtools{display:flex;flex-direction:column;gap:6px;margin-left:auto;padding-left:6px;flex:0 0 auto}
+.evtools .mini{white-space:nowrap}
+.gomiband{display:flex;align-items:center;gap:4px;width:100%;margin-top:6px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:color-mix(in srgb,var(--soft) 70%,transparent);color:inherit;font:inherit;font-size:.95rem;text-align:left}
+.gomiband .go{margin-left:auto;opacity:.6}
+.dayevs .ev .bd{flex:1;min-width:0}
