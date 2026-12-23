@@ -39,7 +39,17 @@ function vRoom(){
      <div class="btns"><button class="btn plain" data-act="roomreload">新しく読み直す 🔄</button><button class="btn plain" data-act="roomout">部屋を出る</button></div>`)+(UI.roomTab==='meibo'?`<div class="btns"><button class="btn plain" data-act="roomout">部屋を出る</button></div>`:'');
   return sub('管理者専用室',`<p class="small muted" style="margin:0 0 8px">（管理者以外はご遠慮ください）</p>${body}`,{crumb:'設定・機能'});
 }
-function roomLoad(){ return fbCall({a:'list',pass:FB.pass}).then(d=>{FB.room=d.rows||[];FB.err='';}).catch(e=>{FB.room=null;FB.err=e.message==='pass'?'合言葉がちがいます':'読み込めませんでした'+(FB.why?'：'+FB.why:'');}).finally(()=>render()); }
+/* 12/24朝 本人「スマホでは文のボタンが出ない・いちいちコピーは無理」→ パソコンの「☁️ スマホへ送る」で、印・あいさつ・ひとことを受付（本人のGoogleの表）に預け、
+   スマホは管理者専用室に入るだけで自動で受け取る。ご意見の一覧には出さない（1件2000字までなので分けて送る） */
+const MB_TAG='BOOTIN控え|';
+function mbPush(){ const o=JSON.stringify({mbSend:S.mbSend||{},mbGreet:S.mbGreet||{},cardOnly:S.cardOnly||[]}), st=Date.now(), N=Math.ceil(o.length/1500), parts=[];
+  for(let k=0;k<N;k++) parts.push(MB_TAG+st+'|'+(k+1)+'/'+N+'|'+o.slice(k*1500,(k+1)*1500));
+  UI.mbPushing=1; render(); return parts.reduce((p,t)=>p.then(()=>fbCall({a:'send',uid:fbId(),name:'BOOTIN控え',text:t})),Promise.resolve()).then(()=>{ toast('✅ スマホへ送りました。スマホで管理者専用室に入ると、自動で受け取ります'); }).catch(()=>toast('送れませんでした。もう一度押してください')).finally(()=>{ UI.mbPushing=0; render(); }); }
+function mbPull(rows){ const G={}; (rows||[]).forEach(r=>{ const t=String(r.text||''); if(t.indexOf(MB_TAG)) return; const m=t.slice(MB_TAG.length).match(/^(\d+)\|(\d+)\/(\d+)\|([\s\S]*)$/); if(!m) return; const g=G[m[1]]=G[m[1]]||{n:+m[3],p:{}}; g.p[+m[2]]=m[4]; });
+  const st=Object.keys(G).filter(k=>Object.keys(G[k].p).length===G[k].n).sort().pop(); if(!st||+st<=(S.set.mbPulled||0)) return;
+  try{ const g=G[st], j=JSON.parse(Array.from({length:g.n},(_,i)=>g.p[i+1]).join('')); const M=S.mbSend||{}; Object.keys(j.mbSend||{}).forEach(n=>{ M[n]={...(M[n]||{}),...j.mbSend[n]}; }); S.mbSend=M; S.mbGreet={...(S.mbGreet||{}),...(j.mbGreet||{})};
+    const have=new Set((S.cardOnly||[]).map(x=>mbNz(x.name))); S.cardOnly=(S.cardOnly||[]).concat((j.cardOnly||[]).filter(x=>!have.has(mbNz(x.name)))); S.set.mbPulled=+st; mbSave(); setTimeout(()=>toast('✅ パソコンの印・あいさつ・ひとことを受け取りました'),300); }catch(e){} }
+function roomLoad(){ return fbCall({a:'list',pass:FB.pass}).then(d=>{const all=d.rows||[]; mbPull(all); FB.room=all.filter(r=>String(r.text||'').indexOf(MB_TAG)!==0);FB.err='';}).catch(e=>{FB.room=null;FB.err=e.message==='pass'?'合言葉がちがいます':'読み込めませんでした'+(FB.why?'：'+FB.why:'');}).finally(()=>render()); }
 Object.assign(ACTS,{
   ikreload:()=>{ FB.mine=null; FB.err=''; render(); },
   roomreload:()=>{ roomLoad(); },
@@ -59,7 +69,7 @@ function roomMeibo(){
   /* 12/18 本人：登録者数・退会者数は管理者専用室だけ。表向きは「原則100人」、裏では予備枠100（101人目から予備枠） */
   return `${FB.mbErr?`<p class="small" style="color:var(--warn)">${h(FB.mbErr)}</p>`:''}<div class="mbsum"><div><b>${nu}</b><span>登録者</span></div><div><b>${Math.min(nu,100)}<small>/100</small></b><span>通常枠</span></div><div><b>${Math.max(0,nu-100)}<small>/100</small></b><span>予備枠</span></div><div><b>${no}</b><span>退会者</span></div><div><b>${mc}</b><span>順番待ち</span></div></div>
   <p class="small muted" style="margin:0 0 8px">名簿 ${rows.length}人（まだ登録していない方 ${rows.length-nu-no}人${(()=>{const c=rows.filter(r=>!r.out&&!r.used&&mbSt(r.name).plan==='card').length;return c?`、そのうちカードだけの方 ${c}人`:''})()}）。コードはお一人さま1回だけ使えます。</p>
-  ${mbSendBox(rows)}${mbGreetStat(rows)}${mbGreetBox(rows)}
+  ${mbSendBox(rows)}${mbGreetStat(rows)}<div class="btns" style="margin:4px 0 8px"><button class="btn" data-act="mbpush" ${UI.mbPushing?'disabled':''}>${UI.mbPushing?'送っています…':'☁️ パソコン → スマホへ送る'}</button><button class="btn plain" data-act="mbpull">☁️ スマホで受け取る</button></div><p class="small muted" style="margin:0 0 8px">印・あいさつ・ひとことを、パソコンで「送る」→スマホで「受け取る」（管理者専用室に入るだけでも自動で受け取ります）。</p>${mbGreetBox(rows)}
   <div class="mbtbl">${mbOrder(rows).map(([r,i])=>mbShow(r)?`<div class="mbrow ${r.used?'used':''}"><div class="mbn">${h(r.name)}<span class="small muted">${r.out?'🚪 退会 '+h(fmtTs(r.out))+(r.used?'（登録 '+h(fmtTs(r.used))+'）':''):r.used?'✅ 登録 '+h(fmtTs(r.used)):(mbNoCode(r)?h(r.memo):'まだ')}</span>${mbNoCode(r)&&r.code?`<button class="mini" data-act="mbunmark" data-n="${h(r.name)}">↩ 使用中を取り消す</button>`:''}</div><div class="mbc">${h(r.code||'―')}</div>${mbRowBtns(r,i)}${mbSendBtns(r)}</div>`:'').join('')}</div>
   ${cardOnlyBox()}
   <form class="sec" data-form="mbadd"><h3>＋ お名前を足す</h3><div class="f"><input name="name" required placeholder="例：山田花子" aria-label="足すお名前"></div><div class="btns"><button class="btn" type="submit">名簿に足す</button></div><p class="small muted">足すと、4けたのコードが自動で付きます。下の名前が後で分かったら、受付の表の「名簿」で書き直してください（コードはそのまま使えます）。</p></form>
@@ -120,9 +130,9 @@ function mbGreetStat(rows){ const G=S.mbGreet||{}, n=Object.keys(G).length; cons
   return n?`<p class="small" style="margin:8px 0 4px;font-weight:700">✉️ あいさつ：${n}人分 読み込み済み（名簿で一致 ${hit}人）</p>`:`<p class="small" style="margin:8px 0 4px;font-weight:700;color:var(--warn)">✉️ あいさつは、まだ読み込んでいません（すぐ下の「✉️ 1通目の冒頭あいさつ」から）</p>`; }
 function mbGreetBox(rows){ const G=S.mbGreet||{}, ks=Object.keys(G), inR=new Set(rows.map(r=>mbNz(r.name)).concat((S.cardOnly||[]).map(x=>mbNz(x.name)))), miss=ks.filter(k=>!inR.has(k));
   return `<details class="sec" ${UI.mbGOpen?'open':''}><summary><b>✉️ 1通目の冒頭あいさつ（人ごと）${ks.length?`：${ks.length}人分 読み込み済み`:''}</b></summary>
-  <p class="small muted" style="margin:6px 0">あいさつを書いたWordを開き、Ctrl＋A（全部選ぶ）→ Ctrl＋C（コピー）。下の枠に貼り付けて「読み込む」を押します。「」のお名前ごとに分け、「以下は共通の文章になります。」より後は使いません。文はこの機械の中だけに残ります。<br>📱 スマホでも送るときは：パソコンで「📤 スマホへ移す控えをコピー」→ LINEの自分あてに貼って送る → スマホでその文をコピーして、この枠に貼り「読み込む」。印・あいさつ・ひとことが全部そろいます。</p>
+  <p class="small muted" style="margin:6px 0">あいさつを書いたWordを開き、Ctrl＋A（全部選ぶ）→ Ctrl＋C（コピー）。下の枠に貼り付けて「読み込む」を押します。「」のお名前ごとに分け、「以下は共通の文章になります。」より後は使いません。文はこの機械の中だけに残ります。</p>
   <textarea id="mbgIn" rows="4" style="width:100%" placeholder="ここに貼り付け"></textarea>
-  <div class="btns"><button class="btn" data-act="mbgload">読み込む</button><button class="btn plain" data-act="mbgout">📤 スマホへ移す控えをコピー</button>${ks.length?'<button class="btn plain" data-act="mbgall">読み込んだ方を全員「📱 体験版を送る」にする</button>':''}${ks.length?'<button class="btn plain" data-act="mbgclear">読み込んだ文を消す</button>':''}</div>
+  <div class="btns"><button class="btn" data-act="mbgload">読み込む</button>${ks.length?'<button class="btn plain" data-act="mbgall">読み込んだ方を全員「📱 体験版を送る」にする</button>':''}${ks.length?'<button class="btn plain" data-act="mbgclear">読み込んだ文を消す</button>':''}</div>
   ${ks.length?`<p class="small" style="margin:6px 0 0">名簿のその方の行の「📋 1通目 カード（あいさつ付き）」で、あいさつが頭に付きます。</p>`:''}
   ${miss.length?`<div class="small" style="margin-top:8px"><b>名簿にも「カードだけ」の一覧にもいない方（${miss.length}人）</b>：体験版を送る方なら、押すと名簿に足してコードが付きます（カードだけの方は、下の「🎄 予告カードだけ送る方」で足してください）。<div class="chips cwrap" style="margin-top:4px">${miss.map(k=>`<button class="chip" data-act="mbgadd" data-n="${h(k)}">＋ ${h(k)}</button>`).join('')}</div></div>`:''}</details>`; }
 /* 12/23 本人「1通目はどこをコピー？」→ 行ごとに番号つきで「1通目」「2通目」「3通目」を並べる（カードだけの方は1通目だけ）。あいさつを読み込んでいればその方の1通目の頭に付く。SNSで送る方は2通目がSNS用の言葉 */
@@ -135,6 +145,8 @@ function mbCopyText(t,msg){ (navigator.clipboard?navigator.clipboard.writeText(t
 Object.assign(ACTS,{
   /* 12/23 本人：SNSで送る人だけ。押した行にだけ「📋 SNS用の文」を出す（ふだんはオフ） */
   mbunmark:el=>{ const n=el.dataset.n; S.mbSend=S.mbSend||{}; const st=S.mbSend[n]=S.mbSend[n]||{}; st.unmark=1; mbSave(); render(); toast('使用中を取り消しました'); },
+  mbpush:()=>{ mbPush(); },
+  mbpull:()=>{ S.set.mbPulled=0; toast('受け取っています…'); roomLoad().then(()=>{ if(!S.set.mbPulled) toast('まだ届いていません。パソコンで「☁️ パソコン → スマホへ送る」を押してください'); }); },
   mbgout:()=>{ const o={mbSend:S.mbSend||{},mbGreet:S.mbGreet||{},cardOnly:S.cardOnly||[]}; mbCopyText('BOOTIN名簿の控え'+JSON.stringify(o),'控えをコピーしました。LINEの自分あて（Keepメモ等）に貼って送り、スマホでそれをコピー→この枠に貼って「読み込む」'); },
   mbgload:()=>{ const t=(document.getElementById('mbgIn')||{}).value||''; UI.mbGOpen=1;
     const k=t.indexOf('BOOTIN名簿の控え'); if(k>=0){ try{ const j=JSON.parse(t.slice(k+'BOOTIN名簿の控え'.length).trim()); const M=S.mbSend||{}; Object.keys(j.mbSend||{}).forEach(n=>{ M[n]={...(M[n]||{}),...j.mbSend[n]}; }); S.mbSend=M; S.mbGreet={...(S.mbGreet||{}),...(j.mbGreet||{})}; const have=new Set((S.cardOnly||[]).map(x=>mbNz(x.name))); S.cardOnly=(S.cardOnly||[]).concat((j.cardOnly||[]).filter(x=>!have.has(mbNz(x.name)))); mbSave(); render(); toast('✅ パソコンの印・あいさつ・ひとことを取り込みました'); }catch(e){ toast('控えが途中で切れているようです。もう一度コピーして貼ってください'); } return; }
