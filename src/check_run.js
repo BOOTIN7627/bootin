@@ -145,7 +145,7 @@ async function clickTest(page, route) {
 (async () => {
   const browser = await chromium.launch();
   const html = fs.readFileSync(file, 'utf8');
-  const cases = [...html.matchAll(/case '([a-z0-9]+)':\s*return/g)].map(m => m[1]);
+  const cases = [...html.matchAll(/case '([a-z0-9]+)':/g)].map(m => m[1]);
   const changeActs = [...new Set([...html.matchAll(/el\.dataset\.act===['"](\w+)['"]/g)].map(m => m[1]))];
   const result = { cases, combos: [], errors: [], shots: [] };
   const combos = [];
