@@ -147,7 +147,7 @@ function evRow(it,s,compact,tools){
   const e=it.e; const pl=placeOf(e); const ppl=(e.people||[]).map(id=>S.people.find(p=>p.id===id)).filter(Boolean);
   const tm=e.time?(e.time+(e.etime&&!compact?`<br><span class="small muted">〜${e.etime}</span>`:'')):(e.tmode==='unknown'?'<span class="unk">時刻<br>不明</span>':'終日');
   return `<div class="ev" style="border-left-color:${it.color}"><span class="tm">${tm}</span><span class="bd">
-    ${tools?'<div class="evtx">':`<button style="all:unset;cursor:pointer;display:block" data-go="ev/${e.id}${e.rep&&s?'~'+s:''}">`}<b>${h(e.title)}</b>
+    ${tools?'<div class="evtx">':`<button style="all:unset;cursor:pointer;display:block" data-go="${compact&&s?'day/'+s:'ev/'+e.id+(e.rep&&s?'~'+s:'')}">`}<b>${h(e.title)}</b>
     <span>${h(evCat(e.cat).name)}${e.rep?'・'+repLabel(e):''}${pl?'・📍'+h(pl.name):''}${ppl.length?'・'+ppl.map(p=>h(p.name)).join('、'):''}</span>
     ${e.memo&&!compact?`<span>${h(e.memo)}</span>`:''}${tools?'</div>':'</button>'}
     ${!compact&&(pl||ppl.some(p=>p.phones&&p.phones[0]&&p.phones[0].num))?`<span class="minis">${pl?mapBtns(pl.q):''}${ppl.filter(p=>p.phones&&p.phones[0]&&p.phones[0].num).map(p=>`<a class="mini tel" href="${telHref(p.phones[0].num)}">📞 ${h(p.name)}</a>`).join('')}</span>`:''}
@@ -424,7 +424,7 @@ function placeRow(p){ const b=(p.big||[])[0]||'その他';
 function vPlaces(){
   const chips=[''].concat(PLACE_BIG).map(b=>`<button class="chip" aria-pressed="${UI.plBig===b}" data-act="plbig" data-c="${b}">${b?BIG_EMOJI[b]+' '+b:'すべて'}</button>`).join('');
   /* 12/7 本人OK（整理案②）：自分の帳面だけを探す。ネットの話は出さない。カテゴリーはボタンを押したときだけ開く */
-  return sub('施設帳（登録したお店）',`${more('<p>ここは<b>自分で登録したお店・病院など（施設帳）</b>だけを探す画面です。</p><p>上の欄に名前の一部（例：かず）を打つと、打つたびにすぐ下に出ます。ひらがな・カタカナ・漢字のどれでも探せます。</p><p>種類から探すときは「🗂️ カテゴリーから選ぶ」を押してください。</p><p>帳面にない店は「🔎 お店をさがす」でGoogleマップから探せます。見つけた店は、Googleマップの「共有」→「BOOTIN」で、ここに自動で入ります。</p><p>自分で書いて入れるときは、いちばん下の「＋ 登録する」です。</p>')}
+  return sub('施設帳（登録したお店）',`${more('<p>ここは<b>自分で登録したお店・病院など（施設帳）</b>だけを探す画面です。</p><p>上の欄に名前の一部（例：かず）を入れて「さがす」を押すと、すぐ下に出ます。ひらがな・カタカナ・漢字のどれでも探せます。</p><p>種類から探すときは「🗂️ カテゴリーから選ぶ」を押してください。</p><p>帳面にない店は「🔎 お店をさがす」でGoogleマップから探せます。見つけた店は、Googleマップの「共有」→「BOOTIN」で、ここに自動で入ります。</p><p>自分で書いて入れるときは、いちばん下の「＋ 登録する」です。</p>')}
   ${plFindBox('plq',UI.plQ,'pllist')}
   <div id="pllist">${placeList()}</div>
   <details class="sec plfilter" ${UI.plBig||UI.plNear||UI.plMin||(UI.plArea&&UI.plArea!=='home')?'open':''}><summary><b>細かい条件（エリア・評価・分け方）</b></summary>
@@ -740,7 +740,7 @@ function searchRes(q){
 }
 function vSearch(q){
   q=(q||'').trim(); const res=searchRes(q);
-  return sub('探す（アプリ内検索）',`<form data-form="search">${searchBox('sq','例：歯医者、誕生日、ゴミの日',q,'機能・人・場所・予定・メモを、まとめて探します。入れると、すぐ下に出ます。','name="q" autofocus')}</form>
+  return sub('探す（アプリ内検索）',`<form data-form="search">${searchBox('sq','例：歯医者、誕生日、ゴミの日',q,'機能・人・場所・予定・メモを、まとめて探します。入れて「さがす」を押すと、すぐ下に出ます。','name="q" autofocus')}</form>
   <div id="sex" ${q?'hidden':''}><div class="sec srnear"><h3 style="margin:0 0 2px">🔎 近くを探す</h3><p class="small muted" style="margin:0 0 4px">トイレ・コンビニなどを押すと、地図で今いる場所の近くが出ます。</p>${nearRow(false)}</div></div><div id="sres">${res}</div>`);
 }
 
@@ -1042,5 +1042,5 @@ function plFindUpdate(t){ const w=$('#'+t.dataset.wrap); if(!w) return;
   else if(t.id==='shq'){ UI.shopQ=t.value; w.innerHTML=shopList(); } }
 document.addEventListener('input',ev=>{ const t=ev.target; if((t.id==='plq'||t.id==='shq')&&!ev.isComposing&&!UI.plIme) plFindUpdate(t); });
 document.addEventListener('compositionstart',ev=>{ if(ev.target.id==='plq'||ev.target.id==='shq') UI.plIme=true; });
-document.addEventListener('compositionend',ev=>{ const t=ev.target; if(t.id==='plq'||t.id==='shq'){ UI.plIme=false; setTimeout(()=>plFindUpdate(t),0); } });
+document.addEventListener('compositionend',ev=>{ const t=ev.target; if(t.id==='plq'||t.id==='shq'){ UI.plIme=false; if(!t.value.trim()) setTimeout(()=>plFindUpdate(t),0); } });
 document.addEventListener('keydown',ev=>{ const t=ev.target; if((t.id==='plq'||t.id==='shq')&&ev.key==='Enter'&&!ev.isComposing){ ev.preventDefault(); plFindUpdate(t); t.blur(); } });

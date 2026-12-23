@@ -60,7 +60,7 @@ Object.assign(ACTS,{
   fdgrp:(el,d)=>{ const i=+d.i; UI.fdG=UI.fdG===i?null:i; render(); setTimeout(()=>{ const o=$('.fdopen'); if(o) o.scrollIntoView({behavior:'smooth',block:'nearest'}); },60); },
   fdwhere:(el,d)=>{ UI.fdA=d.a||''; UI.fdOther=false; render(); },
   fdother:()=>{ UI.fdOther=!UI.fdOther; UI.fdA=''; render(); if(UI.fdOther) setTimeout(()=>$('#fda')&&$('#fda').focus(),50); },
-  sgo:(el,d)=>{ const i=$('#'+d.i); if(!i) return; if(!i.value.trim()){ toast('ことばを入れてください'); i.focus(); return; } if(i.form&&i.form.requestSubmit){ i.form.requestSubmit(); return; } i.dispatchEvent(new Event('input',{bubbles:true})); i.blur(); const row=i.closest('.sbrow'); let nx=row&&row.nextElementSibling; if(nx&&nx.classList.contains('shint')) nx=nx.nextElementSibling; if(nx) nx.scrollIntoView({behavior:'smooth',block:'start'}); },
+  sgo:(el,d)=>{ const i=$('#'+d.i); if(!i) return; if(!i.value.trim()){ toast('ことばを入れてください'); i.focus(); return; } if(i.form&&i.form.requestSubmit){ i.form.requestSubmit(); return; } UI._sgo=1; try{ i.dispatchEvent(new Event('input',{bubbles:true})); } finally{ UI._sgo=0; } i.blur(); const row=i.closest('.sbrow'); let nx=row&&row.nextElementSibling; if(nx&&nx.classList.contains('shint')) nx=nx.nextElementSibling; if(nx) nx.scrollIntoView({behavior:'smooth',block:'start'}); },
   tofind:(el,d)=>{ UI.fdW=d.q||''; UI.fdCat=false; go('find'); },
   plcatopen:()=>{ UI.plCatOpen=!UI.plCatOpen; render(); },
   fdpick:(el,d)=>{ setTimeout(()=>{ const g=$('#fdbox .fdgo'); if(g) g.scrollIntoView({behavior:'smooth',block:'center'}); },60); UI.fdW=UI.fdW===d.c?'':d.c; if(UI.fdW){ if(d.p) fdUse('p:'+d.p); else { const u=S.set.plKUse=S.set.plKUse||{}; u[d.c]=(u[d.c]||0)+1; } save(); } render(); },

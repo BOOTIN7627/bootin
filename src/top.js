@@ -205,7 +205,7 @@ function vGames(){
 }
 FORMS.game=(f,fd)=>{ const url=String(fd.get('url')||'').trim(); if(!/^https?:\/\//.test(url)){ toast('https:// で始まるアドレスを入れてください'); return; }
   S.set.games=S.set.games||[]; S.set.games.push({name:String(fd.get('name')).trim(),url}); save(); toast('入れました'); render(); };
-Object.assign(ACTS,{ gamedel:(el,d)=>{ S.set.games.splice(+d.i,1); save(); render(); } });
+Object.assign(ACTS,{ gamedel:(el,d)=>{ const g=S.set.games[+d.i]; if(!g) return; askDel('「'+h(g.name)+'」を<br>一覧から削除しますか？',()=>{ S.set.games.splice(+d.i,1); save(); toast('🗑 削除しました'); render(); }); } });
 /* カレンダー：1週間を大きな字で（その週の予定を全部、文字で並べる） */
 function calWeek(ym){
   const t=today(); let st=UI.calWk||'';

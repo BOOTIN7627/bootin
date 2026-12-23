@@ -76,7 +76,7 @@ function vReg(){
     <div class="regsafe">🔒 <b>ここに入れた内容は、藤原からは見えません。</b><br>ご住所・年齢・電話・メールは、このスマホの中だけに保存されます。<br>藤原に届くのは「お名前」と「紹介してくれた人」の2つだけです。</div>
     <div class="regwarn">⚠️ <b>個人コードは、ご本人専用です。</b>一度使うと、ほかの方は使えなくなります。お子さんなど別の方が先に試さず、<b>必ずご本人が最初に登録してください。</b></div>
     ${f('name','お名前',1,'text','例：山田 花子')}
-    <div class="f"><label for="rg-code">個人コード <span class="need">必須</span></label><input id="rg-code" name="code" type="text" inputmode="numeric" maxlength="4" pattern="[0-9０-９]{4}" required value="${h(v.code||'')}" placeholder="例：1234" autocomplete="off" style="font-size:1.4rem;letter-spacing:.3em;max-width:9em"><div class="small muted">藤原からLINEでお送りした、あなた専用の4けたの数字です。一度使うと、ほかの方は使えなくなります（ご家族は、それぞれ別のコードです）。お名前は、そのLINEに書いたお名前と同じように入れてください。</div></div>
+    <div class="f"><label for="rg-code">個人コード <span class="need">必須</span></label><input id="rg-code" name="code" type="text" inputmode="numeric" maxlength="4" pattern="[0-9０-９]{4}" required value="${h(v.code||'')}" placeholder="例：1234" autocomplete="off" style="font-size:1.4rem;letter-spacing:.3em;max-width:9em"><div class="small muted">藤原からLINEやメッセージでお送りした、あなた専用の4けたの数字です。一度使うと、ほかの方は使えなくなります（ご家族は、それぞれ別のコードです）。お名前は、そのメッセージに書いたお名前と同じように入れてください。</div></div>
     ${f('addr','ご住所',1,'text','例：静岡県静岡市葵区…')}
     ${f('age','年齢',1,'number','例：65')}
     <div class="f"><span class="lb">性別 <span class="small muted">（押すだけ。女性の健康の記録を出すかどうかに使います）</span></span><div class="choose">${['女性','男性'].map(x=>`<label><input type="radio" name="sex" value="${x}">${x}</label>`).join('')}</div></div>

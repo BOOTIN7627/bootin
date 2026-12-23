@@ -320,7 +320,10 @@ async function geocode(addr){ try{ const r=await fetch('https://msearch.gsi.go.j
 
 /* 12/4 本人：検索はアプリ中どこでも同じ形。虫眼鏡は欄の外・見本は薄く・入れたらすぐ下に結果が出る */
 /* 12/7 本人：「探す・検索のボタンが見えない。しっかり近くに置いて」→ どの探す欄にも、すぐ右に「さがす」ボタン（go＝押したときの動き、ないときはキーボードを閉じて結果を見せる） */
-function searchBox(id,ph,val,hint,extra,go){ return `<div class="sbrow"><div class="sbox"><span class="sbi" aria-hidden="true">🔍</span><input class="search" id="${id}" type="search" placeholder="${ph}" value="${h(val||'')}" aria-label="${ph}" enterkeyhint="search" ${extra||''}></div><button type="button" class="btn sgo" data-i="${id}" ${go||'data-act="sgo"'}>さがす</button></div>${hint===false?'':`<p class="shint">${hint||'ことばを入れると、すぐ下に出ます。'}</p>`}`; }
+/* 12/23 本人「入力したら『検索』を押す、という行為がないと勝手に表示されるのは困る」→ 探す欄は打っている途中では結果を変えず、「さがす」かEnterで探す（欄を空にしたときだけ元の一覧に戻す） */
+document.addEventListener('input',ev=>{ const t=ev.target; if(!t||!t.matches||!t.matches('input.search')||UI._sgo||!t.value.trim()) return; ev.stopImmediatePropagation(); },true);
+document.addEventListener('keydown',ev=>{ const t=ev.target; if(ev.key!=='Enter'||ev.isComposing||!t||!t.matches||!t.matches('input.search')) return; const b=t.closest('.sbrow')?.querySelector('.sgo'); if(b){ ev.preventDefault(); b.click(); } });
+function searchBox(id,ph,val,hint,extra,go){ return `<div class="sbrow"><div class="sbox"><span class="sbi" aria-hidden="true">🔍</span><input class="search" id="${id}" type="search" placeholder="${ph}" value="${h(val||'')}" aria-label="${ph}" enterkeyhint="search" ${extra||''}></div><button type="button" class="btn sgo" data-i="${id}" ${go||'data-act="sgo"'}>さがす</button></div>${hint===false?'':`<p class="shint">${hint||'ことばを入れて「さがす」を押すと、すぐ下に出ます。'}</p>`}`; }
 /* 12/4 本人の基本の統一事項：長い説明は画面に出さず「ℹ️ 説明を見る」を押したときだけ開く（どの画面も同じ形） */
 function more(html,label){ return `<details class="more"><summary>ℹ️ ${label||'説明を見る'}</summary><div class="morebody">${html}</div></details>`; }
 /* 消すときは、どこでも大きな字の確認画面（askDel：削除する／やめる）で確かめる（11/30 本人と決めた形） */
