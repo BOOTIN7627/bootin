@@ -117,7 +117,7 @@ FORMS.coadd=(f,fd)=>{ const name=String(fd.get('name')||'').trim(); if(!name) re
 function mbRank(r){ if(r.out||r.used) return 9; const st=mbSt(r.name); return st.plan==='trial'?(st.sent?1:0):st.plan==='card'?(st.sent?3:2):st.plan==='none'?5:4; }
 function mbOrder(rows){ const key=rows.map(r=>r.name).join('|'); if(!UI.mbOrd2||UI.mbOrd2.key!==key){ UI.mbOrd2={key,ix:rows.map((r,i)=>i).sort((a,b)=>mbRank(rows[a])-mbRank(rows[b])||a-b)}; }
   return UI.mbOrd2.ix.filter(i=>rows[i]).map(i=>[rows[i],i]); }
-function mbLine(r){ return `${r.name}様の個人コードは「${r.code}」です。\n最初の登録のときに、お名前「${r.name}」と一緒に入れてください。\nこのコードは${r.name}様だけにお送りしたもので、一度使うと、ほかの方は使えなくなります。お子さんなどが先に試すと、${r.name}様ご本人が入れなくなってしまいますので、必ずご本人が最初に入れてください。\nご家族も使いたいときは、お名前を教えてください（上限があるため、すべてのご希望にはお応えできないことがあります）。`; }
+function mbLine(r){ return `${r.name}様の個人コードは「${r.code}」です。\n最初の登録のときに、お名前「${r.name}」と一緒に入れてください。\nこのコードは${r.name}様だけにお送りしたもので、一度使うと、ほかの方は使えなくなります。お子さんなどが先に試すと、${r.name}様ご本人が入れなくなってしまいますので、必ずご本人が最初に入れてください。\nご家族・お友達の紹介登録は、4月1日の公開からになります（100人の枠に空きがある範囲で）。`; }
 Object.assign(ACTS,{
   roomtab:el=>{ UI.roomTab=el.dataset.k; UI.mbOrd2=null; render(); },
   mbreload:()=>{ FB.meibo=null; UI.mbOrd2=null; render(); },
