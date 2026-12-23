@@ -377,5 +377,11 @@ function nearSec(){ return `<div class="nearsec"><h3 style="margin:10px 0 6px">�
     <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。駅の中や駅前の公共の喫煙所は、Googleマップに載っていないことが多く、出ない場合があります。</p></div>`; }
 /* 12/22 本人：ホームに10個を並べっぱなしにしない。「近くを探す」ボタン1つ→押すと横に流れる施設のボタンが開く。「探す」の中は開いた形で */
 function nearRow(lbl){ return `<div class="nearstrip" aria-label="近くを探す">${lbl?'<span class="nsl">🔎近く</span>':''}${NEAR.map(([em,n,q])=>`<a class="nsb" target="_blank" rel="noopener" href="${nearUrl(q)}"><span>${em}</span><small>${NEAR_S[n]||n}</small></a>`).join('')}</div>`; }
-function nearStrip(){ if(S.set.nearOff) return ''; const o=!!UI.nearOpen;
-  return `<button class="nearbtn" data-act="nearopen" aria-expanded="${o}"><span class="em">🔎</span><b>近くを探す</b><small>トイレ・コンビニ・ガソリンなど</small><span class="go">${o?'▲':'▼'}</span></button>${o?nearRow(false):''}`; }
+function nearStrip(){ if(S.set.nearOff&&S.set.mode!=='normal') return ''; const o=!!UI.nearOpen&&!S.set.nearOff, md=S.set.mode;
+  /* 12/23 本人：シルバーは「近くを探す」をカメラの下半分へ（ここには開いた列だけ）。ノーマルは半分の幅にして、右半分に「ビジネスモード」への切り替え */
+  if(md==='elder') return '';
+  const nb=S.set.nearOff?'':`<button class="nearbtn" data-act="nearopen" aria-expanded="${o}"><span class="em">🔎</span><b>近くを探す</b>${md==='normal'?'':'<small>トイレ・コンビニ・ガソリンなど</small>'}<span class="go">${o?'▲':'▼'}</span></button>`;
+  if(md==='normal') return `<div class="nearpair">${nb}<button class="bizgo" data-act="bizon"><span class="em">💼</span><b>ビジネスモード</b></button></div>${o?nearRow(false):''}`;
+  return nb+(o?nearRow(false):''); }
+/* シルバー：カメラの下半分の「近くを探す」 */
+function nearCamBtn(){ if(S.set.nearOff) return ''; const o=!!UI.nearOpen; return `<button class="nearcam" data-act="nearopen" aria-expanded="${o}"><span class="em">🔎</span><b>近くを<br>探す</b></button>`; }

@@ -34,4 +34,4 @@ function vBizSoon(name){
   return sub(x[1],`<div class="junbi">${BOO_IMG}<div><span class="stamp">【準備中】</span></div><p><b>${h(x[3])}</b></p><p style="text-align:left">${h(x[5])}</p></div>
   <div class="btns"><button class="btn plain" data-act="qmemo">✏️ ここに欲しいことをさらっとメモ</button></div>`,{crumb:'ビジネス'});
 }
-Object.assign(ACTS,{ bizoff:()=>{ S.set.mode='normal'; save(); go('home'); toast('ノーマルに戻しました'); } });
+Object.assign(ACTS,{ bizon:()=>{ S.set.mode='biz'; save(); UI.nearOpen=false; go('home'); toast('ビジネスモードにしました'); }, bizoff:()=>{ S.set.mode='normal'; save(); go('home'); toast('ノーマルに戻しました'); } });
