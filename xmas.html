@@ -140,7 +140,7 @@ body.fit .pic{width:100%!important;height:100%!important;object-fit:contain;anim
 <script>
 (function(){
 const $=s=>document.querySelector(s), A=$('#bgm');
-let T=[], started=false, muted=false;
+let T=[], started=false, muted=false, startAt=0;
 const at=(ms,f)=>T.push(setTimeout(f,ms));
 function scene(id){ document.querySelectorAll('.sc').forEach(e=>e.classList.toggle('on',e.id===id)); document.body.classList.remove('fit'); }
 function lines(id,start,step){ document.querySelectorAll('#'+id+' .ln').forEach((e,i)=>at(start+i*step,()=>e.classList.add('show'))); }
@@ -153,14 +153,15 @@ function play(){
   at(70000,()=>$('#kime').classList.add('show'));           /* 少しおいて、キメの一言 */
   at(84000,()=>scene('end'));                               /* おわり：BOOTIN */
 }
-$('#start').addEventListener('click',()=>{ if(started) return; started=true; $('#start').classList.add('off'); setTimeout(()=>$('#start').remove(),1100);
+$('#start').addEventListener('click',()=>{ if(started) return; started=true; startAt=Date.now(); $('#start').classList.add('off'); setTimeout(()=>$('#start').remove(),1100);
   A.volume=.8; A.play().catch(()=>{}); play(); });
 $('#again').addEventListener('click',e=>{ e.stopPropagation(); A.currentTime=0; if(!muted) A.play().catch(()=>{}); play(); });
 $('#snd').addEventListener('click',e=>{ e.stopPropagation(); muted=!muted; A.muted=muted; if(!muted&&A.paused) A.play().catch(()=>{});
   e.currentTarget.textContent=muted?'🔇':'🔊'; e.currentTarget.setAttribute('aria-label',muted?'音を出す':'音を消す'); });
 $('#note').addEventListener('click',e=>{ e.stopPropagation(); $('#cred').classList.toggle('on'); });
 /* 絵を押すと、全体が見える／もう一度押すと元に戻る */
-$('#stage').addEventListener('click',e=>{ if(!started||e.target.closest('a,button')) return; $('#cred').classList.remove('on'); if(!$('#end').classList.contains('on')) document.body.classList.toggle('fit'); });
+/* 12/23 本人「最初の絵が横長の小さな形で出ることがある」→ 原因は「タップしてひらく」を2回押した時の2回目が「全体を見る」になっていたこと。開いてから2.5秒は受け付けない */
+$('#stage').addEventListener('click',e=>{ if(!started||Date.now()-startAt<2500||e.target.closest('a,button')) return; $('#cred').classList.remove('on'); if(!$('#end').classList.contains('on')) document.body.classList.toggle('fit'); });
 if(/[?&]c=1/.test(location.search)) document.getElementById('end').classList.add('has-info');
 /* 音源をそのまま保存されにくくする（右クリック・長押しのメニュー） */
 document.addEventListener('contextmenu',e=>e.preventDefault());
