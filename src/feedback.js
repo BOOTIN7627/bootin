@@ -129,7 +129,9 @@ Object.assign(ACTS,{
   mbreload:()=>{ FB.meibo=null; UI.mbOrd2=null; render(); },
   mcmove:el=>{ const m=(FB.machi||[])[+el.dataset.i]; if(!m) return; fbCall({a:'machiMove',pass:FB.pass,name:m.name}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[]; toast('✅ 名簿に入れました（コードが付きました）'); render();}).catch(()=>toast('できませんでした。受付の台本が新しい版か確かめてください')); },
   mcdel:el=>{ const m=(FB.machi||[])[+el.dataset.i]; if(!m) return; askDel(`${h(m.name)}さんを順番待ちから外しますか？`,()=>fbCall({a:'machiDel',pass:FB.pass,name:m.name}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[]; toast('🗑 外しました'); render();}).catch(()=>toast('できませんでした'))); },
-  mbmark:el=>{ const r=(FB.meibo||[])[+el.dataset.i]; if(!r) return; fbCall({a:'meiboMark',pass:FB.pass,name:r.name}).then(d=>{FB.meibo=d.rows||[]; toast('✅ 使用中にしました'); render();}).catch(()=>toast('できませんでした。受付の台本が新しい版か確かめてください')); },
+  /* 12/23 本人が押し間違えた→押す前に確かめる（取り消しは受付の表のE列を消す） */
+  mbmark:el=>{ const i=+el.dataset.i, r=(FB.meibo||[])[i]; if(!r) return; sheet('✅ 使用中にしますか？',`<div class="emconf"><p class="emq">${h(r.name)}様を「すでに使用中（コード不要）」にしますか？</p><p class="small muted" style="margin:-6px 0 14px">すでにBOOTINを使っている方にだけ使います。これから体験版を送る方には押さないでください。</p><div class="btns" style="justify-content:center"><button class="btn big" data-act="mbmarkyes" data-i="${i}">使用中にする</button><button class="btn plain big" data-act="closesheet">やめる</button></div></div>`); },
+  mbmarkyes:el=>{ $('.sheet-bg')?.remove(); const r=(FB.meibo||[])[+el.dataset.i]; if(!r) return; fbCall({a:'meiboMark',pass:FB.pass,name:r.name}).then(d=>{FB.meibo=d.rows||[]; toast('✅ 使用中にしました'); render();}).catch(()=>toast('できませんでした。受付の台本が新しい版か確かめてください')); },
   mbcopy:el=>{ const r=(FB.meibo||[])[+el.dataset.i]; if(!r) return; const t=el.dataset.f==='code'?r.code:mbLine(r);
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(el.dataset.f==='code'?'コードをコピーしました':'LINEの文をコピーしました。LINEに貼りつけてください')).catch(()=>sheet('コピーできませんでした',`<p>下の文を長押しして選んでください。</p><textarea rows="6" style="width:100%">${h(t)}</textarea>`)); }
 });
