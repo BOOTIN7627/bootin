@@ -111,6 +111,12 @@ function sideNav(){
   <div class="sn-h">カテゴリー</div>${reds.map(id=>`<button class="sn ${r==='node/'+id?'on':''}" data-act="open" data-id="${h(id)}"><span>${RED_EMOJI[id]}</span>${h(id)}</button>`).join('')}
   <div class="sn-h">いつでも</div>${it('memo','✏️','メモ',r==='memo')}${it('search/','🔍','探す',r.startsWith('search'))}${it('tools','🧰','便利道具',r==='tools')}${it('@otasuke','🆘','おたすけ')}</aside>`;
 }
+/* 12/23 本人「ひらがなに開くのはシルバーだけ。ほかは『探す』のような漢字の方が短く分かりやすい」
+   → 画面の文はシルバー向けのひらがなで書いてあるので、シルバー以外では描いたあとで漢字まじりに置きかえる */
+const KANJI_W=[['さがす','探す'],['さがし','探し'],['もどる','戻る'],['もどす','戻す'],['もどし','戻し'],['切りかえ','切り替え'],['切りかわ','切り替わ'],['くわしく','詳しく'],['くわしい','詳しい'],['なおす','直す'],['はじめる','始める'],['とじる','閉じる'],['えらぶ','選ぶ']];
+function kanjiOne(t){ for(const [a,b] of KANJI_W) if(t.includes(a)) t=t.split(a).join(b); return t; }
+function kanjiText(el){ if(!el) return; const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const v=n.nodeValue; if(/[さもくな切はとえ]/.test(v)){ const k=kanjiOne(v); if(k!==v) n.nodeValue=k; } }
+  el.querySelectorAll('[placeholder],[aria-label]').forEach(e=>{ for(const at of ['placeholder','aria-label']){ const v=e.getAttribute(at); if(v){ const k=kanjiOne(v); if(k!==v) e.setAttribute(at,k); } } }); }
 function render(){
   /* 12/23 見本の予定「ゴミ出し（燃えるゴミ）」は本物のゴミ出しとまぎらわしいので、1回だけ消す（自分で入れた予定は消さない） */
   if(S.events&&!(S.set||{}).mig1223){ S.set.mig1223=1; const n=S.events.length; S.events=S.events.filter(e=>!(e.sample&&e.title==='ゴミ出し（燃えるゴミ）')); save(); }
@@ -126,6 +132,7 @@ function render(){
   if(r==='home'&&!IN_FRAME) {}
   $('#app').innerHTML=`<div class="shell">${sideNav()}<main class="wrap ${r==='home'?'home':''}">${routeView(r)}</main></div><nav class="tabbar" aria-label="移動">${r==='home'?'':`<button data-act="back"><span>←</span>もどる</button>`}${(r==='home'?((S.set.mode==='normal'||S.set.mode==='student')?[['search/','🔍','検索'],['day/'+today(),'🗓️','1日カード'],['cal/'+today().slice(0,7),'📅','カレンダー'],['navi','🧭','ナビ'],['memo','✏️','メモ'],['node/設定・機能','⚙️','設定']]:[['search/','🔍','アプリ内検索'],['memo','✏️','メモ'],['node/設定・機能','⚙️','設定・機能']]):[['home','','ホーム'],['@menu','','メニュー'],['day/'+today(),'🗓️','1日カード'],['cal/'+today().slice(0,7),'📅','カレンダー'],['memo','✏️','メモ']]).map(([g,e,t])=>(g==='@menu'?`<button class="tb-menu" data-act="menu" aria-label="メニュー（9つのカテゴリー）"><span class="mn">≡</span>メニュー</button>`:g==='home'?`<button class="tb-top" data-go="home" aria-label="ホームへ" ${r==='home'?'aria-current="page"':''}><span class="topbtn"><b class="hic">🏠</b>ホーム</span></button>`:(g==='memo'?`<button data-act="memopick" aria-label="メモを書く" ${r==='memo'?'aria-current="page"':''}><span>${e}</span>${t}</button>`:`<button data-go="${g}" ${r.split('/')[0]===g.split('/')[0]?'aria-current="page"':''}><span>${e}</span>${t}</button>`))).join('')}</nav>`;
   after(r);
+  if(!eld) kanjiText($('#app'));
   if(typeof cameoTry==='function') try{ cameoTry(r); }catch(e){}
 }
 function after(r){
@@ -402,6 +409,7 @@ function sheet(title,body){
   $('.sheet-bg')?.remove();
   const bg=document.createElement('div'); bg.className='sheet-bg';
   bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${h(title.replace(/<[^>]+>/g,''))}"><h2>${title}<button class="ib ghost x" data-act="closesheet" aria-label="閉じる">✕</button></h2>${body}</div>`;
+  if(S.set.mode!=='elder') kanjiText(bg);
   bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); });
   document.body.appendChild(bg); return bg;
 }
