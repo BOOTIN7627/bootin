@@ -69,6 +69,16 @@ body.fit .pic{width:100%!important;height:100%!important;object-fit:contain;anim
 #end.on .already{opacity:.9}
 .again{margin-top:18px;background:none;border:0;color:#9fb7d6;font-size:14px;text-decoration:underline;opacity:0;transition:opacity 1.5s ease 3s}
 #end.on .again{opacity:1}
+/* 12/23 本人：カードだけの方（リンクに ?c=1）には、最後の画面にアプリの紹介・予定・第2次試験公開の募集を出す。体験版の方には出さない */
+#end.has-info{justify-content:flex-start;overflow-y:auto;padding:9vh 0 70px}
+.info{display:none;margin:4vh auto 0;width:min(88vw,30em);text-align:left;color:#eaf6ff;font-size:15px;line-height:1.75;opacity:0;transition:opacity 2s ease 3.5s}
+#end.has-info .info{display:block}#end.on .info{opacity:1}
+.info .box{background:rgba(7,19,39,.6);border:1px solid rgba(159,243,234,.45);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.info h3{margin:0 0 6px;font-size:16px;color:#9ff3ea;letter-spacing:.04em}
+.info p{margin:0}
+.info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px}.info dt{font-weight:700;color:#fff}.info dd{margin:0}
+.info .ask{border-color:#ffd98a}.info .ask h3{color:#ffd98a}
+.info .kw{display:inline-block;background:#fff;color:#071327;font-weight:900;padding:0 8px;border-radius:6px;margin:0 2px}
 /* 右上：音のオン・オフ、右下：♪（曲の名前） */
 .ui{position:fixed;z-index:20;border:0;border-radius:999px;background:rgba(7,19,39,.55);color:#fff;width:46px;height:46px;font-size:20px;display:grid;place-items:center;backdrop-filter:blur(4px)}
 #snd{top:calc(10px + env(safe-area-inset-top));right:10px}
@@ -114,6 +124,11 @@ body.fit .pic{width:100%!important;height:100%!important;object-fit:contain;anim
     <div class="bt">BOOTIN</div>
     <div class="sub">LIFE SUPPORT APP</div>
     <div class="yk">2027年4月1日 公開予定</div>
+    <div class="info" id="info">
+      <div class="box"><h3>BOOTINって、どんなアプリ？</h3><p>予定とカレンダー、よく行くお店の帳面、道案内、天気と防災、お薬の飲み忘れ防止など、毎日の暮らしの「困った」を、これ1つで助ける生活アプリです。</p></div>
+      <div class="box"><h3>これからの予定</h3><dl><dt>12月24日</dt><dd>第1次試験公開（家族など一部の方）</dd><dt>1月15日</dt><dd>第2次試験公開（若干名）</dd><dt>4月1日</dt><dd>公開</dd></dl></div>
+      <div class="box ask"><h3>第2次試験公開に、ご協力いただける方を募集します</h3><p>開発途上ではありますが、実際に触っていただき、機能や使い勝手、動作環境などについて、率直なご意見をいただきたいと考えています。</p><p style="margin-top:6px">ご協力いただける方は、このカードが届いたLINEに<span class="kw">試験公開希望</span>と書いて返信してください。<br><span style="font-size:13px;opacity:.85">（希望が多い場合は、先着順とさせていただきます）</span></p></div>
+    </div>
     <button class="again" type="button" id="again">もう一度見る</button>
   </div>
 </div>
@@ -146,6 +161,7 @@ $('#snd').addEventListener('click',e=>{ e.stopPropagation(); muted=!muted; A.mut
 $('#note').addEventListener('click',e=>{ e.stopPropagation(); $('#cred').classList.toggle('on'); });
 /* 絵を押すと、全体が見える／もう一度押すと元に戻る */
 $('#stage').addEventListener('click',e=>{ if(!started||e.target.closest('a,button')) return; $('#cred').classList.remove('on'); if(!$('#end').classList.contains('on')) document.body.classList.toggle('fit'); });
+if(/[?&]c=1/.test(location.search)) document.getElementById('end').classList.add('has-info');
 /* 音源をそのまま保存されにくくする（右クリック・長押しのメニュー） */
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{ if(!started) return; if(document.hidden) A.pause(); else if(!muted) A.play().catch(()=>{}); });
