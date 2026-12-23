@@ -2419,3 +2419,21 @@ form.cardedit>.btns{border-top:1.5px dashed var(--line);padding-top:12px;margin-
 .bzbrand .tkmark{margin-left:0;font-size:.5rem;padding:2px 3px;border-width:1px}
 .bzhr .hb.kuro{background:#2B2540;color:#fff;border-color:#2B2540;padding:4px 8px 4px 5px;font-size:.8rem}
 .bzhr .hb.kuro img{width:22px;height:22px;margin:-2px 0;background:#fff;border-radius:50%;padding:1px}
+/* 12/23 本人：シルバーのカメラは上半分、下半分に「近くを探す」 */
+.camcol{display:flex;flex-direction:column;gap:6px;align-self:stretch;flex:none}
+.camcol .camb{min-height:0!important;flex:1;padding:4px 2px}
+.camcol .camb .em{font-size:1.5rem!important}
+.nearcam{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:18px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;padding:4px 2px;cursor:pointer;line-height:1.15}
+.nearcam .em{font-size:1.4rem}.nearcam b{font-size:.85rem}
+/* 12/23 本人：ノーマルは「近くを探す」を半分、右に「ビジネスモード」（少し目立たせる。色はデザインになじませる） */
+.nearpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 2px}
+.nearpair .nearbtn{margin:0}
+.nearpair .nearbtn b{white-space:nowrap}
+.bizgo{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;border:2px solid var(--ink);background:color-mix(in srgb,var(--ink) 9%,var(--card));color:var(--ink);font:inherit;font-weight:800;padding:10px 8px;cursor:pointer;box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 35%,transparent)}
+.bizgo .em{font-size:1.25rem}.bizgo b{font-size:.98rem;white-space:nowrap}
+html:not([data-style]) .bizgo{background:#E6ECF6;border-color:#2B4A7A;color:#1F3A5F;box-shadow:0 2px 0 #9FB2CF}
+/* 12/23 本人：シアターの🎨デザインモードは白だと目立たない→設定・機能カテゴリーの淡い紫 */
+html:not([data-style]) .stylebar{background:#EFE7FB;border:2px solid #9A7BD6;color:#4B3684}
+.camcol .camb{width:100%;align-self:stretch!important}
+[data-style="black"] .bizgo{border:1.5px solid rgba(160,200,255,.6);background:rgba(120,170,255,.1);color:#DCEBFF;box-shadow:none}
+:is([data-style="ladies"],[data-style="white"],html[data-fx]) .bizgo{background:color-mix(in srgb,var(--moodbtn) 14%,#fff);border:2px solid var(--moodbtn);color:color-mix(in srgb,var(--moodbtn) 75%,#000);box-shadow:0 2px 0 color-mix(in srgb,var(--moodbtn) 35%,transparent)}
