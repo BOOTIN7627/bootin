@@ -59,7 +59,7 @@ function roomMeibo(){
   return `${FB.mbErr?`<p class="small" style="color:var(--warn)">${h(FB.mbErr)}</p>`:''}<div class="mbsum"><div><b>${nu}</b><span>登録者</span></div><div><b>${Math.min(nu,100)}<small>/100</small></b><span>通常枠</span></div><div><b>${Math.max(0,nu-100)}<small>/100</small></b><span>予備枠</span></div><div><b>${no}</b><span>退会者</span></div><div><b>${mc}</b><span>順番待ち</span></div></div>
   <p class="small muted" style="margin:0 0 8px">名簿 ${rows.length}人（まだ登録していない方 ${rows.length-nu-no}人${(()=>{const c=rows.filter(r=>!r.out&&!r.used&&mbSt(r.name).plan==='card').length;return c?`、そのうちカードだけの方 ${c}人`:''})()}）。コードはお一人さま1回だけ使えます。</p>
   ${mbSendBox(rows)}${mbGreetBox(rows)}
-  <div class="mbtbl">${mbOrder(rows).map(([r,i])=>mbShow(r)?`<div class="mbrow ${r.used?'used':''}"><div class="mbn">${h(r.name)}<span class="small muted">${r.out?'🚪 退会 '+h(fmtTs(r.out))+(r.used?'（登録 '+h(fmtTs(r.used))+'）':''):r.used?'✅ 登録 '+h(fmtTs(r.used)):(mbNoCode(r)?h(r.memo):'まだ')}</span>${mbNoCode(r)&&r.code?`<button class="mini" data-act="mbunmark" data-n="${h(r.name)}">↩ 使用中を取り消す</button>`:''}</div><div class="mbc">${h(r.code||'―')}</div>${r.code&&!r.used&&!r.out&&!mbNoCode(r)&&mbSt(r.name).plan!=='card'?`<div class="mbb"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">📋 コード</button><button class="mini" data-act="mbcopy" data-i="${i}" data-f="line">📋 LINEの文</button>${mbSt(r.name).sns?`<button class="mini" data-act="mbsns" data-i="${i}">📋 SNS用の文</button>`:''}<button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`:''}${mbSendBtns(r)}</div>`:'').join('')}</div>
+  <div class="mbtbl">${mbOrder(rows).map(([r,i])=>mbShow(r)?`<div class="mbrow ${r.used?'used':''}"><div class="mbn">${h(r.name)}<span class="small muted">${r.out?'🚪 退会 '+h(fmtTs(r.out))+(r.used?'（登録 '+h(fmtTs(r.used))+'）':''):r.used?'✅ 登録 '+h(fmtTs(r.used)):(mbNoCode(r)?h(r.memo):'まだ')}</span>${mbNoCode(r)&&r.code?`<button class="mini" data-act="mbunmark" data-n="${h(r.name)}">↩ 使用中を取り消す</button>`:''}</div><div class="mbc">${h(r.code||'―')}</div>${mbRowBtns(r,i)}${mbSendBtns(r)}</div>`:'').join('')}</div>
   ${cardOnlyBox()}
   <form class="sec" data-form="mbadd"><h3>＋ お名前を足す</h3><div class="f"><input name="name" required placeholder="例：山田花子" aria-label="足すお名前"></div><div class="btns"><button class="btn" type="submit">名簿に足す</button></div><p class="small muted">足すと、4けたのコードが自動で付きます。下の名前が後で分かったら、受付の表の「名簿」で書き直してください（コードはそのまま使えます）。</p></form>
   <div class="sec"><h3>⏳ 順番待ち（${mc}人）</h3><p class="small muted" style="margin:0 0 6px">枠が空いたら、上から順にお声がけします。「枠に入れる」を押すと名簿に移り、コードが付きます。</p>
@@ -82,7 +82,7 @@ function mbSt(n){ S.mbSend=S.mbSend||{}; const st=S.mbSend[n]||{}; /* 12/22 前�
   if(st.plan==='send') st.plan='trial'; else if(st.plan==='skip') st.plan='card'; return st; }
 function mbShow(r){ const f=UI.mbFilter||'all', st=mbSt(r.name); if(f==='trial') return st.plan==='trial'; if(f==='card') return st.plan==='card'; if(f==='yet') return (st.plan==='trial'||st.plan==='card')&&!st.sent; return true; }
 function mbSendBtns(r){ if(r.out||r.used) return ''; const st=mbSt(r.name), n=h(r.name), b=(v,t)=>`<button class="mini ${st.plan===v?'on':''}" data-act="mbplan" data-n="${n}" data-v="${v}">${t}</button>`;
-  return `<div class="mbsend">${b('trial','📱 体験版を送る')}${b('card','🎄 カードだけ')}${b('none','送らない')}${(st.plan==='trial'||st.plan==='card')&&mbGreet(r.name)?`<button class="mini on" data-act="mbgcopy" data-n="${n}">📋 1通目（あいさつ付き）</button>`:''}${st.plan==='trial'?`<button class="mini ${st.sns?'on':''}" data-act="mbsnstog" data-n="${n}">${st.sns?'💬 SNSで送る（オン）':'💬 SNSで送る'}</button>`:''}${st.plan==='trial'||st.plan==='card'?`<button class="mini ${st.sent?'on':''}" data-act="mbsent" data-n="${n}">${st.sent?'✅ 送った '+h(fmtTs(st.sent)):'□ 送った'}</button>`:''}</div>`; }
+  return `<div class="mbsend">${b('trial','📱 体験版を送る')}${b('card','🎄 カードだけ')}${b('none','送らない')}${st.plan==='trial'?`<button class="mini ${st.sns?'on':''}" data-act="mbsnstog" data-n="${n}">${st.sns?'💬 SNSで送る（オン）':'💬 SNSで送る'}</button>`:''}${st.plan==='trial'||st.plan==='card'?`<button class="mini ${st.sent?'on':''}" data-act="mbsent" data-n="${n}">${st.sent?'✅ 送った '+h(fmtTs(st.sent)):'□ 送った'}</button>`:''}</div>`; }
 function mbSendBox(rows){ const live=rows.filter(r=>!r.out&&!r.used); const P=r=>mbSt(r.name).plan; const nt=live.filter(r=>P(r)==='trial').length, nc=live.filter(r=>P(r)==='card').length, ny=live.filter(r=>(P(r)==='trial'||P(r)==='card')&&!mbSt(r.name).sent).length, f=UI.mbFilter||'all';
   const cp=k=>`<button class="mini" data-act="mbmsg" data-k="${k}">📋 ${k}通目の文をコピー</button>`;
   return `<details class="sec mbord" ${UI.mbOrd?'open':''}><summary><b>📨 LINEで送る順番（体験版の人は1〜3通目、カードだけの人は下の「🎄 予告カードだけ送る方」の文1通）</b></summary><ol class="mbol">
@@ -109,8 +109,14 @@ function mbGreetBox(rows){ const G=S.mbGreet||{}, ks=Object.keys(G), inR=new Set
   <p class="small muted" style="margin:6px 0">あいさつを書いたWordを開き、Ctrl＋A（全部選ぶ）→ Ctrl＋C（コピー）。下の枠に貼り付けて「読み込む」を押します。「」のお名前ごとに分け、「以下は共通の文章になります。」より後は使いません。文はこの機械の中だけに残ります。</p>
   <textarea id="mbgIn" rows="4" style="width:100%" placeholder="ここに貼り付け"></textarea>
   <div class="btns"><button class="btn" data-act="mbgload">読み込む</button>${ks.length?'<button class="btn plain" data-act="mbgclear">読み込んだ文を消す</button>':''}</div>
-  ${ks.length?`<p class="small" style="margin:6px 0 0">名簿のその方の行に「📋 1通目（あいさつ付き）」が出ます（「📱 体験版を送る」か「🎄 カードだけ」を押した方）。</p>`:''}
+  ${ks.length?`<p class="small" style="margin:6px 0 0">名簿のその方の行の「📋 1通目 カード（あいさつ付き）」で、あいさつが頭に付きます。</p>`:''}
   ${miss.length?`<div class="small" style="margin-top:8px"><b>名簿にも「カードだけ」の一覧にもいない方（${miss.length}人）</b>：体験版を送る方なら、押すと名簿に足してコードが付きます（カードだけの方は、下の「🎄 予告カードだけ送る方」で足してください）。<div class="chips cwrap" style="margin-top:4px">${miss.map(k=>`<button class="chip" data-act="mbgadd" data-n="${h(k)}">＋ ${h(k)}</button>`).join('')}</div></div>`:''}</details>`; }
+/* 12/23 本人「1通目はどこをコピー？」→ 行ごとに番号つきで「1通目」「2通目」「3通目」を並べる（カードだけの方は1通目だけ）。あいさつを読み込んでいればその方の1通目の頭に付く。SNSで送る方は2通目がSNS用の言葉 */
+function mbRowBtns(r,i){ if(!r.code||r.used||r.out||mbNoCode(r)) return ''; const st=mbSt(r.name), n=h(r.name), g=mbGreet(r.name)?'（あいさつ付き）':'';
+  const b=(k,t)=>`<button class="mini mbnum" data-act="mbnum" data-i="${i}" data-k="${k}">📋 ${t}</button>`;
+  if(st.plan==='card') return `<div class="mbb">${b('1','1通目 カード'+g)}</div>`;
+  if(st.plan==='trial') return `<div class="mbb">${b('1','1通目 カード'+g)}${b('2','2通目 体験版'+(st.sns?'（SNS用）':''))}${b('3','3通目 個人コード')}</div><div class="mbb mbsub"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">コードだけ</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`;
+  return `<div class="mbb"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">📋 コード</button><button class="mini" data-act="mbcopy" data-i="${i}" data-f="line">📋 LINEの文</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`; }
 function mbCopyText(t,msg){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg)).catch(()=>sheet('コピーできませんでした',`<p>下の文を長押しして選んでください。</p><textarea style="width:100%;min-height:200px">${h(t)}</textarea>`)); }
 Object.assign(ACTS,{
   /* 12/23 本人：SNSで送る人だけ。押した行にだけ「📋 SNS用の文」を出す（ふだんはオフ） */
@@ -120,6 +126,9 @@ Object.assign(ACTS,{
   mbgadd:el=>{ const name=el.dataset.n; fbCall({a:'meiboAdd',pass:FB.pass,name}).then(d=>{FB.meibo=d.rows||[]; toast(name+'様を名簿に足しました'); render();}).catch(()=>toast('足せませんでした。電波のよいところでもう一度')); },
   mbgcopy2:el=>{ mbCopyText(mbFirst(el.dataset.n,'card'),'あいさつ付きのカードの文をコピーしました。LINEに貼りつけてください'); },
   mbgcopy:el=>{ const n=el.dataset.n; mbCopyText(mbFirst(n,mbSt(n).plan),'あいさつ付きの1通目をコピーしました。LINEに貼りつけてください'); },
+  mbnum:el=>{ const r=(FB.meibo||[])[+el.dataset.i]; if(!r) return; const k=el.dataset.k, st=mbSt(r.name);
+    const t=k==='1'?mbFirst(r.name,st.plan):k==='2'?(st.sns?MB_SNS2:MB_MSG[2]):mbLine(r);
+    mbCopyText(t,k+'通目をコピーしました。'+(k==='2'?'先に画像を送ってから、':'')+(st.sns?'メッセージ':'LINE')+'に貼りつけてください'); },
   mbsnstog:el=>{ const n=el.dataset.n; S.mbSend=S.mbSend||{}; const st=S.mbSend[n]=S.mbSend[n]||{}; st.sns=!st.sns; save(); render(); },
   mbsns:el=>{ const i=+el.dataset.i, r=(FB.meibo||[])[i]; if(!r) return; const b=(k,t)=>`<button class="btn plain" style="width:100%;margin:4px 0" data-act="mbsnsc" data-i="${i}" data-k="${k}">${t}</button>`;
     sheet('📋 SNS用の文（'+h(r.name)+'様）',`<p class="small muted" style="margin:0 0 6px">SNSのメッセージで、上から順に1通ずつ送ります。押すとコピーされるので、相手とのメッセージ欄に貼り付けて送信してください。</p>${b('1','① 1通目 クリスマスカード')}<p class="small muted" style="margin:6px 0 0">② の前に、画像「かんたん紹介」を送れるSNSなら先に送ってください。</p>${b('2','② 2通目 体験版のリンク')}${b('3','③ 3通目 個人コード')}`); },
