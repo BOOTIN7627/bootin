@@ -271,9 +271,11 @@ function occurs(e,s){
 /* 12/18 本人：ホームやカレンダーに自動で出る知らせは、人によって要る・要らないが違う。種類ごとに「ホームに出す」「カレンダーに出す」を選べる。
    どちらもオフ＝1日のカードだけ。ホームの知らせを押すと、すぐ切りかえの画面（notiSheet）が出る。新しい知らせもここに足すだけ */
 const NOTI=[ /* [key, 名前, カレンダーにも出るか] */
-  ['gomi','🗑️ ゴミ出し',0],['med','💊 お薬の時間',0],['medlow','💊 お薬の残りが少ない',0],['rain','☔ まもなく雨',0],['laundry','👕 洗濯物の取り込み',0],
+  ['gomi','🗑️ ゴミ出し',1],['med','💊 お薬の時間',0],['medlow','💊 お薬の残りが少ない',0],['rain','☔ まもなく雨',0],['laundry','👕 洗濯物の取り込み',0],
   ['backup','💾 バックアップのおすすめ',0],['star','⭐ 大事な予定',0],['cd','⏳ カウントダウン',0],['bday','🎂 誕生日・記念日',1],['kids','👶 子どもの行事・検診',1],['oshi','🌟 推しの予定',1]];
-function notiOn(k,w){ const o=(S.set.noti||{})[k]; return !o||o[w]!==false; }
+/* 12/23 本人：ゴミ出しもカレンダーに出す・出さないを選べるように。カレンダーは今まで出していなかったので、はじめはオフ */
+const NOTI_OFF0={gomi:{cal:1}};
+function notiOn(k,w){ const o=(S.set.noti||{})[k]; if(o&&w in o) return o[w]!==false; return !(NOTI_OFF0[k]&&NOTI_OFF0[k][w]); }
 const NOTI_KIND={bd:'bday',an:'bday'};
 function itemsOn(s,catFilter,where){
   const out=[];

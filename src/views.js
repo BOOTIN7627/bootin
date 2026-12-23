@@ -245,13 +245,15 @@ function topCal(){
 function calNav(title,pa,na,ta){
   return `<div class="calnav"><button class="btn plain" ${pa} aria-label="前の月">◀ 前の月</button><div class="c"><b>${title}</b>${ta?`<button class="todayb" ${ta}>今日へ</button>`:''}</div><button class="btn plain" ${na} aria-label="次の月">次の月 ▶</button></div>`;
 }
+/* 12/23 本人：ゴミ出しをカレンダーに出す（ゴミ出しの画面のスイッチでオン・オフ） */
+function gomiCal(s){ if(!notiOn('gomi','cal')) return ''; const g=gomiOn(s); return g.length?`<span class="gmc">${g.map(x=>(x.em||'🗑️')+h(x.name)).join(' ')}</span>`:''; }
 function calCells(start,weeks,cat,cls){
   const t=today(); let cells='';
   for(let i=0;i<weeks*7;i++){
     const d=new Date(start); d.setDate(start.getDate()+i); const s=ymd(d);
     const its=itemsOn(s,cat); const hj=holJP(s); const hc=holCN(s);
     const shown=its.slice(0,2).map(it=>`<span class="e" style="background:${it.color}">${it.k==='bd'?'🎂'+h(it.p.name):it.k==='an'?(it.a.em||(it.a.me?'🎂':'💐'))+h(it.a.name):(it.e.time?it.e.time.replace(/^0/,'')+' ':'')+h(it.e.title)}</span>`).join('');
-    const c=cls(d); cells+=`<button class="dy ${c} ${s===t?'today':''}" data-go="day/${s}" aria-label="${jpDate(s)} 予定${its.length}件"><span class="n ${dayClass(s)}">${d.getDate()===1&&c!=='out'?(d.getMonth()+1)+'/':''}${d.getDate()}</span>${hj?`<span class="hn">${h(hj)}</span>`:hc?`<span class="hn" style="color:#B23A3A">${h(hc)}</span>`:''}${shown}${its.length>2?`<span class="mo">他${its.length-2}件</span>`:''}</button>`;
+    const c=cls(d); cells+=`<button class="dy ${c} ${s===t?'today':''}" data-go="day/${s}" aria-label="${jpDate(s)} 予定${its.length}件"><span class="n ${dayClass(s)}">${d.getDate()===1&&c!=='out'?(d.getMonth()+1)+'/':''}${d.getDate()}</span>${hj?`<span class="hn">${h(hj)}</span>`:hc?`<span class="hn" style="color:#B23A3A">${h(hc)}</span>`:''}${shown}${its.length>2?`<span class="mo">他${its.length-2}件</span>`:''}${gomiCal(s)}</button>`;
   }
   return `<div class="cal">${[...WD].map((w,i)=>`<div class="wd ${i===0?'c-sun':i===6?'c-sat':''}">${w}</div>`).join('')}${cells}</div>`;
 }
