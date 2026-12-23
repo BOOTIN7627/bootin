@@ -2391,3 +2391,5 @@ details.gdch>summary::after{content:'▼';margin-left:auto;font-size:.8rem;color
 .mbord summary{cursor:pointer}.mbol{margin:8px 0 0;padding-left:1.2em}.mbol li{margin:0 0 8px;line-height:1.6}.mbol .mini{margin-left:4px}
 .mbflt{margin:4px 0 8px}
 .mbsend{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;width:100%}.mbsend .mini.on{background:var(--accent,#2a7);color:#fff;border-color:transparent}
+/* 12/23 本人「カレンダーの今日の枠が見えにくい」→ 色はそのまま、全部のモードで線を太く（4px）そろえる */
+html .cal .dy.today{border-width:4px!important}
