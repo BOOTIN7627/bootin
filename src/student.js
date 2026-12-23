@@ -44,8 +44,8 @@ function schoolParts(k){
   const body=[1,2,3,4,5,6].map(i=>`<div class="th">${i}</div>${STU_DAYS.map((d,j)=>{const k=`${j+1}-${i}`;return ed?`<input name="tt_${k}" value="${h(tt[k]||'')}" aria-label="${d}曜${i}時間目">`:`<div class="td">${h(tt[k]||'')}</div>`;}).join('')}`).join('');
   const tests=(S.tests||[]).filter(x=>(x.kid||'')===kid).slice().sort((a,b)=>b.date.localeCompare(a.date));
   const groups={}; for(const x of tests){ const k=x.date+'|'+x.name; (groups[k]=groups[k]||[]).push(x); }
-  return {tt:`  <form class="sec" data-form="tt" ${kd}><h3>🏫 時間割 ${ed?'':'<button type="button" class="more" data-act="ttedit">✏️ 直す</button>'}</h3>
-    <div class="tt">${head}${body}</div>${ed?'<div class="btns"><button class="btn" type="submit">登録する</button><button class="btn plain" type="button" data-act="ttcancel">やめる</button></div>':''}</form>
+  return {tt:`  <form class="sec ${ed?'cardedit':''}" data-form="tt" ${kd}><h3>🏫 時間割 ${ed?'':'<button type="button" class="more" data-act="ttedit">✏️ 直す</button>'}</h3>
+    <div class="tt">${head}${body}</div>${ed?'<div class="btns"><button class="btn" type="submit">時間割を保存する</button><button class="btn plain" type="button" data-act="ttcancel">やめる</button></div>':''}</form>
 `,tests:`  <div class="sec"><h3>📝 テストの点</h3>${testTrend(groups)}
     ${Object.entries(groups).map(([k,xs])=>{const [d,n]=k.split('|');const sum=xs.reduce((a,x)=>a+(+x.score||0),0);return `<div class="tgrp"><b>${h(n||'テスト')}</b> <span class="small muted">${jpDate(d,false)}　合計 ${sum}点</span>
       <div class="tsc">${xs.map(x=>`<span>${h(x.subj)} <b>${h(x.score)}</b>${x.max&&+x.max!==100?`/${h(x.max)}`:''}${x.rank?` <span class="small muted">${h(x.rank)}位${x.of?'/'+h(x.of)+'人':''}</span>`:''}<button class="mini edit" data-act="testedit" data-id="${x.id}">✏️ 直す</button><button class="x" data-act="testdel" data-id="${x.id}" aria-label="消す">×</button></span>`).join('')}</div></div>`;}).join('')||'<p class="small muted" style="margin:0 0 6px">まだありません。</p>'}
@@ -55,11 +55,11 @@ function schoolParts(k){
       <div class="f"><label for="ts-m">満点（100点でなければ）</label><input id="ts-m" name="max" inputmode="numeric" placeholder="100" style="max-width:8em"></div>
       <div class="two"><div class="f"><label for="ts-r">順位（わかれば）</label><input id="ts-r" name="rank" inputmode="numeric" placeholder="例：12"></div><div class="f"><label for="ts-n">何人中</label><input id="ts-n" name="of" inputmode="numeric" placeholder="例：160"></div></div>
       <div class="btns"><button class="btn" type="submit">登録する</button></div></form></details></div>
-`,club:UI.clubEd?`  <form class="sec" data-form="schoolmemo" ${kd}><h3>⚽ 部活・塾・進路の記録</h3>
+`,club:UI.clubEd?`  <form class="sec cardedit" data-form="schoolmemo" ${kd}><h3>⚽ 部活・塾・進路の記録</h3>
     <div class="f"><label for="sc-c">部活</label><textarea id="sc-c" name="club" rows="2" placeholder="例：練習は火・木・土、試合の日程">${h(sc.club||'')}</textarea></div>
     <div class="f"><label for="sc-j">塾・習い事</label><textarea id="sc-j" name="juku" rows="2" placeholder="例：月・水 19時〜">${h(sc.juku||'')}</textarea></div>
     <div class="f"><label for="sc-s">進路のこと</label><textarea id="sc-s" name="shinro" rows="3" placeholder="例：行きたい学校、説明会の日">${h(sc.shinro||'')}</textarea></div>
-    <div class="btns"><button class="btn" type="submit">登録する</button><button class="btn plain" type="button" data-act="clubcancel">やめる</button></div></form>`
+    <div class="btns"><button class="btn" type="submit">記録を保存する</button><button class="btn plain" type="button" data-act="clubcancel">やめる</button></div></form>`
   :`<div class="sec"><h3>⚽ 部活・塾・進路の記録 <button type="button" class="mini edit" data-act="clubedit">✏️ 直す</button></h3>${[['部活',sc.club],['塾・習い事',sc.juku],['進路のこと',sc.shinro]].filter(x=>x[1]).map(([t,v])=>`<p style="margin:0 0 6px"><b class="small">${t}</b><br>${h(v).replace(/\n/g,'<br>')}</p>`).join('')||'<p class="small muted" style="margin:0">部活の日程・塾・進路のことを書いておけます。</p>'}</div>`};
 }
 function vSchool(k){ const P=schoolParts(k);

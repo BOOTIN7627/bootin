@@ -833,11 +833,11 @@ function vMe(){
     ${m.allergy?L('アレルギー','过敏','Allergy')+`<dd>${h(m.allergy)}</dd>`:''}
     ${cts.length?L('緊急連絡先','紧急联系人','Emergency')+`<dd>${cts.map(([n,t])=>`${h(n||'')}${t?`<br><a href="${telHref(t)}">${h(t)}</a>`:''}`).join('<hr style="border:0;border-top:1px dashed #ccc;margin:6px 0">')}</dd>`:''}
     ${m.note?L('ひとこと','备注','Note')+`<dd>${h(m.note)}</dd>`:''}</dl></div>`:sayBoo('もしものときに、まわりの人に見せるカードだよ。下に書いておくと、おたすけボタンからすぐ出せるよ。')}
-  ${has&&!UI.meEdit?`<div class="btns"><button class="btn" data-act="meedit" data-c="1">✏️ 直す</button></div>`:`<form data-form="me"><h3 style="margin-top:18px">${has?'✏️ 書き直す':'カードに書くこと'}</h3>
+  ${has&&!UI.meEdit?`<div class="btns"><button class="btn" data-act="meedit" data-c="1">✏️ 直す</button></div>`:`<form class="sec cardedit" data-form="me"><h3 style="margin-top:18px">${has?'✏️ 書き直す':'カードに書くこと'}</h3>
   ${[['name','名前'],['kana','ふりがな・ローマ字'],['bday','生年月日'],['blood','血液型'],['addr','住所'],['sick','持病'],['med','飲んでいる薬（お薬に登録していない物だけ）'],['allergy','アレルギー'],['contact','緊急連絡先（名前・続き柄）'],['contactTel','緊急連絡先の電話'],['note','ひとこと（例：耳が遠いです）']].map(([k,t])=>`<div class="f"><label for="me-${k}">${t}</label><input id="me-${k}" name="${k}" value="${h(m[k]||'')}"></div>`).join('')}
   <p class="small muted">「お薬」に登録した薬と、「おたすけボタンの準備」の家族の電話は、書かなくても自動でカードに出ます。名前・生年月日・血液型・住所はマイプロフィールと同じです。</p>
   <p class="small muted">暗証番号・カード番号・マイナンバーは書かないでください。</p>
-  <div class="btns"><button class="btn" type="submit">登録する</button>${has?'<button class="btn plain" type="button" data-act="meedit" data-c="">やめる</button>':''}</div></form>`}`,{crumb:'私と家族 › もしものとき'});
+  <div class="btns"><button class="btn" type="submit">${has?'このカードを保存する':'登録する'}</button>${has?'<button class="btn plain" type="button" data-act="meedit" data-c="">やめる</button>':''}</div></form>`}`,{crumb:'私と家族 › もしものとき'});
 }
 function vData(){
   let size=0; try{size=(localStorage.getItem(KEY)||'').length;}catch(e){}
