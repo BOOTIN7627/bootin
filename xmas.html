@@ -69,7 +69,7 @@ body.fit .pic{width:100%!important;height:100%!important;object-fit:contain;anim
 #end.on .already{opacity:.9}
 .again{margin-top:18px;background:none;border:0;color:#9fb7d6;font-size:14px;text-decoration:underline;opacity:0;transition:opacity 1.5s ease 3s}
 #end.on .again{opacity:1}
-/* 12/23 本人：カードだけの方（リンクに ?c=1）には、最後の画面にアプリの紹介・予定・第2次試験公開の募集を出す。体験版の方には出さない */
+/* 12/23 本人：カードだけの方（リンクに ?c=1）には、最後の画面にアプリの紹介・予定・有志の募集（「体験希望」）を出す。体験版の方には出さない */
 #end.has-info{justify-content:flex-start;overflow-y:auto;padding:9vh 0 70px}
 .info{display:none;margin:4vh auto 0;width:min(88vw,30em);text-align:left;color:#eaf6ff;font-size:15px;line-height:1.75;opacity:0;transition:opacity 2s ease 3.5s}
 #end.has-info .info{display:block}#end.on .info{opacity:1}
@@ -126,8 +126,8 @@ body.fit .pic{width:100%!important;height:100%!important;object-fit:contain;anim
     <div class="yk">2027年4月1日 公開予定</div>
     <div class="info" id="info">
       <div class="box"><h3>BOOTINって、どんなアプリ？</h3><p>予定とカレンダー、よく行くお店の帳面、道案内、天気と防災、お薬の飲み忘れ防止など、毎日の暮らしの「困った」を、これ1つで助ける生活アプリです。</p></div>
-      <div class="box"><h3>これからの予定</h3><dl><dt>12月24日</dt><dd>第1次試験公開（家族など一部の方）</dd><dt>1月15日</dt><dd>第2次試験公開（若干名）</dd><dt>4月1日</dt><dd>公開</dd></dl></div>
-      <div class="box ask"><h3>第2次試験公開にご協力いただける方を若干名募集します。</h3><p>開発途上ではありますが、実際に触っていただき、機能や使い勝手、動作環境などについて、率直なご意見をいただきたいと考えています。</p><p style="margin-top:6px">「協力してみようかな」と思っていただける方は、このカードが届いたメッセージに<span class="kw">試験公開希望</span>と書いて返信してください。<br><span style="font-size:13px;opacity:.85">（希望が多い場合は、先着順とさせていただきます）</span></p></div>
+      <div class="box"><h3>これからの予定</h3><dl><dt>12月24日</dt><dd>体験版を、家族など一部の方にお届け</dd><dt>4月1日</dt><dd>公開</dd></dl><p style="margin-top:6px">4月1日の公開に向けては、また事前に皆さんにお知らせのメッセージを送らせていただきます。</p></div>
+      <div class="box ask"><h3>開発にご意見をお寄せいただける有志を、若干名募集します。</h3><p>開発途上ではありますが、実際に触っていただき、機能や使い勝手、動作環境などについて、率直なご意見をいただきたいと考えています。</p><p style="margin-top:6px">「我こそは」と思っていただける方は、このカードが届いたメッセージに、一言<span class="kw">体験希望</span>と書いて返信ください。<br><span style="font-size:13px;opacity:.85">（希望が多い場合は、先着順とさせていただきます）</span></p></div>
     </div>
     <button class="again" type="button" id="again">もう一度見る</button>
   </div>
