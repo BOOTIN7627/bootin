@@ -2438,3 +2438,6 @@ html:not([data-style]) .stylebar{background:#EFE7FB;border:2px solid #9A7BD6;col
 [data-style="black"] .bizgo{border:1.5px solid rgba(160,200,255,.6);background:rgba(120,170,255,.1);color:#DCEBFF;box-shadow:none}
 :is([data-style="ladies"],[data-style="white"],html[data-fx]) .bizgo{background:color-mix(in srgb,var(--moodbtn) 14%,#fff);border:2px solid var(--moodbtn);color:color-mix(in srgb,var(--moodbtn) 75%,#000);box-shadow:0 2px 0 color-mix(in srgb,var(--moodbtn) 35%,transparent)}
 .mbrow .mbb{flex-wrap:wrap}
+/* 12/23 名簿の行：番号つきの1〜3通目ボタンを大きく、その下に小さく「コードだけ」「使用中にする」 */
+.mbb .mbnum{font-weight:800}
+.mbb.mbsub .mini{flex:0 0 auto;font-size:.8rem;padding:4px 10px}
