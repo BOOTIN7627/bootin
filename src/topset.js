@@ -239,12 +239,12 @@ document.addEventListener('input',e=>{ const el=e.target; if(!el.matches||!el.ma
   const no=document.querySelector('.tsnone'); if(no) no.hidden=!q||any; });
 document.addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('.tsar')||UI.tsallQ) return; const s=UI.tsallOpen||(UI.tsallOpen=new Set()); if(d.dataset.r==='★'){ d.open?s.add('★o'):s.delete('★o'); return; } d.open?s.add(d.dataset.r):s.delete(d.dataset.r); },true);
 
-/* ===== 12/5 本人OK：「もしものとき」の画面（シルバーの🚨ボタン・私と家族のもしものとき） ===== */
+/* ===== 12/5 本人OK：「もしもの時」の画面（シルバーの🚨ボタン・私と家族のもしもの時） ===== */
 function vMoshi(){
   const B=(em,t,s,attr,cls='')=>`<button class="bigbtn ${cls}" ${attr}><span class="em">${em}</span><span>${t}<small>${s}</small></span></button>`;
   const A=(em,t,s,u,cls='')=>`<a class="bigbtn ${cls}" href="${u}" ${/^https?:/.test(u)?'target="_blank" rel="noopener"':''}><span class="em">${em}</span><span>${t}<small>${s}</small></span></a>`;
   const W=(em,t,s)=>`<div class="bigbtn soon" aria-disabled="true"><span class="em">${em}</span><span>${t} <span class="badge wait">準備中</span><small>${s}</small></span></div>`;
-  return sub('もしものとき',`<div class="list moshi">
+  return sub('もしもの時',`<div class="list moshi">
     ${B('🆘','おたすけ','119・110、家族へ電話、自宅へ道案内','data-act="otasuke"','red')}
     ${B('🪪','「私のこと」カード','まわりの人に見せる（日本語・中国語・英語）','data-go="me"')}
     ${B('⛑️','防災情報','今の警報・地震・台風','data-go="bosai"')}
@@ -257,7 +257,7 @@ function vMoshi(){
     ${W('💌','想いの宝箱','家族へ遺すメッセージ')}
     ${W('📇','葬儀連絡','知らせてほしい人の一覧')}
     ${W('🎒','防災グッズ','中身と使用期限のチェック')}
-  </div>`,{crumb:'私と家族 › もしものとき'});
+  </div>`,{crumb:'私と家族 › もしもの時'});
 }
 
 /* 12/6 本人：ボタンの色はカテゴリーごとに自動（views.js RED_COL）。ボタンごとに選ぶ仕組みは外した */
