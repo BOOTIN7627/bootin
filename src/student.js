@@ -105,7 +105,7 @@ function vFamCall(){
   const me=S.set.me||{};
   return sub('家族に連絡',`${fam.length?`<div class="list">${fam.map(p=>{const tel=(p.phones||[]).find(x=>x.num);const mail=(p.emails||[]).find(Boolean);return `<div class="row famrow">${face(p,52)}<span class="t"><b>${h(p.name)}</b><span class="minis">${tel?`<a class="mini tel" href="${telHref(tel.num)}">📞 電話</a>`:''}${p.line?`<a class="mini" href="https://line.me/R/" target="_blank" rel="noopener">💬 LINE</a>`:''}${mail?`<a class="mini" href="mailto:${h(typeof mail==='string'?mail:mail.addr||'')}">✉️ メール</a>`:''}</span></span></div>`;}).join('')}</div>`
     :sayBoo('人物帳で「家族」のカテゴリーに入れた人が、ここに並ぶよ。')}
-    ${me.contact||me.contactTel?`<div class="sec"><h3>もしものときの連絡先</h3><p style="margin:0">${h(me.contact||'')}　${me.contactTel?`<a href="${telHref(me.contactTel)}">${h(me.contactTel)}</a>`:''}</p></div>`:''}
+    ${me.contact||me.contactTel?`<div class="sec"><h3>もしもの時の連絡先</h3><p style="margin:0">${h(me.contact||'')}　${me.contactTel?`<a href="${telHref(me.contactTel)}">${h(me.contactTel)}</a>`:''}</p></div>`:''}
     <div class="btns"><button class="btn plain" data-go="people">人物帳を開く</button></div>`,{crumb:'交友・アドレス'});
 }
 Object.assign(ACTS,{
