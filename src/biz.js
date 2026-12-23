@@ -18,7 +18,7 @@ function vBizHome(){
   const td=(S.todos||[]).filter(x=>!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,3);
   const tile=x=>`<button class="bztile ${x[2]==='soon'?'soon':''}" data-go="${bizRoute(x)}"><span class="em">${x[0]}</span><b>${h(x[1])}</b>${x[2]==='soon'?'<i class="bzsoon">準備中</i>':''}</button>`;
   return `<div class="bizhome">
-  <div class="bzhead"><span class="bzbrand"><img src="${BOO_F}" alt="">BOOTIN <em>BUSINESS</em></span><button class="bzgear" data-go="node/設定・機能" aria-label="設定・機能（モードを戻すのもここ）">⚙️</button></div>
+  <div class="bzhead"><span class="bzbrand"><img src="${BOO_F}" alt="">BOOTIN <em>BUSINESS</em><i class="tkmark">体験版</i></span><span class="bzhr"><button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">聞く</button>${menuBtn()}</span></div>
   <div class="bzhero"><div><span class="bzdate">${jpDate(t)}</span><span class="bzclock" id="clockT">--:--</span></div>${wxMini()}</div>
   <div class="bzsec"><h2>今日の仕事 <button class="bzmore" data-go="day/${t}">1日のカード ›</button></h2>
     ${work.length?`<div class="evs">${work.map(it=>evRow(it,t,true)).join('')}</div>`:'<p class="bzempty">今日の予定はありません。</p>'}
@@ -26,7 +26,7 @@ function vBizHome(){
   ${td.length?`<div class="bzsec"><h2>やること <button class="bzmore" data-go="todo">一覧 ›</button></h2>${td.map(x=>todoRow(x)).join('')}</div>`:''}
   <div class="bzsec"><h2>仕事の道具</h2><div class="bzgrid">${typeof fbOn==='function'&&fbOn()?`<button class="bztile" data-go="fb"><span class="em">🏢</span><b>富士防専用</b></button>`:''}${BIZ_TILES.map(tile).join('')}</div>
     <p class="bzempty" style="margin-top:8px">「準備中」の道具は、押すと何ができるようになるかが見られます。</p></div>
-  ${featBig()}${TAIKEN_NOTE}<div class="bzfoot"><button class="bzbtn ghost" data-act="bizoff">🏠 ノーマルへ</button><button class="bzbtn ghost" data-act="menu">≡ メニュー</button></div>
+  ${featBig()}${TAIKEN_NOTE}<div class="bzfoot"><button class="bzbtn ghost" data-act="bizoff">🏠 ノーマルへ戻す</button></div>
   </div>`;
 }
 function vBizSoon(name){
