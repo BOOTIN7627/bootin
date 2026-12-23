@@ -140,18 +140,18 @@ function miniCal(){
     cells+=`<button class="${s===t?'td':''} ${wd===0||holJP(s)?'su':wd===6?'sa':''}" data-go="cal/${t.slice(0,7)}" aria-label="${m}月${d}日${has?' 予定あり':''}">${d}${has?'<i></i>':''}</button>`; }
   return `<div class="minical" data-go="cal/${t.slice(0,7)}" role="button"><button class="mch" data-go="cal/${t.slice(0,7)}">${y}年${m}月 <span>大きく ›</span></button><div class="mcw">${'日月火水木金土'.split('').map((x,i)=>`<span class="${i===0?'su':i===6?'sa':''}">${x}</span>`).join('')}</div><div class="mcg">${cells}</div></div>`;
 }
-function evRow(it,s,compact){
+function evRow(it,s,compact,tools){
   if(it.k==='an'){ const a=it.a; return `<div class="ev" style="border-left-color:${it.color}"><span class="tm">${a.em||(a.me?'🎂':'💐')}</span><span class="bd"><button style="all:unset;cursor:pointer;display:block" data-go="${a.go||(a.em?'kids':'profile')}"><b>${h(a.name)}${it.yrs!=null?`（${it.yrs}${a.me?'歳':'周年'}）`:''}</b>${a.memo&&!compact?`<span>${h(a.memo)}</span>`:''}</button></span></div>`; }
   if(it.k==='bd'){ const p=it.p; const tel=p.phones&&p.phones.find(x=>x.num);
     return `<div class="ev" style="border-left-color:${it.color}"><span class="tm">🎂</span><span class="bd"><button style="all:unset;cursor:pointer" data-go="person/${p.id}"><b>${h(p.name)}さんの誕生日${it.age!=null?`（${it.age}歳）`:''}</b></button>${tel&&!compact?`<span class="minis"><a class="mini tel" href="${telHref(tel.num)}">📞 電話</a></span>`:''}</span></div>`; }
   const e=it.e; const pl=placeOf(e); const ppl=(e.people||[]).map(id=>S.people.find(p=>p.id===id)).filter(Boolean);
   const tm=e.time?(e.time+(e.etime&&!compact?`<br><span class="small muted">〜${e.etime}</span>`:'')):(e.tmode==='unknown'?'<span class="unk">時刻<br>不明</span>':'終日');
   return `<div class="ev" style="border-left-color:${it.color}"><span class="tm">${tm}</span><span class="bd">
-    <button style="all:unset;cursor:pointer;display:block" data-go="ev/${e.id}${e.rep&&s?'~'+s:''}"><b>${h(e.title)}</b>
+    ${tools?'<div class="evtx">':`<button style="all:unset;cursor:pointer;display:block" data-go="ev/${e.id}${e.rep&&s?'~'+s:''}">`}<b>${h(e.title)}</b>
     <span>${h(evCat(e.cat).name)}${e.rep?'・'+repLabel(e):''}${pl?'・📍'+h(pl.name):''}${ppl.length?'・'+ppl.map(p=>h(p.name)).join('、'):''}</span>
-    ${e.memo&&!compact?`<span>${h(e.memo)}</span>`:''}</button>
+    ${e.memo&&!compact?`<span>${h(e.memo)}</span>`:''}${tools?'</div>':'</button>'}
     ${!compact&&(pl||ppl.some(p=>p.phones&&p.phones[0]&&p.phones[0].num))?`<span class="minis">${pl?mapBtns(pl.q):''}${ppl.filter(p=>p.phones&&p.phones[0]&&p.phones[0].num).map(p=>`<a class="mini tel" href="${telHref(p.phones[0].num)}">📞 ${h(p.name)}</a>`).join('')}</span>`:''}
-  </span></div>`;
+  </span>${tools?`<span class="evtools"><button class="mini edit" data-go="ev/${e.id}${e.rep&&s?'~'+s:''}">✏️ 直す</button><button class="mini del" data-act="evdel2" data-id="${e.id}">削除</button></span>`:''}</div>`;
 }
 
 /* ---------- 枠のページと【準備中】 ---------- */
@@ -191,7 +191,7 @@ function vDay(s){
     ${s!==today()?`<button class="kk" data-go-r="day/${today()}">今日へ</button>`:''}</div>
   <!-- 12/22 本人「予定を入れる・月のカレンダーがスクロールしないと出ない」→ 日付のすぐ下に。予定も天気より上に -->
   <div class="btns daybtns"><button class="btn" data-go="evnew/${s}">＋ 予定を入れる</button><button class="btn plain" data-go="cal/${s.slice(0,7)}">📅 月のカレンダー</button></div>
-  ${items.length||gm.length?`<div class="evs dayevs">${items.map(it=>evRow(it,s,false).replace('<b>',`<b><i class="evdot" style="background:${it.color}"></i>`)).join('')}${gm.length?`<button class="ev gomiev" data-go="gomi"><span class="tm">🗑️</span><span class="bd"><b>ゴミ出し</b><span>${gm.map(g=>`${g.em||''}${h(g.name)}`).join('・')}</span></span></button>`:''}</div>`:`<div class="empty">この日の予定はありません。</div>`}
+  ${items.length||gm.length?`<div class="evs dayevs">${items.map(it=>evRow(it,s,false,true).replace('<b>',`<b><i class="evdot" style="background:${it.color}"></i>`)).join('')}${gm.length?`<button class="gomiband" data-go="gomi">🗑️ <b>ゴミ出し</b>　${gm.map(g=>`${g.em||''}${h(g.name)}`).join('・')}<span class="go">›</span></button>`:''}</div>`:`<div class="empty">この日の予定はありません。</div>`}
   ${dayInfo(s)}
   ${medDay(s)}
   <div class="sec"><div class="sh"><h3>📝 この日のメモ</h3><span class="mbtns">${speechOK()?'<button class="btn plain" data-act="qmemomic" style="flex:none">🎤 話して書く</button>':''}<button class="btn plain" data-act="memopick" style="flex:none">✏️ メモを書く</button></span></div>${dayMemos(s)}</div>
