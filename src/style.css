@@ -2393,3 +2393,7 @@ details.gdch>summary::after{content:'▼';margin-left:auto;font-size:.8rem;color
 .mbsend{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;width:100%}.mbsend .mini.on{background:var(--accent,#2a7);color:#fff;border-color:transparent}
 /* 12/23 本人「カレンダーの今日の枠が見えにくい」→ 色はそのまま、全部のモードで線を太く（4px）そろえる */
 html .cal .dy.today{border-width:4px!important}
+
+/* 12/23 カレンダーのゴミ出し（小さく1行） */
+.cal .dy .gmc{display:block;font-size:.62rem;line-height:1.2;color:var(--mut,#777);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:auto}
+.gomisw .notisw{display:flex;gap:8px;flex-wrap:wrap}.gomisw .nsw{min-width:46%}
