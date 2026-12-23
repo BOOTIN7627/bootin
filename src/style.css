@@ -2409,3 +2409,5 @@ html .cal .dy.today{border-width:4px!important}
 /* 12/23 本人：1枚のカードをまとめて直す画面（私のこと・マイプロフィール・自治会情報・時間割・部活の記録）は、入力欄をカードの枠で囲み、枠の中の一番下に「○○を保存する」 */
 form.cardedit{border:2.5px solid var(--ink);border-radius:16px;padding:12px 14px 4px;background:var(--card);margin-top:14px}
 form.cardedit>.btns{border-top:1.5px dashed var(--line);padding-top:12px;margin-top:10px}
+/* 12/23 本人：ビジネスのホームのボタンは名前だけ（説明は押した先）→ 背を低く */
+.bztile{min-height:0!important;padding:10px 8px 10px!important;gap:6px!important}
