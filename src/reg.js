@@ -54,15 +54,43 @@ const REG_AND=/Android/.test(REG_UA);
 function inApp(){ return /Line\/|FBAN|FBAV|Instagram/i.test(REG_UA); }
 function isStand(){ try{ return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }catch(e){ return false; } }
 function regStop(){ if(IN_FRAME) return ''; if(inApp()) return 'line'; if(REG_IOS&&!isStand()) return 'ios'; return ''; }
+/* 12/25 本人「︙ と ≡ が同じメニューの入口だと最初はまったく分からなかった。絵で解説を」→ 自前の絵（SVG）で3コマ。押す所を赤丸で囲む。
+   「あなたはどれ？」で Android／iPhone／LINEの中 を選べる（最初は機械から推測）。画面写真は使わない（著作権・商標の心配のため） */
+const RP_RED='#e0322b';
+function rpPhone(inner){ return `<svg viewBox="0 0 120 200" class="rpsvg" aria-hidden="true"><rect x="4" y="4" width="112" height="192" rx="16" fill="#fff" stroke="#333" stroke-width="4"/><rect x="44" y="10" width="32" height="5" rx="2.5" fill="#bbb"/>${inner}</svg>`; }
+const rpRing=(x,y,r=13)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${RP_RED}" stroke-width="4"/>`;
+const rpLines=(y0,n,hi,lb)=>Array.from({length:n},(_,i)=>`<rect x="16" y="${y0+i*18}" width="${i===hi?88:70}" height="${i===hi?14:11}" rx="3" fill="${i===hi?'#fff':'#e6e6e6'}" ${i===hi?`stroke="${RP_RED}" stroke-width="3"`:''}/>${i===hi?`<text x="20" y="${y0+i*18+10.5}" font-size="9.5" font-weight="800" fill="#222" textLength="78" lengthAdjust="spacingAndGlyphs">${lb}</text>`:''}`).join('');
+const rpDots=(x,y)=>`<circle cx="${x}" cy="${y-6}" r="2.6" fill="#222"/><circle cx="${x}" cy="${y}" r="2.6" fill="#222"/><circle cx="${x}" cy="${y+6}" r="2.6" fill="#222"/>`;
+const rpShare=(x,y)=>`<rect x="${x-7}" y="${y-4}" width="14" height="13" rx="2" fill="none" stroke="#1a6be0" stroke-width="2.4"/><path d="M${x} ${y+3}V${y-11}M${x-5} ${y-6}L${x} ${y-11}L${x+5} ${y-6}" fill="none" stroke="#1a6be0" stroke-width="2.4" stroke-linecap="round"/>`;
+const rpPig=(x,y)=>`<rect x="${x-14}" y="${y-14}" width="28" height="28" rx="7" fill="#ffd6e0" stroke="#c46" stroke-width="2"/><circle cx="${x}" cy="${y+1}" r="8" fill="#f7a8bd"/><ellipse cx="${x}" cy="${y+3}" rx="4" ry="2.6" fill="#e07994"/>`;
+function rpHome(){ let g=''; for(let r=0;r<3;r++) for(let c=0;c<3;c++){ const x=28+c*32, y=50+r*36; if(r===2&&c===1) continue; g+=`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="6" fill="#dfe6ee"/>`; } return rpPhone(g+rpPig(60,122)+rpRing(60,122,20)+`<text x="60" y="152" font-size="9" text-anchor="middle" fill="#222">BOOTIN</text>`); }
+function rpFrames(kind){
+  const bar=`<rect x="12" y="22" width="96" height="20" rx="10" fill="#eef1f4"/><text x="20" y="35" font-size="8" fill="#888">bootin7627…</text>`;
+  if(kind==='ios') return [
+    [rpPhone(`<rect x="12" y="24" width="96" height="140" rx="6" fill="#f6f6f6"/><rect x="8" y="168" width="104" height="22" fill="#eef1f4"/>${rpShare(60,181)}${rpRing(60,179,14)}`),'① 画面の下（または上）の<b>共有ボタン</b>（四角に↑）を押す'],
+    [rpPhone(`<rect x="10" y="60" width="100" height="128" rx="10" fill="#f2f2f7"/>${rpLines(76,5,3,'ホーム画面に追加 ⊞')}<text x="60" y="186" font-size="8" text-anchor="middle" fill="#555">下に動かすと出ます</text>`),'②「<b>ホーム画面に追加</b>」→ 右上の「追加」'],
+    [rpHome(),'③ できた<b>BOOTIN</b>のアイコンから開く']];
+  if(kind==='line') return [
+    [rpPhone(`<rect x="8" y="20" width="104" height="24" fill="#06c755"/><text x="16" y="36" font-size="9" fill="#fff">LINE</text>${rpDots(98,32)}${rpRing(98,32,12)}<rect x="12" y="50" width="96" height="130" rx="6" fill="#f6f6f6"/>`),'① 右上（iPhoneは右下のことも）の「<b>︙</b>」や「<b>…</b>」を押す'],
+    [rpPhone(`<rect x="10" y="60" width="100" height="110" rx="10" fill="#f2f2f7"/>${rpLines(76,4,1,'ブラウザで開く')}`),'②「<b>ブラウザで開く</b>」（iPhoneは「<b>Safariで開く</b>」）を押す'],
+    [rpPhone(`${bar}<rect x="12" y="50" width="96" height="130" rx="6" fill="#f6f6f6"/><text x="60" y="110" font-size="11" text-anchor="middle" fill="#222">ブラウザで</text><text x="60" y="126" font-size="11" text-anchor="middle" fill="#222">開きました</text>`),'③ 開いたら、上の「あなたはどれ？」でAndroidかiPhoneを選んで続ける']];
+  return [
+    [rpPhone(`${bar}${rpDots(100,32)}${rpRing(100,32,12)}<rect x="12" y="50" width="96" height="130" rx="6" fill="#f6f6f6"/>`),'① 右上の「<b>︙</b>」（点3つ）を押す'],
+    [rpPhone(`${bar}<rect x="34" y="40" width="80" height="120" rx="8" fill="#fff" stroke="#ccc" stroke-width="2"/>${rpLines(50,6,4,'ホーム画面に追加').replace(/x="16"/g,'x="40"').replace(/width="70"/g,'width="64"').replace(/width="88"/g,'width="70"').replace(/x="20"/g,'x="44"').replace(/textLength="78"/,'textLength="62"')}`),'②「<b>ホーム画面に追加</b>」→「インストール」（または「追加」）'],
+    [rpHome(),'③ できた<b>BOOTIN</b>のアイコンから開く']];
+}
+function rpGuide(){ const det=inApp()?'line':REG_IOS?'ios':REG_AND?'and':''; const k=UI.regDev||det||'and';
+  const ch=(v,t)=>`<button class="chip" aria-pressed="${k===v}" data-act="regdev" data-v="${v}">${t}</button>`;
+  return `<div class="rpwho"><b>あなたはどれ？</b><div class="chips cwrap">${ch('and','🤖 Android（Chrome）')}${ch('ios','🍎 iPhone（Safari）')}${ch('line','💬 LINEの中で開いている')}</div></div>
+  <div class="rpnote"><span class="rpicons"><svg viewBox="0 0 90 24" aria-hidden="true"><g transform="translate(8,12)">${rpDots(0,0)}</g><g transform="translate(-4,0)"><rect x="34" y="5" width="16" height="2.8" rx="1.4" fill="#222"/><rect x="34" y="10.6" width="16" height="2.8" rx="1.4" fill="#222"/><rect x="34" y="16.2" width="16" height="2.8" rx="1.4" fill="#222"/></g><g transform="translate(70,12)"><circle cx="-6" cy="0" r="2.6" fill="#222"/><circle cx="0" cy="0" r="2.6" fill="#222"/><circle cx="6" cy="0" r="2.6" fill="#222"/></g></svg></span><span>「︙」「≡」「…」は、どれも<b>メニューの入口</b>です。押すと、いろいろな項目が出てきます。</span></div>
+  <div class="rpframes">${rpFrames(k).map(([svg,cap])=>`<figure class="rpf">${svg}<figcaption>${cap}</figcaption></figure>`).join('')}</div>`; }
+ACTS.regdev=el=>{ UI.regDev=el.dataset.v; render(); };
 function regPlace(){
   if(IN_FRAME||isStand()) return '';
   if(inApp()) return `<div class="regplace stop"><b>⚠️ いまはLINEの中で開いています</b>
-    <p>このままでは登録できません。先に、ふだんのブラウザで開き直してください。</p>
-    <ol>${REG_IOS?'<li>右下（または右上）の「…」か共有のボタンを押す</li><li>「Safariで開く」を押す</li>':'<li>右上の「︙」（点3つ）を押す</li><li>「ブラウザで開く」を押す（Chromeで開きます）</li>'}</ol></div>`;
-  const and=`<ol><li>右上の「︙」（点3つ）を押す</li><li>「ホーム画面に追加」を押す</li><li>「インストール」（または「追加」）を押す</li><li>ホーム画面にできた<b>BOOTINのアイコン</b>から開き直す</li></ol>`;
-  const ios=`<ol><li>画面の下（または上）の<b>共有ボタン</b>（四角に↑の印）を押す</li><li>下に動かして「ホーム画面に追加」を押す</li><li>右上の「追加」を押す</li><li>ホーム画面にできた<b>BOOTINのアイコン</b>から開き直して、そこで登録する</li></ol>`;
+    <p>このままでは登録できません。先に、ふだんのブラウザで開き直してください。</p>${rpGuide()}</div>`;
   return `<div class="regplace"><b>📲 まず、スマホのホーム画面にBOOTINのアイコンを置きましょう</b>
-    ${REG_IOS?ios:REG_AND?and:`<p class="small">スマホの方：Androidは右上の「︙」→「ホーム画面に追加」、iPhoneはSafariの共有ボタン→「ホーム画面に追加」。パソコンの方は、このまま登録できます。</p>`}
+    ${REG_IOS||REG_AND||UI.regDev?rpGuide():`<p class="small">スマホの方：下の絵の手順でホーム画面に置けます。パソコンの方は、このまま登録できます。</p>${rpGuide()}`}
     ${REG_AND?'<p class="small muted">アイコンを置いたら、そこから開くといつでもすぐ使えます（このまま下で登録しても大丈夫です）。</p>':''}</div>`;
 }
 function vReg(){
