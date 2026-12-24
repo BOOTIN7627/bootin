@@ -74,6 +74,7 @@ function routeView(r){
     case 'fb': return vFb();
     case 'bizsoon': return vBizSoon(decodeURIComponent(arg||''));
     case 'kakei': return vKakei(arg);
+    case 'stretch': return vStretch(arg);
     case 'chiiki': return vChiiki();
     case 'toban': return vToban();
     case 'jichi': return vJichi();
