@@ -74,7 +74,7 @@ function roomMeibo(){
   ${cardOnlyBox()}
   <form class="sec" data-form="mbadd"><h3>＋ お名前を足す</h3><div class="f"><input name="name" required placeholder="例：山田花子" aria-label="足すお名前"></div><div class="btns"><button class="btn" type="submit">名簿に足す</button></div><p class="small muted">足すと、4けたのコードが自動で付きます。下の名前が後で分かったら、受付の表の「名簿」で書き直してください（コードはそのまま使えます）。</p></form>
   <div class="sec"><h3>⏳ 順番待ち（${mc}人）</h3><p class="small muted" style="margin:0 0 6px">枠が空いたら、上から順にお声がけします。「枠に入れる」を押すと名簿に移り、コードが付きます。</p>
-  ${(FB.machi||[]).map((m,i)=>`<div class="mbrow"><div class="mbn">${i+1}. ${h(m.name)}<span class="small muted">${m.memo?h(m.memo)+'・':''}${m.at?h(fmtTs(m.at)):''}</span></div><div class="mbb"><button class="mini" data-act="mcmove" data-i="${i}">➡ 枠に入れる</button><button class="mini" data-act="mcdel" data-i="${i}">外す</button></div></div>`).join('')||'<p class="small muted">まだいません。</p>'}
+  ${(FB.machi||[]).map((m,i)=>`<div class="mbrow"><div class="mbn">${i+1}. ${h(m.name)}<span class="small muted">${m.memo?h(m.memo)+'・':''}${m.at?h(fmtTs(m.at)):''}</span></div><div class="mbb"><button class="mini" data-act="mcmove" data-i="${i}">➡ 枠に入れる</button><button class="mini" data-act="mcedit" data-i="${i}">✏️ 直す</button><button class="mini del" data-act="mcdel" data-i="${i}">削除</button></div></div>`).join('')||'<p class="small muted">まだいません。</p>'}
   <form data-form="mcadd" style="margin-top:8px"><div class="f"><input name="name" required placeholder="お名前（例：山田花子）" aria-label="順番待ちに足すお名前"></div><div class="f"><input name="memo" placeholder="メモ（例：東野さんの奥さま）" aria-label="メモ"></div><div class="btns"><button class="btn" type="submit">順番待ちに足す</button></div></form></div>
   <div class="btns"><button class="btn plain" data-act="mbreload">名簿を読み直す 🔄</button></div>`;
 }
@@ -192,7 +192,7 @@ function cardOnlyBox(){ const L=S.cardOnly||[]; const R=(FB.meibo||[]).filter(r=
   <form data-form="coadd" style="margin-top:8px"><div class="f"><input name="name" required placeholder="名簿にいない方のお名前" aria-label="カードだけ送る方のお名前"></div><div class="btns"><button class="btn" type="submit">＋ 足す</button></div></form></details>`; }
 Object.assign(ACTS,{
   cosent:el=>{ const x=(S.cardOnly||[])[+el.dataset.i]; if(!x) return; x.sent=x.sent?0:Date.now(); mbSave(); render(); },
-  codel:el=>{ const L=S.cardOnly||[], x=L[+el.dataset.i]; if(!x) return; askDel(`${h(x.name)}さんを「カードだけ送る方」から外しますか？`,()=>{ L.splice(+el.dataset.i,1); mbSave(); toast('🗑 外しました'); render(); }); }
+  codel:el=>{ const L=S.cardOnly||[], x=L[+el.dataset.i]; if(!x) return; askDel(`${h(x.name)}さんを「カードだけ送る方」から外しますか？`,()=>{ L.splice(+el.dataset.i,1); mbSave(); toast('🗑 削除しました'); render(); }); }
 });
 FORMS.mbcm=(f,fd)=>{ const n=f.dataset.n, cm=String(fd.get('cm')||'').replace(/\s+$/,'').replace(/^\s+/,''); S.mbSend=S.mbSend||{}; S.mbSend[n]={...(S.mbSend[n]||{}),cm}; mbSave(); document.querySelector('.sheet-bg')?.remove(); render(); toast(cm?'✅ ひとことを登録しました':'ひとことを外しました'); };
 FORMS.mbedit=(f,fd)=>{ const o=f.dataset.n, to=String(fd.get('to')||'').trim(); if(!to||to===o){ document.querySelector('.sheet-bg')?.remove(); return; }
@@ -212,6 +212,7 @@ Object.assign(ACTS,{
   roomtab:el=>{ UI.roomTab=el.dataset.k; UI.mbOrd2=null; render(); },
   mbreload:()=>{ FB.meibo=null; UI.mbOrd2=null; render(); },
   mcmove:el=>{ const m=(FB.machi||[])[+el.dataset.i]; if(!m) return; fbCall({a:'machiMove',pass:FB.pass,name:m.name}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[]; toast('✅ 名簿に入れました（コードが付きました）'); render();}).catch(()=>toast('できませんでした。受付の台本が新しい版か確かめてください')); },
+  mcedit:el=>{ const i=+el.dataset.i, m=(FB.machi||[])[i]; if(!m) return; sheet('✏️ 順番待ちを直す',`<form data-form="mcedit" data-i="${i}"><div class="f"><label>お名前</label><input name="name" class="search" value="${h(m.name)}"></div><div class="f"><label>メモ</label><input name="memo" class="search" value="${h(m.memo||'')}"></div><p class="small muted" style="margin:4px 0">※直すと順番待ちのいちばん後ろになります。</p><div class="btns"><button class="btn" type="submit">登録する</button><button class="btn plain" type="button" data-act="closesheet">やめる</button></div></form>`); },
   mcdel:el=>{ const m=(FB.machi||[])[+el.dataset.i]; if(!m) return; askDel(`${h(m.name)}さんを順番待ちから外しますか？`,()=>fbCall({a:'machiDel',pass:FB.pass,name:m.name}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[]; toast('🗑 外しました'); render();}).catch(()=>toast('できませんでした'))); },
   /* 12/23 本人が押し間違えた→押す前に確かめる（取り消しは受付の表のE列を消す） */
   mbmark:el=>{ const i=+el.dataset.i, r=(FB.meibo||[])[i]; if(!r) return; sheet('✅ 使用中にしますか？',`<div class="emconf"><p class="emq">${h(r.name)}様を「すでに使用中（コード不要）」にしますか？</p><p class="small muted" style="margin:-6px 0 14px">すでにBOOTINを使っている方にだけ使います。これから体験版を送る方には押さないでください。</p><div class="btns" style="justify-content:center"><button class="btn big" data-act="mbmarkyes" data-i="${i}">使用中にする</button><button class="btn plain big" data-act="closesheet">やめる</button></div></div>`); },
@@ -219,6 +220,9 @@ Object.assign(ACTS,{
   mbcopy:el=>{ const r=(FB.meibo||[])[+el.dataset.i]; if(!r) return; const t=el.dataset.f==='code'?r.code:mbLine(r);
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(el.dataset.f==='code'?'コードをコピーしました':'LINEの文をコピーしました。LINEに貼りつけてください')).catch(()=>sheet('コピーできませんでした',`<p>下の文を長押しして選んでください。</p><textarea rows="6" style="width:100%">${h(t)}</textarea>`)); }
 });
+FORMS.mcedit=(f,fd)=>{ const m=(FB.machi||[])[+f.dataset.i]; if(!m) return; const name=String(fd.get('name')||'').trim(), memo=String(fd.get('memo')||'').trim(); if(!name) return;
+  if(name===m.name&&memo===(m.memo||'')){ document.querySelector('.sheet-bg')?.remove(); return; }
+  fbCall({a:'machiDel',pass:FB.pass,name:m.name}).then(()=>fbCall({a:'machiAdd',pass:FB.pass,name,memo})).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[]; document.querySelector('.sheet-bg')?.remove(); toast('✅ 直しました'); render();}).catch(()=>toast('直せませんでした。電波のよいところでもう一度')); };
 FORMS.mcadd=(f,fd)=>{ const name=String(fd.get('name')||'').trim(); if(!name) return; fbCall({a:'machiAdd',pass:FB.pass,name,memo:String(fd.get('memo')||'')}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[]; toast('✅ 順番待ちに足しました'); render();}).catch(()=>toast('足せませんでした。受付の台本が新しい版か確かめてください')); };
 FORMS.mbadd=(f,fd)=>{ const name=String(fd.get('name')||'').trim(); if(!name) return; fbCall({a:'meiboAdd',pass:FB.pass,name}).then(d=>{FB.meibo=d.rows||[]; toast('名簿に足しました'); render();}).catch(()=>toast('足せませんでした。電波のよいところでもう一度')); };
 
