@@ -54,8 +54,9 @@ function vMemoEdit(id){
   const body=m.html?cleanHtml(m.html):h(m.text||'').replace(/\n/g,'<br>');
   const TB=[['bold','<b>B</b>','太字'],['underline','<u>U</u>','下線'],['red','<span style="color:#D32F2F">赤</span>','赤い字'],['blue','<span style="color:#1565E8">青</span>','青い字'],['green','<span style="color:#2E7D32">緑</span>','緑の字'],['mark','<mark>蛍</mark>','蛍光ペン'],['big','大','大きい字'],['h3','見出し','見出し'],['ul','・箇条','箇条書き'],['clear','消','書式を消す']];
   return sub(isNew?'メモを書く':'メモを直す・整理',`<div class="f"><input name="mt" id="me-title" value="${h(m.title||'')}" placeholder="題名（入れなければ「無題」）" aria-label="題名"></div>
-   <div class="f"><select id="me-cat" aria-label="カテゴリー"><option value="">カテゴリー（あとで決めてもよい）</option>${memoCats().map(c=>`<option ${m.cat===c?'selected':''}>${h(c)}</option>`).join('')}</select></div>
+   <div class="f"><select id="me-cat" data-mcat="${h(m.cat||'')}" aria-label="カテゴリー"><option value="">カテゴリー（あとで決めてもよい）</option>${catOpts(m.cat)}</select></div>${catNewRow()}
    <div class="metb">${TB.map(([k,l,a])=>`<button type="button" data-act="mefmt" data-c="${k}" aria-label="${a}">${l}</button>`).join('')}</div>
+   <div class="minis" style="margin:0 0 6px"><button type="button" class="mini" data-act="mepaste">📋 コピーした文を貼り付ける</button></div>
    <div id="me-body" class="mebody" contenteditable="true" aria-label="メモの中身">${body}</div>
    <div class="mephotos" id="me-photos">${mePhotosHtml(UI.mePhFor===(m.id||'new')?UI.mePh:(UI.mePhFor=(m.id||'new'),UI.mePh=(m.photos||(m.photo?[m.photo]:[])).slice()))}</div>
    <label class="phslot" style="margin-top:6px;min-height:52px"><span class="phtap">📷 枠を押して写真を入れる（4枚まで）</span><input type="file" accept="image/*" id="me-file" hidden></label>
@@ -66,7 +67,7 @@ function mePhotosHtml(a){ return a.map((u,i)=>`<span class="meph"><img src="${u}
 document.addEventListener('change',async ev=>{ const el=ev.target; if(el.id!=='me-file') return; const f=el.files&&el.files[0]; el.value=''; if(!f) return;
   UI.mePh=UI.mePh||[]; if(UI.mePh.length>=4){ toast('写真は4枚までです'); return; }
   try{ UI.mePh.push(await readPhoto(f,900)); const w=$('#me-photos'); if(w) w.innerHTML=mePhotosHtml(UI.mePh); }catch(e){ toast('写真を読み込めませんでした'); } });
-function curCatPrev(){ const p=stack[stack.length-2]||''; if(p.startsWith('node/')) return redOf(p.slice(5)); const base=p.split('/')[0]; for(const [id,v] of Object.entries(IMPL)) if(v===base) return redOf(id); return ''; }
+function curCatPrev(){ const p=stack[stack.length-2]||''; if(p.startsWith('kiroku/')) return decodeURIComponent(p.slice(7)); /* 12/25 記録帳の「＋ 書く」から来たら、その記録帳を選んでおく */ if(p.startsWith('node/')) return redOf(p.slice(5)); const base=p.split('/')[0]; for(const [id,v] of Object.entries(IMPL)) if(v===base) return redOf(id); return ''; }
 Object.assign(ACTS,{
   memotab:(el,d)=>{ UI.memoTab=d.c; render(); },
   memocat:(el,d)=>{ UI.memoCat=d.c; render(); },
@@ -88,7 +89,7 @@ Object.assign(ACTS,{ memoof:(el,d)=>{ UI.memoCat=d.c; UI.memoTab='all'; go('memo
    ・記録帳＝カテゴリーごとに残すメモ。直接書くこともできる
    ・カテゴリーなしは「未分類」。未分類のメモは保管庫にだけ置ける */
 const MISC='未分類';
-function memoCats(){ return TREE.map(r=>r.name); }
+function memoCats(){ return TREE.map(r=>r.name).concat(myCats()); } /* 12/25 自分で作った種類（yomu.js）も */
 const catName=c=>c||MISC;
 function kirokuCount(c){ return S.memos.filter(m=>m.kept&&m.cat===c).length; }
 function vMemo(){
@@ -101,7 +102,7 @@ function vMemo(){
     <button class="mhb box" data-go="memobox"><span class="em">🗃️</span><b>メモ保管庫</b><small>まだ整理していないメモ ${box}件</small></button></div>
   ${searchBox('mq','すべてのメモから探す',UI.memoQ)}
   <div id="mlist">${q?memoCards(hits,'search')+memoOtherHits(q):''}</div>
-  <div class="sec"><h3>記録帳（カテゴリーごとに残すメモ）</h3><div class="list">${memoCats().filter(c=>!isOff(c)).map(c=>`<button class="row" data-go="kiroku/${encodeURIComponent(c)}"><span class="em">${emojiOf(c)}</span><span class="t"><b>${h(c)}記録帳</b><span>${kirokuCount(c)}件</span></span><span class="go">›</span></button>`).join('')}</div></div>
+  <div class="sec"><h3>記録帳（カテゴリーごとに残すメモ）</h3><div class="list">${memoCats().filter(c=>!isOff(c)).map(c=>`<button class="row" data-go="kiroku/${encodeURIComponent(c)}"><span class="em">${catEm(c)}</span><span class="t"><b>${h(c)}記録帳</b><span>${kirokuCount(c)}件</span></span><span class="go">›</span></button>`).join('')}<button class="row" data-act="mcnew"><span class="em">＋</span><span class="t"><b>自分の種類を作る</b><span>例：釣り、議事録</span></span><span class="go">›</span></button></div></div>
   <div class="sec"><h3>ほかの画面に書いたメモ</h3><button class="row" data-act="memotab" data-c="other"><span class="em">📎</span><span class="t"><b>1日のカード・人物帳・施設帳などのメモ</b><span>書いた所から開けます</span></span><span class="go">›</span></button>${UI.memoTab==='other'?memoOther():''}</div>
   <p class="small muted">さらっとメモは、まず「メモ保管庫」に入ります。大事なものは保管庫で「記録帳へ移す」を押して、カテゴリーごとの記録帳に整理してください。</p>`,{crumb:'メモ'});
 }
@@ -120,10 +121,10 @@ function memoCards(list,where){
   if(!list.length) return `<div class="empty">${BOO_IMG}${where==='box'?'保管庫は空っぽです。':where==='kiroku'?'まだありません。上の「＋ 書く」で書けます。':'見つかりませんでした。'}</div>`;
   return `<div class="list">${list.map(m=>`<div class="sec mcard ${m.kept?'kept':''}">
     ${where==='box'?`<label class="mpick"><input type="checkbox" data-act="mpick" data-id="${m.id}" ${UI.mpick&&UI.mpick.has(m.id)?'checked':''}> 選ぶ</label>`:''}
-    <div class="mhead"><b>${h(m.title||'無題')}</b><span class="mcat">${m.cat?emojiOf(m.cat)+' ':''}${h(catName(m.cat))}</span><span class="mstate">${m.kept?'記録帳':'保管庫'+(m.folder?'・📁'+h(m.folder):'')}</span></div>
+    <div class="mhead"><b>${h(m.title||'無題')}</b><span class="mcat">${m.cat?catEm(m.cat)+' ':''}${h(catName(m.cat))}</span><span class="mstate">${m.kept?'記録帳':'保管庫'+(m.folder?'・📁'+h(m.folder):'')}</span></div>
     <div class="small muted">${jpDate(m.t.slice(0,10),false)} ${m.t.slice(11,16)}${m.from?'　'+h(m.from)+'で':''}</div>
     <div class="mprev">${memoBody(m)}</div>${[m.photo,...(m.photos||[])].filter(Boolean).map(u=>`<img class="memoimg" src="${u}" alt="メモの写真">`).join('')}
-    <div class="minis"><button class="mini edit" data-go="memoedit/${m.id}">✏️ 直す</button>
+    <div class="minis"><button class="mini edit" data-go="memoedit/${m.id}">✏️ 直す</button>${yomuBtn(m)}
       ${m.kept?`<button class="mini move" data-act="mtobox" data-id="${m.id}">🗃️ 保管庫へ戻す</button>`:`<button class="mini move" data-act="mtokiroku" data-id="${m.id}">📒 記録帳へ移す</button><button class="mini move" data-act="mtofold" data-id="${m.id}">📁 ${m.folder?h(m.folder):'フォルダーへ'}</button>`}
       <button class="mini del" data-act="delmemo" data-id="${m.id}">🗑️ 削除</button></div></div>`).join('')}</div>`;
 }
@@ -144,6 +145,7 @@ function vMemoBox(){
 function vKiroku(c){
   const list=S.memos.filter(m=>m.kept&&m.cat===c);
   return sub(c+'記録帳',`<div class="btns" style="margin-top:0"><button class="btn" data-act="kwrite" data-c="${h(c)}">＋ 書く</button></div>
+  ${myCats().includes(c)?`<div class="minis" style="margin:0 0 6px"><button class="mini edit" data-act="mcren" data-c="${h(c)}">✏️ 種類の名前を直す</button><button class="mini del" data-act="mcatdel" data-c="${h(c)}">🗑️ 種類を削除</button></div>`:''}
   <div id="mlist">${memoCards(list,'kiroku')}</div>
   <p class="small muted">ここに直接書いたメモと、メモ保管庫から移したメモが並びます。</p>`,{crumb:'メモ › 記録帳'});
 }
@@ -154,14 +156,13 @@ vMemoEdit=function(id){
   html=html.replace('<option value="">カテゴリー（あとで決めてもよい）</option>','<option value="">'+MISC+'（あとで決めてもよい）</option>')
     .replace(/📁 整理して保管/,'📒 記録帳に保管').replace(/>とりあえず保管</,'>🗃️ メモ保管庫に入れる<')
     .replace(/「整理して保管」は手帳のように取っておくメモ、「とりあえず保管」は未整理のメモです。/,'「記録帳に保管」はカテゴリーごとの記録帳へ、「メモ保管庫に入れる」はあとで整理するメモです。');
-  if(UI.kNew&&id==='new') html=html.replace(`<option>${h(UI.kNew)}</option>`,`<option selected>${h(UI.kNew)}</option>`);
   return html;
 };
 Object.assign(ACTS,{
   kwrite:(el,d)=>{ UI.kNew=d.c; go('memoedit/new'); },
   mtobox:(el,d)=>{ const m=S.memos.find(x=>x.id===d.id); if(!m) return; m.kept=false; save(); toast('保管庫へ戻しました'); render(); },
   mtokiroku:(el,d)=>{ const m=S.memos.find(x=>x.id===d.id); if(!m) return;
-    sheet('📒 どの記録帳へ移しますか',`<div class="list">${memoCats().filter(c=>!isOff(c)).map(c=>`<button class="row" data-act="mtok2" data-id="${m.id}" data-c="${h(c)}"><span class="em">${emojiOf(c)}</span><span class="t"><b>${h(c)}記録帳</b></span><span class="go">›</span></button>`).join('')}</div>`); },
+    sheet('📒 どの記録帳へ移しますか',`<div class="list">${memoCats().filter(c=>!isOff(c)).map(c=>`<button class="row" data-act="mtok2" data-id="${m.id}" data-c="${h(c)}"><span class="em">${catEm(c)}</span><span class="t"><b>${h(c)}記録帳</b></span><span class="go">›</span></button>`).join('')}<button class="row" data-act="mcnew" data-id="${m.id}"><span class="em">＋</span><span class="t"><b>自分の種類を作って移す</b></span><span class="go">›</span></button></div>`); },
   mtok2:(el,d)=>{ const m=S.memos.find(x=>x.id===d.id); if(!m) return; m.kept=true; m.cat=d.c; save(); $('.sheet-bg')?.remove(); toast(d.c+'記録帳へ移しました'); render(); },
   mpickall:()=>{ const ids=boxList().map(m=>m.id); UI.mpick=UI.mpick&&UI.mpick.size===ids.length?new Set():new Set(ids); render(); },
   mdelpicked:()=>{ const n=UI.mpick?UI.mpick.size:0; if(!n) return;
