@@ -42,6 +42,11 @@ function vRoom(){
 /* 12/24朝 本人「スマホでは文のボタンが出ない・いちいちコピーは無理」→ パソコンの「☁️ スマホへ送る」で、印・あいさつ・ひとことを受付（本人のGoogleの表）に預け、
    スマホは管理者専用室に入るだけで自動で受け取る。ご意見の一覧には出さない（1件2000字までなので分けて送る） */
 const MB_TAG='BOOTIN控え|';
+/* 12/25 本人「管理人は僕1人。パソコンとスマホに互換性がないと意味ない」→ 受付の表（シート「管理の控え」）を正本に、開いたら自動で受け取り、印を付けたら自動で送る（台本12/25版の a:'mbGet'/'mbPut'）。台本が古いうちは手動の送る/受け取るを出す */
+function mbCloudLine(){ return `<p class="small" style="margin:4px 0 8px;font-weight:700">☁️ 印・あいさつ・ひとこと・「送った」は、パソコンとスマホで自動で合わせています${FB.mbCloudAt?'（'+h(fmtTs(FB.mbCloudAt))+'）':''}。</p>`; }
+function mbCloudGet(){ if(!FB.pass) return; fbCall({a:'mbGet',pass:FB.pass}).then(d=>{ FB.mbCloud='ok'; if(d&&d.data){ try{ mbMerge(JSON.parse(d.data)); mbSaveLocal(); }catch(e){} } FB.mbCloudAt=Date.now(); mbCloudPut(1); render(); }).catch(e=>{ if(e.message==='a') FB.mbCloud='old'; render(); }); }
+let mbPutTm=0;
+function mbCloudPut(now){ if(FB.mbCloud!=='ok'||!FB.pass) return; clearTimeout(mbPutTm); mbPutTm=setTimeout(()=>{ fbCall({a:'mbPut',pass:FB.pass,data:JSON.stringify({mbSend:S.mbSend||{},mbGreet:S.mbGreet||{},cardOnly:S.cardOnly||[]})}).then(()=>{ FB.mbCloudAt=Date.now(); }).catch(()=>{ toast('印を受付に送れませんでした。電波のよい所で、もう一度押してください'); }); }, now?0:1500); }
 function mbPush(){ const o=JSON.stringify({mbSend:S.mbSend||{},mbGreet:S.mbGreet||{},cardOnly:S.cardOnly||[]}), st=Date.now(); S.set.mbPulled=st; const N=Math.ceil(o.length/1500), parts=[];
   for(let k=0;k<N;k++) parts.push(MB_TAG+st+'|'+(k+1)+'/'+N+'|'+o.slice(k*1500,(k+1)*1500));
   UI.mbPushing=1; render(); return parts.reduce((p,t)=>p.then(()=>fbCall({a:'send',uid:fbId(),name:'BOOTIN控え',text:t})),Promise.resolve()).then(()=>{ toast('✅ 送りました。もう一方の機械で管理者専用室に入ると、自動で受け取ります'); }).catch(()=>toast('送れませんでした。もう一度押してください')).finally(()=>{ UI.mbPushing=0; render(); }); }
@@ -65,13 +70,13 @@ FORMS.rreply=(f,fd)=>{ const text=String(fd.get('text')||'').trim(); fbCall({a:'
 /* 12/14 本人：名簿と個人コードの表を管理者専用室に（名簿は受付の表の中だけ。合言葉が合ったときだけ取ってくる） */
 function roomMeibo(){
   mbSync();
-  if(FB.meibo===undefined||FB.meibo===null){ if(!FB.mbLoading){ FB.mbLoading=1; fbCall({a:'meibo',pass:FB.pass}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[];FB.mbErr='';}).catch(e=>{FB.meibo=[];FB.mbErr=e.message==='pass'?'合言葉がちがいます':'名簿を読み込めませんでした（受付の台本が新しい版か確かめてください）';}).finally(()=>{FB.mbLoading=0;render();}); }
+  if(FB.meibo===undefined||FB.meibo===null){ if(!FB.mbLoading){ FB.mbLoading=1; fbCall({a:'meibo',pass:FB.pass}).then(d=>{FB.meibo=d.rows||[];FB.machi=d.machi||[];FB.mbErr=''; mbCloudGet();}).catch(e=>{FB.meibo=[];FB.mbErr=e.message==='pass'?'合言葉がちがいます':'名簿を読み込めませんでした（受付の台本が新しい版か確かめてください）';}).finally(()=>{FB.mbLoading=0;render();}); }
     return '<p class="small muted">名簿を読み込んでいます…</p>'; }
   const rows=FB.meibo; const isIn=r=>(r.used||/コード不要/.test(r.memo))&&!r.out; const nu=rows.filter(isIn).length, no=rows.filter(r=>r.out).length, mc=(FB.machi||[]).length;
   /* 12/18 本人：登録者数・退会者数は管理者専用室だけ。表向きは「原則100人」、裏では予備枠100（101人目から予備枠） */
   return `${FB.mbErr?`<p class="small" style="color:var(--warn)">${h(FB.mbErr)}</p>`:''}<div class="mbsum"><div><b>${nu}</b><span>登録者</span></div><div><b>${Math.min(nu,100)}<small>/100</small></b><span>通常枠</span></div><div><b>${Math.max(0,nu-100)}<small>/100</small></b><span>予備枠</span></div><div><b>${no}</b><span>退会者</span></div><div><b>${mc}</b><span>順番待ち</span></div></div>
   <p class="small muted" style="margin:0 0 8px">名簿 ${rows.length}人（まだ登録していない方 ${rows.length-nu-no}人${(()=>{const c=rows.filter(r=>!r.out&&!r.used&&mbSt(r.name).plan==='card').length;return c?`、そのうちカードだけの方 ${c}人`:''})()}）。コードはお一人さま1回だけ使えます。</p>
-  ${mbSendBox(rows)}${mbGreetStat(rows)}<div class="btns" style="margin:4px 0 8px"><button class="btn" data-act="mbpush" ${UI.mbPushing?'disabled':''}>${UI.mbPushing?'送っています…':'☁️ この機械の印を、もう一方へ送る'}</button><button class="btn plain" data-act="mbpull">☁️ もう一方から受け取る</button></div><p class="small muted" style="margin:0 0 8px">印・あいさつ・ひとこと・「送った」の印は、パソコンとスマホで別々に残ります。付けた方の機械で「送る」→もう一方で「受け取る」で合わせます（管理者専用室に入るだけでも自動で受け取ります。消えずに合わさります）。</p>${mbGreetBox(rows)}
+  ${mbSendBox(rows)}${mbGreetStat(rows)}${FB.mbCloud==='ok'?mbCloudLine():`<div class="btns" style="margin:4px 0 8px"><button class="btn" data-act="mbpush" ${UI.mbPushing?'disabled':''}>${UI.mbPushing?'送っています…':'☁️ この機械の印を、もう一方へ送る'}</button><button class="btn plain" data-act="mbpull">☁️ もう一方から受け取る</button></div><p class="small muted" style="margin:0 0 8px">印・あいさつ・ひとこと・「送った」の印は、パソコンとスマホで別々に残ります。付けた方の機械で「送る」→もう一方で「受け取る」で合わせます（管理者専用室に入るだけでも自動で受け取ります。消えずに合わさります）。</p>`}${mbGreetBox(rows)}
   <div class="mbtbl">${mbOrder(rows).map(([r,i])=>mbShow(r)?`<div class="mbrow ${r.used?'used':''}"><div class="mbn">${h(r.name)}<span class="small muted">${r.out?'🚪 退会 '+h(fmtTs(r.out))+(r.used?'（登録 '+h(fmtTs(r.used))+'）':''):r.used?'✅ 登録 '+h(fmtTs(r.used)):(mbNoCode(r)?h(r.memo):'まだ')}</span>${mbNoCode(r)&&r.code?`<button class="mini" data-act="mbunmark" data-n="${h(r.name)}">↩ 使用中を取り消す</button>`:''}<span class="mbed">${!r.used&&!r.out&&mbOrphans().length&&(!mbGreet(r.name)||(!mbSt(r.name).plan&&mbOrphans().some(k=>Object.keys(S.mbSend||{}).some(x=>mbNz(x)===k&&(S.mbSend[x]||{}).plan))))?`<button class="mini on" data-act="mbinh" data-n="${h(r.name)}">🔁 前の名前から引き継ぐ</button>`:''}<button class="mini" data-act="mbedit" data-n="${h(r.name)}">✏️ 直す</button><button class="mini del" data-act="mbdel" data-n="${h(r.name)}">削除</button></span></div><div class="mbc">${h(r.code||'―')}</div>${mbRowBtns(r,i)}${mbSendBtns(r)}</div>`:'').join('')}</div>
   ${cardOnlyBox()}
   <form class="sec" data-form="mbadd"><h3>＋ お名前を足す</h3><div class="f"><input name="name" required placeholder="例：山田花子" aria-label="足すお名前"></div><div class="btns"><button class="btn" type="submit">名簿に足す</button></div><p class="small muted">足すと、4けたのコードが自動で付きます。下の名前が後で分かったら、受付の表の「名簿」で書き直してください（コードはそのまま使えます）。</p></form>
@@ -95,7 +100,8 @@ function mbNoCode(r){ return /コード不要/.test(r.memo||'')&&!mbSt(r.name).u
    ふだんのデータとは別の小さな保存先（localStorage 'bootin.mb' ＋ IndexedDB 'mb'）にも書き、名簿を開くたびにそこから読む。
    ほかのタブの古い保存や、大きなデータの保存の失敗で上書きされても、印は消えない */
 const MB_KEY='bootin.mb';
-function mbSave(){ save(); try{ const o=JSON.stringify({mbSend:S.mbSend||{},mbGreet:S.mbGreet||{},cardOnly:S.cardOnly||[],t:Date.now()}); localStorage.setItem(MB_KEY,o); if(typeof ddbPut==='function') ddbPut('mb',o).catch(()=>{}); }catch(e){} }
+function mbSave(){ mbSaveLocal(); mbCloudPut(); }
+function mbSaveLocal(){ save(); try{ const o=JSON.stringify({mbSend:S.mbSend||{},mbGreet:S.mbGreet||{},cardOnly:S.cardOnly||[],t:Date.now()}); localStorage.setItem(MB_KEY,o); if(typeof ddbPut==='function') ddbPut('mb',o).catch(()=>{}); }catch(e){} }
 function mbSync(){ try{ const j=JSON.parse(localStorage.getItem(MB_KEY)||'null'); if(j){ S.mbSend=j.mbSend||{}; S.mbGreet=j.mbGreet||{}; S.cardOnly=j.cardOnly||[]; return; } }catch(e){}
   if(!FB.mbIdb&&typeof ddbGet==='function'){ FB.mbIdb=1; ddbGet('mb').then(v=>{ if(v&&!localStorage.getItem(MB_KEY)){ localStorage.setItem(MB_KEY,v); render(); } }).catch(()=>{}); } }
 window.addEventListener('storage',ev=>{ if(ev.key===MB_KEY&&typeof cur==='function'&&cur()==='room'&&!document.querySelector('.sheet-bg')) render(); });
