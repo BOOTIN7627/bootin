@@ -2449,3 +2449,11 @@ html:not([data-style]) .stylebar{background:#EFE7FB;border:2px solid #9A7BD6;col
 .rpframes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
 .rpf{margin:0;text-align:center}.rpsvg{width:100%;max-width:130px;height:auto}
 .rpf figcaption{font-size:.9rem;line-height:1.45;margin-top:2px;text-align:left}
+/* 12/25 耳で聞く（読み上げの帯）・自分の種類 */
+#yomubar{position:fixed;left:0;right:0;z-index:18;background:var(--card);color:var(--ink);border-top:2px solid var(--ink);padding:8px 12px;box-shadow:0 -4px 12px rgba(0,0,0,.12)}
+#yomubar .ymt{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}#yomubar .ymt b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#yomubar .ymt span{font-size:.8rem;color:var(--sub);white-space:nowrap}
+#yomubar .ymb{display:flex;gap:8px;max-width:620px}#yomubar .btn{flex:1 1 0;min-width:0;padding:8px 4px;white-space:nowrap;font-size:.95rem}#yomubar select{flex:0 1 auto;width:auto;min-width:0;min-height:44px}
+body.yomuon main.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+@media (min-width:960px){#yomubar{left:232px}}
+.ymol{margin:6px 0;padding-left:1.5em}.ymol li{margin:0 0 8px;line-height:1.6}.ymnews h3{margin:10px 0 4px}
+.mcnew{border:2px dashed var(--line);border-radius:12px;padding:10px;margin:0 0 8px}.mcnew[hidden]{display:none}.mcnew input{width:100%;margin-top:4px;min-height:44px;padding:6px 10px;font-size:1rem;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.mcnew .btns{margin-top:8px}
