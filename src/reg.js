@@ -69,6 +69,7 @@ function vReg(){
   const r=S.set.reg||{}; const v=UI.regDraft||{};
   const f=(k,label,need,type='text',ph='')=>`<div class="f"><label for="rg-${k}">${label}${need?' <span class="need">必須</span>':' <span class="small muted">（書かなくてもよい）</span>'}</label><input id="rg-${k}" name="${k}" type="${type}" ${need?'required':''} value="${h(v[k]??r[k]??'')}" placeholder="${ph}" ${type==='number'?'min="1" max="120" inputmode="numeric"':''}></div>`;
   return `<div class="hd"><div class="grow"><h1>はじめに（仮登録）</h1><div class="small muted">ライフサポート万能アプリ BOOTIN <b class="tkmark">体験版</b></div></div></div>
+  <div class="regsteps"><b>登録は3つだけ</b><ol><li><b>①</b> ホーム画面にアイコンを置く（下の説明）</li><li><b>②</b> お名前と、LINEで届いた4けたの個人コードを入れる</li><li><b>③</b> 「同意して登録する」を押す</li></ol></div>
   ${regPlace()}
   ${sayBoo('ようこそ！ 使い始める前に、ぶーちんからのごあいさつと、かんたんな登録をお願いします。')}
   <details class="sec aisatsu" ${UI.regOpen===false?'':'open'}><summary><b>ぶーちんからのごあいさつとお願い</b></summary>${aisatsuHtml()}</details>
@@ -99,13 +100,17 @@ FORMS.reg=(f,fd)=>{
   if(UI.regBusy) return;
   if(!navigator.onLine){ regNg('インターネットにつながっていないようです。','電波の届く所で、もう一度「同意して登録する」を押してください。'); return; }
   UI.regBusy=1; const bt=f.querySelector('button[type=submit]'); if(bt){ bt.disabled=true; bt.textContent='確かめています…'; }
-  fbCall({a:'code',uid:fbId(),name:reg.name,code}).then(()=>{ UI.regBusy=0; regDone(reg,fd); })
+  /* 12/25 本人「登録が難あり」→ コードは合うのに名前の書き方が違うときは弾かず「○○様ですね？」（台本12/25版が ask を返す） */
+  const reset=()=>{ UI.regBusy=0; if(bt){ bt.disabled=false; bt.textContent='同意して登録する'; } };
+  UI.regAskDo=(nm)=>{ document.querySelector('.sheet-bg')?.remove(); UI.regBusy=1; if(bt){ bt.disabled=true; bt.textContent='確かめています…'; } fbCall({a:'code',uid:fbId(),name:nm,code}).then(d=>{ UI.regBusy=0; if(d&&d.ok) regDone(reg,fd); else { reset(); regNg('受付とつながりませんでした。','少し時間をおいて、もう一度「同意して登録する」を押してください。'); } }).catch(()=>{ reset(); regNg('受付とつながりませんでした。','少し時間をおいて、もう一度「同意して登録する」を押してください。続くときは、藤原にお問い合わせください。'); }); };
+  fbCall({a:'code',uid:fbId(),name:reg.name,code}).then(d=>{ if(d&&d.ask){ reset(); UI.regAskName=d.ask; sheet('🙇 お名前の確認',`<p style="font-size:1.2rem;font-weight:800;margin:0 0 10px">${h(d.ask)} 様で、まちがいありませんか？</p><p style="font-size:1.02rem;line-height:1.8">個人コードは合っていました。名簿のお名前と書き方が少し違ったので、確かめさせてください。</p><div class="btns"><button class="btn" data-act="regaskyes">はい、私です</button><button class="btn plain" data-act="closesheet">ちがいます</button></div>`); return; } UI.regBusy=0; regDone(reg,fd); })
    .catch(e=>{ UI.regBusy=0; if(bt){ bt.disabled=false; bt.textContent='同意して登録する'; } const m=String(e&&e.message||'');
      if(m==='nomatch') regNg('お名前と個人コードが合いませんでした。','お手数ですが、数字とお名前をもう一度お確かめください。それでも進めないときは、藤原にお問い合わせください。');
      else if(m==='used') regNg('この個人コードは、すでに使われています。','個人コードは、その方専用で1回だけ使えます。ご家族など別の方が先に使ったのかもしれません。お手数ですが、藤原にお問い合わせください（新しいコードをお送りします）。');
      else if(m==='many') regNg('何度もうまくいかなかったため、しばらく受け付けを止めています。','1時間ほどおいてから、もう一度お試しください。お急ぎのときは、藤原にお問い合わせください。');
      else regNg('受付とつながりませんでした。','少し時間をおいて、もう一度「同意して登録する」を押してください。続くときは、藤原にお問い合わせください。'); });
 };
+ACTS.regaskyes=()=>{ if(UI.regAskDo) UI.regAskDo(UI.regAskName); };
 function regNg(t,b){ sheet('🙇 ご登録の前に',`<p style="font-size:1.15rem;font-weight:800;margin:0 0 10px">${h(t)}</p><p style="font-size:1.05rem;line-height:1.8">${h(b)}</p><div class="btns"><button class="btn" data-act="closesheet">わかりました</button></div>`); }
 function regDone(reg,fd){ const g=k=>String(fd.get(k)||'').trim();
   reg.coded=1; S.set.reg=reg; UI.regDraft=null;
