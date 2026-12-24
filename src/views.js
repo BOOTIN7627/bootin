@@ -714,7 +714,7 @@ function vWeather(mode){
 function otaX(o){ return o.x?o.x.map(([t,b],i)=>`<details class="tsread sm"${i===0?' open':''}><summary>${t}</summary><div class="tsreadb">${b}</div></details>`).join(''):''; }
 function vOtayori(){
   if(S.set.otaSeen!==otaKey()){ S.set.otaSeen=otaKey(); save(); }
-  return sub('ぶーちんからのお便り',OTAYORI.map(o=>`<div class="sec"><div class="small muted">${jpDate(o.d)}</div><h3 style="margin:2px 0 6px">${h(o.t)}</h3>${sayBoo(h(o.b).replace(/\n/g,'<br>'))}${otaX(o)}</div>`).join('')+`<p class="small muted">運営からのお知らせは、オフにできません。</p>
+  return sub('ぶーちんからのお便り',OTAYORI.map(o=>`<div class="sec"><div class="small muted">${jpDate(o.d)}</div>${o.req?'<span class="tag">🙌 ご要望にお応えしました</span>':''}<h3 style="margin:2px 0 6px">${h(o.t)}</h3>${sayBoo(h(o.b).replace(/\n/g,'<br>'))}${o.go?`<button class="btn" data-go="${h(o.go)}">▶ ${h(o.gol||'開いてみる')}</button>`:''}${otaX(o)}</div>`).join('')+`<p class="small muted">運営からのお知らせは、オフにできません。</p>
   <button class="btn big otaiken" data-go="iken">📮 ご意見・ご要望を送る<small>使いにくい所・ほしい機能など、気軽にどうぞ</small></button>`,{crumb:'設定・機能 › ホーム画面の設定'}); /* 12/13 本人：お便りの画面からも気軽に意見を送れるように（ホームへの上） */
 }
 
@@ -926,8 +926,9 @@ function topShow(){ const o=S.set[tsKey()]||{}; const cool=isCoolTop(); const st
   btns=btns.slice(0,max);
   return {clock:o.clock!==false,wx:o.wx!==false,mini:o.mini!==false,cam:!!o.cam,gomi:o.gomi!==false,med:o.med!==false,laundry:S.set.laundry!==false,cool,max,btns}; }
 /* 自動で表に出すお知らせ：新着のお便り（表に「ぶーちんより」ボタンがないとき） */
-function otaBar(tsh){ if(S.set.mode==='normal'||S.set.mode==='student') return ''; if(S.set.otaSeen===otaKey()||!OTAYORI.length) return '';
-  return `<button class="laundry otabar" data-go="otayori"><span class="em">✉️</span><span class="t"><b>新着のお便りがあります</b><span>${h(OTAYORI[0].t)}</span></span><span class="go">›</span></button>`; }
+/* 12/25 本人「要望の機能を付けたら管理人から知らせる。意見を言えばやってもらえると思ってもらう」→ req:1 のお便りは、どのモードでもホームに1回だけ帯で出す（読めば消える） */
+function otaBar(tsh){ if((S.set.mode==='normal'||S.set.mode==='student')&&!(OTAYORI[0]&&OTAYORI[0].req)) return ''; if(S.set.otaSeen===otaKey()||!OTAYORI.length) return '';
+  return `<button class="laundry otabar" data-go="otayori"><span class="em">${OTAYORI[0].req?'🙌':'✉️'}</span><span class="t"><b>${OTAYORI[0].req?'ご要望にお応えしました':'新着のお便りがあります'}</b><span>${h(OTAYORI[0].t)}</span></span><span class="go">›</span></button>`; }
 function mailBtn(){ const nw=S.set.otaSeen!==otaKey(); return `<button class="ib hb mailb" data-go="otayori" aria-label="${typeof coolStyle==='function'&&coolStyle()?'管理者より':'ぶーちんより'}${nw?'（新着あり）':''}"><span class="mi">✉️</span><span class="ml">お便り</span>${nw?'<i class="tnew">新着</i>':''}</button>`; }
 function menuBtn(){ return `<button class="ib hb menub" data-act="menu" aria-label="メニュー（9つのカテゴリー）"><span class="mi">≡</span><span class="ml">メニュー</span></button>`; }
 /* 12/6 本人：BOOTINシアターのボタンの色は、9つのカテゴリーごとに淡い色を1つ決め、そのカテゴリーの中の機能は同じ色にする（自動。ボタンごとに選ぶ仕組みはやめた） */
