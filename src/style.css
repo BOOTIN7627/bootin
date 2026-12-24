@@ -2293,6 +2293,7 @@ html[data-fx="gal"] .minirow.galcal .mcg button{padding-top:5px;padding-bottom:5
 [data-style="black"] .tknote,[data-style="fashion"] .tknote,[data-style="aqua"] .tknote{color:#ff7a7a}
 /* 12/19 登録の前の「アイコンを置く」案内 */
 .regplace{margin:0 0 10px;padding:12px 14px;border-radius:14px;border:2px solid var(--ink);background:var(--paper);font-size:1rem;line-height:1.6}
+.regsteps{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:var(--paper);border:2px dashed var(--line,#bbb);font-size:1.05rem;line-height:1.6}.regsteps ol{margin:4px 0 0;padding:0;list-style:none}.regsteps li{margin:2px 0}
 .regplace>b{display:block;font-size:1.08rem;margin-bottom:4px}
 .regplace ol{margin:6px 0 2px;padding-left:1.4em}.regplace li{margin:3px 0}
 .regplace p{margin:4px 0}
