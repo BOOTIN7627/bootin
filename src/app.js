@@ -421,7 +421,7 @@ function quickMemo(o){
   o=o||{}; const from=o.from||pageTitle();
   const cc=curCat();
   const bg=sheet('✏️ さらっとメモ',`<form data-form="qmemo" data-from="${h(from)}" data-kid="${h(o.kid||'')}">
-    <div class="qmrow"><input name="title" placeholder="題名（なくてもよい）" aria-label="題名"><select name="cat" aria-label="カテゴリー"><option value="">未分類</option>${memoCats().map(c=>`<option ${c===cc?'selected':''}>${h(c)}</option>`).join('')}</select></div>
+    <div class="qmrow"><input name="title" placeholder="題名（なくてもよい）" aria-label="題名"><select name="cat" data-mcat="${h(cc)}" aria-label="カテゴリー"><option value="">未分類</option>${catOpts(cc)}</select></div>${catNewRow()}
     <textarea class="search" name="text" id="qm-text" style="min-height:150px" placeholder="思いついたことを、なんでも"></textarea>
     <div class="photo-pick" style="margin-top:8px"><label class="phslot" for="qm-file" style="min-height:52px"><span class="phtap">📷 枠を押して写真を入れる</span></label><input type="file" id="qm-file" accept="image/*" hidden><input type="hidden" name="photo" id="qm-photo"><span id="qm-prev" class="small muted"></span></div>
     <p class="small muted" style="margin:6px 0 0">「${h(from)}」で書いた印が付きます。急ぐときは題名もカテゴリーもなしで大丈夫。メモは「メモ保管庫」に入ります。あとで記録帳に整理できます。</p>
