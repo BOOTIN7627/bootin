@@ -44,7 +44,7 @@ function vOsusume(){ /* 12/13 本人：便利道具（9つ）もここへ。見�
   const g=(title,tiles)=>`<h3 class="osh">${title}</h3><div class="osgrid">${tiles}</div>`;
   return sub('おすすめ機能・便利道具',
    g('🚶 お出かけ',t('🏠','家に帰る','すぐ道案内','data-act="gohome"')+t('📍','現在地メモリー','覚えて戻る・送る','data-act="park"')+t('🗺️','登録地への案内','よく行く場所へ','data-go="dests"')+t('🌍','地図をくわしく','Earth・航空写真・ゼンリン','data-act="mapxs"')+t('🏕️','宿・キャンプ・<br>車中泊','泊まる所をさがす','data-go="stay"')+t('👨‍👩‍👧','家族と居場所を共有','Googleマップで見守り','data-act="locshare"')+t('📱','スマホを探す','なくしたとき','data-act="findphone"'))
-   +g('🧰 暮らしの道具',t('🔳','QRコード','かざして読む','data-go="tools/qr"')+t('🔦','ライト','カメラのライト・画面ライト','data-go="tools/light"')+`<label class="ostile"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>写真帳やメモへ</small></label>`+t('🧮','計算機','税込み・割り勘','data-go="tools/calc"')+t('〒','郵便番号帳','〒と住所','data-go="tools/zip"')+t('🌕','満月カレンダー','月の形','data-go="tools/moon"')+t('🌊','潮見表','大潮・小潮','data-go="tools/tide"')+t('💾','バックアップ','データを守る','data-act="bkgo"'))
+   +g('🧰 暮らしの道具',t('🔳','QRコード','かざして読む','data-go="tools/qr"')+t('🔦','ライト','カメラのライト・画面ライト','data-go="tools/light"')+t('🔊','読み上げ','文やメモを耳で聞く','data-go="tools/yomu"')+`<label class="ostile"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>写真帳やメモへ</small></label>`+t('🧮','計算機','税込み・割り勘','data-go="tools/calc"')+t('〒','郵便番号帳','〒と住所','data-go="tools/zip"')+t('🌕','満月カレンダー','月の形','data-go="tools/moon"')+t('🌊','潮見表','大潮・小潮','data-go="tools/tide"')+t('💾','バックアップ','データを守る','data-act="bkgo"'))
    +g('⏰ 時間の道具',t('🕐','時計','数字と針','data-go="tools/clock"')+t('🌏','世界の時計','外国の時刻','data-go="tools/world"')+t('⏲️','タイマー','料理・薬・駐車','data-go="tools/timer"')+t('⏱️','ストップ<br>ウォッチ','時間をはかる','data-go="tools/sw"'))
    +g('🔍 Googleの道具',t('📅','Googleカレンダーへ','閉じていても知らせる','data-act="gcalpick"')+a('🔎','写真で調べる','Googleレンズ',GURL.lens)+a('🈂️','カメラで翻訳','外国語を日本語に',GURL.ctrans))
    +`<p class="osmore">この他にも、たくさんの機能があります。<br>すべて見たい方はこちらへ</p>
@@ -900,6 +900,7 @@ const TOPB={
   calc:{ja:'計算機',en:'CALC',ic:'🧮',go:()=>'tools/calc'},
   qr:{ja:'QRコード|読み取り',en:'QR',ic:'🔳',go:()=>'tools/qr'},
   light:{ja:'ライト',en:'LIGHT',ic:'🔦',go:()=>'tools/light'},
+  yomu:{ja:'読み上げ',en:'LISTEN',ic:'🔊',go:()=>'tools/yomu'},
   train:{ja:'路線|検索',en:'TRAIN',ic:'🚃',url:'https://transit.yahoo.co.jp/'},
   trans:{ja:'翻訳',en:'TRANSLATE',ic:'🌐',node:'NEWS・知識/翻訳'},
   game:{ja:'ゲーム',en:'GAME',ic:'🎮',node:'おたのしみ/ゲーム'}
