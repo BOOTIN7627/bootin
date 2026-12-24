@@ -2442,3 +2442,10 @@ html:not([data-style]) .stylebar{background:#EFE7FB;border:2px solid #9A7BD6;col
 /* 12/23 名簿の行：番号つきの1〜3通目ボタンを大きく、その下に小さく「コードだけ」「使用中にする」 */
 .mbb .mbnum{font-weight:800}
 .mbb.mbsub .mini{flex:0 0 auto;font-size:.8rem;padding:4px 10px}
+/* 12/25 ホーム画面に置く手順の絵（reg.js rpGuide） */
+.rpwho{margin:8px 0 6px}.rpwho .chips{margin-top:4px}
+.rpnote{display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px 10px;border-radius:10px;background:#fff6d6;font-size:.98rem;line-height:1.5}
+.rpicons svg{width:78px;height:22px;display:block}
+.rpframes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.rpf{margin:0;text-align:center}.rpsvg{width:100%;max-width:130px;height:auto}
+.rpf figcaption{font-size:.9rem;line-height:1.45;margin-top:2px;text-align:left}
