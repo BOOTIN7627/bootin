@@ -141,7 +141,8 @@ function mbGreetBox(rows){ const G=S.mbGreet||{}, ks=Object.keys(G), inR=new Set
 function mbRowBtns(r,i){ if(!r.code||r.used||r.out||mbNoCode(r)) return ''; const st=mbSt(r.name), n=h(r.name), g=mbGreet(r.name)?'（あいさつ付き）':'';
   const b=(k,t)=>`<button class="mini mbnum" data-act="mbnum" data-i="${i}" data-k="${k}">📋 ${t}</button>`;
   if(st.plan==='card') return `<div class="mbb">${b('1','1通目 カード'+g)}${mbCmBtn(r.name)}</div>`;
-  if(st.plan==='trial') return `<div class="mbb">${b('1','1通目 カード'+g)}${b('2','2通目 体験版'+(st.sns?'（SNS用）':''))}${b('3','3通目 個人コード')}</div><div class="mbb mbsub"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">コードだけ</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`;
+  const sn=st.sns?'（SNS用）':'';
+  if(st.plan==='trial') return `<div class="mbb">${st.sns?`<div class="small" style="width:100%;font-weight:700">💬 この方はSNSで送ります（下の3つの文はSNS用）</div>`:''}${b('1','1通目 カード'+g+sn)}${b('2','2通目 体験版'+sn)}${b('3','3通目 個人コード'+sn)}</div><div class="mbb mbsub"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">コードだけ</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`;
   return `<div class="mbb"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">📋 コード</button><button class="mini" data-act="mbcopy" data-i="${i}" data-f="line">📋 LINEの文</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`; }
 function mbCopyText(t,msg){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg)).catch(()=>sheet('コピーできませんでした',`<p>下の文を長押しして選んでください。</p><textarea style="width:100%;min-height:200px">${h(t)}</textarea>`)); }
 Object.assign(ACTS,{
