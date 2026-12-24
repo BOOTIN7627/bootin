@@ -21,6 +21,7 @@ function vTools(arg){
   }
   if(k==='qr') return vQr();
   if(k==='light') return vLight();
+  if(k==='yomu') return vYomu();
   if(k==='moon') return vMoon();
   if(k==='tide') return vTide();
   if(k==='zip') return vZip();
