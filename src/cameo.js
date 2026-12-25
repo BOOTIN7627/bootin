@@ -28,7 +28,7 @@ function cameoSay(k){ if(k==='masi') return CAMEO_ROLE.masi[0]; const r=CAMEO_RO
 function cameoPick(){ let x=Math.random()*100; for(const [k,w] of CAMEO_W){ if((x-=w)<0) return k; } return 'boo'; }
 function cameoOff(){ document.querySelector('.cameo')?.remove(); }
 function cameoTry(r){
-  if(r!=='home'||coolStyle()||S.set.cameoOff){ cameoOff(); return; }
+  if(r!=='home'||!S.set.reg||coolStyle()||S.set.cameoOff){ /* 12/26 登録前の画面には出さない */ cameoOff(); return; }
   if(document.querySelector('.cameo')||document.querySelector('.op-bg')) return;
   const now=Date.now(); if(UI.cameoAt&&now-UI.cameoAt<180000) return; if(!UI.cameoForce&&Math.random()>0.35) return;
   UI.cameoAt=now; const k=UI.cameoForce||cameoPick(); UI.cameoForce=null; const c=CHARA.find(x=>x[0]===k); if(!c||!CHARA_PNG[k]) return;
