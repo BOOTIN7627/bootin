@@ -2427,7 +2427,8 @@ form.cardedit>.btns{border-top:1.5px dashed var(--line);padding-top:12px;margin-
 .nearcam{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:18px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;padding:4px 2px;cursor:pointer;line-height:1.15}
 .nearcam .em{font-size:1.4rem}.nearcam b{font-size:.85rem}
 /* 12/23 本人：ノーマルは「近くを探す」を半分、右に「ビジネスモード」（少し目立たせる。色はデザインになじませる） */
-.nearpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 2px}
+.nearpair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin:6px 0 2px} /* 12/26 本人：ビジネスモードはデザインモードと同じ横幅（ホームの上と同じ 2対1） */
+.nearpair .bizgo{min-width:0;padding:6px 4px;gap:4px;text-align:center}@media (max-width:380px){.nearpair .bizgo .em{display:none}.nearpair .bizgo b{font-size:.8rem}}.nearpair .bizgo b{font-size:.86rem;white-space:normal;line-height:1.25;word-break:keep-all}.nearpair .nearbtn{min-width:0}.nearpair .bizgo .em{font-size:1.05rem}
 .nearpair .nearbtn{margin:0}
 .nearpair .nearbtn b{white-space:nowrap}
 .bizgo{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;border:2px solid var(--ink);background:color-mix(in srgb,var(--ink) 9%,var(--card));color:var(--ink);font:inherit;font-weight:800;padding:10px 8px;cursor:pointer;box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 35%,transparent)}
