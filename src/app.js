@@ -58,6 +58,7 @@ function routeView(r){
     case 'helpset': return vHelpSet();
     case 'medbook': return vMedBook();
     case 'reg': return vReg();
+    case 'regicon': return vRegIcon();
     case 'otasukeset': return vOtasukeSet();
     case 'me': return vMe();
     case 'profile': return vProfile();

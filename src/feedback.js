@@ -89,11 +89,14 @@ function roomMeibo(){
 /* 12/22 本人「LINEの文は1通目・2通目とどう分かれる？今回送る人・送った人に印を付けたい」
    → 送る順番（1〜4通目）を上に。行ごとに「今回送る／送らない」と「✅ 送った（日付）」。印はこのスマホの中（S.mbSend、バックアップにも入る） */
 const MB_URL='https://bootin7627.github.io/bootin/';
+/* 12/25夜 本人「入室が難関」→ その方専用のリンク。openExternalBrowser=1 でLINEの中でなくChrome・Safariで開く。k=個人コードで「○○様、ようこそ」→「はじめる」1回 */
+const mbLink=r=>MB_URL+'?openExternalBrowser=1&k='+encodeURIComponent(r.code||'');
+const MB_EASY=r=>`BOOTINに、もっとかんたんに入れるようにしました。\n下のリンクを押して、「はじめる」を押すだけです（お名前とコードは入れなくて大丈夫です）。\n${mbLink(r)}`;
 const MB_MSG={
  1:'メリークリスマス🎄\nhttps://bootin7627.github.io/bootin/xmas.html',
  /* 12/22 本人：カードだけの方には一言（ぶーちんのセリフなので「待っててね」1つに統一） */
  c2:'メリークリスマス🎄\nhttps://bootin7627.github.io/bootin/xmas.html?c=1\n4月1日の公開を、楽しみに待っててね。',
- 2:'下のリンクから、僕が作っているアプリの体験版を開けます。\n体験版は、開発中であるため、一部の限られた方にお送りしています。\n入れたデータは、写真ごとGoogleドライブに保存できる「💾 バックアップ」で守れます。\nウィルスでも詐欺ラインでもない使用料無料のアプリですので安心してください。怪しいと思われたら、開く前にこのLINEで返信して、僕に問い合わせてください。\n上限100人のため、積極的に広めることはお控えください。SNSなどへの掲載はご遠慮ください。\n'+MB_URL};
+ 2:'下のリンクから、僕が作っているアプリの体験版を開けます。\n体験版は、開発中であるため、一部の限られた方にお送りしています。\n入れたデータは、写真ごとGoogleドライブに保存できる「💾 バックアップ」で守れます。\nウィルスでも詐欺ラインでもない使用料無料のアプリですので安心してください。怪しいと思われたら、開く前にこのLINEで返信して、僕に問い合わせてください。\n上限100人のため、積極的に広めることはお控えください。SNSなどへの掲載はご遠慮ください。\n'+MB_URL+'?openExternalBrowser=1'};
 /* 12/23 本人：押し間違いの「すでに使用中（コード不要）」を、このスマホの中で取り消す（表は変えない。コードはそのまま使える） */
 function mbNoCode(r){ return /コード不要/.test(r.memo||'')&&!mbSt(r.name).unmark; }
 /* 12/23 本人「体験版・カードだけの印がまた外れた」→ 印（S.mbSend）・あいさつ（S.mbGreet）・カードだけの一覧（S.cardOnly）は、
@@ -120,7 +123,8 @@ function mbSendBox(rows){ const live=rows.filter(r=>!r.out&&!r.used); const P=r=
   <p class="small muted" style="margin:8px 0 4px">名簿の1人ずつに「📱 体験版を送る」「🎄 カードだけ」「送らない」のどれかを押し、送ったら「□ 送った」を押します。</p><div class="chips cwrap mbflt"><button class="chip" aria-pressed="${f==='all'}" data-act="mbflt" data-v="all">全員</button><button class="chip" aria-pressed="${f==='trial'}" data-act="mbflt" data-v="trial">📱 体験版を送る人（${nt}）</button><button class="chip" aria-pressed="${f==='card'}" data-act="mbflt" data-v="card">🎄 カードだけの人（${nc}）</button><button class="chip" aria-pressed="${f==='yet'}" data-act="mbflt" data-v="yet">まだ送っていない人（${ny}）</button><button class="chip" aria-pressed="${f==='noreg'}" data-act="mbflt" data-v="noreg">🔔 体験版を送ったのに未登録（${live.filter(r=>P(r)==='trial'&&!mbNoCode(r)).length}）</button></div>`; }
 /* 12/23 本人：LINEでなくSNS（メッセージ）で送る人用。1通目カード・2通目体験版・3通目個人コードを1通ずつコピー。LINEの言葉は「メッセージ」に */
 const MB_SNS2=MB_MSG[2].replace('詐欺ライン','詐欺メッセージ').replace('このLINEで返信','このメッセージで返信');
-function mbSnsText(r,k){ return k==='1'?mbFirst(r.name,'trial'):k==='2'?MB_SNS2:mbLine(r); }
+function mbSnsText(r,k){ return k==='1'?mbFirst(r.name,'trial'):k==='2'?mbTwo(r,1):mbLine(r); }
+function mbTwo(r,sns){ return (sns?MB_SNS2:MB_MSG[2]).replace(MB_URL+'?openExternalBrowser=1',mbLink(r)); }
 /* 12/23 本人：人ごとの冒頭のあいさつ（本人のWordの文を貼って読み込む）。お名前と文はこのパソコン／スマホの中（S.mbGreet）だけに置き、公開の場所には出さない */
 const mbNz=x=>String(x||'').replace(/[\s　]/g,'');
 function mbGreet(name){ const G=S.mbGreet||{}; return G[mbNz(name)]||''; }
@@ -148,9 +152,10 @@ function mbGreetBox(rows){ const G=S.mbGreet||{}, ks=Object.keys(G), inR=new Set
 /* 12/23 本人「1通目はどこをコピー？」→ 行ごとに番号つきで「1通目」「2通目」「3通目」を並べる（カードだけの方は1通目だけ）。あいさつを読み込んでいればその方の1通目の頭に付く。SNSで送る方は2通目がSNS用の言葉 */
 function mbRowBtns(r,i){ if(!r.code||r.used||r.out||mbNoCode(r)) return ''; const st=mbSt(r.name), n=h(r.name), g=mbGreet(r.name)?'（あいさつ付き）':'';
   const b=(k,t)=>`<button class="mini mbnum" data-act="mbnum" data-i="${i}" data-k="${k}">📋 ${t}</button>`;
-  if(st.plan==='card') return `<div class="mbb">${b('1','1通目 カード'+g)}${mbCmBtn(r.name)}</div>`;
+  const ez=`<button class="mini mbnum" data-act="mbnum" data-i="${i}" data-k="L">🔗 かんたん入室の文（入れなかった方へ）</button>`;
+  if(st.plan==='card') return `<div class="mbb">${b('1','1通目 カード'+g)}${mbCmBtn(r.name)}${ez}</div>`;
   const sn=st.sns?'（SNS用）':'';
-  if(st.plan==='trial') return `<div class="mbb">${st.sns?`<div class="small" style="width:100%;font-weight:700">💬 この方はSNSで送ります（下の3つの文はSNS用）</div>`:''}${b('1','1通目 カード'+g+sn)}${b('2','2通目 体験版'+sn)}${b('3','3通目 個人コード'+sn)}</div><div class="mbb mbsub"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">コードだけ</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`;
+  if(st.plan==='trial') return `<div class="mbb">${st.sns?`<div class="small" style="width:100%;font-weight:700">💬 この方はSNSで送ります（下の3つの文はSNS用）</div>`:''}${b('1','1通目 カード'+g+sn)}${b('2','2通目 体験版'+sn)}${b('3','3通目 個人コード'+sn)}${ez}</div><div class="mbb mbsub"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">コードだけ</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`;
   return `<div class="mbb"><button class="mini" data-act="mbcopy" data-i="${i}" data-f="code">📋 コード</button><button class="mini" data-act="mbcopy" data-i="${i}" data-f="line">📋 LINEの文</button><button class="mini" data-act="mbmark" data-i="${i}">✅ 使用中にする</button></div>`; }
 function mbCopyText(t,msg){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg)).catch(()=>sheet('コピーできませんでした',`<p>下の文を長押しして選んでください。</p><textarea style="width:100%;min-height:200px">${h(t)}</textarea>`)); }
 Object.assign(ACTS,{
@@ -176,9 +181,9 @@ Object.assign(ACTS,{
   mbgcopy2:el=>{ mbCopyText(mbFirst(el.dataset.n,'card'),'あいさつ付きのカードの文をコピーしました。LINEに貼りつけてください'); },
   mbgcopy:el=>{ const n=el.dataset.n; mbCopyText(mbFirst(n,mbSt(n).plan),'あいさつ付きの1通目をコピーしました。LINEに貼りつけてください'); },
   mbnum:el=>{ const r=(FB.meibo||[])[+el.dataset.i]; if(!r) return; const k=el.dataset.k, st=mbSt(r.name);
-    const t=k==='1'?mbFirst(r.name,st.plan):k==='2'?(st.sns?MB_SNS2:MB_MSG[2]):mbLine(r);
+    const t=k==='1'?mbFirst(r.name,st.plan):k==='2'?mbTwo(r,st.sns):k==='L'?MB_EASY(r):mbLine(r);
     /* 12/23 本人「押しても中が見えない」→ コピーした全文を画面に出して確かめられるように */
-    const show=()=>sheet('📋 '+h(r.name)+'様の'+k+'通目',`<p class="small" style="margin:0 0 6px">${k==='2'?'先に画像「かんたん紹介」を送ってから、':''}この文が${st.sns?'メッセージ':'LINE'}に貼れる状態です（コピー済み）。</p><textarea readonly style="width:100%;min-height:220px;font-size:.95rem">${h(t)}</textarea>${k==='1'&&st.plan!=='none'&&!mbGreet(r.name)?'<p class="small" style="color:var(--warn);margin:6px 0 0">この方のあいさつは読み込まれていません。</p>':''}<div class="btns"><button class="btn plain" data-act="closesheet">閉じる</button></div>`);
+    const show=()=>sheet('📋 '+h(r.name)+'様の'+(k==='L'?'かんたん入室の文':k+'通目'),`<p class="small" style="margin:0 0 6px">${k==='2'?'先に画像「かんたん紹介」を送ってから、':''}この文が${st.sns?'メッセージ':'LINE'}に貼れる状態です（コピー済み）。</p><textarea readonly style="width:100%;min-height:220px;font-size:.95rem">${h(t)}</textarea>${k==='1'&&st.plan!=='none'&&!mbGreet(r.name)?'<p class="small" style="color:var(--warn);margin:6px 0 0">この方のあいさつは読み込まれていません。</p>':''}<div class="btns"><button class="btn plain" data-act="closesheet">閉じる</button></div>`);
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(show).catch(()=>sheet('コピーできませんでした',`<p>下の文を長押しして選んでください。</p><textarea style="width:100%;min-height:220px">${h(t)}</textarea>`)); },
   mbsnstog:el=>{ const n=el.dataset.n; S.mbSend=S.mbSend||{}; const st=S.mbSend[n]=S.mbSend[n]||{}; st.sns=!st.sns; mbSave(); render(); },
   mbsns:el=>{ const i=+el.dataset.i, r=(FB.meibo||[])[i]; if(!r) return; const b=(k,t)=>`<button class="btn plain" style="width:100%;margin:4px 0" data-act="mbsnsc" data-i="${i}" data-k="${k}">${t}</button>`;
@@ -216,7 +221,7 @@ FORMS.coadd=(f,fd)=>{ const name=String(fd.get('name')||'').trim(); if(!name) re
 function mbRank(r){ if(r.out||r.used) return 9; const st=mbSt(r.name); return st.plan==='trial'?(st.sent?1:0):st.plan==='card'?(st.sent?3:2):st.plan==='none'?5:4; }
 function mbOrder(rows){ const key=rows.map(r=>r.name).join('|'); if(!UI.mbOrd2||UI.mbOrd2.key!==key){ UI.mbOrd2={key,ix:rows.map((r,i)=>i).sort((a,b)=>mbRank(rows[a])-mbRank(rows[b])||a-b)}; }
   return UI.mbOrd2.ix.filter(i=>rows[i]).map(i=>[rows[i],i]); }
-function mbLine(r){ return `${r.name}様の個人コードは「${r.code}」です。\n最初の登録のときに、お名前「${r.name}」と一緒に入れてください。\nこのコードは${r.name}様だけにお送りしたもので、一度使うと、ほかの方は使えなくなります。お子さんなどが先に試すと、${r.name}様ご本人が入れなくなってしまいますので、必ずご本人が最初に入れてください。\nご家族・お友達の紹介登録は、4月1日の公開からになります（100人の枠に空きがある範囲で）。`; }
+function mbLine(r){ return `${r.name}様の個人コードは「${r.code}」です。\n上のリンクを押すと「${r.name} 様、ようこそ」と出ます。「はじめる」を押すだけで使えます（コードは自動で入ります）。\nもし個人コードを聞かれたら、この4けたを入れてください。\nこのコードは${r.name}様だけにお送りしたもので、一度使うと、ほかの方は使えなくなります。お子さんなどが先に試すと、${r.name}様ご本人が入れなくなってしまいますので、必ずご本人が最初に入れてください。\nご家族・お友達の紹介登録は、4月1日の公開からになります（100人の枠に空きがある範囲で）。`; }
 Object.assign(ACTS,{
   roomtab:el=>{ UI.roomTab=el.dataset.k; UI.mbOrd2=null; render(); },
   mbreload:()=>{ FB.meibo=null; UI.mbOrd2=null; render(); },
