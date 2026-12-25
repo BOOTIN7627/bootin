@@ -2461,3 +2461,5 @@ body.yomuon main.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px
 @media (min-width:960px){#yomubar{left:232px}}
 .ymol{margin:6px 0;padding-left:1.5em}.ymol li{margin:0 0 8px;line-height:1.6}.ymnews h3{margin:10px 0 4px}
 .mcnew{border:2px dashed var(--line);border-radius:12px;padding:10px;margin:0 0 8px}.mcnew[hidden]{display:none}.mcnew input{width:100%;margin-top:4px;min-height:44px;padding:6px 10px;font-size:1rem;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.mcnew .btns{margin-top:8px}
+/* 12/25 よく見るサイト（sites.js） */
+.siterow{flex-wrap:wrap}.siterow .t{min-width:0;flex:1 1 55%}.siteord{display:inline-flex;gap:4px}
