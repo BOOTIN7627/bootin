@@ -2469,3 +2469,6 @@ body.yomuon main.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px
 .abrow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}.abb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:2px solid var(--line,#ddd);border-radius:14px;background:var(--card,#fff);color:inherit;text-decoration:none;font:inherit;min-width:0}.abb .em{font-size:1.5em}.abb small{font-size:.72em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.abmore{border-style:dashed}.sitestar{font-size:1.2em}
 .extrow.wbk{grid-template-columns:repeat(7,1fr)}.extrow.exbig{grid-template-columns:repeat(3,1fr);gap:8px}.extrow.exbig .extb{font-size:.9rem}.extrow.exbig .extb .exi{width:56px;height:56px;font-size:1.6rem}
 .extrow.wbk .extb{font-size:.56rem}.extrow.wbk{gap:2px}
+
+/* 12/26 外のアプリ列：名前が切れないよう2行まで（FB・インスタは短い名前） */
+.extrow .extb .exn{white-space:normal;word-break:keep-all;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center}

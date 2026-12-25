@@ -967,7 +967,7 @@ function topBtnsN(tsh){
    押すとそのアプリが開くだけ（中身はBOOTINに映せない）。S.set.extApps＝選んだキー、S.set.extMine＝自分で足したもの ===== */
 const EXTAPPS={
   line:{n:'LINE',ic:'💬',u:'https://line.me/R/'},
-  wechat:{n:'WeChat',ic:'🟩',u:'weixin://'},
+  wechat:{n:'WeChat',s:'ウィー チャット',ic:'🟩',u:'weixin://'},
   fb:{n:'Facebook',s:'FB',ic:'📘',u:'https://www.facebook.com/'},
   insta:{n:'Instagram',s:'インスタ',ic:'📸',u:'https://www.instagram.com/'},
   x:{n:'X',ic:'✖️',u:'https://x.com/'},
@@ -979,10 +979,10 @@ const EXTAPPS={
   tel:{n:'電話',ic:'📞',u:'tel:'}
 };
 /* 12/25 本人：外のアプリは「📦 アプリBOX」（sites.js、S.sites）にまとめた。ホームの一列＝★を付けた5つ＋「さらに見る」 */
-const extList=()=>{ boxMigrate(); return (S.sites||[]).filter(x=>x.home).slice(0,SITE_HOME).map((x,i)=>({k:'s'+i,n:x.name,s:x.short,ic:siteIcon(x),u:x.url})); };
+const extList=()=>{ boxMigrate(); return (S.sites||[]).filter(x=>x.home).slice(0,SITE_HOME).map((x,i)=>({k:'s'+i,n:x.name,s:x.short||(Object.values(EXTAPPS).find(a=>a.u===x.url)||{}).s,ic:siteIcon(x),u:x.url})); };
 function extRow(bk,cls){ const L=extList();
   const last=bk?bkDays(S.set.lastBackup):0, due=bk&&(bkDue()||last===null||last>=7);
-  return `<div class="extrow ${cls||''} ${bk?'wbk':''}" aria-label="外のアプリ（アプリBOX）">${bk?`<button class="extb extbk ${due?'due':''}" data-act="bkgo" aria-label="バックアップする（${last===null?'まだしていません':last===0?'今日 済み':last+'日前'}）"><span class="exi">💾</span><span class="exn">バックアップ</span></button>`:''}${L.map(a=>`<a class="extb" href="${h(a.u)}" ${/^https?:/.test(a.u)?'target="_blank" rel="noopener"':''} aria-label="${h(a.n)}"><span class="exi">${a.ic}</span><span class="exn">${h(a.s||a.n)}</span></a>`).join('')}<button class="extb extadd" data-go="sites" aria-label="アプリBOXを開く（さらに見る・足す）"><span class="exi">📦</span><span class="exn">${L.length?'さらに見る':'足す'}</span></button></div>`; }
+  return `<div class="extrow ${cls||''} ${bk?'wbk':''}" aria-label="外のアプリ（アプリBOX）">${bk?`<button class="extb extbk ${due?'due':''}" data-act="bkgo" aria-label="バックアップする（${last===null?'まだしていません':last===0?'今日 済み':last+'日前'}）"><span class="exi">💾</span><span class="exn">バックアップ</span></button>`:''}${L.map(a=>`<a class="extb" href="${h(a.u)}" ${/^https?:/.test(a.u)?'target="_blank" rel="noopener"':''} aria-label="${h(a.n)}"><span class="exi">${a.ic}</span><span class="exn">${h(a.s||a.n)}</span></a>`).join('')}<button class="extb extadd" data-go="sites" aria-label="アプリBOXを開く（さらに見る・足す）"><span class="exi">📦</span><span class="exn">${L.length?'さらに<wbr>見る':'足す'}</span></button></div>`; }
 
 /* 12/5 本人：MENUを押したら、基本メニューの9つを今までのホームと同じ大きなボタンで1画面に出す */
 function vMenuPage(){
