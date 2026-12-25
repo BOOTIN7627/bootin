@@ -131,11 +131,9 @@ function gomiCell(){
 function choreCells(){ return [S.set.mode==='elder'?'':medCell(),gomiCell()].filter(Boolean).join(''); }
 function medLow(){ return S.set.mode!=='elder'&&!isOff('健康')&&notiOn('medlow','home')&&(S.meds||[]).some(lowStock)?`<p class="small" data-noti="medlow" data-ngo="meds" style="margin:6px 0 0;color:var(--warn);font-weight:700">⚠ 残りが少ないお薬があります</p>`:''; }
 /* カレンダーの右の空き：好きな画像（12/4 本人：ぶーちんよりは一番下の右へ） */
-/* 12/25夜 本人OK：ホームの「デザインモード」は設定の中へ（設定・機能 → モード設定）。ホームのその場所は「字を大きくする」1つに */
-function styleBtn(sm){ const big=S.set.mode==='elder'; return `<button class="stylebar bigtx${sm?' sm':''}" data-act="bigtext" aria-label="${big?'字の大きさを元に戻す':'字とボタンを大きくする'}"><span class="sbl1">${big?'🔍 字を元に戻す':'🔍 字を大きく'}</span>${sm?'':`<span class="sbl2">${big?'ふつうの大きさへ':'押すと大きな画面に'} ›</span>`}</button>`; }
-function styleBtnOld(sm){ return `<button class="stylebar${sm?' sm':''}" data-act="stylepick" aria-label="デザインモードを変える（今：${h(styleName())}）"><span class="sbl1">🎨 デザインモード</span>${sm?'':`<span class="sbl2">${h(styleName())} ›</span>`}</button>`; }
+function styleBtn(sm){ return `<button class="stylebar${sm?' sm':''}" data-act="stylepick" aria-label="デザインモードを変える（今：${h(styleName())}）"><span class="sbl1">🎨 デザインモード</span>${sm?'':`<span class="sbl2">${h(styleName())} ›</span>`}</button>`; }
 function topImgBox(noSt){ const img=S.set.topImg;
-  return `${noSt?'':styleBtn()}${img?`<button class="topimgb" data-act="topimg" aria-label="写真（押すと 取り替える・色・外す）"><img src="${img}" alt=""><span class="phedit">✏️ 写真</span></button>`:`<div class="topimgb smp" aria-hidden="true"><img src="${TOPIMG_SAMPLE}" alt=""></div>`}<input type="file" id="topimg-f" accept="image/*" hidden>`; }
+  return `${noSt?'':styleBtn()}${img?`<button class="topimgb" data-act="topimg" aria-label="写真（押すと 取り替える・色・外す）"><img src="${img}" alt=""><span class="phedit">✏️ 写真</span></button>`:`<button class="topimgb smp" data-act="topimg" aria-label="見本の写真（押すと自分の写真を入れられます）"><img src="${TOPIMG_SAMPLE}" alt=""><span class="smpb">見本・枠を押して自分の写真に</span></button>`}<input type="file" id="topimg-f" accept="image/*" hidden>`; }
 function medLine(){ return ''; }
 Object.assign(ACTS,{
   gomidone:()=>{ const t=today(); S.gomiDone=S.gomiDone||{}; S.gomiDone={[t]:!S.gomiDone[t]}; save(); render(); toast('🗑️ OK！ゴミ出し完了'); },
@@ -146,7 +144,6 @@ Object.assign(ACTS,{
   topimgoff:()=>{ delete S.set.topImg; delete S.set.topImgOrig; delete S.set.topImgTone; $('.sheet-bg')?.remove(); save(); render(); toast('写真を外しました'); },
   topimgcol:()=>{ $('.sheet-bg')?.remove(); if(!S.set.topImgOrig&&S.set.topImg) S.set.topImgOrig=S.set.topImg; topImgPick(); },
   topimgtone:async(el,d)=>{ await topImgTone(d.c); $('.sheet-bg')?.remove(); render(); toast('写真の色を変えました'); },
-  bigtext:()=>{ if(S.set.mode==='elder'){ S.set.mode=S.set.prevMode&&S.set.prevMode!=='elder'?S.set.prevMode:'normal'; toast('字の大きさを元に戻しました'); } else { S.set.prevMode=S.set.mode||'normal'; S.set.mode='elder'; toast('✅ 字とボタンを大きくしました（同じボタンで戻せます）'); } save(); stack=['home']; render(); },
   cglow:()=>{ const o=['off','night','on']; const n=o[(o.indexOf(S.set.clockGlow||'off')+1)%3]; S.set.clockGlow=n; save(); render(); toast({off:'時計：光らない',night:'時計：夜（6時〜朝6時）だけ光る',on:'時計：いつも光る'}[n]); },
   kmic:()=>listen(t=>go('kuro/'+t,true)),
   navimic:()=>listen(t=>{ toast('🧭 「'+t+'」へ案内します'); setTimeout(()=>naviGo(t),600); }),
@@ -384,7 +381,7 @@ function nearStrip(){ if(S.set.nearOff&&S.set.mode!=='normal') return ''; const 
   /* 12/23 本人：シルバーは「近くを探す」をカメラの下半分へ（ここには開いた列だけ）。ノーマルは半分の幅にして、右半分に「ビジネスモード」への切り替え */
   if(md==='elder') return '';
   const nb=S.set.nearOff?'':`<button class="nearbtn" data-act="nearopen" aria-expanded="${o}"><span class="em">🔎</span><b>近くを探す</b>${md==='normal'?'':'<small>トイレ・コンビニ・ガソリンなど</small>'}<span class="go">${o?'▲':'▼'}</span></button>`;
-  /* 12/25夜 本人OK：押すと画面ががらっと変わる「ビジネスモード」はホームから外し、設定・機能 → モード設定 の中だけに */
+  if(md==='normal') return `<div class="nearpair">${nb}<button class="bizgo" data-act="bizon"><span class="em">💼</span><b>ビジネスモード</b></button></div>${o?nearRow(false):''}`;
   return nb+(o?nearRow(false):''); }
 /* シルバー：カメラの下半分の「近くを探す」 */
 function nearCamBtn(){ if(S.set.nearOff) return ''; const o=!!UI.nearOpen; return `<button class="nearcam" data-act="nearopen" aria-expanded="${o}"><span class="em">🔎</span><b>近くを<br>探す</b></button>`; }
