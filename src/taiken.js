@@ -38,7 +38,8 @@ function taikenPoster(force){
   if(IN_FRAME) return;
   const fromX=/[?&](from=xmas|poster=1)/.test(location.search);
   /* 本人のOKまでは、カードから来たとき（と ?poster=1 の見本）だけ。OK後に TAIKEN_NEW=true で初めての人にも */
-  if(!force&&(S.set.posterSeen&&!/poster=1/.test(location.search)||!(fromX||(TAIKEN_NEW&&!S.set.reg)))) return;
+  /* 12/25夜 本人OK：ポスターは登録の「後」に1回（前に出すと入口で迷う）。S.set.posterDue は新しく登録した人だけ */
+  if(!force&&(S.set.posterSeen&&!/poster=1/.test(location.search)||!((fromX&&S.set.reg)||(TAIKEN_NEW&&S.set.reg&&S.set.posterDue)))) return;
   if(document.querySelector('.tkp')) return;
   const el=document.createElement('div'); el.className='tkp';
   const paras=TAIKEN_MSG.split(/\n\s*\n/).map((p,i)=>`<p class="${i===0?'tkttl':''}${/^ぶーちん.*より$/.test(p.trim())?' tksign':''}">${p.split('\n').map(h).join('<br>')}</p>`).join('');
