@@ -17,7 +17,7 @@ async function vDecrypt(key,enc){ const pt=await crypto.subtle.decrypt({name:'AE
 let vKey=null, vTimer=null;
 const vOpen=()=>!!(S.vaultLock&&vKey&&Array.isArray(S.vault));
 /* 変えたら暗号にしてしまい直す（save のたびに呼ばれる） */
-async function vSeal(){ if(!vOpen()) return; try{ S.vaultEnc=await vEncrypt(vKey,S.vault); localStorage.setItem(KEY,JSON.stringify({...S,vault:undefined})); }catch(e){ toast('金庫の保存に失敗しました'); } }
+async function vSeal(){ if(!vOpen()) return; try{ S.vaultEnc=await vEncrypt(vKey,S.vault); localStorage.setItem(KEY,JSON.stringify({...S,vault:undefined,kabu:S.kabuLock?undefined:S.kabu})); }catch(e){ toast('金庫の保存に失敗しました'); } }
 function vLock(){ if(S.vaultLock){ vKey=null; delete S.vault; } clearTimeout(vTimer); UI.vshow=null; UI.vPinChange=false; }
 function vTouch(){ clearTimeout(vTimer); vTimer=setTimeout(()=>{ vLock(); if(cur()==='vault') render(); },5*60*1000); }
 /* 画面を離れたら、スマホを閉じたら、5分さわらなかったら鍵を掛ける */

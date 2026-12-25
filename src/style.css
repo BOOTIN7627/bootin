@@ -2472,3 +2472,7 @@ body.yomuon main.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px
 
 /* 12/26 外のアプリ列：名前が切れないよう2行まで（FB・インスタは短い名前） */
 .extrow .extb .exn{white-space:normal;word-break:keep-all;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center}
+/* 12/26 株ノート（kabu.js） */
+.kabu1 .kbh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.kbn{font-size:1.15rem}.kbc{color:var(--mute,#777);font-size:.9rem}
+.kbg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.kbg span{display:flex;flex-direction:column;font-size:.82rem;color:var(--mute,#666)}.kbg b{font-size:1.05rem;color:var(--ink)}
+.kbup{color:#2e7d4f!important}.kbdn{color:#b3402f!important}.kbb{flex-wrap:wrap}.kbb .btn{flex:1 1 100%}.kbe{justify-content:flex-end}.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
