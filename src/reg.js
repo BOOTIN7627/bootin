@@ -87,8 +87,8 @@ function rpGuide(){ const det=inApp()?'line':REG_IOS?'ios':REG_AND?'and':''; con
 ACTS.regdev=el=>{ UI.regDev=el.dataset.v; render(); };
 function regPlace(){
   if(IN_FRAME||isStand()) return '';
-  if(inApp()) return `<div class="regplace stop"><b>⚠️ いまはLINEの中で開いています</b>
-    <p>このままでは登録できません。先に、ふだんのブラウザで開き直してください。</p>${rpGuide()}</div>`;
+  if(inApp()) return `<div class="regplace stop"><b>📲 アイコンを置きたいとき</b>
+    <p>LINEの中からは置けません。下の絵のように、ふだんのブラウザで開き直してください。</p>${rpGuide()}</div>`;
   return `<div class="regplace"><b>📲 まず、スマホのホーム画面にBOOTINのアイコンを置きましょう</b>
     ${REG_IOS||REG_AND||UI.regDev?rpGuide():`<p class="small">スマホの方：下の絵の手順でホーム画面に置けます。パソコンの方は、このまま登録できます。</p>${rpGuide()}`}
     ${REG_AND?'<p class="small muted">アイコンを置いたら、そこから開くといつでもすぐ使えます（このまま下で登録しても大丈夫です）。</p>':''}</div>`;
@@ -109,7 +109,10 @@ function vReg(){
   const v=UI.regDraft||{}; regPeek(); const pk=UI.regPeek, k=regK();
   const head=`<div class="hd"><div class="grow"><h1>BOOTINへようこそ</h1><div class="small muted">ライフサポート万能アプリ BOOTIN <b class="tkmark">体験版</b></div></div></div>`;
   const more=`${regAgree()}<details class="sec aisatsu"><summary><b>ぶーちんからのごあいさつ（読まなくても始められます）</b></summary>${aisatsuHtml()}</details>`;
-  if(inApp()) return head+regPlace();
+  /* 12/25夜 本人「前の案内（LINEの中で開くリンク）で来た人も受け入れる」→ まず自動でChrome・Safariへ開き直す。だめなら、このまま始められるボタン */
+  if(inApp()&&!UI.lineOk){ if(!/[?&]openExternalBrowser=1/.test(location.search)&&!UI.lineTried){ UI.lineTried=1; try{ const u=new URL(location.href); u.searchParams.set('openExternalBrowser','1'); setTimeout(()=>location.replace(u.href),80); }catch(e){} return head+'<div class="regwel"><p class="regwait">開き直しています…</p></div>'; }
+    return head+`<div class="regwel"><p class="regw2"><b>いまはLINEの中で開いています。</b>このままでも使えます。</p><button class="btn regstart" data-act="lineok">このまま始める ▶</button>
+    <p class="regnote">ふだんのブラウザで開くと、ホーム画面にアイコンを置けます（下の絵）。</p></div>${regPlace()}`; }
   if(pk==='wait') return head+`<div class="regwel"><p class="regwait">確かめています…</p></div>`;
   if(pk) return head+`<div class="regwel"><p class="regw1">ようこそ</p><p class="regnm">${h(pk)} 様</p>
     <button class="btn regstart" data-act="regquick">はじめる ▶</button>${REG_NOTE}
@@ -139,18 +142,19 @@ function regGo(name,code,bt){
 FORMS.reg=(f,fd)=>{ const name=String(fd.get('name')||'').trim(), code=String(fd.get('code')||'').normalize('NFKC').replace(/\D/g,'');
   if(!name){ toast('お名前を入れてください'); return; } if(code.length!==4){ toast('個人コード（4けたの数字）を入れてください'); return; }
   regGo(name,code,f.querySelector('button[type=submit]')); };
+ACTS.lineok=()=>{ UI.lineOk=1; render(); };
 ACTS.regquick=el=>{ regGo(UI.regPeek,regK(),el); };
 ACTS.regaskyes=()=>{ if(UI.regAskDo) UI.regAskDo(UI.regAskName); };
 function regNg(t,b){ sheet('🙇 ご登録の前に',`<p style="font-size:1.15rem;font-weight:800;margin:0 0 10px">${h(t)}</p><p style="font-size:1.05rem;line-height:1.8">${h(b)}</p><div class="btns"><button class="btn" data-act="closesheet">わかりました</button></div>`); }
 function regDone(reg){
   reg.coded=1; S.set.reg=reg; UI.regDraft=null;
   /* 12/25夜 本人「徹底的にシンプルに」→ 登録のあとの「はじめに：モード設定」「ホームのボタン選び」は出さず、すぐホームへ（あとで設定からいつでも変えられる） */
-  S.set.msFirst=true; S.set.tsFirst=true;
+  S.set.msFirst=true; S.set.tsFirst=true; S.set.newTop=1; S.set.posterDue=1;
   /* 「私のこと」カードがまだ空なら、名前と住所を写しておく */
   S.set.me=S.set.me||{}; if(!S.set.me.sex) S.set.me.sex='未選択'; if(!S.set.me.name) S.set.me.name=reg.name;
   if(reg.tel&&!(S.set.me.tels||[]).length){ S.set.me.tels=[reg.tel]; S.set.me.tel=reg.tel; }
   if(reg.mail&&!(S.set.me.mails||[]).length) S.set.me.mails=[reg.mail];
-  save(); regSend(); try{ localStorage.removeItem('bootin.k'); }catch(e){} toast('✅ 登録しました。ようこそ！'); stack=(!isStand()&&(REG_IOS||REG_AND)&&!IN_FRAME)?['home','regicon']:['home']; render();
+  save(); regSend(); try{ localStorage.removeItem('bootin.k'); }catch(e){} toast('✅ 登録しました。ようこそ！'); stack=(!isStand()&&(REG_IOS||REG_AND)&&!IN_FRAME)?['home','regicon']:['home']; render(); if(stack.length===1&&typeof taikenPoster==='function') setTimeout(()=>taikenPoster(),300);
 };
 function regSend(){ const r=S.set.reg; if(!r||r.sent||!FB_URL) return;
   fbCall({a:'reg',uid:fbId(),name:r.name,intro:r.intro}).then(()=>{ r.sent=true; save(); }).catch(()=>{}); }
@@ -190,4 +194,4 @@ function vRegIcon(){ const and=REG_AND&&!REG_IOS;
   <button class="btn plain" style="width:100%;margin-top:12px" data-act="gohomereg">あとで（このまま使う）</button></div>`);
 }
 ACTS.bipgo=()=>{ const p=UI.bip; if(!p) return; p.prompt(); (p.userChoice||Promise.resolve({})).then(r=>{ UI.bip=null; if(r&&r.outcome==='accepted'){ toast('✅ アイコンを置きました'); stack=['home']; render(); } else render(); }); };
-ACTS.gohomereg=()=>{ stack=['home']; render(); };
+ACTS.gohomereg=()=>{ stack=['home']; render(); if(typeof taikenPoster==='function') setTimeout(()=>taikenPoster(),300); };

@@ -107,12 +107,12 @@ function vHome(){
     <div class="quick"><button class="qb q-cal" data-go="cal/${t.slice(0,7)}"><span class="em">📅</span><span>カレンダー</span></button>
     <button class="qb q-day" data-go="day/${t}"><span class="em">🗓️</span><span>1日のカード</span></button>
     <button class="qb q-navi ${elder?'nabi':''}" data-go="navi"><span class="em">🧭</span><span>ナビ</span></button></div></div>`}
-  ${elder&&!UI.editGrid?`<div class="elgo"><button class="btn big" data-act="gohome">🏠 家に帰る</button><button class="btn big plain" data-go="dests">📍 登録地への案内</button></div>`:''}${quickRows()}${UI.editGrid?'':nearStrip()}
+  ${elder&&!UI.editGrid?`<div class="elgo"><button class="btn big" data-act="gohome">🏠 家に帰る</button><button class="btn big plain" data-go="dests">📍 登録地への案内</button></div>`:''}${elder&&!UI.editGrid&&S.set.prevMode?`<div class="elback">${styleBtn()}</div>`:''}${quickRows()}${UI.editGrid?'':nearStrip()}
   ${nw?miniRowN(tsh,th):''}${rainNote()}${laundryBar()}${nw?'':bkBar()}
   <div class="mobile-only">${nw?todayN:todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${nw?'':myBtns()}
   ${nw?'':`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
   ${/* 12/6 本人：「ホームに出すものを変える」はお知らせのように見えるので、ホームからは外し、決まった場所（設定・機能／≡メニューの一番下）に置く */ nw||UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・ホームに出すもの・データ・使い方</small></span><span class="go">›</span></button>${otaMini()?`<div class="editbar end">${otaMini()}</div>`:''}`}
-  ${newsBox()}${UI.editGrid?'':featBig()+TAIKEN_NOTE}
+  ${newsBox()}${UI.editGrid?'':TAIKEN_NOTE}
   </div><div class="hcol2 pc-only">${todaySec}${topCal()}</div>`;
 }
 const TAIKEN_NOTE='<p class="tknote">現在このアプリは体験版です</p>';
@@ -907,6 +907,8 @@ const TOPB={
 };
 /* 12/5 本人：はじめに表に置いておく機能（優先順。ボタンが少ないモードは後ろから削る）。選び直すまでの仮置き */
 const TOPF0=['park','news','people','circle','places','shops','calc','train','trans','game'];
+/* 12/25夜 本人「苦手な人でも触らずに使える初期に」→ 新しく登録した人（S.set.newTop）だけ、毎日使う物を最初から。前からの人の9マスは変えない */
+const TOPF_NEW=['gohome','famcall','people','places','cam','calc','light','yomu','news'];
 const TOPF_STU=['todo','school','dict','famcall','brain','news','people','calc','trans'];
 /* 12/5 本人：メニュー・検索・設定・1日カード・カレンダー・ナビ・お便りは上下のバーへ。表の数（通常9・クール6）はバーの外のボタンだけ */
 const BAR_KEYS=['menu','day','cal','wx','navi','set','search','mail'];
@@ -923,7 +925,7 @@ const isCoolTop=()=>typeof coolStyle==='function'&&coolStyle()||(typeof fxOn==='
 function tbDef(k){ if(TOPB[k]) return TOPB[k]; if(typeof k==='string'&&k.startsWith('n:')){ const id=k.slice(2); if(NODES[id]&&!isOff(id)) return {ja:shortName(id),en:enName(id),ic:emojiOf(id),node:id}; } return null; }
 function topShow(){ const o=S.set[tsKey()]||{}; const cool=isCoolTop(); const stu=S.set.mode==='student';
   const max=cool?TOPB_COOLMAX:TOPB_MAX;
-  let btns=Array.isArray(o.btns)?o.btns.filter(k=>tbDef(k)&&!BAR_KEYS.includes(k)):(stu?TOPF_STU:TOPF0).slice();
+  let btns=Array.isArray(o.btns)?o.btns.filter(k=>tbDef(k)&&!BAR_KEYS.includes(k)):(stu?TOPF_STU:S.set.newTop?TOPF_NEW:TOPF0).slice();
   btns=btns.slice(0,max);
   return {clock:o.clock!==false,wx:o.wx!==false,mini:o.mini!==false,cam:!!o.cam,gomi:o.gomi!==false,med:o.med!==false,laundry:S.set.laundry!==false,cool,max,btns}; }
 /* 自動で表に出すお知らせ：新着のお便り（表に「ぶーちんより」ボタンがないとき） */
@@ -947,7 +949,7 @@ function tbColor(k){ const u=S.set.tbUni&&TBUNI.find(x=>x[0]===S.set.tbUni); if(
 function tbStyle(tsh,k,i){ if(!tsh.th) return ''; const c=tbColor(k); /* 12/6 本人：クール系でも「全部同じ色」を選べば色が付く */ return c?` style="--tbc:${c}"`:''; }
 function topBtnsN(tsh){
   const lab=S.set.btnLab||'ja';
-  const b=tsh.btns.map(k=>{ const d=tbDef(k); const inner=lab==='ic'?`<span class="tic">${d.ic}</span>`:`<span class="ttx">${h(d[lab]||d.ja).replace('|','<br>')}</span>`;
+  const b=tsh.btns.map(k=>{ const d=tbDef(k); const inner=lab==='ic'?`<span class="tic">${d.ic}</span>`:`${lab==='ja'?`<span class="tic2">${d.ic}</span>`:''}<span class="ttx">${h(d[lab]||d.ja).replace('|','<br>')}</span>`; /* 12/25夜 本人OK：字だけだと分かりにくい→絵も付ける */
     const isNew=k==='mail'&&S.set.otaSeen!==otaKey()?'<i class="tnew">新着</i>':'';
     if(d.cam) return `<label class="tb" aria-label="${d.ja}"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden>${inner}</label>`;
     const al=h(d.ja.replace('|',''));
@@ -955,7 +957,7 @@ function topBtnsN(tsh){
     if(d.node) return NODES[d.node]&&!isOff(d.node)?`<button class="tb" data-act="open" data-id="${h(d.node)}" aria-label="${al}">${inner}</button>`:'';
     return `<button class="tb" ${d.act?`data-act="${d.act}"`:`data-go="${h(d.go())}"`} aria-label="${al}">${inner}${isNew}</button>`; }).map((x,i)=>x.replace('class="tb"','class="tb"'+tbStyle(tsh,tsh.btns[i],i))).join('');
   const g=S.set.grid||[]; const my=[]; for(let i=9;i<18;i++) if(g[i]&&NODES[g[i]]&&!isOff(g[i])) my.push(g[i]);
-  const mb1=id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
+  const mb1=id=>{ const ja=shortName(id); const inner=lab==='ic'?`<span class="tic">${emojiOf(id)}</span>`:`${lab==='ja'?`<span class="tic2">${emojiOf(id)}</span>`:''}<span class="ttx">${h(lab==='en'?enName(id):ja)}</span>`;
     return `<button class="tb" data-act="open" data-id="${h(id)}" aria-label="${h(ja)}">${inner}</button>`; };
   const mb=my.map(mb1).join('');
   return `${tsh.wx&&!tsh.th?`<div class="twx ${S.set.style==='gal'&&fxOn()?'twxg':''}">${wxMini()}</div>`:''}<div class="tbtns pick lab-${lab} ${tsh.cool?'cool':''} ${tsh.th?'tcol':''}">${b}${my.slice(0,Math.max(0,tsh.max-tsh.btns.length)).map((id,j)=>mb1(id).replace('class="tb"','class="tb"'+tbStyle(tsh,'n:'+id,tsh.btns.length+j))).join('')}</div>${otaBar(tsh)}`;
@@ -986,7 +988,7 @@ function vMenuPage(){
   const th=!(typeof isCoolTop==='function'&&isCoolTop());
   const cells=S.set.grid.slice(0,9).filter(id=>NODES[id]&&!isOff(id)).map(id=>`<button class="cell"${th&&tbColor('n:'+id)?` style="--tbc:${tbColor('n:'+id)}"`:''} data-act="open" data-id="${h(id)}"><span class="em">${emojiOf(id)}</span><span class="nm">${h(shortName(id))}</span></button>`).join('');
   return sub('メニュー',`<div class="grid compact sq menupage">${cells}</div>
-  <div class="menuex"><button class="btn plain" data-go="search/">🔍 探す</button><button class="btn plain" data-go="people">📇 人物帳</button><button class="btn plain" data-go="places">🏢 施設帳</button><button class="btn plain" data-go="guide">📖 使い方</button></div>
+  <div class="menuex"><button class="btn plain" data-go="search/">🔍 探す</button><button class="btn plain" data-go="people">📇 人物帳</button><button class="btn plain" data-go="places">🏢 施設帳</button><button class="btn plain" data-go="guide">📖 使い方</button><button class="btn plain" data-go="osusume">⭐ おすすめ</button><button class="btn plain" data-go="featpick">📋 機能の一覧</button></div>
   <button class="btn plain menuedit" data-act="topset">⇄ ホーム（トップ）に出すもの（ボタンの色・ボタン選び）</button>`);
 }
 
@@ -1002,7 +1004,9 @@ function galStyBtn(){ return `<button class="stylebar galsty" data-act="stylepic
 function cbPhotoTop(tsh,th){ return !th&&S.set.style==='black'&&tsh.clock!==false; }
 /* 12/13 本人：ホームに「⭐ おすすめ」ボタン（おすすめ機能・便利道具へ）。置き場所はスタイルごとに本人指定。
    バックアップはLINEの列（外のアプリの丸）へ下げる（アクア・なでしこ・GALは今の場所のまま） */
-function osuTile(){ return `<button class="tb osutile" data-go="osusume" aria-label="おすすめ機能・便利道具"><span class="osu1">⭐ おすすめ</span></button>`; }
+/* 12/25夜 本人OK：探す所は「≡メニュー」と「🔍検索」の2つに。おすすめ・機能の一覧はメニューの中へ */
+function osuTile(){ return ''; }
+function osuTileOld(){ return `<button class="tb osutile" data-go="osusume" aria-label="おすすめ機能・便利道具"><span class="osu1">⭐ おすすめ</span></button>`; }
 function miniRowN(tsh,th){
   const st=S.set.style;
   if(!th&&st==='ladies') return `<div class="minirow mrn mrsq ${tsh.mini?'':'one'}">${tsh.mini?miniCal():''}<div class="minibox mrside">${topImgBox(1)}</div></div><div class="mrbar">${otaTile()}${osuTile()}${styleBtn(1)}</div>${extRow(1)}`;
