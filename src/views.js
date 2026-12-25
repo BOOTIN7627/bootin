@@ -108,7 +108,7 @@ function vHome(){
     <button class="qb q-day" data-go="day/${t}"><span class="em">🗓️</span><span>1日のカード</span></button>
     <button class="qb q-navi ${elder?'nabi':''}" data-go="navi"><span class="em">🧭</span><span>ナビ</span></button></div></div>`}
   ${elder&&!UI.editGrid?`<div class="elgo"><button class="btn big" data-act="gohome">🏠 家に帰る</button><button class="btn big plain" data-go="dests">📍 登録地への案内</button></div>`:''}${quickRows()}${UI.editGrid?'':nearStrip()}
-  ${nw?miniRowN(tsh,th):''}${rainNote()}${laundryBar()}${nw?'':bkBar()}
+  ${nw?miniRowN(tsh,th):''}${siteHomeRow()}${rainNote()}${laundryBar()}${nw?'':bkBar()}
   <div class="mobile-only">${nw?todayN:todaySec}</div>${stuTop()}${S.set.mode==='elder'?medTop():''}${nw?'':myBtns()}
   ${nw?'':`<div class="minirow">${miniCal()}<div class="minibox">${topImgBox()}</div></div>`}
   ${/* 12/6 本人：「ホームに出すものを変える」はお知らせのように見えるので、ホームからは外し、決まった場所（設定・機能／≡メニューの一番下）に置く */ nw||UI.editGrid?'':`<button class="setbig" data-go="node/設定・機能"><span class="em">⚙️</span><span class="t"><b>設定・機能</b><small>モードの切りかえ・ホームに出すもの・データ・使い方</small></span><span class="go">›</span></button>${otaMini()?`<div class="editbar end">${otaMini()}</div>`:''}`}
