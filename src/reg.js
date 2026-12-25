@@ -93,60 +93,64 @@ function regPlace(){
     ${REG_IOS||REG_AND||UI.regDev?rpGuide():`<p class="small">スマホの方：下の絵の手順でホーム画面に置けます。パソコンの方は、このまま登録できます。</p>${rpGuide()}`}
     ${REG_AND?'<p class="small muted">アイコンを置いたら、そこから開くといつでもすぐ使えます（このまま下で登録しても大丈夫です）。</p>':''}</div>`;
 }
+/* 12/25夜 本人「60代には入室・登録・アイコンが難関。仕組みの問題。徹底的にシンプルに」
+   → その人専用のリンク（?k=個人コード）なら「○○様、ようこそ」＋「はじめる」1回で登録。名前・コードは打たない。
+   → リンクがない人も、入れるのは「お名前」と「個人コード」の2つだけ。住所などは4月の本登録で。
+   → アイコンは登録の後（あとでもよい）。iPhoneのSafariでもそのまま登録できる（アイコンから開くと、同じリンクでもう一度「はじめる」）。
+   台本12/25版：a:'code' に peek:1 で名簿の名前だけ返す（登録しない）、ap:1（アイコンから）は3台目まで・Gmailなし */
+function regK(){ if(UI.regK!==undefined) return UI.regK; const m=location.search.match(/[?&]k=([0-9０-９]{4})/); let k=m?m[1].normalize('NFKC'):'';
+  try{ if(k) localStorage.setItem('bootin.k',k); else k=localStorage.getItem('bootin.k')||''; }catch(e){}
+  if(k&&REG_IOS&&!isStand()){ /* iPhoneは「ホーム画面に追加」のとき今のアドレス（?k=…）でアイコンを作るよう、決まった開き先の指定を外す */ document.querySelector('link[rel=manifest]')?.remove(); }
+  UI.regK=k; return k; }
+function regPeek(){ const k=regK(); if(!k||UI.regPeek!==undefined) return; UI.regPeek='wait';
+  fbCall({a:'code',peek:1,uid:fbId(),name:'',code:k}).then(d=>{ UI.regPeek=d&&d.ask?String(d.ask):''; render(); }).catch(()=>{ UI.regPeek=''; render(); }); }
+const REG_NOTE='<p class="regnote">「はじめる」を押すと、下の「ご利用にあたって」に同意したことになります。</p>';
 function vReg(){
-  const r=S.set.reg||{}; const v=UI.regDraft||{};
-  const f=(k,label,need,type='text',ph='')=>`<div class="f"><label for="rg-${k}">${label}${need?' <span class="need">必須</span>':' <span class="small muted">（書かなくてもよい）</span>'}</label><input id="rg-${k}" name="${k}" type="${type}" ${need?'required':''} value="${h(v[k]??r[k]??'')}" placeholder="${ph}" ${type==='number'?'min="1" max="120" inputmode="numeric"':''}></div>`;
-  return `<div class="hd"><div class="grow"><h1>はじめに（仮登録）</h1><div class="small muted">ライフサポート万能アプリ BOOTIN <b class="tkmark">体験版</b></div></div></div>
-  <div class="regsteps"><b>登録は3つだけ</b><ol><li><b>①</b> ホーム画面にアイコンを置く（下の説明）</li><li><b>②</b> お名前と、LINEで届いた4けたの個人コードを入れる</li><li><b>③</b> 「同意して登録する」を押す</li></ol></div>
-  ${regPlace()}
-  ${sayBoo('ようこそ！ 使い始める前に、ぶーちんからのごあいさつと、かんたんな登録をお願いします。')}
-  <details class="sec aisatsu" ${UI.regOpen===false?'':'open'}><summary><b>ぶーちんからのごあいさつとお願い</b></summary>${aisatsuHtml()}</details>
-  ${regStop()?`<div class="sec regstopf"><b>登録は、上の手順のあとでできます。</b><br>${regStop()==='line'?'LINEの中で登録すると、個人コードがむだになってしまいます。':'iPhoneは、ホーム画面のアイコンから開いたBOOTINで登録しないと、データが別々になってしまいます。'}</div>`:`<form class="sec" data-form="reg"><h3>登録すること</h3>
-    <div class="regsafe">🔒 <b>ここに入れた内容は、藤原からは見えません。</b><br>ご住所・年齢・電話・メールは、このスマホの中だけに保存されます。<br>藤原に届くのは「お名前」と「紹介してくれた人」の2つだけです。</div>
-    <div class="regwarn">⚠️ <b>個人コードは、ご本人専用です。</b>一度使うと、ほかの方は使えなくなります。お子さんなど別の方が先に試さず、<b>必ずご本人が最初に登録してください。</b></div>
-    ${f('name','お名前',1,'text','例：山田 花子')}
-    <div class="f"><label for="rg-code">個人コード <span class="need">必須</span></label><input id="rg-code" name="code" type="text" inputmode="numeric" maxlength="4" pattern="[0-9０-９]{4}" required value="${h(v.code||'')}" placeholder="例：1234" autocomplete="off" style="font-size:1.4rem;letter-spacing:.3em;max-width:9em"><div class="small muted">藤原からLINEやメッセージでお送りした、あなた専用の4けたの数字です。一度使うと、ほかの方は使えなくなります（ご家族は、それぞれ別のコードです）。お名前は、そのメッセージに書いたお名前と同じように入れてください。</div></div>
-    ${f('addr','ご住所',1,'text','例：静岡県静岡市葵区…')}
-    ${f('age','年齢',1,'number','例：65')}
-    <div class="f"><span class="lb">性別 <span class="small muted">（押すだけ。女性の健康の記録を出すかどうかに使います）</span></span><div class="choose">${['女性','男性'].map(x=>`<label><input type="radio" name="sex" value="${x}">${x}</label>`).join('')}</div></div>
-    ${f('intro','このアプリを紹介してくれた人',1,'text','例：藤原さん')}
-    ${f('tel','電話番号',0,'tel')}
-    ${f('mail','メールアドレス',0,'email')}
-
-    ${regAgree()}
-    <div class="btns"><button class="btn" type="submit">同意して登録する</button></div></form>`}`;
+  const v=UI.regDraft||{}; regPeek(); const pk=UI.regPeek, k=regK();
+  const head=`<div class="hd"><div class="grow"><h1>BOOTINへようこそ</h1><div class="small muted">ライフサポート万能アプリ BOOTIN <b class="tkmark">体験版</b></div></div></div>`;
+  const more=`${regAgree()}<details class="sec aisatsu"><summary><b>ぶーちんからのごあいさつ（読まなくても始められます）</b></summary>${aisatsuHtml()}</details>`;
+  if(inApp()) return head+regPlace();
+  if(pk==='wait') return head+`<div class="regwel"><p class="regwait">確かめています…</p></div>`;
+  if(pk) return head+`<div class="regwel"><p class="regw1">ようこそ</p><p class="regnm">${h(pk)} 様</p>
+    <button class="btn regstart" data-act="regquick">はじめる ▶</button>${REG_NOTE}
+    <p class="small muted" style="margin:10px 0 0">お名前がちがうときは、はじめずに藤原にお知らせください。</p></div>${more}`;
+  return head+`<form data-form="reg" class="sec regwel regform">
+    <p class="regw2">お名前と、LINEで届いた<b>4けたの個人コード</b>を入れて「はじめる」を押してください。</p>
+    <div class="f"><label for="rg-name">お名前</label><input id="rg-name" name="name" type="text" required value="${h(v.name||'')}" placeholder="例：山田 花子" autocomplete="name"></div>
+    <div class="f"><label for="rg-code">個人コード（4けたの数字）</label><input id="rg-code" name="code" type="text" inputmode="numeric" maxlength="4" required value="${h(v.code||k||'')}" placeholder="例：1234"></div>
+    <div class="btns"><button class="btn regstart" type="submit">はじめる ▶</button></div>${REG_NOTE}
+    <p class="small muted" style="margin:8px 0 0">⚠️ 個人コードはご本人専用です。必ずご本人が最初に入れてください。</p></form>${more}`;
 }
-FORMS.reg=(f,fd)=>{
-  const g=k=>String(fd.get(k)||'').trim();
-  const reg={name:g('name'),addr:g('addr'),age:g('age'),intro:g('intro'),tel:g('tel'),mail:g('mail'),date:today(),sent:false};
-  if(!reg.name||!reg.addr||!reg.age||!reg.intro){ toast('必須のところを入れてください'); return; }
-  if(!fd.get('agree')){ toast('「ご利用にあたって」を読んで、同意のチェックを入れてください'); return; }
-  reg.agreeAt=new Date().toISOString(); reg.agreeV=REG_AGREE_V;
-  const code=g('code').normalize('NFKC').replace(/\D/g,'');
-  if(code.length!==4){ toast('個人コード（4けたの数字）を入れてください'); return; }
-  /* 12/14 本人：名簿（受付の表の中だけ）と個人コードが合った人だけ登録できる。コードは1回だけ有効 */
-  if(UI.regBusy) return;
-  if(!navigator.onLine){ regNg('インターネットにつながっていないようです。','電波の届く所で、もう一度「同意して登録する」を押してください。'); return; }
-  UI.regBusy=1; const bt=f.querySelector('button[type=submit]'); if(bt){ bt.disabled=true; bt.textContent='確かめています…'; }
-  /* 12/25 本人「登録が難あり」→ コードは合うのに名前の書き方が違うときは弾かず「○○様ですね？」（台本12/25版が ask を返す） */
-  const reset=()=>{ UI.regBusy=0; if(bt){ bt.disabled=false; bt.textContent='同意して登録する'; } };
-  UI.regAskDo=(nm)=>{ document.querySelector('.sheet-bg')?.remove(); UI.regBusy=1; if(bt){ bt.disabled=true; bt.textContent='確かめています…'; } fbCall({a:'code',uid:fbId(),name:nm,code}).then(d=>{ UI.regBusy=0; if(d&&d.ok) regDone(reg,fd); else { reset(); regNg('受付とつながりませんでした。','少し時間をおいて、もう一度「同意して登録する」を押してください。'); } }).catch(()=>{ reset(); regNg('受付とつながりませんでした。','少し時間をおいて、もう一度「同意して登録する」を押してください。続くときは、藤原にお問い合わせください。'); }); };
-  fbCall({a:'code',uid:fbId(),name:reg.name,code}).then(d=>{ if(d&&d.ask){ reset(); UI.regAskName=d.ask; sheet('🙇 お名前の確認',`<p style="font-size:1.2rem;font-weight:800;margin:0 0 10px">${h(d.ask)} 様で、まちがいありませんか？</p><p style="font-size:1.02rem;line-height:1.8">個人コードは合っていました。名簿のお名前と書き方が少し違ったので、確かめさせてください。</p><div class="btns"><button class="btn" data-act="regaskyes">はい、私です</button><button class="btn plain" data-act="closesheet">ちがいます</button></div>`); return; } UI.regBusy=0; regDone(reg,fd); })
-   .catch(e=>{ UI.regBusy=0; if(bt){ bt.disabled=false; bt.textContent='同意して登録する'; } const m=String(e&&e.message||'');
-     if(m==='nomatch') regNg('お名前と個人コードが合いませんでした。','お手数ですが、数字とお名前をもう一度お確かめください。それでも進めないときは、藤原にお問い合わせください。');
-     else if(m==='used') regNg('この個人コードは、すでに使われています。','個人コードは、その方専用で1回だけ使えます。ご家族など別の方が先に使ったのかもしれません。お手数ですが、藤原にお問い合わせください（新しいコードをお送りします）。');
-     else if(m==='many') regNg('何度もうまくいかなかったため、しばらく受け付けを止めています。','1時間ほどおいてから、もう一度お試しください。お急ぎのときは、藤原にお問い合わせください。');
-     else regNg('受付とつながりませんでした。','少し時間をおいて、もう一度「同意して登録する」を押してください。続くときは、藤原にお問い合わせください。'); });
-};
+function regErr(e){ const m=String(e&&e.message||'');
+  if(m==='nomatch') regNg('お名前と個人コードが合いませんでした。','数字とお名前をもう一度お確かめください。それでも進めないときは、藤原にお問い合わせください。');
+  else if(m==='used') regNg('この個人コードは、すでに使われています。','ご家族など別の方が先に使ったのかもしれません。お手数ですが、藤原にお問い合わせください（新しいコードをお送りします）。');
+  else if(m==='many') regNg('何度もうまくいかなかったため、しばらく受け付けを止めています。','1時間ほどおいてから、もう一度お試しください。お急ぎのときは、藤原にお問い合わせください。');
+  else regNg('受付とつながりませんでした。','電波のよい所で、もう一度「はじめる」を押してください。続くときは、藤原にお問い合わせください。'); }
+function regGo(name,code,bt){
+  if(UI.regBusy) return; if(!navigator.onLine){ regNg('インターネットにつながっていないようです。','電波の届く所で、もう一度「はじめる」を押してください。'); return; }
+  const reg={name,intro:'',date:today(),sent:false,agreeAt:new Date().toISOString(),agreeV:REG_AGREE_V};
+  UI.regBusy=1; const txt=bt?bt.textContent:''; if(bt){ bt.disabled=true; bt.textContent='確かめています…'; }
+  const reset=()=>{ UI.regBusy=0; if(bt){ bt.disabled=false; bt.textContent=txt; } };
+  const call=nm=>fbCall({a:'code',uid:fbId(),name:nm,code,ap:isStand()?1:0});
+  UI.regAskDo=nm=>{ document.querySelector('.sheet-bg')?.remove(); reg.name=nm; UI.regBusy=1; call(nm).then(d=>{ UI.regBusy=0; if(d&&d.ok) regDone(reg); else { reset(); regErr(); } }).catch(e=>{ reset(); regErr(e); }); };
+  call(name).then(d=>{ if(d&&d.ask){ reset(); UI.regAskName=d.ask; sheet('🙇 お名前の確認',`<p style="font-size:1.2rem;font-weight:800;margin:0 0 10px">${h(d.ask)} 様で、まちがいありませんか？</p><div class="btns"><button class="btn" data-act="regaskyes">はい、私です</button><button class="btn plain" data-act="closesheet">ちがいます</button></div>`); return; }
+    UI.regBusy=0; if(d&&d.ok) regDone(reg); else { reset(); regErr(); } }).catch(e=>{ reset(); regErr(e); });
+}
+FORMS.reg=(f,fd)=>{ const name=String(fd.get('name')||'').trim(), code=String(fd.get('code')||'').normalize('NFKC').replace(/\D/g,'');
+  if(!name){ toast('お名前を入れてください'); return; } if(code.length!==4){ toast('個人コード（4けたの数字）を入れてください'); return; }
+  regGo(name,code,f.querySelector('button[type=submit]')); };
+ACTS.regquick=el=>{ regGo(UI.regPeek,regK(),el); };
 ACTS.regaskyes=()=>{ if(UI.regAskDo) UI.regAskDo(UI.regAskName); };
 function regNg(t,b){ sheet('🙇 ご登録の前に',`<p style="font-size:1.15rem;font-weight:800;margin:0 0 10px">${h(t)}</p><p style="font-size:1.05rem;line-height:1.8">${h(b)}</p><div class="btns"><button class="btn" data-act="closesheet">わかりました</button></div>`); }
-function regDone(reg,fd){ const g=k=>String(fd.get(k)||'').trim();
+function regDone(reg){
   reg.coded=1; S.set.reg=reg; UI.regDraft=null;
+  /* 12/25夜 本人「徹底的にシンプルに」→ 登録のあとの「はじめに：モード設定」「ホームのボタン選び」は出さず、すぐホームへ（あとで設定からいつでも変えられる） */
+  S.set.msFirst=true; S.set.tsFirst=true;
   /* 「私のこと」カードがまだ空なら、名前と住所を写しておく */
-  S.set.me=S.set.me||{}; S.set.me.sex=g('sex')||'未選択'; if(!S.set.me.name) S.set.me.name=reg.name; if(!S.set.me.addr) S.set.me.addr=reg.addr;
+  S.set.me=S.set.me||{}; if(!S.set.me.sex) S.set.me.sex='未選択'; if(!S.set.me.name) S.set.me.name=reg.name;
   if(reg.tel&&!(S.set.me.tels||[]).length){ S.set.me.tels=[reg.tel]; S.set.me.tel=reg.tel; }
   if(reg.mail&&!(S.set.me.mails||[]).length) S.set.me.mails=[reg.mail];
-  save(); regSend(); toast('登録しました。ようこそ！'); stack=['home']; render();
+  save(); regSend(); try{ localStorage.removeItem('bootin.k'); }catch(e){} toast('✅ 登録しました。ようこそ！'); stack=(!isStand()&&(REG_IOS||REG_AND)&&!IN_FRAME)?['home','regicon']:['home']; render();
 };
 function regSend(){ const r=S.set.reg; if(!r||r.sent||!FB_URL) return;
   fbCall({a:'reg',uid:fbId(),name:r.name,intro:r.intro}).then(()=>{ r.sent=true; save(); }).catch(()=>{}); }
@@ -166,10 +170,10 @@ const REG_AGREE_MORE=`<p><b>預かる情報について</b><br>体験版の登�
 <p><b>使い方について</b><br>防災・天気・お薬・健康・ニュース・道案内などは、ほかのサービスの情報をもとにした参考です。命や健康、お金にかかわることは、必ず公式の情報や専門家にご確認ください。銀行の暗証番号やカード番号は入れないでください。</p>
 <p><b>これからのこと</b><br>私1人で作っているため、機能の新規開発が止まることがあるかもしれませんが、半永続的に現在の機能はそのままお使いいただけます。私が元気な間は、ご質問やお困りごとへのサポートも続けて参ります。長く続けて運用できる仕組みも、これから考えて参ります。</p>
 <p><b>この内容の変更</b><br>内容を変えるときは、アプリの「管理者より」でお知らせします。</p>`;
-function regAgree(){ return `<div class="sec regagree"><h3>📄 ご利用にあたって（大事な4つ）</h3>
+function regAgree(){ return `<details class="sec regagree"><summary><b>📄 ご利用にあたって（大事な4つ）</b></summary>
   ${REG_AGREE.map(([em,t,b])=>`<p class="rgai"><span class="em">${em}</span><span><b>${t}</b>　${b}</span></p>`).join('')}
   <details class="rgmore"><summary>くわしく読む</summary>${REG_AGREE_MORE}</details>
-  <label class="rgck"><input type="checkbox" name="agree" value="1" required> 上の内容を読み、同意します</label></div>`; }
+  </details>`; }
 /* 12/19 本人：仮登録の画面ができる前から使っている人（予定などのデータがすでにある端末）は、登録済みとみなして通す。
    データは一切さわらない。受付には何も送らない（sent:true）。新しく入れた人はデータが空なので、ここは通らない */
 function regLegacy(){ if(S.set.reg||IN_FRAME) return;
@@ -177,3 +181,13 @@ function regLegacy(){ if(S.set.reg||IN_FRAME) return;
   const has=['events','people','places','memos','meds','gomi','todos','kakei','trips','kids','vault'].some(k=>n(k)>0)||!!S.vaultEnc||!!S.set.lastBackup;
   if(!has) return;
   S.set.reg={name:(S.set.me&&S.set.me.name)||'',legacy:1,date:today(),sent:true,coded:1}; save(); }
+
+/* 12/25夜 登録のあとに「アイコンを置く」（あとでもよい）。Androidはスマホの「追加しますか？」を1回で出す */
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); UI.bip=e; });
+function vRegIcon(){ const and=REG_AND&&!REG_IOS;
+  return sub('🎉 登録できました',`<div class="regwel"><p class="regw2" style="font-size:1.15rem"><b>最後に、ホーム画面にBOOTINのアイコンを置きましょう。</b><br>次からは、アイコンを押すだけで開けます。</p>
+  ${and&&UI.bip?'<button class="btn regstart" data-act="bipgo">📲 アイコンを置く</button><p class="regnote">スマホが「追加しますか？」と聞くので「追加」（または「インストール」）を押してください。</p>':`<div class="rpframes">${rpFrames(REG_IOS?'ios':'and').map(([svg,cap])=>`<figure class="rpf">${svg}<figcaption>${cap}</figcaption></figure>`).join('')}</div>${REG_IOS?'<p class="regnote">アイコンから開いたら、もう一度「はじめる」を押すだけで使えます。</p>':''}`}
+  <button class="btn plain" style="width:100%;margin-top:12px" data-act="gohomereg">あとで（このまま使う）</button></div>`);
+}
+ACTS.bipgo=()=>{ const p=UI.bip; if(!p) return; p.prompt(); (p.userChoice||Promise.resolve({})).then(r=>{ UI.bip=null; if(r&&r.outcome==='accepted'){ toast('✅ アイコンを置きました'); stack=['home']; render(); } else render(); }); };
+ACTS.gohomereg=()=>{ stack=['home']; render(); };
