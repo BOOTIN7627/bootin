@@ -2476,3 +2476,6 @@ body.yomuon main.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px
 .kabu1 .kbh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.kbn{font-size:1.15rem}.kbc{color:var(--mute,#777);font-size:.9rem}
 .kbg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.kbg span{display:flex;flex-direction:column;font-size:.82rem;color:var(--mute,#666)}.kbg b{font-size:1.05rem;color:var(--ink)}
 .kbup{color:#2e7d4f!important}.kbdn{color:#b3402f!important}.kbb{flex-wrap:wrap}.kbb .btn{flex:1 1 100%}.kbe{justify-content:flex-end}.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 12/26 アイコンを置く画面：見当たらないときの一言 */
+.regalt{margin:8px 0 0;padding:8px 10px;background:#fff3c4;border-radius:10px;font-size:.92rem;line-height:1.6;text-align:left}

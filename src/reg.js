@@ -190,8 +190,8 @@ function regLegacy(){ if(S.set.reg||IN_FRAME) return;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); UI.bip=e; });
 function vRegIcon(){ const and=REG_AND&&!REG_IOS;
   return sub('🎉 登録できました',`<div class="regwel"><p class="regw2" style="font-size:1.15rem"><b>最後に、ホーム画面にBOOTINのアイコンを置きましょう。</b><br>次からは、アイコンを押すだけで開けます。</p>
-  ${and&&UI.bip?'<button class="btn regstart" data-act="bipgo">📲 アイコンを置く</button><p class="regnote">スマホが「追加しますか？」と聞くので「追加」（または「インストール」）を押してください。</p>':`<div class="rpframes">${rpFrames(REG_IOS?'ios':'and').map(([svg,cap])=>`<figure class="rpf">${svg}<figcaption>${cap}</figcaption></figure>`).join('')}</div>${REG_IOS?'<p class="regnote">アイコンから開いたら、もう一度「はじめる」を押すだけで使えます。</p>':''}`}
-  <button class="btn plain" style="width:100%;margin-top:12px" data-act="gohomereg">あとで（このまま使う）</button></div>`);
+  ${and&&UI.bip?'<button class="btn regstart" data-act="bipgo">📲 アイコンを置く</button><p class="regnote">スマホが「追加しますか？」と聞くので「追加」（または「インストール」）を押してください。</p>':`<div class="rpframes">${rpFrames(REG_IOS?'ios':'and').map(([svg,cap])=>`<figure class="rpf">${svg}<figcaption>${cap}</figcaption></figure>`).join('')}</div><div class="regalt">${REG_IOS?'共有ボタンが見当たらないときは、画面の右下（または右上）の「<b>…</b>」を押すと、中に「<b>共有</b>」があります。画面の一番下の帯が消えているときは、画面を少し下に引っぱると出てきます。':'「ホーム画面に追加」がないときは、同じ所の「<b>アプリをインストール</b>」でも同じです。'}</div>${REG_IOS?'<p class="regnote"><b>アイコンができたら、そのアイコンから開いて、もう一度「はじめる」を押してください。</b>それで終わりです。</p>':''}`}
+  <button class="btn plain" style="width:100%;margin-top:12px" data-act="gohomereg">あとで（このまま使う）</button><p class="regnote">あとで置くときは「⚙ 設定」→「使い方」の「スマホのホーム画面に置く」に、同じ絵があります。</p></div>`,{noNext:1});
 }
 ACTS.bipgo=()=>{ const p=UI.bip; if(!p) return; p.prompt(); (p.userChoice||Promise.resolve({})).then(r=>{ UI.bip=null; if(r&&r.outcome==='accepted'){ toast('✅ アイコンを置きました'); stack=['home']; render(); } else render(); }); };
 ACTS.gohomereg=()=>{ stack=['home']; render(); if(typeof taikenPoster==='function') setTimeout(()=>taikenPoster(),300); };
