@@ -20,7 +20,7 @@ function bkBar(){
 /* 写真帳（IndexedDB）の写真を全部とり出す */
 async function bkPhotos(){ try{ const db=await phdb(); return await new Promise((ok,ng)=>{ const r=db.transaction('p').objectStore('p').getAll(); r.onsuccess=()=>ok(r.result||[]); r.onerror=()=>ng(r.error); }); }catch(e){ return []; } }
 async function bkFile(){
-  const o={...S,cache:{},_bk:{at:new Date().toISOString(),build:typeof BUILD!=='undefined'?BUILD:''}}; delete o.vault; /* 金庫は鍵のかかった形（vaultEnc）だけ入れる */
+  const o={...S,cache:{},_bk:{at:new Date().toISOString(),build:typeof BUILD!=='undefined'?BUILD:''}}; delete o.vault; if(o.kabuLock) delete o.kabu; /* 株ノートも暗号の形（kabuEnc）だけ */ /* 金庫は鍵のかかった形（vaultEnc）だけ入れる */
   o._photos=await bkPhotos();
   const name='BOOTIN体験版_バックアップ_'+today()+'.txt';
   return new File([JSON.stringify(o)],name,{type:'text/plain'});
@@ -106,6 +106,6 @@ async function bkSnapAfter(){
 }
 Object.assign(ACTS,{
   bkback:async(el,d)=>{ if(UI.confirm!=='bk:'+d.k){ UI.confirm='bk:'+d.k; render(); return; } UI.confirm='';
-    try{ const j=JSON.parse(await ddbGet(d.k)); if(!j||!j.v) throw 0; bkSnapPre(); delete j.vault; bkApply(j); save(); toast('戻しました'); stack=['home']; go('home',true); }catch(e){ toast('戻せませんでした'); } }
+    try{ const j=JSON.parse(await ddbGet(d.k)); if(!j||!j.v) throw 0; bkSnapPre(); delete j.vault; if(j.kabuLock) delete j.kabu; bkApply(j); save(); toast('戻しました'); stack=['home']; go('home',true); }catch(e){ toast('戻せませんでした'); } }
 });
 setTimeout(()=>{ bkStart().catch(()=>{}); },300);
