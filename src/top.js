@@ -381,7 +381,7 @@ function nearStrip(){ if(S.set.nearOff&&S.set.mode!=='normal') return ''; const 
   /* 12/23 本人：シルバーは「近くを探す」をカメラの下半分へ（ここには開いた列だけ）。ノーマルは半分の幅にして、右半分に「ビジネスモード」への切り替え */
   if(md==='elder') return '';
   const nb=S.set.nearOff?'':`<button class="nearbtn" data-act="nearopen" aria-expanded="${o}"><span class="em">🔎</span><b>近くを探す</b>${md==='normal'?'':'<small>トイレ・コンビニ・ガソリンなど</small>'}<span class="go">${o?'▲':'▼'}</span></button>`;
-  if(md==='normal') return `<div class="nearpair">${nb}<button class="bizgo" data-act="bizon"><span class="em">💼</span><b>ビジネスモード</b></button></div>${o?nearRow(false):''}`;
+  if(md==='normal') return `<div class="nearpair">${nb}<button class="bizgo" data-act="bizon"><span class="em">💼</span><b>ビジネス<wbr>モード</b></button></div>${o?nearRow(false):''}`;
   return nb+(o?nearRow(false):''); }
 /* シルバー：カメラの下半分の「近くを探す」 */
 function nearCamBtn(){ if(S.set.nearOff) return ''; const o=!!UI.nearOpen; return `<button class="nearcam" data-act="nearopen" aria-expanded="${o}"><span class="em">🔎</span><b>近くを<br>探す</b></button>`; }
