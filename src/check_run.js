@@ -111,7 +111,7 @@ async function clickTest(page, route) {
       const e = document.querySelector(`[data-ck="${i}"]`); if (!e) return null;
       const label = (e.innerText || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 24);
       const vis = () => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-      if (!vis()) return null;
+      if (!vis() || !label) return null; /* 12/26 点検役：題名が空（入れ子の details を閉じたあと）は飛ばす */
       const before = document.body.innerText.length, r0 = cur();
       const det = e.tagName === 'SUMMARY' ? e.parentElement : null;
       if (det && det.open) return null;
