@@ -247,7 +247,7 @@ FORMS.mbadd=(f,fd)=>{ const name=String(fd.get('name')||'').trim(); if(!name) re
    ④このスマホのデータを消す。受付に届かないとき（電波がない等）は消さない */
 function vTaikai(){
   const r=S.set.reg||{};
-  return sub('退会（枠をゆずる）',`<div class="sec" style="line-height:1.75">
+  return sub(S.set.mode==='elder'?'🚪 退会':'退会（枠をゆずる）',`<div class="sec" style="line-height:1.75">${S.set.mode==='elder'?'<h3 style="margin:0 0 6px">枠をゆずる</h3>':''}
     <p style="margin:0 0 8px">BOOTINは、無料でお使いいただけるのが原則100人までです。「あまり使わないな」と思った方は、遠慮なく退会して、必要としている方へ枠をおゆずりください。</p>
     <p style="margin:0 0 8px">退会すると、<b>このスマホの中のBOOTINのデータ（予定・メモ・写真など）はすべて消えます。</b>あとで見返したいものがあれば、先にバックアップを取ってください。</p>
     <div class="btns"><button class="btn plain big" type="button" data-act="bkgo">💾 先にバックアップを取る</button></div>
