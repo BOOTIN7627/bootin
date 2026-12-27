@@ -2493,3 +2493,24 @@ body.yomuon main.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px
 .nyc-sign{text-align:right;margin-top:.2em;font-size:1.08em;letter-spacing:.08em}
 .nyc-x{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px}
 .nyc-tap{flex:none;margin:auto 0 max(8px,env(safe-area-inset-bottom));padding-top:6px;text-align:center;font-size:12px;color:#8a93a6}
+/* 新年カードの「どかん」 */
+.nyc-fw{position:fixed;inset:0;z-index:2;pointer-events:none;transition:opacity 1.2s}
+.nyc-go .nyc-fw{opacity:.0}
+.nyc.nyc-pre{background:#030a20}
+.nyc.nyc-pre .nyc-in,.nyc.nyc-pre .nyc-msg,.nyc.nyc-pre .nyc-tap{visibility:hidden}
+.nyc{transition:background .4s}
+.nyc-flash{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle,#fff 0,#fff8d8 40%,rgba(255,255,255,0) 75%);opacity:0}
+.nyc-go .nyc-flash{animation:nycFlash .9s ease-out}
+@keyframes nycFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.nyc-go .nyc-in{animation:nycPop 1s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes nycPop{0%{transform:scale(.15) rotate(-6deg);opacity:0}60%{opacity:1}100%{transform:none}}
+.nyc-go .nyc-logo,.nyc-go .nyc-ls{animation:nycLogo 1.2s ease 1s both,nycGlow 3s ease-in-out 2.2s infinite}
+@keyframes nycLogo{0%{opacity:0;transform:scale(1.6);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
+.nyc-l{display:block;opacity:0}
+.nyc-sign.nyc-l{text-align:right}
+.nyc-go .nyc-l{animation:nycLine .8s ease both}
+@keyframes nycLine{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.nyc-done .nyc-l,.nyc-done .nyc-in,.nyc-done .nyc-logo,.nyc-done .nyc-ls{animation-delay:0s!important;animation-duration:.01s!important;opacity:1}
+.nyc-done .nyc-logo{animation:nycGlow 3s ease-in-out infinite!important}
+.nyc-x{z-index:4}
+@media (prefers-reduced-motion:reduce){.nyc-go .nyc-in,.nyc-go .nyc-l,.nyc-go .nyc-logo{animation:none!important;opacity:1}}
