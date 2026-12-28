@@ -137,10 +137,12 @@ body.fit .pic{width:100%!important;height:100%!important;object-fit:contain;anim
 <button class="ui" id="note" type="button" aria-label="曲について">♪</button>
 <div id="cred">BGM：Winter Insomnia／Masuo（DOVA-SYNDROME）<br>音源の取り出し・転用はご遠慮ください。</div>
 <div id="start"><div class="mc">Merry<br>Christmas</div><div class="tap">🎄 タップしてひらく</div><div class="hint">音が出ます（右上でオン・オフできます）</div></div>
-<audio id="bgm" src="xmas/bgm.mp3" loop preload="auto"></audio>
+<audio id="bgm" loop preload="auto"></audio>
 <script>
 (function(){
 const $=s=>document.querySelector(s), A=$('#bgm');
+/* 音源は単独で取り出せない形で置く（DOVA-SYNDROMEの条件） */
+fetch('xmas/m.dat').then(r=>r.arrayBuffer()).then(b=>{ const u=new Uint8Array(b), K='BOOTIN-card'; for(let i=0;i<u.length;i++) u[i]^=K.charCodeAt(i%K.length); A.src=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'})); if(started&&!muted&&!document.hidden) A.play().catch(()=>{}); }).catch(()=>{});
 let T=[], started=false, muted=false, startAt=0;
 const at=(ms,f)=>T.push(setTimeout(f,ms));
 function scene(id){ document.querySelectorAll('.sc').forEach(e=>e.classList.toggle('on',e.id===id)); document.body.classList.remove('fit'); }
