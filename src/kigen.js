@@ -44,7 +44,8 @@ Object.assign(ACTS,{
 const DUE={
   kigen:{em:'📇',L:()=>S.kigen||[],date:x=>x.date,key:x=>x.date,near:x=>kgLeft(x)<=kgBefore(x),word:x=>x.name+'の期限',sub:x=>kgWord(kgLeft(x))+'　'+jpDate(x.date),go:'kigen'},
   fridge:{em:'🧊',L:()=>S.fridge||[],date:x=>fridgeDue(x),key:x=>fridgeDue(x),near:x=>!!fridgeDue(x)&&fridgeLeft(x)<=2,word:x=>x.name,sub:x=>fridgeWord(fridgeLeft(x)),go:'ryori'},
-  stock:{em:'🧺',L:()=>(S.stock||[]).filter(x=>!x.low),date:x=>x.exp||'',key:x=>(x.buys||[]).slice(-1)[0]+'|'+(x.exp||''),near:x=>!!stockDue(x),word:x=>x.name,sub:x=>stockDue(x),go:'zaiko'}
+  stock:{em:'🧺',L:()=>(S.stock||[]).filter(x=>!x.low),date:x=>x.exp||'',key:x=>(x.buys||[]).slice(-1)[0]+'|'+(x.exp||''),near:x=>!!stockDue(x),word:x=>x.name,sub:x=>stockDue(x),go:'zaiko'},
+  clean:{em:'🧹',L:()=>(S.clean||[]).filter(x=>x.last),date:x=>cleanNext(x),key:x=>x.last,near:x=>cleanNext(x)<=today(),word:x=>x.name+'の掃除',sub:x=>'前回 '+jpDate(x.last),go:'souji',finish:x=>{ x.last=today(); delete x.done; }}
 };
 const dueDone=(k,x)=>x.done===DUE[k].key(x);
 function dueDay(s){
@@ -58,7 +59,7 @@ Object.assign(ACTS,{
   dueopen:(el,d)=>{ const x=dueFind(d); if(!x) return; const u=DUE[d.k];
     sheet(u.em+' '+h(u.word(x)),`<p style="margin-top:0">${h(u.sub(x))}</p><button class="btn big" style="width:100%" data-act="duedone" data-k="${d.k}" data-id="${x.id}">✅ 完了（もう表示しない）</button>
     <div class="btns"><button class="btn plain" data-act="duego" data-k="${d.k}">中身を開く</button><button class="btn plain" data-act="closesheet">やめる</button></div>`); },
-  duedone:(el,d)=>{ const x=dueFind(d); document.querySelector('.sheet-bg')?.remove(); if(!x) return; x.done=DUE[d.k].key(x); save(); toast('✅ 完了にしました'); render(); },
+  duedone:(el,d)=>{ const x=dueFind(d); document.querySelector('.sheet-bg')?.remove(); if(!x) return; if(DUE[d.k].finish) DUE[d.k].finish(x); else x.done=DUE[d.k].key(x); save(); toast('✅ 完了にしました'); render(); },
   duego:(el,d)=>{ document.querySelector('.sheet-bg')?.remove(); go(DUE[d.k].go); },
   dueundo:(el,d)=>{ const x=dueFind(d); if(!x) return; delete x.done; save(); toast('元に戻しました'); render(); }
 });
