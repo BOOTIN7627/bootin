@@ -122,7 +122,8 @@ function featBig(){ return `<button class="setbig featbig" data-go="featpick"><s
 function clockGlowOn(){ const g=S.set.clockGlow||'off'; if(g==='on') return true; if(g==='night'){ const hr=new Date().getHours(); return hr>=18||hr<6; } return false; }
 /* ホームの小さい天気：マークと気温だけ。雨のときだけ「今 雨」 */
 function wxName(){ const n=S.set.wx.name||''; return n==='今いる場所'?'現在地':n; }
-function wxMini(){
+function wxMini(){ const b=wxMini0(), r=typeof recBtn==='function'?recBtn():''; return r?`<span class="wxw">${b}${r}</span>`:b; }
+function wxMini0(){
   const w=S.cache.wx&&S.cache.wx.data;
   if(!w) return `<button class="mini-wx" data-go="weather"><span class="big">🌤️</span><span class="t"><em>📍${h(wxName())}</em><b>天気</b></span></button>`;
   const c=w.current.weather_code, raining=RAINCODES.includes(c);

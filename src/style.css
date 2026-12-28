@@ -2544,3 +2544,11 @@ body.yomuon main.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px
 .zkwarn{font-weight:700}.zkwarn.red{color:#c62828}
 .zkol{margin:0 0 8px;padding-left:1.3em;line-height:1.7}
 .zka{display:block;text-align:center;margin-top:8px}
+/* 前に使った機能（天気の右端） */
+.wxw{display:flex;gap:6px;align-items:stretch;min-width:0}.wxw>.mini-wx{flex:1;min-width:0}
+.recb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 7px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;line-height:1.1}
+.recb span{font-size:1.1rem}.recb small{font-size:.62rem}
+.bzhero .wxw,.t0l .wxw{flex-direction:column;gap:4px}
+.bzhero .wxw .recb,.t0l .wxw .recb{flex-direction:row;gap:4px;padding:3px 6px}
+.bzhero .wxw .recb br,.t0l .wxw .recb br{display:none}
+.bzhero .wxw .recb span,.t0l .wxw .recb span{font-size:.9rem}.bzhero .wxw .recb small,.t0l .wxw .recb small{font-size:.7rem}
