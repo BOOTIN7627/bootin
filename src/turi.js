@@ -77,7 +77,8 @@ function vTuri(){
   const add=tab==='k'?`<div class="btns"><label class="btn">📷 写真を撮る<input type="file" accept="image/*" capture="environment" class="tunew" hidden></label><label class="btn">🖼️ 写真を選んで登録<input type="file" accept="image/*" class="tunew" hidden></label><button class="btn plain" data-act="tunew">✏️ 写真なしで登録</button></div>`
     :`<div class="btns"><button class="btn" data-act="tunew">＋ ${TU_WORD[tab]}を足す</button></div>`;
   const extra=tab==='p'||tab==='k'?`<button class="btn plain w" data-go="tools/tide">🌊 潮見表を見る</button>`:'';
-  return sub('🎣 釣りノート',`<div class="chips tutabs">${TU_TABS.map(([k,n])=>`<button class="chip" aria-pressed="${tab===k}" data-act="tutab" data-k="${k}">${n}${T[k].length?` ${T[k].length}`:''}</button>`).join('')}</div>${add}${filt}
+  const fishbtn=tab==='k'||tab==='r'?`<div class="btns"><button class="btn plain" data-go="fishask">📷 写真で魚の名前を聞く</button><button class="btn plain" data-go="zukan">🐟 魚の図鑑</button></div>`:'';
+  return sub('🎣 釣りノート',`<div class="chips tutabs">${TU_TABS.map(([k,n])=>`<button class="chip" aria-pressed="${tab===k}" data-act="tutab" data-k="${k}">${n}${T[k].length?` ${T[k].length}`:''}</button>`).join('')}</div>${add}${fishbtn}${filt}
     ${L.map(x=>tuCard(tab,x)).join('')||`<p class="small muted">${T[tab].length?'この条件の記録はありません。':'まだ登録がありません。上のボタンから足してください。'}</p>`}${extra}`,{crumb:'おたのしみ › 趣味',noNext:1});
 }
 async function turiAfter(){
