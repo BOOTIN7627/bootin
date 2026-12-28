@@ -369,12 +369,12 @@ Object.assign(ACTS,{
 });
 
 /* 12/14 本人：ガソリンスタンド・トイレ・喫煙所がすぐ探せないと意味がない → ナビの上の方と、ホームにいつも見える1列 */
-const NEAR_S={'ドラッグストア':'ドラッグ','100円ショップ':'100均','ガソリン':'ガソリン'};
+const NEAR_S={'漫画喫茶':'漫喫','フリーWi-Fi':'Wi-Fi','ドラッグストア':'ドラッグ','100円ショップ':'100均','ガソリン':'ガソリン'};
 /* 12/22 本人：重要度の順に（出先で急ぐもの→お金・薬→その他） */
-const NEAR=[['🚻','トイレ','トイレ'],['🏪','コンビニ','コンビニ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場'],['🏥','病院','今やっている病院 診療所'],['🏧','ATM','ATM'],['💊','ドラッグストア','ドラッグストア'],['⚕️','調剤薬局','調剤薬局'],['🚬','喫煙所','喫煙所 喫煙スペース'],['🛍️','100円ショップ','100円ショップ']];
+const NEAR=[['🚻','トイレ','トイレ'],['🏪','コンビニ','コンビニ'],['⛽','ガソリン','ガソリンスタンド'],['🅿️','駐車場','駐車場'],['🏥','病院','今やっている病院 診療所'],['🏧','ATM','ATM'],['💊','ドラッグストア','ドラッグストア'],['⚕️','調剤薬局','調剤薬局'],['🚬','喫煙所','喫煙所 喫煙スペース'],['🛍️','100円ショップ','100円ショップ'],['🔌','充電','充電できる場所 充電スポット'],['🏨','ホテル','ホテル'],['📚','漫画喫茶','漫画喫茶 ネットカフェ'],['📶','フリーWi-Fi','フリーWi-Fi']];
 const nearUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('近くの'+q);
 function nearSec(){ return `<div class="nearsec"><h3 style="margin:10px 0 6px">🔎 近くを探す</h3><div class="qgrid">${NEAR.map(([em,n,q])=>`<a class="qgb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('近くの'+q)}"><span class="em">${em}</span>${NEAR_S[n]||n}</a>`).join('')}</div>
-    <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。駅の中や駅前の公共の喫煙所は、Googleマップに載っていないことが多く、出ない場合があります。</p></div>`; }
+    <p class="small muted" style="margin:6px 0 0">地図のアプリで、今いる場所の近くを探します。駅の中や駅前の公共の喫煙所は、Googleマップに載っていないことが多く、出ない場合があります。</p><button class="btn plain w" data-go="floor">🏬 ショッピング施設のフロア図</button></div>`; }
 /* 12/22 本人：ホームに10個を並べっぱなしにしない。「近くを探す」ボタン1つ→押すと横に流れる施設のボタンが開く。「探す」の中は開いた形で */
 function nearRow(lbl){ return `<div class="nearstrip" aria-label="近くを探す">${lbl?'<span class="nsl">🔎近く</span>':''}${NEAR.map(([em,n,q])=>`<a class="nsb" target="_blank" rel="noopener" href="${nearUrl(q)}"><span>${em}</span><small>${NEAR_S[n]||n}</small></a>`).join('')}</div>`; }
 function nearStrip(){ if(S.set.nearOff&&S.set.mode!=='normal') return ''; const o=!!UI.nearOpen&&!S.set.nearOff, md=S.set.mode;

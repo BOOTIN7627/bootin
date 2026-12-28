@@ -78,6 +78,9 @@ function routeView(r){
     case 'stretch': return vStretch(arg);
     case 'sites': return vSites();
     case 'kabu': return vKabu();
+    case 'keigo': return vKeigo();
+    case 'turi': return vTuri();
+    case 'floor': return vFloor();
     case 'chiiki': return vChiiki();
     case 'toban': return vToban();
     case 'jichi': return vJichi();
@@ -169,7 +172,7 @@ function after(r){
   const hd=$('#hl-date'); if(hd) hd.addEventListener('change',()=>{ if(hd.value) hGoDate(hd.value); });
   const dw=$('#dict-w'); if(dw) dw.addEventListener('input',()=>{UI.dictW=dw.value.trim(); $$('a[data-dict]').forEach(a=>{a.href=UI.dictW?a.dataset.dict+encodeURIComponent(UI.dictW):'#'; a.querySelector('.t span').textContent=UI.dictW||'言葉を入れてから押します';});});
   kidsAfter();
-  photosAfter(); photoAfter(); if(typeof bkSnapAfter==='function') bkSnapAfter();
+  photosAfter(); photoAfter(); turiAfter(); if(typeof bkSnapAfter==='function') bkSnapAfter();
   zipAfter();
   medAfter();
   $$('details.tree[data-red]').forEach(d=>d.addEventListener('toggle',()=>{d.open?UI.openReds.add(d.dataset.red):UI.openReds.delete(d.dataset.red);}));

@@ -43,8 +43,8 @@ function vOsusume(){ /* 12/13 本人：便利道具（9つ）もここへ。見�
   const a=(em,n,d,u)=>`<a class="ostile" href="${u}" target="_blank" rel="noopener"><span class="em">${em}</span><b>${n}</b><small>${d}</small></a>`;
   const g=(title,tiles)=>`<h3 class="osh">${title}</h3><div class="osgrid">${tiles}</div>`;
   return sub('おすすめ機能・便利道具',
-   g('🚶 お出かけ',t('🏠','家に帰る','すぐ道案内','data-act="gohome"')+t('📍','現在地メモリー','覚えて戻る・送る','data-act="park"')+t('🗺️','登録地への案内','よく行く場所へ','data-go="dests"')+t('🌍','地図をくわしく','Earth・航空写真・ゼンリン','data-act="mapxs"')+t('🏕️','宿・キャンプ・<br>車中泊','泊まる所をさがす','data-go="stay"')+t('👨‍👩‍👧','家族と居場所を共有','Googleマップで見守り','data-act="locshare"')+t('📱','スマホを探す','なくしたとき','data-act="findphone"'))
-   +g('🧰 暮らしの道具',t('🔳','QRコード','かざして読む','data-go="tools/qr"')+t('🔦','ライト','カメラのライト・画面ライト','data-go="tools/light"')+t('🔊','読み上げ','文やメモを耳で聞く','data-go="tools/yomu"')+`<label class="ostile"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>写真帳やメモへ</small></label>`+t('🧮','計算機','税込み・割り勘','data-go="tools/calc"')+t('〒','郵便番号帳','〒と住所','data-go="tools/zip"')+t('🌕','満月カレンダー','月の形','data-go="tools/moon"')+t('🌊','潮見表','大潮・小潮','data-go="tools/tide"')+t('💾','バックアップ','データを守る','data-act="bkgo"'))
+   g('🚶 お出かけ',t('🏠','家に帰る','すぐ道案内','data-act="gohome"')+t('📍','現在地メモリー','覚えて戻る・送る','data-act="park"')+t('🏬','ショッピング施設の<br>フロア図','店名で開く','data-go="floor"')+t('🗺️','登録地への案内','よく行く場所へ','data-go="dests"')+t('🌍','地図をくわしく','Earth・航空写真・ゼンリン','data-act="mapxs"')+t('🏕️','宿・キャンプ・<br>車中泊','泊まる所をさがす','data-go="stay"')+t('👨‍👩‍👧','家族と居場所を共有','Googleマップで見守り','data-act="locshare"')+t('📱','スマホを探す','なくしたとき','data-act="findphone"'))
+   +g('🧰 暮らしの道具',t('🔳','QRコード','かざして読む','data-go="tools/qr"')+t('🔦','ライト','カメラのライト・画面ライト','data-go="tools/light"')+t('🔊','読み上げ','文やメモを耳で聞く','data-go="tools/yomu"')+`<label class="ostile"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b><small>写真帳やメモへ</small></label>`+t('🧮','計算機','税込み・割り勘','data-go="tools/calc"')+t('✍️','敬語・文章','直す・文例','data-go="keigo"')+t('🎣','釣りノート','釣果・船宿','data-go="turi"')+t('〒','郵便番号帳','〒と住所','data-go="tools/zip"')+t('🌕','満月カレンダー','月の形','data-go="tools/moon"')+t('🌊','潮見表','大潮・小潮','data-go="tools/tide"')+t('💾','バックアップ','データを守る','data-act="bkgo"'))
    +g('⏰ 時間の道具',t('🕐','時計','数字と針','data-go="tools/clock"')+t('🌏','世界の時計','外国の時刻','data-go="tools/world"')+t('⏲️','タイマー','料理・薬・駐車','data-go="tools/timer"')+t('⏱️','ストップ<br>ウォッチ','時間をはかる','data-go="tools/sw"'))
    +g('🔍 Googleの道具',t('📅','Googleカレンダーへ','閉じていても知らせる','data-act="gcalpick"')+a('🔎','写真で調べる','Googleレンズ',GURL.lens)+a('🈂️','カメラで翻訳','外国語を日本語に',GURL.ctrans))
    +`<p class="osmore">この他にも、たくさんの機能があります。<br>すべて見たい方はこちらへ</p>
@@ -742,7 +742,7 @@ function searchRes(q){
 function vSearch(q){
   q=(q||'').trim(); const res=searchRes(q);
   return sub('探す（アプリ内検索）',`<form data-form="search">${searchBox('sq','例：歯医者、誕生日、ゴミの日',q,'機能・人・場所・予定・メモを、まとめて探します。入れて「さがす」を押すと、すぐ下に出ます。','name="q" autofocus')}</form>
-  <div id="sex" ${q?'hidden':''}><div class="sec srnear"><h3 style="margin:0 0 2px">🔎 近くを探す</h3><p class="small muted" style="margin:0 0 4px">トイレ・コンビニなどを押すと、地図で今いる場所の近くが出ます。</p>${nearRow(false)}</div></div><div id="sres">${res}</div>`);
+  <div id="sex" ${q?'hidden':''}><div class="sec srnear"><h3 style="margin:0 0 2px">🔎 近くを探す</h3><p class="small muted" style="margin:0 0 4px">トイレ・コンビニなどを押すと、地図で今いる場所の近くが出ます。</p>${nearRow(false)}<button class="btn plain w" data-go="floor">🏬 ショッピング施設のフロア図</button></div></div><div id="sres">${res}</div>`);
 }
 
 /* ---------- 設定 ---------- */
