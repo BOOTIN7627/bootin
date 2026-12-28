@@ -124,7 +124,7 @@ Object.assign(ACTS,{
   kevdel:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.k); if(!k) return; const n=el.dataset.n; if(!sure(el,'「'+h(n)+'」を<br>行事の一覧から削除しますか？')) return;
     if((k.fev||[]).some(x=>x.name===n)){ k.fev=k.fev.filter(x=>x.name!==n); if(k.evs) delete k.evs[n]; } else { k.evs=k.evs||{}; k.evs[n]=Object.assign(k.evs[n]||{},{hide:true}); }
     save(); toast('🗑️ 削除しました'); render(); },
-  kevback:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.k); if(!k) return; Object.values(k.evs||{}).forEach(e=>{ delete e.hide; }); save(); toast('↩ 元に戻しました'); render(); }
+  kevback:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.k); if(!k) return; Object.values(k.evs||{}).forEach(e=>{ e.hide=false; }); save(); toast('↩ 元に戻しました'); render(); }
 });
 FORMS.kev=(f,fd)=>{ const k=(S.kids||[]).find(x=>x.id===f.dataset.id); if(!k) return; k.fev=k.fev||[]; k.fev.push({name:String(fd.get('name')).trim(),date:fd.get('date')}); save(); toast('登録しました'); render(); };
 document.addEventListener('change',async e=>{ const t=e.target; if(!t.dataset||!t.dataset.kevph) return; const k=(S.kids||[]).find(x=>x.id===t.dataset.kevph); const f=t.files[0]; if(!k||!f) return;

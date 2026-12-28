@@ -115,6 +115,7 @@ async function clickTest(page, route) {
       const before = document.body.innerText.length, r0 = cur();
       const det = e.tagName === 'SUMMARY' ? e.parentElement : null;
       if (det && det.open) return null;
+      if (det && det.parentElement.closest('details:not([open])')) return null; // 閉じた箱の中の見出しは、まだ押せない
       e.click();
       await new Promise(r => setTimeout(r, 120));
       let ok, why = '';

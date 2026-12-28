@@ -119,7 +119,7 @@ def main():
     # 削除ボタンの動きに askDel / sure が入っているか
     for fn, i, line, m in where(r'data-act="(\w+)"[^>]*>[^<]{0,12}削除'):
         a = m.group(1)
-        if a == 'delyes': continue
+        if a in ('delyes', 'kevback'): continue  # kevback は消した行事を元に戻すボタン（消さない）
         dms = list(re.finditer(r'(?:^|[\s,{])' + a + r'\s*:\s*(?:async\s*)?\(?[^)]*\)?\s*=>(.{0,900})', allc, re.S))
         dm = dms[-1] if dms else None
         body = re.split(r'\n  [\w$]+\s*:', dm.group(1))[0] if dm else ''

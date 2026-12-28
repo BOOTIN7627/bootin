@@ -85,6 +85,9 @@ function routeView(r){
     case 'kigen': return vKigen();
     case 'kaimono': return vKaimono();
     case 'zaiko': return vZaiko();
+    case 'ryori': return vRyori();
+    case 'myrecipe': return vMyRecipe();
+    case 'recipe': return vRecipe(arg);
     case 'zukan': return vZukan();
     case 'fishask': return vFishAsk();
     case 'chiiki': return vChiiki();
