@@ -1,0 +1,46 @@
+/* ===== 📇 期限の一覧と大切な書類（設計図★★・♠♠、12/29）=====
+   S.kigen=[{id,kind,name,date,memo,pid}] 写真はカメラ・写真帳と同じ保管場所。番号は書かせない。 */
+const KG_KINDS=['免許証','保険証','パスポート','車検','定期券','保険','会員証・カード','その他'];
+const kgDays=()=>Number(S.set.kgDays)||30;
+const kgLeft=x=>Math.round((parseD(x.date)-parseD(today()))/864e5);
+const kgWord=n=>n<0?`${-n}日 過ぎています`:n===0?'今日まで':`あと${n}日`;
+const kgList=()=>(S.kigen||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+function kigenRows(){
+  const L=kgList().filter(x=>kgLeft(x)<=kgDays());
+  if(!L.length) return '';
+  return `<div class="evs cdrows">${L.map(x=>`<button class="ev cdrow" data-go="kigen"><span class="tm">📇</span><span class="bd"><b>${h(x.name)}の期限 ${kgWord(kgLeft(x))}</b><span>${jpDate(x.date)}</span></span></button>`).join('')}</div>`;
+}
+function vKigen(){
+  const rows=kgList().map(x=>{ const n=kgLeft(x); return `<div class="sec"><h3 style="margin:0 0 4px">${h(x.name)}</h3><div class="small">${h(x.kind)}　${jpDate(x.date)}まで</div>
+    <div><b${n<=kgDays()?' style="color:#c0392b"':''}>${kgWord(n)}</b></div>${x.memo?`<div class="small">${h(x.memo)}</div>`:''}
+    <div class="btns"><button class="btn plain" data-act="kgphoto" data-id="${x.id}">📷 ${x.pid?'写真をとり直す':'写真を付ける'}</button>${x.pid?`<button class="btn plain" data-act="kgshow" data-id="${x.id}">🖼️ 写真を見る</button>`:''}</div>
+    <div class="btns kbe"><button class="mini edit" data-act="kgedit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="kgdel" data-id="${x.id}">削除</button></div></div>`; }).join('');
+  return sub('📇 期限の一覧',`<button class="btn big" style="width:100%" data-act="kgnew">＋ 期限を足す</button>
+    ${rows||'<p class="small muted">まだ登録がありません。免許証・保険証・パスポート・車検・定期券などの期限を足してください。</p>'}
+    <div class="sec"><div class="f"><label for="kg-days">ホームでお知らせするのは何日前から</label><select id="kg-days">${[7,14,30,60,90].map(n=>`<option value="${n}" ${n===kgDays()?'selected':''}>${n}日前から</option>`).join('')}</select></div></div>
+    <p class="small muted">お知らせはBOOTINを開いた時にホームに出ます（閉じている間は鳴りません）。番号（免許証番号など）は書かないでください。写真はこのスマホの中の「写真帳」にも入り、バックアップのファイルにも含まれます。人に渡さないようご注意ください。</p>`,{crumb:'私と家族 › プライベート',noNext:1});
+}
+function kgForm(x){
+  const isNew=!x;
+  recEdit({title:'期限',isNew,val:x||{kind:KG_KINDS[0]},doneMsg:isNew?'✅ 登録しました':'✅ 直しました',fields:[
+    {k:'kind',label:'種類',type:'select',opts:KG_KINDS.map(k=>[k,k])},{k:'name',label:'名前（空なら種類の名前）'},{k:'date',label:'期限の日',type:'date',req:1},{k:'memo',label:'ひとこと'}],
+    save:v=>{ v.name=v.name||v.kind; S.kigen=S.kigen||[]; if(isNew) S.kigen.push({id:uid(),...v}); else Object.assign(x,v); }});
+}
+const kgFind=id=>(S.kigen||[]).find(x=>x.id===id);
+function kgPhoto(x){
+  const f=document.createElement('input'); f.type='file'; f.accept='image/*'; f.id='kg-file'; f.hidden=true;
+  document.querySelectorAll('#kg-file').forEach(e=>e.remove()); document.body.appendChild(f);
+  f.onchange=async()=>{ const file=f.files[0]; f.remove(); if(!file) return;
+    try{ const img=await shrink(file,1600,.85), thumb=await shrink(file,320,.7), id=uid(), now=new Date();
+      await phPut({id,t:ymd(now)+'T'+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds()),cat:'メモ・書類',memo:x.name,img,thumb});
+      x.pid=id; save(); toast('✅ 登録しました'); render(); }catch(e){ toast('写真を読み込めませんでした'); } };
+  f.click();
+}
+document.addEventListener('change',e=>{ if(e.target.id==='kg-days'){ S.set.kgDays=Number(e.target.value); save(); toast('✅ 登録しました'); render(); } });
+Object.assign(ACTS,{
+  kgnew:()=>kgForm(null),
+  kgedit:(el,d)=>{ const x=kgFind(d.id); if(x) kgForm(x); },
+  kgdel:(el,d)=>{ const x=kgFind(d.id); if(x) askDel('「'+h(x.name)+'」の期限を<br>削除しますか？<br><small>写真は写真帳に残ります</small>',()=>{ S.kigen=S.kigen.filter(y=>y!==x); save(); toast('🗑 削除しました'); render(); }); },
+  kgphoto:(el,d)=>{ const x=kgFind(d.id); if(x) kgPhoto(x); },
+  kgshow:async(el,d)=>{ const x=kgFind(d.id); const p=x&&x.pid&&await phGet(x.pid); if(!p){ toast('写真が見つかりません'); return; } sheet('🖼️ '+h(x.name),`<img src="${p.img}" alt="${h(x.name)}" style="width:100%">`); }
+});
