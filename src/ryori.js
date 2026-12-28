@@ -4,10 +4,11 @@ const fridgeDue=x=>{ const L=[]; if(x.exp) L.push(x.exp); if(x.opened&&Number(x.
 function addDaysStr(d,n){ const x=parseD(d); x.setDate(x.getDate()+n); return ymd(x); }
 const fridgeLeft=x=>Math.round((parseD(fridgeDue(x))-parseD(today()))/864e5);
 const fridgeWord=n=>n<0?`${-n}日 過ぎています`:n===0?'今日まで':`あと${n}日`;
-function fridgeRows(){
-  const L=(S.fridge||[]).filter(x=>fridgeDue(x)&&fridgeLeft(x)<=2);
+/* 12/29 本人：ホームには出さず、1日のカードの下の方に */
+function fridgeDay(s){
+  const t=today(); const L=(S.fridge||[]).filter(x=>fridgeDue(x)&&(s===t?fridgeLeft(x)<=2:s>t&&fridgeDue(x)===s));
   if(!L.length) return '';
-  return `<div class="evs cdrows">${L.map(x=>`<button class="ev cdrow" data-go="ryori"><span class="tm">🧊</span><span class="bd"><b>${h(x.name)}</b><span>${fridgeWord(fridgeLeft(x))}</span></span></button>`).join('')}</div>`;
+  return `<div class="sec dayfridge"><h3>🧊 冷蔵庫の期限</h3><div class="evs cdrows">${L.map(x=>`<button class="ev cdrow" data-go="ryori"><span class="tm">🧊</span><span class="bd"><b>${h(x.name)}</b><span>${s===t?fridgeWord(fridgeLeft(x)):'この日まで'}</span></span></button>`).join('')}</div></div>`;
 }
 const ryBtns=(k,id)=>`<div class="btns kbe"><button class="mini edit" data-act="ryedit" data-k="${k}" data-id="${id}">✏️ 直す</button><button class="mini del" data-act="rydel" data-k="${k}" data-id="${id}">削除</button></div>`;
 function vRyori(){
@@ -16,7 +17,7 @@ function vRyori(){
     return `<div class="sec" style="padding:10px 12px"><b>${h(x.name)}</b>${d?`　<b${n<=2?' style="color:#c0392b"':''}>${fridgeWord(n)}</b>`:''}
     <div class="small muted">${x.opened?'開けた日：'+jpDate(x.opened):''}${x.exp?'　賞味期限：'+jpDate(x.exp):''}</div>${x.memo?`<div class="small">${h(x.memo)}</div>`:''}${ryBtns('fridge',x.id)}</div>`; }).join('');
   return sub('🍳 料理',`<button class="btn big" style="width:100%" data-act="rynew">＋ 冷蔵庫の物・開けた物を足す</button>
-    ${rows||'<p class="small muted">牛乳やソースなど、開けた日や賞味期限を残せます。期限の2日前からホームに出ます。</p>'}
+    ${rows||'<p class="small muted">牛乳やソースなど、開けた日や賞味期限を残せます。期限の2日前から「1日のカード」の下の方に出ます。</p>'}
     <div class="btns"><button class="btn plain" data-go="myrecipe">📖 マイレシピ</button><button class="btn plain" data-go="kaimono">🛒 お買い物メモ</button></div>
     <p class="small muted">お知らせはBOOTINを開いた時に出ます（閉じている間は鳴りません）。献立の提案・料理の記録・旬の一覧は準備中です。</p>`,{crumb:'生活管理 › 日常管理',noNext:1});
 }
