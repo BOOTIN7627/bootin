@@ -2525,3 +2525,15 @@ body.yomuon main.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px
 .kgline{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.25)}
 .kgline span{flex:1;line-height:1.6}
 .kgline button{flex:none}
+/* 12/28 本人（ビジネス版の感想）：予定の入っている日をカレンダーで一目で。色はモードになじむよう、そのモードの線と文字の色から作る */
+.cal .dy.has{background:color-mix(in srgb,var(--line) 45%,var(--card));border-color:color-mix(in srgb,var(--ink) 40%,var(--line));border-width:2px}
+.cal .dy.has .e{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mcg button i{width:6px;height:6px;margin-left:-3px;bottom:0}
+.mcg button.has{background:color-mix(in srgb,var(--line) 55%,transparent)}
+/* 何日分もまとめて入れる */
+.evmulti summary{cursor:pointer}.mpkm{margin:8px 0 2px;font-weight:700}
+.mpk{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.mpk label{display:block}.mpk input{position:absolute;opacity:0;pointer-events:none}
+.mpk span{display:block;padding:7px 0;border:1.5px solid var(--line);border-radius:8px;font-weight:700;background:var(--card)}
+.mpk input:checked+span{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.mpk input:disabled+span{opacity:.35}

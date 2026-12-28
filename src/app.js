@@ -371,8 +371,10 @@ const FORMS={
   event:(f,fd)=>{
     const id=f.dataset.id; const e=id?S.events.find(x=>x.id===id):{id:uid()};
     const tm=k=>fd.get(k+'_h')?fd.get(k+'_h')+':'+fd.get(k+'_m'):'';
-    Object.assign(e,{title:fd.get('title').trim(),date:fd.get('date'),time:fd.get('tmode')==='set'?tm('time'):'',etime:fd.get('tmode')==='set'&&tm('time')?tm('etime'):'',tmode:fd.get('tmode')==='unknown'?'unknown':'',cat:fd.get('cat')||'other',rep:fd.get('rep')||'',until:fd.get('rep')?(fd.get('until')||''):'',cd:!!fd.get('cd'),placeId:fd.get('placeId')||'',place:fd.get('place').trim(),people:fd.getAll('people'),memo:fd.get('memo').trim(),top:!!fd.get('top'),alarm:fd.get('alon')?(fd.get('alarm')||'0'):''});
-    if(!id) S.events.push(e); save(); toast(f.dataset.id?'✅ 予定を直しました':'✅ 予定を登録しました'); stack=['home']; go('day/'+e.date,true);
+    Object.assign(e,{title:fd.get('title').trim(),date:fd.get('date'),time:fd.get('tmode')==='set'?tm('time'):'',etime:fd.get('tmode')==='set'&&tm('time')?tm('etime'):'',tmode:fd.get('tmode')==='unknown'?'unknown':'',cat:fd.get('cat')||'other',rep:fd.get('rep')||'',until:fd.get('rep')?(fd.get('until')||''):'',cd:!!fd.get('cd'),end:!fd.get('rep')&&fd.get('end')>fd.get('date')?fd.get('end'):'',placeId:fd.get('placeId')||'',place:fd.get('place').trim(),people:fd.getAll('people'),memo:fd.get('memo').trim(),top:!!fd.get('top'),alarm:fd.get('alon')?(fd.get('alarm')||'0'):''});
+    if(!id) S.events.push(e);
+    const more=id?[]:fd.getAll('multi').filter(d=>d&&d!==e.date); for(const d of more) S.events.push({...JSON.parse(JSON.stringify(e)),id:uid(),date:d,end:'',rep:'',until:''});
+    save(); toast(f.dataset.id?'✅ 予定を直しました':more.length?`✅ 予定を登録しました（ほか${more.length}日にも）`:'✅ 予定を登録しました'); stack=['home']; go('day/'+e.date,true);
   },
   person:(f,fd)=>{
     const id=f.dataset.id; const p=id?S.people.find(x=>x.id===id):{id:uid(),log:[]};

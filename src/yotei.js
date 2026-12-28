@@ -119,3 +119,20 @@ Object.assign(ACTS,{
     else ACTS.bcsave(); },
   bcsave:async()=>{ const b=await bcBlob(); if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='bootin-card.png'; document.body.appendChild(a); a.click(); a.remove(); toast('✅ 画像を保存しました。LINEで写真として送れます'); },
 });
+
+/* ---- 何日分もまとめて入れる（12/28 本人：ビジネス版の感想「複数日まとめて登録したい」） ---- */
+function evMultiBox(e,isNew){
+  const base=e.date||today(); const [y,m]=base.split('-').map(Number);
+  const month=(yy,mm)=>{ const f=new Date(yy,mm-1,1), n=new Date(yy,mm,0).getDate(); let c=''; for(let i=0;i<f.getDay();i++) c+='<span></span>';
+    for(let d=1;d<=n;d++){ const s=`${yy}-${pad(mm)}-${pad(d)}`; c+=`<label><input type="checkbox" name="multi" value="${s}" ${s===base?'disabled':''}><span>${d}</span></label>`; }
+    return `<div class="mpkm">${yy}年${mm}月</div><div class="mpk">${'日月火水木金土'.split('').map(x=>`<b class="small">${x}</b>`).join('')}${c}</div>`; };
+  const nx=new Date(y,m,1);
+  return `<details class="sec evmulti" ${e.end?'open':''}><summary><b>📆 何日分もまとめて入れる</b> <small id="ev-mcount">${e.end?'（'+jpDate(e.end,false)+'まで）':''}</small></summary>
+    <div class="f" style="margin-top:8px"><label for="ev-end">続けて何日も（出張・旅行など）：終わる日</label><input id="ev-end" type="date" name="end" value="${h(e.end||'')}" min="${h(base)}">
+    <span class="small muted">1つの予定として、始まりの日からこの日まで毎日に出ます。くり返しの予定では使えません。</span></div>
+    ${isNew?`<p class="small" style="margin:10px 0 0"><b>または、ほかの日を押して選ぶ</b>（同じ予定が、選んだ日それぞれに入ります。押した日は色が変わります）</p>${month(y,m)}${month(nx.getFullYear(),nx.getMonth()+1)}`:''}</details>`;
+}
+document.addEventListener('change',ev=>{ const tg=ev.target; if(!tg) return;
+  if(tg.name==='multi'||tg.id==='ev-end'){ const n=document.querySelectorAll('input[name=multi]:checked').length, en=($('#ev-end')||{}).value; const c=$('#ev-mcount'); if(c) c.textContent=[en?'（'+jpDate(en,false)+'まで）':'',n?`（ほか${n}日を選択中）`:''].join(''); }
+  if(tg.id==='ev-date'&&tg.value){ const en=$('#ev-end'); if(en) en.min=tg.value; document.querySelectorAll('input[name=multi]').forEach(x=>{ x.disabled=x.value===tg.value; if(x.disabled) x.checked=false; }); }
+});
