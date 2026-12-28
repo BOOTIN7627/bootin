@@ -2532,3 +2532,6 @@ body.yomuon main.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px
 .zkwarn{font-weight:700}.zkwarn.red{color:#c62828}
 .zkol{margin:0 0 8px;padding-left:1.3em;line-height:1.7}
 .zka{display:block;text-align:center;margin-top:8px}
+.otap{gap:14px}
+.otap .row.pillar{padding-top:16px;padding-bottom:16px}
+.otap .row .t b .newb{display:inline-block;width:auto;margin:0 0 0 8px;padding:1px 8px;color:#fff;font-size:.75rem;border-radius:99px;vertical-align:middle}
