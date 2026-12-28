@@ -2525,3 +2525,10 @@ body.yomuon main.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px
 .kgline{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.25)}
 .kgline span{flex:1;line-height:1.6}
 .kgline button{flex:none}
+/* 魚の図鑑 */
+.zkh{margin:8px 0 4px}
+.zkcard svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;background:#fff;border-radius:10px}
+.zkcard h3{margin:6px 0 2px}.zkcard p{margin:2px 0;line-height:1.6}
+.zkwarn{font-weight:700}.zkwarn.red{color:#c62828}
+.zkol{margin:0 0 8px;padding-left:1.3em;line-height:1.7}
+.zka{display:block;text-align:center;margin-top:8px}
