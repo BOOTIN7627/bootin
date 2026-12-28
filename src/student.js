@@ -19,12 +19,14 @@ function stuTop(){
     ${wd>=1&&wd<=6&&per?`<h3 class="stuh">🏫 今日の時間割</h3><div class="ttday">${per}</div>`:''}</div>`;
 }
 function todoRow(x){ const t=today(); const late=x.due&&x.due<t&&!x.done;
-  return `<div class="todo ${x.done?'done':''}"><button class="ck" data-act="todock" data-id="${x.id}" aria-label="${x.done?'やっていないに戻す':'できた'}">${x.done?'✓':''}</button><span class="tdt">${h(x.t)}${x.due?`<small class="${late?'late':''}">${x.due===t?'今日まで':late?'期限すぎ '+(+x.due.slice(5,7))+'/'+(+x.due.slice(8)):'〜'+(+x.due.slice(5,7))+'/'+(+x.due.slice(8))}</small>`:''}</span><button class="mini edit" data-act="todoedit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="tododel" data-id="${x.id}">削除</button></div>`; }
+  return `<div class="todo ${x.done?'done':''}"><button class="ck" data-act="todock" data-id="${x.id}" aria-label="${x.done?'やっていないに戻す':'できた'}">${x.done?'✓':''}</button><span class="tdt">${h(x.t)}${x.rep?`<small>🔁 ${({d:'毎日',w:'毎週',m:'毎月'})[x.rep]}</small>`:''}${(x.subs||[]).length?`<small>${x.subs.filter(s=>s.done).length}/${x.subs.length}</small>`:''}${x.due?`<small class="${late?'late':''}">${x.due===t?'今日まで':late?'期限すぎ '+(+x.due.slice(5,7))+'/'+(+x.due.slice(8)):'〜'+(+x.due.slice(5,7))+'/'+(+x.due.slice(8))}</small>`:''}</span><button class="mini edit" data-act="todoedit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="tododel" data-id="${x.id}">削除</button></div>${(x.subs||[]).length&&!x.done?`<div class="tdsubs">${x.subs.map((s,i)=>`<button class="tdsub ${s.done?'done':''}" data-act="todosub" data-id="${x.id}" data-i="${i}"><span class="ck">${s.done?'✓':''}</span>${h(s.t)}</button>`).join('')}</div>`:''}`; }
 function vTodo(){
   const L=(S.todos||[]).slice().sort((a,b)=>(a.done-b.done)||(a.due||'9').localeCompare(b.due||'9'));
   const done=L.filter(x=>x.done).length;
   return sub('やること',`<form class="sec" data-form="todo"><div class="f"><input name="t" required placeholder="例：数学のプリント" aria-label="やること"></div>
-    <div class="two"><div class="f"><label for="td-d">いつまで（なくてもよい）</label><input id="td-d" type="date" name="due"></div><div class="f" style="align-self:end"><button class="btn" type="submit">登録する</button></div></div></form>
+    <div class="two"><div class="f"><label for="td-d">いつまで</label><input id="td-d" type="date" name="due"></div><div class="f"><label for="td-r">くり返し</label><select id="td-r" name="rep"><option value="">なし</option><option value="d">毎日</option><option value="w">毎週</option><option value="m">毎月</option></select></div></div>
+    <p class="small muted" style="margin:0 0 6px">くり返しにすると、「できた」を押した時に次の分が自動で入ります。小さく分けたいときは、登録したあと「✏️ 直す」で「小分け」に書けます。</p>
+    <div class="btns" style="margin:0"><button class="btn" type="submit">登録する</button></div></form>
     <div class="sec">${L.length?L.map(todoRow).join(''):'<p class="muted" style="margin:0">まだありません。</p>'}
     ${done?`<div class="btns"><button class="btn plain" data-act="tododone">できたもの（${done}件）を消す</button></div>`:''}</div>${S.set.mode==='student'?'':nextNav([],'ビジネス/仕事の道具/やること')}`,{crumb:S.set.mode==='student'?'ジュニア':'ビジネス › 仕事の道具'});
 }
@@ -110,7 +112,12 @@ function vFamCall(){
 }
 Object.assign(ACTS,{
   tododel:el=>{ const x=(S.todos||[]).find(y=>y.id===el.dataset.id); if(!x) return; if(!sure(el,'「'+h(x.t)+'」を<br>削除しますか？')) return; S.todos=S.todos.filter(y=>y!==x); save(); toast('🗑️ 削除しました'); render(); },
-  todock:el=>{ const x=(S.todos||[]).find(t=>t.id===el.dataset.id); if(x){ x.done=!x.done; save(); render(); } },
+  todock:el=>{ const x=(S.todos||[]).find(t=>t.id===el.dataset.id); if(!x) return; x.done=!x.done;
+    /* くり返しのやることは、できたら次の分を入れる（他の予定アプリと比べた6番） */
+    if(x.done&&x.rep&&!x.nextMade){ const b=x.due||today(); const d=parseD(b); if(x.rep==='d') d.setDate(d.getDate()+1); else if(x.rep==='w') d.setDate(d.getDate()+7); else d.setMonth(d.getMonth()+1);
+      S.todos.push({id:uid(),t:x.t,due:ymd(d),rep:x.rep,subs:(x.subs||[]).map(s=>({t:s.t,done:false})),done:false}); x.nextMade=true; toast('✅ できました。次の分（'+(d.getMonth()+1)+'/'+d.getDate()+'まで）を入れました'); }
+    save(); render(); },
+  todosub:el=>{ const x=(S.todos||[]).find(t=>t.id===el.dataset.id); const s=x&&(x.subs||[])[+el.dataset.i]; if(!s) return; s.done=!s.done; if(x.subs.every(y=>y.done)) toast('小分けが全部できました。上の □ を押すと、このやることが「できた」になります'); save(); render(); },
   tododone:()=>{ S.todos=(S.todos||[]).filter(x=>!x.done); save(); render(); },
   ttedit:()=>{ UI.ttEdit=true; render(); },
   ttcancel:()=>{ UI.ttEdit=false; render(); },
@@ -121,7 +128,7 @@ Object.assign(ACTS,{
   brainend:()=>{ BR=null; render(); },
   pinunlock:()=>{ const v=($('#pin-in')||{}).value||''; if(v===S.set.parentPin){ UI.pinOk=true; render(); } else toast('合言葉がちがいます'); }
 });
-FORMS.todo=(f,fd)=>{ const t=String(fd.get('t')||'').trim(); if(!t) return; S.todos=S.todos||[]; S.todos.push({id:uid(),t,due:fd.get('due')||'',done:false}); save(); render(); };
+FORMS.todo=(f,fd)=>{ const t=String(fd.get('t')||'').trim(); if(!t) return; S.todos=S.todos||[]; S.todos.push({id:uid(),t,due:fd.get('due')||'',rep:fd.get('rep')||'',done:false}); save(); toast('✅ 登録しました'); render(); };
 function kidSc(f){ const id=f.dataset.kid; const k=id&&(S.kids||[]).find(x=>x.id===id); if(k) return (k.school=k.school||{}); return (S.school=S.school||{}); }
 FORMS.tt=(f,fd)=>{ const sc=kidSc(f); const tt={}; for(const [k,v] of fd.entries()) if(k.startsWith('tt_')&&String(v).trim()) tt[k.slice(3)]=String(v).trim(); sc.tt=tt; UI.ttEdit=false; save(); toast('保存しました'); render(); };
 FORMS.test=(f,fd)=>{ S.tests=S.tests||[]; const name=String(fd.get('name')||'').trim(); UI.lastTest=name; S.tests.push({id:uid(),kid:f.dataset.kid||'',date:fd.get('date'),name,subj:String(fd.get('subj')).trim(),score:String(fd.get('score')).trim(),max:String(fd.get('max')||'').trim(),rank:String(fd.get('rank')||'').trim(),of:String(fd.get('of')||'').trim()}); save(); toast('入れました'); render(); };
