@@ -192,7 +192,8 @@ function vDay(s){
     ${s!==today()?`<button class="kk" data-go-r="day/${today()}">今日へ</button>`:''}</div>
   <!-- 12/22 本人「予定を入れる・月のカレンダーがスクロールしないと出ない」→ 日付のすぐ下に。予定も天気より上に -->
   <div class="btns daybtns"><button class="btn" data-go="evnew/${s}">＋ 予定を入れる</button><button class="btn plain" data-go="cal/${s.slice(0,7)}">📅 月のカレンダー</button></div>
-  ${items.length||gm.length?`<div class="evs dayevs">${items.map(it=>evRow(it,s,false,true).replace('<b>',`<b><i class="evdot" style="background:${it.color}"></i>`)).join('')}${gm.length?`<button class="gomiband" data-go="gomi">🗑️ <b>ゴミ出し</b>　${gm.map(g=>`${g.em||''}${h(g.name)}`).join('・')}<span class="go">›</span></button>`:''}</div>`:`<div class="empty">この日の予定はありません。</div>`}
+  ${typeof dayTLToggle==='function'?dayTLToggle(items):''}
+  ${UI.dayTL&&typeof dayTimeline==='function'&&items.some(it=>it.time)?dayTimeline(items,s):items.length||gm.length?`<div class="evs dayevs">${items.map(it=>evRow(it,s,false,true).replace('<b>',`<b><i class="evdot" style="background:${it.color}"></i>`)).join('')}${gm.length?`<button class="gomiband" data-go="gomi">🗑️ <b>ゴミ出し</b>　${gm.map(g=>`${g.em||''}${h(g.name)}`).join('・')}<span class="go">›</span></button>`:''}</div>`:`<div class="empty">この日の予定はありません。</div>`}
   ${dayInfo(s)}
   ${medDay(s)}
   <div class="sec"><div class="sh"><h3>📝 この日のメモ</h3><span class="mbtns">${speechOK()?'<button class="btn plain" data-act="qmemomic" style="flex:none">🎤 話して書く</button>':''}<button class="btn plain" data-act="memopick" style="flex:none">✏️ メモを書く</button></span></div>${dayMemos(s)}</div>
