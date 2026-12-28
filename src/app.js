@@ -44,7 +44,7 @@ function routeView(r){
     case 'bosai': return vBosai();
     case 'guide': return vGuide();
     case 'gomi': return vGomi();
-    case 'otayori': return vOtayori();
+    case 'otayori': return vOtayori(arg);
     case 'search': return vSearch(arg);
     case 'menu': return vMenuPage();
     case 'settings': return vSettings();
