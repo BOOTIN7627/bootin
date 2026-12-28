@@ -152,3 +152,82 @@ Object.assign(ACTS,{
       :'<p>まだありません。機能を使うと、ここに新しい順で6つまで出ます。</p>'); },
   recgo:(el,d)=>{ $('.sheet-bg')?.remove(); openNode(d.id); },
 });
+
+/* ---- Googleカレンダーとファイルで受け渡し（12/28 本人：C＝審査なしの形を先に。Googleとは直接つながない） ---- */
+function icsUnfold(t){ return String(t).replace(/\r\n/g,'\n').replace(/\n[ \t]/g,''); }
+function icsVal(v){ return String(v||'').replace(/\\n/gi,'\n').replace(/\\([,;\\])/g,'$1').trim(); }
+function icsDate(line){ /* [params, value] → {date:'YYYY-MM-DD', time:'HH:MM'|''} を日本時間で */
+  const [p,v]=line; if(!v) return null; const m=v.match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/); if(!m) return null;
+  if(!m[4]) return {date:`${m[1]}-${m[2]}-${m[3]}`,time:''};
+  let d; if(m[7]) d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])); else d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
+  return {date:ymd(d),time:pad(d.getHours())+':'+pad(d.getMinutes())}; }
+function icsParse(text){
+  const out=[]; let cur=null;
+  for(const raw of icsUnfold(text).split('\n')){ const i=raw.indexOf(':'); if(i<0) continue; const k=raw.slice(0,i), v=raw.slice(i+1), name=k.split(';')[0].toUpperCase();
+    if(name==='BEGIN'&&v.trim()==='VEVENT'){ cur={ex:[]}; continue; } if(!cur) continue;
+    if(name==='END'&&v.trim()==='VEVENT'){ out.push(cur); cur=null; continue; }
+    if(name==='DTSTART') cur.st=icsDate([k,v.trim()]); else if(name==='DTEND') cur.en=icsDate([k,v.trim()]);
+    else if(name==='SUMMARY') cur.title=icsVal(v); else if(name==='LOCATION') cur.place=icsVal(v); else if(name==='DESCRIPTION') cur.memo=icsVal(v);
+    else if(name==='UID') cur.uid=v.trim(); else if(name==='RRULE') cur.rr=v.trim(); else if(name==='EXDATE') v.split(',').forEach(x=>{ const d=icsDate([k,x.trim()]); if(d) cur.ex.push(d.date); });
+    else if(name==='RECURRENCE-ID') cur.rid=1; else if(name==='STATUS') cur.status=v.trim(); }
+  return out; }
+function icsToEv(x){
+  if(!x.st||!x.title||x.status==='CANCELLED') return null;
+  const e={title:x.title.slice(0,80),date:x.st.date,time:x.st.time,etime:'',tmode:'',cat:'other',rep:'',until:'',end:'',placeId:'',place:(x.place||'').slice(0,80),people:[],memo:(x.memo||'').slice(0,500),top:false,alarm:'',gid:x.uid||'',src:'google',skip:x.ex.slice()};
+  if(x.en){ if(x.st.time&&x.en.date===x.st.date) e.etime=x.en.time; if(!x.st.time){ const last=addDays(x.en.date,-1); if(last>x.st.date) e.end=last; } else if(x.en.date>x.st.date) e.end=x.en.date; }
+  if(x.rr){ const r=Object.fromEntries(x.rr.split(';').map(s=>s.split('='))); const iv=+(r.INTERVAL||1);
+    if(r.FREQ==='DAILY'&&iv===1) e.rep='d';
+    else if(r.FREQ==='WEEKLY'&&r.BYDAY==='MO,TU,WE,TH,FR') e.rep='wd';
+    else if(r.FREQ==='WEEKLY'&&iv<=2&&(!r.BYDAY||!r.BYDAY.includes(','))) e.rep=iv===2?'2w':'w';
+    else if(r.FREQ==='MONTHLY'&&iv===1) e.rep=/^\d[A-Z]{2}$/.test(r.BYDAY||'')?'mn':'m';
+    else if(r.FREQ==='YEARLY'&&iv===1) e.rep='y';
+    else e.memo=(e.memo?e.memo+'\n':'')+'（Googleでは複雑なくり返しの予定です。BOOTINでは最初の日だけ入れました）';
+    if(e.rep&&r.UNTIL){ const u=icsDate(['',r.UNTIL]); if(u) e.until=u.date; } if(e.rep&&r.COUNT) e.memo=(e.memo?e.memo+'\n':'')+'（回数の決まったくり返し：'+r.COUNT+'回）'; e.end=''; }
+  return e; }
+async function unzipIcs(buf){ /* Googleの「エクスポート」はzip。中の .ics を取り出す */
+  const u=new Uint8Array(buf), dv=new DataView(buf), texts=[]; let i=0;
+  while(i+30<u.length&&dv.getUint32(i,true)===0x04034b50){ const meth=dv.getUint16(i+8,true), csz=dv.getUint32(i+18,true), nl=dv.getUint16(i+26,true), xl=dv.getUint16(i+28,true);
+    const name=new TextDecoder().decode(u.subarray(i+30,i+30+nl)); const st=i+30+nl+xl; const data=u.subarray(st,st+csz);
+    if(/\.ics$/i.test(name)){ let b=data; if(meth===8){ const ds=new DecompressionStream('deflate-raw'); b=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer()); } texts.push(new TextDecoder().decode(b)); }
+    i=st+csz; }
+  return texts; }
+async function gImport(file){
+  try{ const buf=await file.arrayBuffer(); const head=new Uint8Array(buf.slice(0,2)); const texts=head[0]===0x50&&head[1]===0x4b?await unzipIcs(buf):[new TextDecoder().decode(buf)];
+    const from=addDays(today(),-365); let add=0,upd=0,old=0;
+    for(const t of texts) for(const x of icsParse(t)){ if(x.rid) continue; const e=icsToEv(x); if(!e) continue; if(!e.rep&&(e.end||e.date)<from){ old++; continue; }
+      const ex=e.gid&&S.events.find(y=>y.gid===e.gid); if(ex){ Object.assign(ex,{...e,id:ex.id,cat:ex.cat,people:ex.people,top:ex.top,alarm:ex.alarm,cd:ex.cd}); upd++; } else { S.events.push({id:uid(),...e}); add++; } }
+    if(!add&&!upd){ toast('取り込める予定が見つかりませんでした。Googleカレンダーから書き出したファイルか確かめてください'); return; }
+    save(); $('.sheet-bg')?.remove(); toast(add?`✅ Googleカレンダーから${add}件を取り込みました${upd?`（${upd}件は新しい内容に直しました）`:''}`:`✅ ${upd}件を新しい内容に直しました（もう入っていた予定です）`); render();
+  }catch(e){ toast('読み込めませんでした。Googleカレンダーから書き出したファイルか確かめてください'); } }
+function icsEsc(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1'); }
+function icsBuild(list){
+  const D=s=>s.replace(/-/g,''), T=t=>t.replace(':','')+'00'; const BD=['SU','MO','TU','WE','TH','FR','SA'];
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BOOTIN//JA','CALSCALE:GREGORIAN','X-WR-TIMEZONE:Asia/Tokyo'];
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  for(const e of list){ L.push('BEGIN:VEVENT','UID:'+(e.gid||e.id+'@bootin'),'DTSTAMP:'+stamp,'SUMMARY:'+icsEsc(e.title));
+    if(e.time){ L.push('DTSTART;TZID=Asia/Tokyo:'+D(e.date)+'T'+T(e.time)); const en=e.etime||(()=>{ const [a,b]=e.time.split(':').map(Number); const m=Math.min(23*60+59,a*60+b+60); return pad(Math.floor(m/60))+':'+pad(m%60); })(); L.push('DTEND;TZID=Asia/Tokyo:'+D(e.end||e.date)+'T'+T(en)); }
+    else { L.push('DTSTART;VALUE=DATE:'+D(e.date),'DTEND;VALUE=DATE:'+D(addDays(e.end||e.date,1))); }
+    const d0=parseD(e.date); const rr={d:'FREQ=DAILY',wd:'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',w:'FREQ=WEEKLY','2w':'FREQ=WEEKLY;INTERVAL=2',mn:'FREQ=MONTHLY;BYDAY='+Math.ceil(d0.getDate()/7)+BD[d0.getDay()],m:'FREQ=MONTHLY',y:'FREQ=YEARLY'}[e.rep||''];
+    if(rr) L.push('RRULE:'+rr+(e.until?';UNTIL='+D(e.until)+'T235959Z':'')); if(rr&&(e.skip||[]).length) L.push(e.time?'EXDATE;TZID=Asia/Tokyo:'+e.skip.map(x=>D(x)+'T'+T(e.time)).join(','):'EXDATE;VALUE=DATE:'+e.skip.map(D).join(','));
+    if(e.place) L.push('LOCATION:'+icsEsc(e.place)); if(e.memo) L.push('DESCRIPTION:'+icsEsc(e.memo+'\n（BOOTINから）'));
+    L.push('END:VEVENT'); }
+  L.push('END:VCALENDAR'); return L.join('\r\n'); }
+function vGsync(){
+  const n=S.events.filter(e=>e.src!=='google'&&(e.rep||(e.end||e.date)>=today())).length;
+  return sub('Googleカレンダーと受け渡し',`${sayBoo('Googleカレンダーとは、ファイルで予定を受け渡すよ。Googleとは直接つながないから、登録や審査は要らないよ。')}
+  <div class="sec"><h3>📥 Googleカレンダーの予定を、BOOTINに入れる</h3>
+    <ol class="small" style="margin:0 0 8px;padding-left:1.3em;line-height:1.8"><li><b>パソコン</b>でGoogleカレンダーを開き、右上の⚙（歯車）→「設定」を押す</li><li>左の「インポート / エクスポート」→「エクスポート」を押す（ファイルができます）</li><li>そのファイルをスマホに送る（Googleドライブに入れるか、LINEで自分に送る）</li><li>下の「ファイルを選ぶ」で、そのファイルを選ぶ</li></ol>
+    <label class="btn big w" style="text-align:center">📂 ファイルを選ぶ<input type="file" id="gsync-in" accept=".ics,.zip,text/calendar,application/zip" hidden></label>
+    <p class="small muted" style="margin:6px 0 0">同じファイルをもう一度入れても、同じ予定が2つにはなりません（新しい内容に直ります）。1年より前の予定は入れません。</p></div>
+  <div class="sec"><h3>📤 BOOTINの予定を、Googleカレンダーにまとめて入れる</h3>
+    <p class="small" style="margin:0 0 6px">これから先の予定とくり返しの予定、<b>${n}件</b>を1つのファイルにします。</p>
+    <div class="btns" style="margin:0"><button class="btn w" data-act="gexport">📤 ファイルを作って送る</button></div>
+    <ol class="small" style="margin:6px 0 0;padding-left:1.3em;line-height:1.8"><li>できたファイルを、パソコンに送る（Googleドライブかメール）</li><li>パソコンのGoogleカレンダーで ⚙→「設定」→「インポート / エクスポート」→「インポート」でファイルを選ぶ</li></ol>
+    <p class="small muted" style="margin:6px 0 0">1件だけなら、予定の画面の「📅 Googleカレンダーにも入れる」がスマホだけでできて簡単です。</p></div>`,{crumb:'生活管理 › カレンダー'}); }
+document.addEventListener('change',ev=>{ if(ev.target&&ev.target.id==='gsync-in'&&ev.target.files[0]) gImport(ev.target.files[0]); });
+Object.assign(ACTS,{
+  gexport:async()=>{ const L=S.events.filter(e=>e.src!=='google'&&(e.rep||(e.end||e.date)>=today())); if(!L.length){ toast('送る予定がありません'); return; }
+    const f=new File([icsBuild(L)],'bootin-yotei.ics',{type:'text/calendar'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:'BOOTINの予定'}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download='bootin-yotei.ics'; document.body.appendChild(a); a.click(); a.remove(); toast('✅ ファイルを保存しました（bootin-yotei.ics）'); },
+});
