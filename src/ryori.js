@@ -13,6 +13,7 @@ function vRyori(){
   return sub('🍳 料理',`<button class="btn big" style="width:100%" data-act="rynew">＋ 冷蔵庫の物・開けた物を足す</button>
     ${rows||'<p class="small muted">牛乳やソースなど、開けた日や賞味期限を残せます。期限の2日前から「1日のカード」の下の方に出ます。押して「完了」で消せます。</p>'}
     <div class="btns"><button class="btn plain" data-go="myrecipe">📖 マイレシピ</button><button class="btn plain" data-go="kaimono">🛒 お買い物メモ</button></div>
+    ${dueToggle('fridge')}
     <p class="small muted">1日のカードはBOOTINを開いた時に見られます（閉じている間は鳴りません）。献立の提案・料理の記録・旬の一覧は準備中です。</p>`,{crumb:'生活管理 › 日常管理',noNext:1});
 }
 const RC_CATS=['簡単料理','日々の料理','来客対応料理','スイーツ','その他'];

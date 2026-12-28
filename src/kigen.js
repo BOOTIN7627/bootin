@@ -14,6 +14,7 @@ function vKigen(){
   return sub('📇 期限の一覧',`<button class="btn big" style="width:100%" data-act="kgnew">＋ 期限を足す</button>
     ${rows||'<p class="small muted">まだ登録がありません。免許証・保険証・パスポート・車検・定期券などの期限を足してください。</p>'}
     <div class="sec"><div class="f"><label for="kg-days">1日のカードに出すのは何日前から（いつもの日数）</label><select id="kg-days">${[7,14,30,60,90].map(n=>`<option value="${n}" ${n===kgDays()?'selected':''}>${n}日前から</option>`).join('')}</select></div></div>
+    ${dueToggle('kigen')}
     <p class="small muted">近づくと「1日のカード」の下の方に出ます。押して「完了」にすると出なくなります（新しい期限に直すと、また近くで出ます）。閉じている間は鳴りません。番号（免許証番号など）は書かないでください。写真はこのスマホの中の「写真帳」にも入り、バックアップのファイルにも含まれます。人に渡さないようご注意ください。</p>`,{crumb:'私と家族 › プライベート',noNext:1});
 }
 function kgForm(x){
@@ -50,10 +51,13 @@ const DUE={
 const dueDone=(k,x)=>x.done===DUE[k].key(x);
 function dueDay(s){
   const t=today(); if(s<t) return '';
-  const rows=Object.entries(DUE).map(([k,d])=>d.L().filter(x=>!dueDone(k,x)&&(s===t?d.near(x):d.date(x)===s)).sort((a,b)=>String(d.date(a)).localeCompare(String(d.date(b))))
+  const rows=Object.entries(DUE).filter(([k])=>!(S.set.dueOff||{})[k]).map(([k,d])=>d.L().filter(x=>!dueDone(k,x)&&(s===t?d.near(x):d.date(x)===s)).sort((a,b)=>String(d.date(a)).localeCompare(String(d.date(b))))
     .map(x=>`<button class="ev cdrow" data-act="dueopen" data-k="${k}" data-id="${x.id}"><span class="tm">${d.em}</span><span class="bd"><b>${h(d.word(x))}</b><span>${s===t?d.sub(x):'この日まで'}</span></span></button>`).join('')).join('');
   return rows?`<div class="sec daydue"><h3>⏰ 期限と、そろそろの物</h3><div class="evs cdrows">${rows}</div></div>`:'';
 }
+/* 12/29 本人：出すかどうかは各自で選ぶ */
+const dueToggle=k=>`<label class="ck" style="display:block;margin:12px 0"><input type="checkbox" data-duetg="${k}" ${(S.set.dueOff||{})[k]?'':'checked'}> 「1日のカード」に知らせを出す</label>`;
+document.addEventListener('change',e=>{ const k=e.target.dataset&&e.target.dataset.duetg; if(!k) return; S.set.dueOff=S.set.dueOff||{}; S.set.dueOff[k]=!e.target.checked; save(); toast('✅ 登録しました'); });
 const dueFind=d=>(DUE[d.k]?DUE[d.k].L():[]).find(x=>x.id===d.id);
 Object.assign(ACTS,{
   dueopen:(el,d)=>{ const x=dueFind(d); if(!x) return; const u=DUE[d.k];

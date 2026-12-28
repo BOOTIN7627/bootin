@@ -35,6 +35,7 @@ function vZaiko(){
     <div class="choose" style="margin:6px 0">${KAI_SAMPLES.filter(n=>!have.has(n)).map(n=>`<button class="chip" data-act="stsample" data-v="${n}">＋${n}</button>`).join('')}</div>
     ${rows||'<p class="small muted">よく使う物を登録してください。「残り少ない」を押すとお買い物メモに入ります。</p>'}
     <div class="btns"><button class="btn plain" data-go="kaimono">🛒 お買い物メモを見る</button></div>
+    ${dueToggle('stock')}
     <p class="small muted">2回以上「買った」を記録すると、なくなる頃に「そろそろ」と「1日のカード」の下の方に出ます。賞味期限は「直す」で入れられます。</p>`,{crumb:'生活管理 › 日常管理',noNext:1});
 }
 const stockNew=name=>{ S.stock=S.stock||[]; if(!S.stock.some(x=>x.name===name)) S.stock.push({id:uid(),name,buys:[]}); };

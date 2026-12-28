@@ -21,6 +21,7 @@ function vSouji(){
     <div class="choose" style="margin:6px 0">${CLEAN_S.filter(v=>!haveC.has(v[0])).map(v=>`<button class="chip" data-act="sjcl" data-v="${v[0]}" data-d="${v[1]}">＋${v[0]}</button>`).join('')}</div>
     ${C.map(crow).join('')}
     <button class="btn plain" style="width:100%" data-act="sjnew" data-k="clean">＋ 自分で場所を足す</button>
+    ${dueToggle('clean')}
     <p class="small muted">次の目安の日が来ると「1日のカード」の下の方に出ます。衣替え・洗濯表示・クリーニングの記録は準備中です。</p>`,{crumb:'生活管理 › 日常管理',noNext:1});
 }
 const sjSave=m=>{ save(); toast(m); render(); };
