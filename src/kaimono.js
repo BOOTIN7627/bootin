@@ -8,11 +8,6 @@ function stockDue(x){
   const b=x.buys||[]; if(b.length>=2){ const gap=(parseD(b[b.length-1])-parseD(b[0]))/(b.length-1)/864e5; const past=(parseD(today())-parseD(b[b.length-1]))/864e5; if(past>=gap*.85) return `そろそろ（いつも約${Math.round(gap)}日でなくなります）`; }
   return '';
 }
-function zaikoRows(){
-  const L=(S.stock||[]).filter(x=>!x.low&&stockDue(x));
-  if(!L.length) return '';
-  return `<div class="evs cdrows">${L.map(x=>`<button class="ev cdrow" data-go="zaiko"><span class="tm">🧺</span><span class="bd"><b>${h(x.name)}</b><span>${stockDue(x)}</span></span></button>`).join('')}</div>`;
-}
 const kaiEdBtns=(k,id)=>`<div class="btns kbe"><button class="mini edit" data-act="kaiedit" data-k="${k}" data-id="${id}">✏️ 直す</button><button class="mini del" data-act="kaidel" data-k="${k}" data-id="${id}">削除</button></div>`;
 const kaiInput=(id,ph,act)=>`<form class="kaiform" data-k="${act}" style="display:flex;gap:8px"><input class="search" id="${id}" placeholder="${ph}" style="flex:1;min-width:0" aria-label="${ph}"><button class="btn" type="submit" style="white-space:nowrap;flex:none">登録する</button></form>`;
 function vKaimono(){
@@ -40,7 +35,7 @@ function vZaiko(){
     <div class="choose" style="margin:6px 0">${KAI_SAMPLES.filter(n=>!have.has(n)).map(n=>`<button class="chip" data-act="stsample" data-v="${n}">＋${n}</button>`).join('')}</div>
     ${rows||'<p class="small muted">よく使う物を登録してください。「残り少ない」を押すとお買い物メモに入ります。</p>'}
     <div class="btns"><button class="btn plain" data-go="kaimono">🛒 お買い物メモを見る</button></div>
-    <p class="small muted">2回以上「買った」を記録すると、なくなる頃に「そろそろ」とホームに出ます（BOOTINを開いた時）。賞味期限は「直す」で入れられます。</p>`,{crumb:'生活管理 › 日常管理',noNext:1});
+    <p class="small muted">2回以上「買った」を記録すると、なくなる頃に「そろそろ」と「1日のカード」の下の方に出ます。賞味期限は「直す」で入れられます。</p>`,{crumb:'生活管理 › 日常管理',noNext:1});
 }
 const stockNew=name=>{ S.stock=S.stock||[]; if(!S.stock.some(x=>x.name===name)) S.stock.push({id:uid(),name,buys:[]}); };
 function stockBought(x){ x.buys=x.buys||[]; if(x.buys[x.buys.length-1]!==today()) x.buys.push(today()); x.buys=x.buys.slice(-6); x.low=false; x.exp=''; }
