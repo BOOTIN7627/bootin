@@ -231,3 +231,6 @@ Object.assign(ACTS,{
     if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:'BOOTINの予定'}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
     const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download='bootin-yotei.ics'; document.body.appendChild(a); a.click(); a.remove(); toast('✅ ファイルを保存しました（bootin-yotei.ics）'); },
 });
+
+/* ---- 予定を写す（くらべた結果の4番：TimeTree などにある「予定のコピー」） ---- */
+Object.assign(ACTS,{ evcopy:(el,d)=>{ UI.evCopy=d.id; go('evnew/'+today()); toast('写しました。日にちを選んで「登録する」を押してください'); } });
