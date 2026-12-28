@@ -13,7 +13,8 @@ function vSouji(){
   const crow=x=>{ const nx=cleanNext(x), due=nx&&nx<=today(); return `<div class="sec" style="padding:10px 12px"><b>${h(x.name)}</b>　<span class="small muted">${cleanDays(Number(x.days)||30)}ごと</span>
     <div class="small">${x.last?`前回：${jpDate(x.last)}<br><span${due?' style="color:#c0392b;font-weight:700"':''}>次の目安：${jpDate(nx)}</span>`:'まだ記録がありません'}</div>
     <button class="btn plain" style="width:100%" data-act="sjdid" data-id="${x.id}">🧹 今日やった</button>${sjBtns('clean',x.id)}</div>`; };
-  return sub('🧹 掃除',`<h3>🎍 大掃除のリスト${O.length?`　<span class="small">${n}／${O.length} 済み</span>`:''}</h3>
+  return sub('🧹 掃除',`${more('<p>上は大掃除のリストです。場所を足して、終わったら押します。次の年はまた空の印から使えます。</p><p>下はふだんの掃除の記録です。「今日やった」を押すと次の目安の日が出て、その日が来ると「1日のカード」の下の方に出ます。ペースは「直す」で変えられます。</p><p>衣替え・洗濯表示・クリーニングの記録は準備中です。</p>')}
+    <h3>🎍 大掃除のリスト${O.length?`　<span class="small">${n}／${O.length} 済み</span>`:''}</h3>
     <div class="choose" style="margin:6px 0">${OSOJI_S.filter(v=>!haveO.has(v)).map(v=>`<button class="chip" data-act="sjos" data-v="${v}">＋${v}</button>`).join('')}</div>
     ${O.map(orow).join('')||'<p class="small muted">上の場所を押すと足せます。</p>'}
     <button class="btn plain" style="width:100%" data-act="sjnew" data-k="osoji">＋ 自分で場所を足す</button>
@@ -21,8 +22,7 @@ function vSouji(){
     <div class="choose" style="margin:6px 0">${CLEAN_S.filter(v=>!haveC.has(v[0])).map(v=>`<button class="chip" data-act="sjcl" data-v="${v[0]}" data-d="${v[1]}">＋${v[0]}</button>`).join('')}</div>
     ${C.map(crow).join('')}
     <button class="btn plain" style="width:100%" data-act="sjnew" data-k="clean">＋ 自分で場所を足す</button>
-    ${dueToggle('clean')}
-    <p class="small muted">次の目安の日が来ると「1日のカード」の下の方に出ます。衣替え・洗濯表示・クリーニングの記録は準備中です。</p>`,{crumb:'生活管理 › 日常管理',noNext:1});
+    ${dueToggle('clean')}`,{crumb:'生活管理 › 日常管理',noNext:1});
 }
 const sjSave=m=>{ save(); toast(m); render(); };
 function sjForm(k,x){

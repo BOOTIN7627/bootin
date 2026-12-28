@@ -10,17 +10,18 @@ function vRyori(){
   const rows=(S.fridge||[]).slice().sort((a,b)=>key(a).localeCompare(key(b))).map(x=>{ const d=fridgeDue(x), n=d?fridgeLeft(x):null;
     return `<div class="sec" style="padding:10px 12px"><b>${h(x.name)}</b>${d?`　<b${n<=2?' style="color:#c0392b"':''}>${fridgeWord(n)}</b>`:''}
     <div class="small muted">${x.opened?'開けた日：'+jpDate(x.opened):''}${x.exp?'　賞味期限：'+jpDate(x.exp):''}</div>${x.memo?`<div class="small">${h(x.memo)}</div>`:''}${ryBtns('fridge',x.id)}</div>`; }).join('');
-  return sub('🍳 料理',`<button class="btn big" style="width:100%" data-act="rynew">＋ 冷蔵庫の物・開けた物を足す</button>
+  return sub('🍳 料理',`${more('<p>牛乳やソースなど、開けた日や賞味期限を残す画面です。「開けてから何日で使い切る」も入れられます。</p><p>期限の2日前から「1日のカード」の下の方に出ます。押して「完了」で消せます。出すかどうかは下のチェックで選べます。</p><p>献立の提案・料理の記録・旬の一覧は準備中です。</p>')}
+    <button class="btn big" style="width:100%" data-act="rynew">＋ 冷蔵庫の物・開けた物を足す</button>
     ${rows||'<p class="small muted">牛乳やソースなど、開けた日や賞味期限を残せます。期限の2日前から「1日のカード」の下の方に出ます。押して「完了」で消せます。</p>'}
     <div class="btns"><button class="btn plain" data-go="myrecipe">📖 マイレシピ</button><button class="btn plain" data-go="kaimono">🛒 お買い物メモ</button></div>
-    ${dueToggle('fridge')}
-    <p class="small muted">1日のカードはBOOTINを開いた時に見られます（閉じている間は鳴りません）。献立の提案・料理の記録・旬の一覧は準備中です。</p>`,{crumb:'生活管理 › 日常管理',noNext:1});
+    ${dueToggle('fridge')}`,{crumb:'生活管理 › 日常管理',noNext:1});
 }
 const RC_CATS=['簡単料理','日々の料理','来客対応料理','スイーツ','その他'];
 function vMyRecipe(){
   const f=UI.rcCat||'';
   const L=(S.recipes||[]).filter(x=>!f||x.cat===f);
-  return sub('📖 マイレシピ',`<button class="btn big" style="width:100%" data-act="rcnew">＋ レシピを書く</button>
+  return sub('📖 マイレシピ',`${more('<p>自分のレシピを書き留める画面です。「＋ レシピを書く」で名前と材料を入れます。</p><p>開いたレシピで「作り方の工程を足す」を押すと、工程ごとに写真を付けられます。写真はこのスマホの「写真帳」に入ります。</p>')}
+    <button class="btn big" style="width:100%" data-act="rcnew">＋ レシピを書く</button>
     <div class="choose" style="margin:6px 0">${['',...RC_CATS].map(c=>`<button class="chip${f===c?' on':''}" aria-pressed="${f===c}" data-act="rccat" data-v="${c}">${f===c?'✓ ':''}${c||'すべて'}</button>`).join('')}</div>
     ${L.length?`<div class="list">${L.map(x=>`<button class="row" data-go="recipe/${x.id}"><span class="em">🍽️</span><span class="t"><b>${h(x.name)}</b><span>${h(x.cat||'')}${x.from?'・'+h(x.from):''}</span></span><span class="go">›</span></button>`).join('')}</div>`:'<p class="small muted">テレビで見た料理や、自分で考えた料理を書き留められます。</p>'}`,{crumb:'生活管理 › 日常管理',noNext:1});
 }
@@ -32,8 +33,7 @@ function vRecipe(id){
     <div class="btns kbe"><button class="mini edit" data-act="rcstep" data-id="${x.id}" data-s="${s.id}">✏️ 直す</button><button class="mini del" data-act="rcstepdel" data-id="${x.id}" data-s="${s.id}">削除</button></div></div>`).join('');
   setTimeout(()=>document.querySelectorAll('img[data-ph]').forEach(async el=>{ const p=await phGet(el.dataset.ph); if(p) el.src=p.img; }),0);
   return sub(h(x.name),`<div class="sec"><div class="small muted">${h(x.cat||'')}${x.from?'・'+h(x.from):''}</div>${x.mat?`<h3>材料</h3><div style="white-space:pre-wrap">${h(x.mat)}</div>`:''}${x.memo?`<h3>メモ</h3><div style="white-space:pre-wrap">${h(x.memo)}</div>`:''}${ryBtns('recipes',x.id)}</div>
-    ${steps}<button class="btn" style="width:100%" data-act="rcstep" data-id="${x.id}">＋ 作り方の工程を足す</button>
-    <p class="small muted">写真はこのスマホの中（写真帳の「料理」）に入ります。</p>`,{crumb:'生活管理 › マイレシピ',noNext:1});
+    ${steps}<button class="btn" style="width:100%" data-act="rcstep" data-id="${x.id}">＋ 作り方の工程を足す</button>`,{crumb:'生活管理 › マイレシピ',noNext:1});
 }
 function ryForm(k,x){
   const F={fridge:['冷蔵庫の物',[{k:'name',label:'名前（例：牛乳）',req:1},{k:'opened',label:'開けた日',type:'date'},{k:'days',label:'開けてから何日で使い切る',type:'num'},{k:'exp',label:'賞味期限',type:'date'},{k:'memo',label:'ひとこと'}]],

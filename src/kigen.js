@@ -11,11 +11,11 @@ function vKigen(){
     <div><b${n<=kgBefore(x)&&x.done!==x.date?' style="color:#c0392b"':''}>${kgWord(n)}</b></div>${x.done===x.date?`<div class="small">✅ 完了（1日のカードには出ません） <button class="mini" data-act="dueundo" data-k="kigen" data-id="${x.id}">元に戻す</button></div>`:''}${x.memo?`<div class="small">${h(x.memo)}</div>`:''}
     <div class="btns"><button class="btn plain" data-act="kgphoto" data-id="${x.id}">📷 ${x.pid?'写真をとり直す':'写真を付ける'}</button>${x.pid?`<button class="btn plain" data-act="kgshow" data-id="${x.id}">🖼️ 写真を見る</button>`:''}</div>
     <div class="btns kbe"><button class="mini edit" data-act="kgedit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="kgdel" data-id="${x.id}">削除</button></div></div>`; }).join('');
-  return sub('📇 期限の一覧',`<button class="btn big" style="width:100%" data-act="kgnew">＋ 期限を足す</button>
+  return sub('📇 期限の一覧',`${more('<p>免許証・保険証・車検など、期限のある物をまとめておく画面です。「＋ 期限を足す」で種類と日にちを入れます。写真も付けられます。</p><p>期限が近づくと「1日のカード」の下の方に出ます。押して「完了」にすると出なくなります。新しい期限に直すと、また近くで出ます。出すかどうかは下のチェックで選べます。</p><p>番号（免許証番号など）は書かないでください。写真はこのスマホの「写真帳」にも入り、バックアップのファイルにも含まれます。閉じている間は鳴りません。</p>')}
+    <button class="btn big" style="width:100%" data-act="kgnew">＋ 期限を足す</button>
     ${rows||'<p class="small muted">まだ登録がありません。免許証・保険証・パスポート・車検・定期券などの期限を足してください。</p>'}
     <div class="sec"><div class="f"><label for="kg-days">1日のカードに出すのは何日前から（いつもの日数）</label><select id="kg-days">${[7,14,30,60,90].map(n=>`<option value="${n}" ${n===kgDays()?'selected':''}>${n}日前から</option>`).join('')}</select></div></div>
-    ${dueToggle('kigen')}
-    <p class="small muted">近づくと「1日のカード」の下の方に出ます。押して「完了」にすると出なくなります（新しい期限に直すと、また近くで出ます）。閉じている間は鳴りません。番号（免許証番号など）は書かないでください。写真はこのスマホの中の「写真帳」にも入り、バックアップのファイルにも含まれます。人に渡さないようご注意ください。</p>`,{crumb:'私と家族 › プライベート',noNext:1});
+    ${dueToggle('kigen')}`,{crumb:'私と家族 › プライベート',noNext:1});
 }
 function kgForm(x){
   const isNew=!x;

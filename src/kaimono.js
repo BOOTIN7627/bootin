@@ -16,14 +16,14 @@ function vKaimono(){
   const have=new Set(todo.map(x=>x.name));
   const shops=(S.places||[]).filter(p=>(p.genre||[]).includes('スーパー')||((p.big||[]).includes('買い物')&&p.often)).sort((a,b)=>(b.often?1:0)-(a.often?1:0));
   const sup=shops.map(p=>`<div class="sec" style="padding:10px 12px"><button class="btn plain" style="width:100%;text-align:left" data-go="place/${p.id}">🏪 ${h(p.name)} ›</button><div class="btns"><a class="btn plain" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(p.name+' チラシ')}">📰 チラシをさがす</a><a class="btn plain" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' '+(p.addr||''))}">🗺️ 地図</a></div></div>`).join('')||'<p class="small muted">施設帳に「スーパー」を登録すると、ここに出ます。</p>';
-  return sub('🛒 お買い物メモ',`${kaiInput('kai-new','買う物（例：牛乳）','kai')}
+  return sub('🛒 お買い物メモ',`${more('<p>買う物を書いて「登録する」。買ったら品物を押すと線が引かれます。</p><p>「家族に送る」は、今の一覧を文章でLINEなどに送ります。相手の画面とは自動でそろいません。</p><p>下のスーパーは、施設帳に入れたお店が出ます。チラシはGoogleで検索して開きます。</p>')}
+    ${kaiInput('kai-new','買う物（例：牛乳）','kai')}
     <div class="choose" style="margin:6px 0">${KAI_SAMPLES.filter(n=>!have.has(n)).map(n=>`<button class="chip" data-act="kaisample" data-v="${n}">＋${n}</button>`).join('')}</div>
     ${todo.map(row).join('')||'<p class="small muted">買う物はありません。</p>'}
     ${todo.length?'<div class="btns"><button class="btn plain" data-act="kaisend">📤 家族に送る（LINEなど）</button></div>':''}
     ${done.length?`<h3>買った物</h3>${done.map(row).join('')}<div class="btns"><button class="btn plain" data-act="kaiclear">買った物を片づける</button></div>`:''}
     <div class="btns"><button class="btn plain" data-go="zaiko">🧺 家の在庫を見る</button></div>
-    <h3>よく行くスーパー</h3>${sup}<button class="btn plain" style="width:100%" data-go="places">📒 施設帳を開いて足す</button>
-    <p class="small muted">家族に送ると、今の一覧が文章で届きます（相手の画面とは自動でそろいません）。チラシはGoogleで検索して開きます。</p>`,{crumb:'生活管理 › 日常管理',noNext:1});
+    <h3>よく行くスーパー</h3>${sup}<button class="btn plain" style="width:100%" data-go="places">📒 施設帳を開いて足す</button>`,{crumb:'生活管理 › 日常管理',noNext:1});
 }
 function vZaiko(){
   const have=new Set((S.stock||[]).map(x=>x.name));
@@ -31,12 +31,12 @@ function vZaiko(){
     return `<div class="sec" style="padding:10px 12px"><b>${h(x.name)}</b>${x.low?'　<span style="color:#c0392b">お買い物メモに入っています</span>':''}${d?`<div style="color:#c0392b">${d}</div>`:''}
     <div class="small muted">${last?'最後に買った日：'+jpDate(last):''}${x.exp?'　賞味期限：'+jpDate(x.exp):''}</div>
     <div class="btns"><button class="btn ${x.low?'plain':''}" data-act="stlow" data-id="${x.id}">残り少ない</button><button class="btn plain" data-act="stbuy" data-id="${x.id}">今日 買った</button></div>${kaiEdBtns('stock',x.id)}</div>`; }).join('');
-  return sub('🧺 家の在庫',`${kaiInput('st-new','よく使う物（例：米）','stock')}
+  return sub('🧺 家の在庫',`${more('<p>米やしょうゆなど、よく使う物を登録します。「残り少ない」を押すとお買い物メモに入ります。</p><p>2回以上「買った」を記録すると、なくなる頃に「そろそろ」と「1日のカード」の下の方に出ます。出すかどうかは下のチェックで選べます。</p><p>賞味期限は「直す」で入れられます。</p>')}
+    ${kaiInput('st-new','よく使う物（例：米）','stock')}
     <div class="choose" style="margin:6px 0">${KAI_SAMPLES.filter(n=>!have.has(n)).map(n=>`<button class="chip" data-act="stsample" data-v="${n}">＋${n}</button>`).join('')}</div>
     ${rows||'<p class="small muted">よく使う物を登録してください。「残り少ない」を押すとお買い物メモに入ります。</p>'}
     <div class="btns"><button class="btn plain" data-go="kaimono">🛒 お買い物メモを見る</button></div>
-    ${dueToggle('stock')}
-    <p class="small muted">2回以上「買った」を記録すると、なくなる頃に「そろそろ」と「1日のカード」の下の方に出ます。賞味期限は「直す」で入れられます。</p>`,{crumb:'生活管理 › 日常管理',noNext:1});
+    ${dueToggle('stock')}`,{crumb:'生活管理 › 日常管理',noNext:1});
 }
 const stockNew=name=>{ S.stock=S.stock||[]; if(!S.stock.some(x=>x.name===name)) S.stock.push({id:uid(),name,buys:[]}); };
 function stockBought(x){ x.buys=x.buys||[]; if(x.buys[x.buys.length-1]!==today()) x.buys.push(today()); x.buys=x.buys.slice(-6); x.low=false; x.exp=''; }
