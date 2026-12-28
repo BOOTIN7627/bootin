@@ -214,7 +214,7 @@ function icsBuild(list){
   L.push('END:VCALENDAR'); return L.join('\r\n'); }
 function vGsync(){
   const n=S.events.filter(e=>e.src!=='google'&&(e.rep||(e.end||e.date)>=today())).length;
-  return sub('Googleカレンダーと受け渡し',`${sayBoo('Googleカレンダーとは、ファイルで予定を受け渡すよ。Googleとは直接つながないから、登録や審査は要らないよ。')}
+  return sub('Googleカレンダーと受け渡し',`${sayBoo('Googleカレンダーとは、ファイルで予定を受け渡すよ。Googleとは直接つながないから、登録や審査は要らないよ。')}${typeof gBox==='function'?gBox():''}
   <div class="sec"><h3>📥 Googleカレンダーの予定を、BOOTINに入れる</h3>
     <ol class="small" style="margin:0 0 8px;padding-left:1.3em;line-height:1.8"><li><b>パソコン</b>でGoogleカレンダーを開き、右上の⚙（歯車）→「設定」を押す</li><li>左の「インポート / エクスポート」→「エクスポート」を押す（ファイルができます）</li><li>そのファイルをスマホに送る（Googleドライブに入れるか、LINEで自分に送る）</li><li>下の「ファイルを選ぶ」で、そのファイルを選ぶ</li></ol>
     <label class="btn big w" style="text-align:center">📂 ファイルを選ぶ<input type="file" id="gsync-in" accept=".ics,.zip,text/calendar,application/zip" hidden></label>
