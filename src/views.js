@@ -330,7 +330,7 @@ function vEvent(id,date){
   <div class="btns"><button class="btn" type="submit">${isNew?'登録する':'直した内容を保存する'}</button>${isNew?'':`<button class="btn danger" type="button" data-act="delev" data-id="${id}">${UI.confirm==='ev'+id?'本当に削除する':'この予定を削除'}</button>`}</div>
   </form>
   ${isNew?'':`<div class="sec gcalbox"><a class="btn plain" href="${gcalUrl(e)}" target="_blank" rel="noopener" style="width:100%">📅 Googleカレンダーにも入れる</a>
-  <p class="small muted" style="margin:6px 0 0">Googleカレンダーに入れておくと、BOOTINを閉じていてもスマホが時間に知らせてくれます。家族とも共有できます。開いた画面で「保存」を押してください。</p></div>`}`);
+  <p class="small muted" style="margin:6px 0 0">Googleカレンダーに入れておくと、BOOTINを閉じていてもスマホが時間に知らせてくれます。家族とも共有できます。開いた画面で「保存」を押してください。<br><b>このボタンで入れた予定は、あとでBOOTINで直したり削除したりしても、Googleの方は変わりません。</b>Googleの方も同じように直してください。</p></div>`}`);
 }
 
 /* ---------- 人物帳 ---------- */
