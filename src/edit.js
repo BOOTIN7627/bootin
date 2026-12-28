@@ -53,7 +53,8 @@ Object.assign(ACTS,{
     recEdit({title:'テストの点',val:x,fields:[{k:'date',label:'日にち',type:'date',req:1},{k:'name',label:'テストの名前'},{k:'subj',label:'科目',req:1},{k:'score',label:'点数',type:'num',req:1},{k:'max',label:'満点',type:'num'},{k:'rank',label:'順位',type:'num'},{k:'of',label:'何人中',type:'num'}],
       save:v=>{ Object.assign(x,v); }, del:()=>{ S.tests=S.tests.filter(y=>y!==x); }, delMsg:'このテストの点を削除しますか？'}); },
   todoedit:el=>{ const x=(S.todos||[]).find(y=>y.id===el.dataset.id); if(!x) return;
-    recEdit({title:'やること',val:x,fields:[{k:'t',label:'やること',req:1},{k:'due',label:'いつまで',type:'date'}],save:v=>{ Object.assign(x,v); }, del:()=>{ S.todos=S.todos.filter(y=>y!==x); }, delMsg:'このやることを削除しますか？'}); },
+    recEdit({title:'やること',val:{...x,subsT:(x.subs||[]).map(s=>s.t).join('\n')},fields:[{k:'t',label:'やること',req:1},{k:'due',label:'いつまで',type:'date'},{k:'rep',label:'くり返し',type:'select',opts:[['','なし'],['d','毎日'],['w','毎週'],['m','毎月']]},{k:'subsT',label:'小分け（1行に1つ。例：資料を集める／下書き／見直し）',type:'area'}],
+      save:v=>{ const old=x.subs||[]; x.subs=String(v.subsT||'').split('\n').map(s=>s.trim()).filter(Boolean).map(t=>({t,done:!!(old.find(o=>o.t===t)||{}).done})); delete v.subsT; Object.assign(x,v); }, del:()=>{ S.todos=S.todos.filter(y=>y!==x); }, delMsg:'このやることを削除しますか？'}); },
   gameedit:el=>{ const g=(S.set.games||[])[+el.dataset.i]; if(!g) return;
     recEdit({title:'よく使うゲーム',val:g,fields:[{k:'name',label:'名前',req:1},{k:'url',label:'アドレス（https://〜）',req:1}],save:v=>{ if(!/^https?:\/\//.test(v.url)){ toast('https:// で始まるアドレスを入れてください'); return false; } Object.assign(g,v); }}); },
   logdel:el=>{ const arr=el.dataset.kind==='person'?S.people:S.places; const o=arr.find(x=>x.id===el.dataset.id); const x=o&&(o.log||[])[+el.dataset.i]; if(!x) return; if(!sure(el,'この記録を<br>削除しますか？')) return; o.log=o.log.filter(y=>y!==x); save(); toast('🗑️ 削除しました'); render(); },
