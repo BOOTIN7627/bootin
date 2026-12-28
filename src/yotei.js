@@ -136,3 +136,19 @@ document.addEventListener('change',ev=>{ const tg=ev.target; if(!tg) return;
   if(tg.name==='multi'||tg.id==='ev-end'){ const n=document.querySelectorAll('input[name=multi]:checked').length, en=($('#ev-end')||{}).value; const c=$('#ev-mcount'); if(c) c.textContent=[en?'（'+jpDate(en,false)+'まで）':'',n?`（ほか${n}日を選択中）`:''].join(''); }
   if(tg.id==='ev-date'&&tg.value){ const en=$('#ev-end'); if(en) en.min=tg.value; document.querySelectorAll('input[name=multi]').forEach(x=>{ x.disabled=x.value===tg.value; if(x.disabled) x.checked=false; }); }
 });
+
+/* ---- 前に使った機能（12/28 本人：天気・気温の右端に置く。押すと最近使った6つ） ---- */
+const REC_R={cal:'cal/'+today().slice(0,7),people:'people',places:'places',shops:'shops',memo:'memo',tools:'tools',search:'search/',settings:'settings',data:'data',weather:'weather',otayori:'otayori',meds:'meds'};
+const REC_SKIP=new Set(['home','search','node','ev','evnew','day','reg','tsfirst','menu','otayori','settings','topset','person','pedit','place','pl','tripprint','trippaste','kuro','news']);
+let REC_MAP=null;
+function recKey(r){ r=String(r||''); const a=r.split('/'); return a[0]==='tools'&&a[1]?'tools/'+a[1]:a[0]; }
+function recMap(){ if(REC_MAP) return REC_MAP; REC_MAP={}; for(const id in IMPL){ if(typeof isOff==='function'&&isOff(id)) continue; const k=recKey(REC_R[IMPL[id]]||IMPL[id]); const biz=id.startsWith('ビジネス/'), cb=REC_MAP[k]&&REC_MAP[k].startsWith('ビジネス/'); if(!REC_MAP[k]||(cb&&!biz)||(cb===biz&&id.split('/').length<REC_MAP[k].split('/').length)) REC_MAP[k]=id; } return REC_MAP; }
+function recTrack(r){ try{ const k=recKey(r); if(!k||REC_SKIP.has(k)) return; const c=String(cur()); const id=(c==='home'&&S.set.mode==='biz'||c.startsWith('node/ビジネス'))&&Object.keys(IMPL).find(x=>x.startsWith('ビジネス/')&&recKey(REC_R[IMPL[x]]||IMPL[x])===k)||recMap()[k]; if(!id) return; const L=(S.set.recent||[]).filter(x=>x!==id); L.unshift(id); S.set.recent=L.slice(0,6); }catch(e){} }
+const _goRec=go; go=function(r,rep){ recTrack(r); return _goRec(r,rep); };
+function recBtn(){ if(S.set.mode==='elder') return ''; return `<button class="recb" data-act="recent" aria-label="前に使った機能"><span>🕘</span><small>前に<br>使った</small></button>`; }
+Object.assign(ACTS,{
+  recent:()=>{ const L=(S.set.recent||[]).filter(id=>NODES[id]);
+    sheet('🕘 前に使った機能',L.length?`<p class="small" style="margin:0 0 8px">新しく使った順です（6つまで）。押すと開きます。</p><div class="list">${L.map(id=>`<button class="row" data-act="recgo" data-id="${h(id)}"><span class="em">${emojiOf(id)}</span><span class="t"><b>${h(NODES[id].name)}</b><span>${h(String(id).split('/').slice(0,-1).join(' › '))}</span></span><span class="go">›</span></button>`).join('')}</div>`
+      :'<p>まだありません。機能を使うと、ここに新しい順で6つまで出ます。</p>'); },
+  recgo:(el,d)=>{ $('.sheet-bg')?.remove(); openNode(d.id); },
+});
