@@ -234,3 +234,23 @@ Object.assign(ACTS,{
 
 /* ---- 予定を写す（くらべた結果の4番：TimeTree などにある「予定のコピー」） ---- */
 Object.assign(ACTS,{ evcopy:(el,d)=>{ UI.evCopy=d.id; go('evnew/'+today()); toast('写しました。日にちを選んで「登録する」を押してください'); } });
+
+/* ---- 1日の時間の流れ（くらべた結果の7番：Googleカレンダーの「日」表示のように、時刻の目盛りに予定を並べる） ---- */
+function dayTLToggle(items){ if(!items.some(it=>it.time)) return '';
+  return `<div class="calview" style="margin:6px 0"><span class="seg">${[['','☰ 一覧で見る'],['1','🕘 時間の流れで見る']].map(([k,n])=>`<button aria-pressed="${(UI.dayTL?'1':'')===k}" data-act="daytl" data-c="${k}">${n}</button>`).join('')}</span></div>`; }
+function dayTimeline(items,s){
+  const m=t=>{ const [a,b]=t.split(':').map(Number); return a*60+b; };
+  const T=items.filter(it=>it.time).map(it=>{ const st=m(it.time); let en=it.k==='ev'&&it.e.etime?m(it.e.etime):st+60; if(en<=st) en=st+30; return {it,st,en}; });
+  const A=items.filter(it=>!it.time);
+  let h0=Math.min(+S.set.hFrom||6,...T.map(x=>Math.floor(x.st/60))), h1=Math.max(+S.set.hTo||22,...T.map(x=>Math.ceil(x.en/60))); h1=Math.min(24,h1);
+  /* 重なる予定は横に並べる */
+  T.sort((a,b)=>a.st-b.st); let grp=[], gEnd=-1; const close=()=>{ const n=Math.max(1,...grp.map(x=>x.c+1)); grp.forEach(x=>x.nc=n); grp=[]; };
+  for(const x of T){ if(x.st>=gEnd&&grp.length){ close(); } const used=grp.filter(y=>y.en>x.st).map(y=>y.c); let c=0; while(used.includes(c)) c++; x.c=c; grp.push(x); gEnd=Math.max(gEnd,x.en); } close();
+  const H=48, now=new Date(), nowM=s===today()?now.getHours()*60+now.getMinutes():-1;
+  return `${A.length?`<div class="evs dayevs">${A.map(it=>evRow(it,s,true)).join('')}</div>`:''}
+  <div class="dtl" style="height:${(h1-h0)*H}px">${Array.from({length:h1-h0},(_,i)=>`<div class="dtlh" style="top:${i*H}px"><span>${h0+i}時</span></div>`).join('')}
+    ${nowM>=h0*60&&nowM<=h1*60?`<div class="dtlnow" style="top:${(nowM-h0*60)/60*H}px"></div>`:''}
+    ${T.map(x=>{ const e=x.it.e; const top=(x.st-h0*60)/60*H, ht=Math.max(22,(x.en-x.st)/60*H-2), w=100/x.nc;
+      const go=x.it.k==='ev'?`ev/${e.id}${e.rep?'~'+s:''}`:'day/'+s;
+      return `<button class="dtle ${ht<40?'one':''}" data-go="${go}" style="top:${top}px;height:${ht}px;left:calc(46px + (100% - 50px)*${x.c*w/100});width:calc((100% - 50px)*${w/100} - 3px);border-left-color:${x.it.color}"><b>${h(x.it.k==='ev'?e.title:x.it.k==='bd'?x.it.p.name+'さんの誕生日':x.it.a.name)}</b><small>${x.it.time}${x.it.k==='ev'&&e.etime?'〜'+e.etime:''}${x.it.k==='ev'&&e.place?' 📍'+h(e.place):''}</small></button>`; }).join('')}</div>`; }
+Object.assign(ACTS,{ daytl:(el,d)=>{ UI.dayTL=!!d.c; render(); } });
