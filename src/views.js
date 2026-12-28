@@ -137,7 +137,7 @@ function miniCal(){
   const t=today(); const [y,m]=t.split('-').map(Number); const first=new Date(y,m-1,1), days=new Date(y,m,0).getDate();
   let cells=''; for(let i=0;i<first.getDay();i++) cells+='<span></span>';
   for(let d=1;d<=days;d++){ const s=`${y}-${pad(m)}-${pad(d)}`; const wd=(first.getDay()+d-1)%7; const has=itemsOn(s).length>0;
-    cells+=`<button class="${s===t?'td':''} ${wd===0||holJP(s)?'su':wd===6?'sa':''}" data-go="cal/${t.slice(0,7)}" aria-label="${m}月${d}日${has?' 予定あり':''}">${d}${has?'<i></i>':''}</button>`; }
+    cells+=`<button class="${s===t?'td':''} ${has?'has':''} ${wd===0||holJP(s)?'su':wd===6?'sa':''}" data-go="cal/${t.slice(0,7)}" aria-label="${m}月${d}日${has?' 予定あり':''}">${d}${has?'<i></i>':''}</button>`; }
   return `<div class="minical" data-go="cal/${t.slice(0,7)}" role="button"><button class="mch" data-go="cal/${t.slice(0,7)}">${y}年${m}月 <span>大きく ›</span></button><div class="mcw">${'日月火水木金土'.split('').map((x,i)=>`<span class="${i===0?'su':i===6?'sa':''}">${x}</span>`).join('')}</div><div class="mcg">${cells}</div></div>`;
 }
 function evRow(it,s,compact,tools){
@@ -252,8 +252,8 @@ function calCells(start,weeks,cat,cls){
   for(let i=0;i<weeks*7;i++){
     const d=new Date(start); d.setDate(start.getDate()+i); const s=ymd(d);
     const its=itemsOn(s,cat); const hj=holJP(s); const hc=holCN(s);
-    const shown=its.slice(0,2).map(it=>`<span class="e" style="background:${it.color}">${it.k==='bd'?'🎂'+h(it.p.name):it.k==='an'?(it.a.em||(it.a.me?'🎂':'💐'))+h(it.a.name):(it.e.time?it.e.time.replace(/^0/,'')+' ':'')+h(it.e.title)}</span>`).join('');
-    const c=cls(d); cells+=`<button class="dy ${c} ${s===t?'today':''}" data-go="day/${s}" aria-label="${jpDate(s)} 予定${its.length}件"><span class="n ${dayClass(s)}">${d.getDate()===1&&c!=='out'?(d.getMonth()+1)+'/':''}${d.getDate()}</span>${hj?`<span class="hn">${h(hj)}</span>`:hc?`<span class="hn" style="color:#B23A3A">${h(hc)}</span>`:''}${shown}${its.length>2?`<span class="mo">他${its.length-2}件</span>`:''}${gomiCal(s)}</button>`;
+    const shown=its.slice(0,2).map(it=>`<span class="e" style="background:${it.color}">${it.k==='bd'?'🎂'+h(it.p.name):it.k==='an'?(it.a.em||(it.a.me?'🎂':'💐'))+h(it.a.name):(it.e.time&&S.set.calBig?it.e.time.replace(/^0/,'')+' ':'')+h(it.e.title)}</span>`).join('');
+    const c=cls(d); cells+=`<button class="dy ${c} ${s===t?'today':''} ${its.length?'has':''}" data-go="day/${s}" aria-label="${jpDate(s)} 予定${its.length}件"><span class="n ${dayClass(s)}">${d.getDate()===1&&c!=='out'?(d.getMonth()+1)+'/':''}${d.getDate()}</span>${hj?`<span class="hn">${h(hj)}</span>`:hc?`<span class="hn" style="color:#B23A3A">${h(hc)}</span>`:''}${shown}${its.length>2?`<span class="mo">他${its.length-2}件</span>`:''}${gomiCal(s)}</button>`;
   }
   return `<div class="cal">${[...WD].map((w,i)=>`<div class="wd ${i===0?'c-sun':i===6?'c-sat':''}">${w}</div>`).join('')}${cells}</div>`;
 }
@@ -302,6 +302,7 @@ function vEvent(id,date){
   <div class="two"><div class="f"><label for="ev-date">日にち</label><input id="ev-date" type="date" name="date" required value="${e.date}"></div>
     <div class="f"><label for="ev-rep">くり返し</label><select id="ev-rep" name="rep">${repOpts(e.date).map(([v,t])=>`<option value="${v}" ${(e.rep||'')===v?'selected':''}>${t}</option>`).join('')}</select></div></div>
   <div class="f" id="ev-untilw" ${e.rep?'':'hidden'}><label for="ev-until">くり返すのはいつまで（なくてもよい）</label><input id="ev-until" type="date" name="until" value="${h(e.until||'')}"></div>
+  ${typeof evMultiBox==='function'?evMultiBox(e,isNew):''}
   ${skips}
   <div class="f"><span class="lb">時刻</span><div class="choose" id="ev-tmode">${[['set','🕘 時刻を決める'],['allday','☀️ 終日'],['unknown','❓ 時刻不明']].map(([v,t])=>`<label><input type="radio" name="tmode" value="${v}" ${(e.time?'set':(e.tmode==='unknown'?'unknown':(isNew?'set':'allday')))===v?'checked':''}>${t}</label>`).join('')}</div>
   <p class="small muted" style="margin:4px 0 0">終日＝一日じゅうの予定。時刻不明＝あるのは決まっているが、時間がまだわからない予定。</p></div>
