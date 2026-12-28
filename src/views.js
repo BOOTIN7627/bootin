@@ -272,7 +272,7 @@ function vCal(ym){
    <span class="seg">${[['','カレンダーふつう'],['big','カレンダーを大きく']].map(([k,n])=>`<button aria-pressed="${(S.set.calBig||'')===k}" data-act="calbig" data-c="${k}">${n}</button>`).join('')}</span></div>
   ${cv==='w'?calWeek(ym):cv==='f'&&ym===t.slice(0,7)?`<div class="${S.set.calBig?'calbig':''}">${calFromToday(UI.calCat)}</div><p class="small" style="margin:4px 0 0"><span class="nxkey"></span> 色の付いた日は来月です。月の境目で色が変わります。</p>`:`<div data-swipe="big" data-prev="${prev}" data-next="${next}" class="${S.set.calBig?'calbig':''}">${calGrid(ym,UI.calCat)}</div>`}
   <p class="small muted">左右に指でスライドしても月が変わります。日にちを押すと、その日の「1日のカード」が開きます。<span class="c-hol"><span style="display:inline-block;width:1.1em;height:1.1em;border-radius:50%;background:rgba(229,57,53,.2);vertical-align:-3px;margin-right:2px"></span>祝日</span>　<span class="c-sun">■日曜</span>　<span class="c-sat">■土曜</span></p>
-  <div class="btns"><button class="btn" data-go="evnew/${ym===t.slice(0,7)?t:ym+'-01'}">＋ 予定を入れる</button></div>`);
+  <div class="btns"><button class="btn" data-go="evnew/${ym===t.slice(0,7)?t:ym+'-01'}">＋ 予定を入れる</button><button class="btn plain" data-go="gsync">🔄 Googleカレンダーと受け渡し</button></div>`);
 }
 
 /* ---------- 予定を入れる ---------- */
