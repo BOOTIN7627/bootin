@@ -2552,3 +2552,6 @@ body.yomuon main.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px
 .bzhero .wxw .recb,.t0l .wxw .recb{flex-direction:row;gap:4px;padding:3px 6px}
 .bzhero .wxw .recb br,.t0l .wxw .recb br{display:none}
 .bzhero .wxw .recb span,.t0l .wxw .recb span{font-size:.9rem}.bzhero .wxw .recb small,.t0l .wxw .recb small{font-size:.7rem}
+.otap{gap:14px}
+.otap .row.pillar{padding-top:16px;padding-bottom:16px}
+.otap .row .t b .newb{display:inline-block;width:auto;margin:0 0 0 8px;padding:1px 8px;color:#fff;font-size:.75rem;border-radius:99px;vertical-align:middle}
