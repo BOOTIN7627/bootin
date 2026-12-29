@@ -66,7 +66,7 @@ function vProfile(){
     <p class="small muted">暗証番号・カード番号・マイナンバーは書かないでください。</p>
     <div class="btns"><button class="btn" type="submit">${has?'マイプロフィールを保存する':'登録する'}</button>${has?'<button class="btn plain" type="button" data-act="pfedit" data-c="">やめる</button>':''}<button class="btn plain" type="button" data-go="me">「私のこと」カードを見る</button></div>
   </form>`}
-  <div class="btns"><button class="btn plain w" data-go="resume">📄 履歴書を作る（印刷・PDF）</button></div>
+  <div class="btns"><button class="btn plain w" data-go="resume">📄 私の履歴書・略歴</button></div>
   <div class="sec"><h3>記念日</h3>
     ${an.length?`<div class="list">${an.map(a=>{const nx=nextAnniv(a);return `<div class="row anrow"><span class="em">💐</span><span class="t"><b>${h(a.name)}</b><span>${+a.date.slice(5,7)}月${+a.date.slice(8)}日${a.date.slice(0,4)!=='0000'?`（${jpDate(a.date,false)}から）`:''}${nx.days===0?'　<b class="today">今日です</b>':`　あと${nx.days}日`}</span>${a.memo?`<span>${h(a.memo)}</span>`:''}<label class="ck small"><input type="checkbox" data-anncard="${a.id}" ${a.nocard?'':'checked'}> カードに出す</label></span><button class="mini edit" data-act="annedit" data-id="${a.id}">✏️ 直す</button><button class="mini del" data-act="anndel" data-id="${a.id}">削除</button></div>`;}).join('')}</div>`:'<p class="muted small" style="margin:0 0 6px">まだありません。結婚記念日や、家族の大事な日などを入れておけます。</p>'}
     <form data-form="anniv" class="anform"><div class="f2"><input name="name" required placeholder="例：結婚記念日" aria-label="記念日の名前"></div>${annYmd('')}
