@@ -6,6 +6,8 @@ const KG_SVC=['保険','サービス・契約','サブスク','その他'];
 const KG_KINDS=[...KG_CARD,...KG_SVC];
 /* 車両管理の車検・保険の日は、同じ日付を両方で使う（本人 12/30「車両管理と連動させて」） */
 const kgCar=x=>{ const [b,id,k]=String(x&&x.from||'').split(':'); const c=b==='b_car'&&(S.b_car||[]).find(v=>v.id===id); return c?{c,k}:null; };
+/* 帳面（化粧品・ペット・防災グッズ・野菜など）の日付も、期限の一覧で直したら帳面に書き戻す */
+const kgBook=x=>{ const [b,id,k]=String(x&&x.from||'').split(':'); const c=b.startsWith('b_')&&k&&(S[b]||[]).find(v=>v.id===id); return c?{c,k}:null; };
 const kgKind=x=>{ const v=kgCar(x); return v?(v.k==='shaken'?'車検':'保険'):x.kind; };
 const kgIsCard=x=>KG_CARD.includes(kgKind(x));
 const kgTel=t=>String(t||'').normalize('NFKC').replace(/[^\d+#]/g,'');
@@ -28,7 +30,7 @@ function vKigen(){
     ${dueToggle('kigen')}`,{crumb:'私と家族 › プライベート',noNext:1});
 }
 function kgForm(x){
-  const isNew=!x, link=x&&kgCar(x), cars=S.b_car||[];
+  const isNew=!x, link=x&&kgBook(x), cars=S.b_car||[];
   recEdit({title:'期限',isNew,val:x?{...x,kind:kgKind(x)}:{kind:KG_KINDS[0]},doneMsg:isNew?'✅ 登録しました':'✅ 直しました',fields:[
     ...(link?[]:[{k:'kind',label:'種類',type:'select',opts:KG_KINDS.map(k=>[k,k])},{k:'name',label:'名前（空なら種類の名前）'},...(cars.length&&!(x&&(x.from||x.goodsId))?[{k:'car',label:'車検の時だけ：どの車（車両管理とつなぐ）',type:'select',opts:[['','（つなげない）'],...cars.map(c=>[c.id,c.name])]}]:[])]),{k:'date',label:'期限の日（カードで期限がなければ空で）',type:'date'},{k:'before',label:'何日前から知らせる',type:'select',opts:[['','いつもの通り（下で選んだ日数）'],...[7,14,30,60,90,180].map(n=>[n,n+'日前から'])]},{k:'memo',label:'ひとこと'},
     {k:'wallet',label:'財布に入れている（なくした時の一覧に出す）',type:'check'},{k:'lostTel',label:'なくした時の連絡先（電話。カードの裏や公式ページで確かめて）',type:'tel'},{k:'lostMemo',label:'止め方・再発行のメモ'}],
@@ -54,7 +56,7 @@ document.addEventListener('change',e=>{ if(e.target.id==='kg-days'){ S.set.kgDay
 Object.assign(ACTS,{
   kgnew:()=>kgForm(null),
   kgedit:(el,d)=>{ const x=kgFind(d.id); if(x) kgForm(x); },
-  kgdel:(el,d)=>{ const x=kgFind(d.id); if(x) askDel('「'+h(x.name)+'」の期限を<br>削除しますか？<br><small>'+(kgCar(x)?'車両管理の日付も空になります（車の記録は残ります）。':'')+'写真は写真帳に残ります</small>',()=>{ const v=kgCar(x); if(v) v.c[v.k]=''; S.kigen=S.kigen.filter(y=>y!==x); save(); toast('🗑 削除しました'); render(); }); },
+  kgdel:(el,d)=>{ const x=kgFind(d.id); if(x) askDel('「'+h(x.name)+'」の期限を<br>削除しますか？<br><small>'+(kgCar(x)?'車両管理の日付も空になります（車の記録は残ります）。':kgBook(x)?'元の帳面の日付も空になります（記録は残ります）。':'')+'写真は写真帳に残ります</small>',()=>{ const v=kgBook(x); if(v) v.c[v.k]=''; S.kigen=S.kigen.filter(y=>y!==x); save(); toast('🗑 削除しました'); render(); }); },
   kgphoto:(el,d)=>{ const x=kgFind(d.id); if(x) kgPhoto(x); },
   kgshow:async(el,d)=>{ const x=kgFind(d.id); const p=x&&x.pid&&await phGet(x.pid); if(!p){ toast('写真が見つかりません'); return; } sheet('🖼️ '+h(x.name),`<img src="${p.img}" alt="${h(x.name)}" style="width:100%">`); }
 });

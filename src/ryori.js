@@ -9,7 +9,7 @@ function vRyori(){
   const key=x=>fridgeDue(x)||'9999';
   const rows=(S.fridge||[]).slice().sort((a,b)=>key(a).localeCompare(key(b))).map(x=>{ const d=fridgeDue(x), n=d?fridgeLeft(x):null;
     return `<div class="sec" style="padding:10px 12px"><b>${h(x.name)}</b>${d?`　<b${n<=2?' style="color:#c0392b"':''}>${fridgeWord(n)}</b>`:''}
-    <div class="small muted">${x.opened?'開けた日：'+jpDate(x.opened):''}${x.exp?'　賞味期限：'+jpDate(x.exp):''}</div>${x.memo?`<div class="small">${h(x.memo)}</div>`:''}${ryBtns('fridge',x.id)}</div>`; }).join('');
+    <div class="small muted">${x.opened?'開けた日：'+jpDate(x.opened):''}${x.exp?'　賞味期限：'+jpDate(x.exp):''}</div>${x.memo?`<div class="small">${h(x.memo)}</div>`:''}<div class="btns"><button class="btn plain" data-act="rybuy" data-id="${x.id}">🛒 お買い物メモへ</button></div>${ryBtns('fridge',x.id)}</div>`; }).join('');
   return sub('🍳 料理',`${more('<p>牛乳やソースなど、開けた日や賞味期限を残す画面です。「開けてから何日で使い切る」も入れられます。</p><p>期限の2日前から「1日のカード」の下の方に出ます。押して「完了」で消せます。出すかどうかは下のチェックで選べます。</p><p>献立の提案・料理の記録・旬の一覧は準備中です。</p>')}
     <button class="btn big" style="width:100%" data-act="rynew">＋ 冷蔵庫の物・開けた物を足す</button>
     ${rows||'<p class="small muted">牛乳やソースなど、開けた日や賞味期限を残せます。期限の2日前から「1日のカード」の下の方に出ます。押して「完了」で消せます。</p>'}
@@ -53,6 +53,7 @@ function rcPhoto(r,s){
 }
 Object.assign(ACTS,{
   rynew:()=>ryForm('fridge',null),
+  rybuy:(el,d)=>{ const x=(S.fridge||[]).find(y=>y.id===d.id); if(x){ kaiAdd(x.name); save(); toast('🛒 お買い物メモに入れました'); } },
   rcnew:()=>ryForm('recipes',null),
   rccat:(el,d)=>{ UI.rcCat=d.v; render(); },
   ryedit:(el,d)=>{ const x=(S[d.k]||[]).find(y=>y.id===d.id); if(x) ryForm(d.k,x); },
