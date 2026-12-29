@@ -277,7 +277,10 @@ Object.assign(ACTS,{
   evsendgo:async(el,d)=>{ const s=UI.evSend, e=s&&S.events.find(x=>x.id===s.id); if(!e) return; const {text}=evSendText(e,s.date);
     if(d.how==='line'){ window.open('https://line.me/R/share?text='+encodeURIComponent(text),'_blank','noopener'); }
     else if(d.how==='share'&&navigator.share){ try{ await navigator.share({text}); }catch(x){} }
-    else { try{ await navigator.clipboard.writeText(text); toast('✅ コピーしました'); }catch(x){ prompt('この文をコピーしてください',text); } }
+    else { try{ await navigator.clipboard.writeText(text); toast('✅ コピーしました'); }catch(x){
+      /* コピーできないスマホでは、小窓を出さず、この画面の中に文を出して選んでもらう（共通の形） */
+      const sh=$('.sheet'); if(sh&&!sh.querySelector('.evsendtx')){ sh.insertAdjacentHTML('beforeend',`<p class="small" style="margin:8px 0 4px">自動でコピーできませんでした。下の文を長押しして「すべて選択」→「コピー」を押してください。</p><textarea class="evsendtx" readonly rows="8" style="width:100%">${h(text)}</textarea>`); const t=sh.querySelector('.evsendtx'); t.focus(); t.select(); }
+      return; } }
     $('.sheet-bg')?.remove(); }
 });
 /* 受け取る側：?ev= で開いたら、中身を預かって「入れますか？」の画面へ。登録前の人は、登録が済んでから出す */
