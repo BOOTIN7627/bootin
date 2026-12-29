@@ -274,7 +274,7 @@ function vCal(ym){
    <span class="seg">${[['','カレンダーふつう'],['big','カレンダーを大きく']].map(([k,n])=>`<button aria-pressed="${(S.set.calBig||'')===k}" data-act="calbig" data-c="${k}">${n}</button>`).join('')}</span></div>
   ${cv==='w'?calWeek(ym):cv==='f'&&ym===t.slice(0,7)?`<div class="${S.set.calBig?'calbig':''}">${calFromToday(UI.calCat)}</div><p class="small" style="margin:4px 0 0"><span class="nxkey"></span> 色の付いた日は来月です。月の境目で色が変わります。</p>`:`<div data-swipe="big" data-prev="${prev}" data-next="${next}" class="${S.set.calBig?'calbig':''}">${calGrid(ym,UI.calCat)}</div>`}
   <p class="small muted">左右に指でスライドしても月が変わります。日にちを押すと、その日の「1日のカード」が開きます。<span class="c-hol"><span style="display:inline-block;width:1.1em;height:1.1em;border-radius:50%;background:rgba(229,57,53,.2);vertical-align:-3px;margin-right:2px"></span>祝日</span>　<span class="c-sun">■日曜</span>　<span class="c-sat">■土曜</span></p>
-  <div class="btns"><button class="btn" data-go="evnew/${ym===t.slice(0,7)?t:ym+'-01'}">＋ 予定を入れる</button><button class="btn plain" data-go="gsync">🔄 Googleカレンダーと受け渡し</button></div>`);
+  <div class="btns"><button class="btn" data-go="evnew/${ym===t.slice(0,7)?t:ym+'-01'}">＋ 予定を入れる</button><button class="btn plain" data-go="gsync">🔄 Googleカレンダーと受け渡し</button></div>${typeof ntBox==='function'?ntBox():''}`);
 }
 
 /* ---------- 予定を入れる ---------- */
@@ -781,6 +781,7 @@ function vSettings(){
   <div class="sec"><h3>予定の時刻</h3><div class="choose">${r('minStep',15,+s.minStep,'15分きざみ')}${r('minStep',10,+s.minStep,'10分きざみ')}${r('minStep',5,+s.minStep,'5分きざみ')}${r('minStep',1,+s.minStep,'1分きざみ')}</div>
     <div class="f"><span class="lb">よく使う時間帯（この外は「早朝・深夜」にまとめます）</span><span class="tsel"><select data-act="sethr" data-k="hFrom" aria-label="から">${[...Array(24).keys()].map(i=>`<option value="${i}" ${+s.hFrom===i?'selected':''}>${i}時</option>`).join('')}</select>から<select data-act="sethr" data-k="hTo" aria-label="まで">${[...Array(24).keys()].map(i=>`<option value="${i}" ${+s.hTo===i?'selected':''}>${i}時</option>`).join('')}</select>まで</span></div></div>
   <div class="sec"><h3>暦</h3><label class="ck"><input type="checkbox" data-act="setcn" ${s.cn?'checked':''}> 中国の祝日・行事も出す（春節・中秋節など）</label></div>
+  ${typeof ntStatus==='function'?`<div class="list"><button class="row" data-act="ntopen"><span class="em">📲</span><span class="t"><b>アプリを閉じていても知らせる</b><span>${ntStatus()}（⭐🔔の予定・期限・冷蔵庫・掃除。Androidだけ）</span></span><span class="go">›</span></button></div>`:''}
   </div></details>
   <details class="setgrp" data-g="area" ${UI.setOpen&&UI.setOpen.has('area')?'open':''}><summary><span class="em">🗾</span><span class="t"><b>地域と天気</b><span>ふだんの地域・天気の場所・洗濯物のお知らせ</span></span></summary><div class="setin">
   <div class="sec"><h3>ふだんの地域</h3><p class="small muted" style="margin:0 0 6px">施設帳では、ふだんはこの地域の店が先に出ます。空のときは自宅の住所から決めます。</p>
