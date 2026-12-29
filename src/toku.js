@@ -8,10 +8,10 @@ const tkPlace=x=>x.placeId&&S.places.find(p=>p.id===x.placeId);
 function tkCard(x){ const p=tkPlace(x);
   return `<div class="sec"><h3 style="margin:0 0 4px">${tkEm(x.type)} ${h(x.name)}</h3>${lkSmall([x.type,p&&p.name,x.off,x.cond&&'条件：'+x.cond,x.memo])}${lkLine('toku:'+x.id)}${lkPh('toku',x)}${p?`<div class="btns"><button class="mini" data-go="place/${p.id}">🏬 お店を開く</button></div>`:''}${lkBtns('ot',x.id)}</div>`; }
 function vToku(){ const f=UI.otk||'', L=(S.toku||[]).filter(x=>!f||x.type===f);
-  return sub('🏷️ おトク帳',`${more('<p>割引券、ポイントカード、シルバー割引などをまとめておく画面です。お店を選ぶと、施設帳のそのお店の画面にも出ます。</p><p>期限を入れると「期限の一覧」にも出て、近づくと「1日のカード」の下の方に知らせます。カードの番号は書かないでください。</p>')}
+  return sub('🏷️ おトク帳',`${more('<p>割引券、ポイントカード、シルバー割引などをまとめておく画面です。お店を選ぶと、施設帳のそのお店の画面にも出ます。</p><p>期限を入れると「期限の一覧」にも出て、「1日のカード」にも知らせてほしい時は、下のチェックを入れてください（初めは出ません）。カードの番号は書かないでください。</p>')}
     <button class="btn big" style="width:100%" data-act="otnew">＋ 足す</button>
     ${(S.toku||[]).length?`<div class="btns">${['',...TK_TYPES].map(t=>`<button class="mini" data-act="otkind" data-t="${t}">${f===t?'✓ ':''}${t||'全部'}</button>`).join('')}</div>`:''}
-    ${L.map(tkCard).join('')||'<p class="small muted">まだありません。</p>'}`,{crumb:'生活管理 › 家計管理',noNext:1});
+    ${L.map(tkCard).join('')||'<p class="small muted">まだありません。</p>'}${dueToggle('toku')}`,{crumb:'生活管理 › 家計管理',noNext:1});
 }
 function tkPlaceBox(p){ const L=(S.toku||[]).filter(x=>x.placeId===p.id);
   return L.length?`<div class="sec"><h3>🏷️ このお店のおトク</h3>${L.map(x=>`<div style="margin:6px 0">${tkEm(x.type)} <b>${h(x.name)}</b>${lkSmall([x.off,x.cond])}${lkLine('toku:'+x.id)}</div>`).join('')}<button class="mini" data-go="toku">おトク帳を開く</button></div>`:''; }

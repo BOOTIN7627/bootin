@@ -43,23 +43,30 @@ Object.assign(ACTS,{
 });
 /* 12/29 本人：期限の表示はホームに出さず、1日のカードの下の方に。済むまで出し、押して「完了」で消す */
 const DUE={
-  kigen:{em:'📇',L:()=>S.kigen||[],date:x=>x.date,key:x=>x.date,near:x=>kgLeft(x)<=kgBefore(x),word:x=>x.name+'の期限',sub:x=>kgWord(kgLeft(x))+'　'+jpDate(x.date),go:'kigen'},
+  kigen:{em:'📇',L:()=>(S.kigen||[]).filter(x=>!String(x.from||'').startsWith('toku:')),date:x=>x.date,key:x=>x.date,near:x=>kgLeft(x)<=kgBefore(x),word:x=>x.name+'の期限',sub:x=>kgWord(kgLeft(x))+'　'+jpDate(x.date),go:'kigen'},
+  toku:{em:'🏷️',L:()=>(S.kigen||[]).filter(x=>String(x.from||'').startsWith('toku:')),date:x=>x.date,key:x=>x.date,near:x=>kgLeft(x)<=kgBefore(x),word:x=>x.name+'の期限',sub:x=>kgWord(kgLeft(x))+'　'+jpDate(x.date),go:'toku'},
   fridge:{em:'🧊',L:()=>S.fridge||[],date:x=>fridgeDue(x),key:x=>fridgeDue(x),near:x=>!!fridgeDue(x)&&fridgeLeft(x)<=2,word:x=>x.name,sub:x=>fridgeWord(fridgeLeft(x)),go:'ryori'},
   stock:{em:'🧺',L:()=>(S.stock||[]).filter(x=>!x.low),date:x=>x.exp||'',key:x=>(x.buys||[]).slice(-1)[0]+'|'+(x.exp||''),near:x=>!!stockDue(x),word:x=>x.name,sub:x=>stockDue(x),go:'zaiko'},
   clean:{em:'🧹',L:()=>(S.clean||[]).filter(x=>x.last),date:x=>cleanNext(x),key:x=>x.last,near:x=>cleanNext(x)<=today(),word:x=>x.name+'の掃除',sub:x=>'前回 '+jpDate(x.last),go:'souji',finish:x=>{ x.last=today(); delete x.done; }}
 };
 const dueDone=(k,x)=>x.done===DUE[k].key(x);
+/* 12/30 本人「1日のカードに出すかは、すべて利用者が選べる。割引券などは初めはオフ」。前からある知らせは初めはオンのまま */
+const DUE_OFF0={toku:true};
+const dueOn=k=>{ const o=S.set.dueOff||{}; return k in o?!o[k]:!DUE_OFF0[k]; };
+const DUE_NAMES=[['kigen','📇 期限の一覧（免許証・保険証・車検など）'],['toku','🏷️ 割引券・ポイントカード・シルバー割引の期限'],['fridge','🧊 冷蔵庫の期限・開けた日'],['stock','🧺 買い置きの賞味期限・そろそろ'],['clean','🧹 掃除の時期'],['meds','💊 この日のお薬'],['gomi','🗑️ ゴミ出し']];
+const dueCk=(k,label)=>`<label class="ck" style="display:block;margin:12px 0"><input type="checkbox" data-duetg="${k}" ${dueOn(k)?'checked':''}> ${label}</label>`;
 function dueDay(s){
   const t=today(); if(s<t) return '';
-  const rows=Object.entries(DUE).filter(([k])=>!(S.set.dueOff||{})[k]).map(([k,d])=>d.L().filter(x=>!dueDone(k,x)&&(s===t?d.near(x):d.date(x)===s)).sort((a,b)=>String(d.date(a)).localeCompare(String(d.date(b))))
+  const rows=Object.entries(DUE).filter(([k])=>dueOn(k)).map(([k,d])=>d.L().filter(x=>!dueDone(k,x)&&(s===t?d.near(x):d.date(x)===s)).sort((a,b)=>String(d.date(a)).localeCompare(String(d.date(b))))
     .map(x=>`<button class="ev cdrow" data-act="dueopen" data-k="${k}" data-id="${x.id}"><span class="tm">${d.em}</span><span class="bd"><b>${h(d.word(x))}</b><span>${s===t?d.sub(x):'この日まで'}</span></span></button>`).join('')).join('');
   return rows?`<div class="sec daydue"><h3>⏰ 期限と、そろそろの物</h3><div class="evs cdrows">${rows}</div></div>`:'';
 }
 /* 12/29 本人：出すかどうかは各自で選ぶ */
-const dueToggle=k=>`<label class="ck" style="display:block;margin:12px 0"><input type="checkbox" data-duetg="${k}" ${(S.set.dueOff||{})[k]?'':'checked'}> 「1日のカード」に知らせを出す</label>`;
-document.addEventListener('change',e=>{ const k=e.target.dataset&&e.target.dataset.duetg; if(!k) return; S.set.dueOff=S.set.dueOff||{}; S.set.dueOff[k]=!e.target.checked; save(); toast('✅ 登録しました'); });
+const dueToggle=k=>dueCk(k,'「1日のカード」に知らせを出す');
+document.addEventListener('change',e=>{ const k=e.target.dataset&&e.target.dataset.duetg; if(!k) return; S.set.dueOff=S.set.dueOff||{}; S.set.dueOff[k]=!e.target.checked; save(); toast('✅ 登録しました'); if(!e.target.closest('.sheet-bg')) return; render(); });
 const dueFind=d=>(DUE[d.k]?DUE[d.k].L():[]).find(x=>x.id===d.id);
 Object.assign(ACTS,{
+  duepick:()=>sheet('⚙️ 1日のカードに出すもの',`<p class="small muted" style="margin-top:0">チェックを入れた物だけ出ます。予定とメモはいつも出ます。</p>${DUE_NAMES.map(([k,n])=>dueCk(k,n)).join('')}<div class="btns"><button class="btn w" data-act="closesheet">閉じる</button></div>`),
   dueopen:(el,d)=>{ const x=dueFind(d); if(!x) return; const u=DUE[d.k];
     sheet(u.em+' '+h(u.word(x)),`<p style="margin-top:0">${h(u.sub(x))}</p><button class="btn big" style="width:100%" data-act="duedone" data-k="${d.k}" data-id="${x.id}">✅ 完了（もう表示しない）</button>
     <div class="btns"><button class="btn plain" data-act="duego" data-k="${d.k}">中身を開く</button><button class="btn plain" data-act="closesheet">やめる</button></div>`); },

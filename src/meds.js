@@ -58,6 +58,7 @@ function medTop(){
 }
 function medDay(s){
   if(isOff('健康')||isOff('健康/健康管理')) return '';
+  if(!dueOn('meds')) return '';
   const ds=dosesOn(s); if(!ds.length) return '';
   return `<div class="sec"><h3>💊 この日のお薬</h3><div class="evs">${doseGroups(s).map(gr=>doseGroupBtn(gr,s,S.set.mode!=='elder')).join('')}</div></div>`;
 }

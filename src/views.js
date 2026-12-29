@@ -182,7 +182,7 @@ function vDay(s){
   /* 12/4 本人：色の説明はやめ、色の○だけ。時刻順、時刻のないものは下。ゴミは燃えるゴミ以外だけ脇に小さく。下は大カテゴリー9つ */
   const items=itemsOn(s,'','day').slice().sort((a,b)=>(!a.time-!b.time)||a.time.localeCompare(b.time));
   /* 12/6 本人：ゴミ出しは（燃えるゴミも含めて全部）予定のいちばん最後に出す */
-  const gm=gomiOn(s);
+  const gm=dueOn('gomi')?gomiOn(s):[];
   return sub('1日のカード',`
   <div class="dayhd"><button class="arrow" data-go-r="day/${addDays(s,-1)}" aria-label="前の日">◀</button>
     <div class="c"><b class="${dayClass(s)}">${jpDate(s)}</b></div>
@@ -198,6 +198,7 @@ function vDay(s){
   ${medDay(s)}
   <div class="sec"><div class="sh"><h3>📝 この日のメモ</h3><span class="mbtns">${speechOK()?'<button class="btn plain" data-act="qmemomic" style="flex:none">🎤 話して書く</button>':''}<button class="btn plain" data-act="memopick" style="flex:none">✏️ メモを書く</button></span></div>${dayMemos(s)}</div>
   ${typeof dueDay==='function'?dueDay(s):''}
+  <div class="btns"><button class="btn plain" data-act="duepick">⚙️ このカードに出すものを選ぶ</button></div>
   ${nextNav([['❤️ 健康の記録','健康/健康管理/健康管理']])}`);
 }
 
