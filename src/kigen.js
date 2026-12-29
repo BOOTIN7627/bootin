@@ -1,10 +1,13 @@
 /* ===== 📇 期限の一覧と大切な書類（設計図★★・♠♠、12/29）=====
    S.kigen=[{id,kind,name,date,memo,pid}] 写真はカメラ・写真帳と同じ保管場所。番号は書かせない。 */
 /* 12/30 本人「カード類とサービスの期限は分けたい。紛失した時の連絡先もつなげて」 */
-const KG_CARD=['免許証','保険証','パスポート','マイナンバーカード','クレジットカード','キャッシュカード','交通系ICカード','定期券','会員証・カード'];
-const KG_SVC=['車検','保険','サービス・契約','サブスク','その他'];
+const KG_CARD=['免許証','保険証','パスポート','車検','マイナンバーカード','クレジットカード','キャッシュカード','交通系ICカード','定期券','会員証・カード'];
+const KG_SVC=['保険','サービス・契約','サブスク','その他'];
 const KG_KINDS=[...KG_CARD,...KG_SVC];
-const kgIsCard=x=>KG_CARD.includes(x.kind);
+/* 車両管理の車検・保険の日は、同じ日付を両方で使う（本人 12/30「車両管理と連動させて」） */
+const kgCar=x=>{ const [b,id,k]=String(x&&x.from||'').split(':'); const c=b==='b_car'&&(S.b_car||[]).find(v=>v.id===id); return c?{c,k}:null; };
+const kgKind=x=>{ const v=kgCar(x); return v?(v.k==='shaken'?'車検':'保険'):x.kind; };
+const kgIsCard=x=>KG_CARD.includes(kgKind(x));
 const kgTel=t=>String(t||'').normalize('NFKC').replace(/[^\d+#]/g,'');
 const kgDays=()=>Number(S.set.kgDays)||30;
 const kgLeft=x=>Math.round((parseD(x.date)-parseD(today()))/864e5);
@@ -12,7 +15,7 @@ const kgBefore=x=>Number(x.before)||kgDays();
 const kgWord=n=>n<0?`${-n}日 過ぎています`:n===0?'今日まで':`あと${n}日`;
 const kgList=()=>(S.kigen||[]).slice().sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999')));
 function vKigen(){
-  const row=x=>{ const n=x.date?kgLeft(x):null; return `<div class="sec"><h3 style="margin:0 0 4px">${h(x.name)}${x.wallet?' 👛':''}</h3><div class="small">${h(x.kind)}${x.date?'　'+jpDate(x.date)+'まで':''}</div>
+  const row=x=>{ const n=x.date?kgLeft(x):null; return `<div class="sec"><h3 style="margin:0 0 4px">${h(x.name)}${x.wallet?' 👛':''}</h3><div class="small">${h(kgKind(x))}${kgCar(x)?'（車両管理とつながっています）':''}${x.date?'　'+jpDate(x.date)+'まで':''}</div>
     ${x.date?`<div><b${n<=kgBefore(x)&&x.done!==x.date?' style="color:#c0392b"':''}>${kgWord(n)}</b></div>`:''}${x.date&&x.done===x.date?`<div class="small">✅ 完了（1日のカードには出ません） <button class="mini" data-act="dueundo" data-k="kigen" data-id="${x.id}">元に戻す</button></div>`:''}${x.memo?`<div class="small">${h(x.memo)}</div>`:''}
     ${x.lostTel||x.lostMemo?`<div class="small">📞 なくした時：${h(x.lostTel||'')}${x.lostMemo?'　'+h(x.lostMemo):''}</div>`:''}
     <div class="btns">${kgTel(x.lostTel)?`<a class="btn plain" href="tel:${kgTel(x.lostTel)}">📞 紛失の連絡先に電話</a>`:''}<button class="btn plain" data-act="kgphoto" data-id="${x.id}">📷 ${x.pid?'写真をとり直す':'写真を付ける'}</button>${x.pid?`<button class="btn plain" data-act="kgshow" data-id="${x.id}">🖼️ 写真を見る</button>`:''}</div>
@@ -25,11 +28,17 @@ function vKigen(){
     ${dueToggle('kigen')}`,{crumb:'私と家族 › プライベート',noNext:1});
 }
 function kgForm(x){
-  const isNew=!x;
-  recEdit({title:'期限',isNew,val:x||{kind:KG_KINDS[0]},doneMsg:isNew?'✅ 登録しました':'✅ 直しました',fields:[
-    {k:'kind',label:'種類',type:'select',opts:KG_KINDS.map(k=>[k,k])},{k:'name',label:'名前（空なら種類の名前）'},{k:'date',label:'期限の日（カードで期限がなければ空で）',type:'date'},{k:'before',label:'何日前から知らせる',type:'select',opts:[['','いつもの通り（下で選んだ日数）'],...[7,14,30,60,90,180].map(n=>[n,n+'日前から'])]},{k:'memo',label:'ひとこと'},
+  const isNew=!x, link=x&&kgCar(x), cars=S.b_car||[];
+  recEdit({title:'期限',isNew,val:x?{...x,kind:kgKind(x)}:{kind:KG_KINDS[0]},doneMsg:isNew?'✅ 登録しました':'✅ 直しました',fields:[
+    ...(link?[]:[{k:'kind',label:'種類',type:'select',opts:KG_KINDS.map(k=>[k,k])},{k:'name',label:'名前（空なら種類の名前）'},...(cars.length&&!(x&&(x.from||x.goodsId))?[{k:'car',label:'車検の時だけ：どの車（車両管理とつなぐ）',type:'select',opts:[['','（つなげない）'],...cars.map(c=>[c.id,c.name])]}]:[])]),{k:'date',label:'期限の日（カードで期限がなければ空で）',type:'date'},{k:'before',label:'何日前から知らせる',type:'select',opts:[['','いつもの通り（下で選んだ日数）'],...[7,14,30,60,90,180].map(n=>[n,n+'日前から'])]},{k:'memo',label:'ひとこと'},
     {k:'wallet',label:'財布に入れている（なくした時の一覧に出す）',type:'check'},{k:'lostTel',label:'なくした時の連絡先（電話。カードの裏や公式ページで確かめて）',type:'tel'},{k:'lostMemo',label:'止め方・再発行のメモ'}],
-    save:v=>{ if(!v.date&&!KG_CARD.includes(v.kind)){ toast('期限の日を入れてください'); return false; } if(/\d{4}[\s-]?\d{4}[\s-]?\d{4}/.test([v.name,v.memo,v.lostMemo].join(' '))){ toast('カード番号のような数字は入れないでください'); return false; } v.name=v.name||v.kind; S.kigen=S.kigen||[]; if(isNew) S.kigen.push({id:uid(),...v}); else Object.assign(x,v); }});
+    save:v=>{ if(!v.date&&!KG_CARD.includes(v.kind)){ toast('期限の日を入れてください'); return false; } if(/\d{4}[\s-]?\d{4}[\s-]?\d{4}/.test([v.name,v.memo,v.lostMemo].join(' '))){ toast('カード番号のような数字は入れないでください'); return false; } S.kigen=S.kigen||[];
+      if(link){ if(!v.date){ toast('期限の日を入れてください'); return false; } Object.assign(x,v); link.c[link.k]=v.date; return; }
+      const car=v.kind==='車検'&&cars.find(c=>c.id===v.car); delete v.car; v.name=v.name||(car?car.name+'の車検':v.kind);
+      let t=x; if(isNew){ t={id:uid(),...v}; S.kigen.push(t); } else Object.assign(x,v);
+      if(car){ const from='b_car:'+car.id+':shaken', dup=S.kigen.find(y=>y!==t&&y.from===from);
+        if(dup){ for(const k of ['memo','pid','wallet','lostTel','lostMemo']) if(!t[k]&&dup[k]) t[k]=dup[k]; S.kigen=S.kigen.filter(y=>y!==dup); }
+        t.from=from; car.shaken=t.date; } }});
 }
 const kgFind=id=>(S.kigen||[]).find(x=>x.id===id);
 function kgPhoto(x){
@@ -45,7 +54,7 @@ document.addEventListener('change',e=>{ if(e.target.id==='kg-days'){ S.set.kgDay
 Object.assign(ACTS,{
   kgnew:()=>kgForm(null),
   kgedit:(el,d)=>{ const x=kgFind(d.id); if(x) kgForm(x); },
-  kgdel:(el,d)=>{ const x=kgFind(d.id); if(x) askDel('「'+h(x.name)+'」の期限を<br>削除しますか？<br><small>写真は写真帳に残ります</small>',()=>{ S.kigen=S.kigen.filter(y=>y!==x); save(); toast('🗑 削除しました'); render(); }); },
+  kgdel:(el,d)=>{ const x=kgFind(d.id); if(x) askDel('「'+h(x.name)+'」の期限を<br>削除しますか？<br><small>'+(kgCar(x)?'車両管理の日付も空になります（車の記録は残ります）。':'')+'写真は写真帳に残ります</small>',()=>{ const v=kgCar(x); if(v) v.c[v.k]=''; S.kigen=S.kigen.filter(y=>y!==x); save(); toast('🗑 削除しました'); render(); }); },
   kgphoto:(el,d)=>{ const x=kgFind(d.id); if(x) kgPhoto(x); },
   kgshow:async(el,d)=>{ const x=kgFind(d.id); const p=x&&x.pid&&await phGet(x.pid); if(!p){ toast('写真が見つかりません'); return; } sheet('🖼️ '+h(x.name),`<img src="${p.img}" alt="${h(x.name)}" style="width:100%">`); }
 });
