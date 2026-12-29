@@ -77,7 +77,7 @@ const CHP={
 function vChou(id){ const P=CHP[id]; if(!P) return sub('帳面','<p>見つかりませんでした。</p>');
   const [title,crumb,help,books,links]=P; let extra=typeof CHX!=='undefined'&&CHX[id]?CHX[id]():'';
   if(id==='butsuji') extra=`<div class="sec"><h3>⛩️ お寺・神社の連絡先</h3>${plRows('寺社')}<button class="btn plain" data-act="pladdji">＋ 足す</button></div>`;
-  if(id==='bouhan') extra=`<div class="sec"><h3>知らせを見る</h3><div class="btns"><a class="btn plain" href="https://www.npa.go.jp/bureau/safetylife/sos47/" target="_blank" rel="noopener">詐欺の手口（警察庁）</a><a class="btn plain" href="https://www.google.com/search?q=${encodeURIComponent(((S.set.home&&S.set.home.addr)||'').slice(0,8)+' 不審者情報 警察 公式')}" target="_blank" rel="noopener">近くの不審者情報をさがす</a></div></div>`;
+  if(id==='bouhan') extra=sgBox()+`<div class="sec"><h3>知らせを見る</h3><div class="btns"><a class="btn plain" href="https://www.npa.go.jp/bureau/safetylife/sos47/" target="_blank" rel="noopener">詐欺の手口（警察庁）</a><a class="btn plain" href="https://www.google.com/search?q=${encodeURIComponent(((S.set.home&&S.set.home.addr)||'').slice(0,8)+' 不審者情報 警察 公式')}" target="_blank" rel="noopener">近くの不審者情報をさがす</a></div></div>`;
   const lk=(links||[]).map(([r,n])=>`<div class="btns"><button class="btn plain" data-go="${r}">${n}</button></div>`).join('');
   /* もしもの備えは、葬儀をいちばん下にする（本人 12/30）ので、ほかの画面へのボタンは上 */
   return sub(title,`${more('<p>'+help+'</p>')}${id==='sonae'?lk:''}${books.map(chSec).join('')}${extra}${id==='sonae'?'':lk}`,{crumb,noNext:1});

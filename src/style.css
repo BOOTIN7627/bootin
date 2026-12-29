@@ -954,6 +954,8 @@ table.hmt{width:100%;border-collapse:collapse;font-size:.74rem;table-layout:fixe
 .msview{width:100%;height:46vh;overflow:hidden;border-radius:14px;background:#000;position:relative}
 .msview video,.msview canvas{width:100%;height:100%;object-fit:cover;transform-origin:center}
 .mszoom{display:flex;gap:10px;align-items:center;font-weight:700;margin:10px 0}.mszoom input{flex:1;height:40px}
+.sgck{display:block;margin:8px 0}
+.sgres{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.sgres.bad{border-color:#c0392b;background:#fdecea;color:#222}.sgres ul{margin:6px 0;padding-left:1.2em}
 .rshead{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 4px}.rshead b{font-size:1.5rem;letter-spacing:.3em}
 .rstop{display:flex;gap:6px;align-items:flex-start}.rstop table{flex:1;min-width:0}
 .rsphoto{width:22%;max-width:30mm;aspect-ratio:3/4;position:relative;align-self:flex-start;border:1px dashed #555;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.62rem;overflow:hidden;flex:none}
