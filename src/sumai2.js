@@ -46,9 +46,9 @@ function acForm(x){ recEdit({title:'事故・違反',isNew:!x,val:x||{date:today
 const LL_KINDS=['ガス','電気','水道','有線放送','ネット','電話','その他'];
 const MOVE_PRESET=['役所の届け（転出・転入）','郵便の転送届','ガス・電気・水道の停止と開始','ネット・電話の移転','銀行・カード・保険の住所変更','免許証の住所変更','学校・勤め先への届け','粗大ごみの申し込み','引っ越し会社の手配'];
 const plOf=(big)=>S.places.filter(p=>(p.big||[]).includes(big)).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
-const plRows=(big)=>plOf(big).map(p=>`<div style="margin:8px 0"><button class="ev cdrow" data-go="place/${p.id}"><span class="tm">${big==='業者'?'🧰':big==='運動'?'🏟️':'🏥'}</span><span class="bd"><b>${h(p.name)}</b><span>${h([(p.genre||[]).join('・'),p.tel].filter(Boolean).join('　'))}</span></span></button>
+const plRows=(big)=>plOf(big).map(p=>`<div style="margin:8px 0"><button class="ev cdrow" data-go="place/${p.id}"><span class="tm">${big==='業者'?'🧰':big==='運動'?'🏟️':big==='寺社'?'⛩️':'🏥'}</span><span class="bd"><b>${h(p.name)}</b><span>${h([(p.genre||[]).join('・'),p.tel].filter(Boolean).join('　'))}</span></span></button>
   <div class="btns">${p.tel?`<a class="btn plain" href="${telHref(p.tel)}">📞 電話</a>`:''}<a class="btn plain" href="${mapUrl(p.addr||p.name)}" target="_blank" rel="noopener">🗺️ MAP</a><a class="btn plain" href="${naviUrl(p.addr||p.name)}" target="_blank" rel="noopener">🧭 NAVI</a></div></div>`).join('')||'<p class="small muted">まだありません。</p>';
-function plAdd(big,kinds){ recEdit({title:big==='業者'?'業者':big==='運動'?'施設':'連絡先',isNew:true,val:{genre:kinds[0]},doneMsg:'✅ 登録しました',fields:[{k:'name',label:'名前（会社・事業所）',req:1},{k:'genre',label:'種類',type:'select',opts:kinds.map(v=>[v,v])},{k:'tel',label:'電話番号',type:'tel'},{k:'addr',label:'住所'},{k:'memo',label:'ひとこと（担当の人など）'}],
+function plAdd(big,kinds){ recEdit({title:big==='業者'?'業者':big==='運動'?'施設':big==='寺社'?'お寺・神社':'連絡先',isNew:true,val:{genre:kinds[0]},doneMsg:'✅ 登録しました',fields:[{k:'name',label:'名前（会社・事業所）',req:1},{k:'genre',label:'種類',type:'select',opts:kinds.map(v=>[v,v])},{k:'tel',label:'電話番号',type:'tel'},{k:'addr',label:'住所'},{k:'memo',label:'ひとこと（担当の人など）'}],
   save:v=>{ S.places.push({id:uid(),name:v.name,big:[big],genre:[v.genre],tel:v.tel,addr:v.addr,memo:v.memo,score:0}); }}); }
 function vRenraku(arg){
   const src='<p class="small muted">ここで足した連絡先は「施設帳」にも入ります。直す・削除は、名前を押して開いた画面でできます。</p>';

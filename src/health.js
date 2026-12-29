@@ -35,7 +35,7 @@ function vHealth(){
   const pls=S.places.slice().sort((a,b)=>((b.big||[]).includes('医療'))-((a.big||[]).includes('医療'))||a.name.localeCompare(b.name,'ja'));
   const inp=(k,ph,w,mode)=>`<input name="${k}" inputmode="${mode||'numeric'}" value="${h(r[k]??'')}" placeholder="${ph}" aria-label="${ph}" style="width:${w||4.6}em">`;
   const last7=[...Array(7)].map((_,i)=>addDays(t,-i)).filter(s=>Object.keys(hlOf(s)).length);
-  return sub('健康管理',`
+  return sub('健康管理',`<div class="btns"><button class="btn plain" data-go="chou/rireki">📋 病気と予防接種の控え</button></div>
   <form class="sec" data-form="hlog"><h3>📝 毎日の記録</h3><input type="hidden" name="date" value="${ds}">
     <div class="hdnav"><button type="button" class="hdb" data-act="hday" data-c="-1">◀<br>前の日</button>
       <div class="hdcur ${ds===t?'td':''}"><b>${+ds.slice(5,7)}月${+ds.slice(8)}日（${WD[parseD(ds).getDay()]}）</b><small>${ds===t?'今日':ds===addDays(t,-1)?'きのう':'過去の日'}${Object.keys(r).length?'・記録あり ✓':'・まだ記録なし'}</small></div>
