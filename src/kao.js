@@ -67,3 +67,24 @@ Object.assign(ACTS,{
   kaoans:(el,d)=>{ if(UI.kq){ UI.kq.pick=d.id; render(); } },
   kaonext:()=>{ UI.kq=null; render(); }
 });
+
+/* ===== ✉️ まとめてメール（人物帳のチェックした人へ、スマホのメールアプリをBCCで開く。設計図★★）===== */
+function vIkkatsu(){
+  const sel=UI.ik||(UI.ik=new Set()), cat=UI.ikc||'';
+  const L=S.people.filter(p=>(p.emails||[]).some(Boolean)&&(!cat||(p.cats||[]).includes(cat))).sort((a,b)=>(a.kana||a.name).localeCompare(b.kana||b.name,'ja'));
+  return sub('✉️ まとめてメール',`${more('<p>送る人にチェックを入れて「メールを作る」を押すと、スマホのメールアプリが開きます。</p><p>宛先は<b>BCC</b>に入るので、受け取った人どうしに、ほかの人のアドレスは見えません。送る前に、メールアプリでBCCになっているか確かめてください。ここではメールは送りません。</p>')}
+    <div class="chips cwrap">${[{id:'',name:'すべて'},...S.set.pcats].map(c=>`<button class="chip" aria-pressed="${cat===c.id}" data-act="ikcat" data-c="${c.id}">${h(c.name)}</button>`).join('')}</div>
+    <div class="btns"><button class="mini" data-act="ikall">この中を全部えらぶ</button><button class="mini" data-act="iknone">全部はずす</button></div>
+    <div class="sec">${L.map(p=>`<label class="ck" style="display:block;margin:10px 0"><input type="checkbox" data-ik="${p.id}" ${sel.has(p.id)?'checked':''}> ${h(p.name)} <span class="small muted">${h(p.emails.find(Boolean))}</span></label>`).join('')||'<p class="small muted">メールアドレスを登録した人がいません。</p>'}</div>
+    <button class="btn big" style="width:100%" data-act="iksend">✉️ メールを作る（<span id="ik-n">${sel.size}</span>人）</button>
+    <div class="btns"><button class="btn plain" data-act="ikcopy">アドレスをコピーする</button></div>`,{crumb:'ビジネス › 人物帳',noNext:1});
+}
+const ikList=()=>S.people.filter(p=>UI.ik&&UI.ik.has(p.id)).map(p=>(p.emails||[]).find(Boolean)).filter(Boolean);
+document.addEventListener('change',e=>{ const id=e.target.dataset&&e.target.dataset.ik; if(!id) return; e.target.checked?UI.ik.add(id):UI.ik.delete(id); const n=document.getElementById('ik-n'); if(n) n.textContent=UI.ik.size; });
+Object.assign(ACTS,{
+  ikcat:(el,d)=>{ UI.ikc=d.c; render(); },
+  ikall:()=>{ document.querySelectorAll('[data-ik]').forEach(c=>UI.ik.add(c.dataset.ik)); render(); },
+  iknone:()=>{ UI.ik.clear(); render(); },
+  iksend:()=>{ const L=ikList(); if(!L.length){ toast('送る人にチェックを入れてください'); return; } location.href='mailto:?bcc='+L.map(encodeURIComponent).join(','); },
+  ikcopy:async()=>{ const L=ikList(); if(!L.length){ toast('送る人にチェックを入れてください'); return; } try{ await navigator.clipboard.writeText(L.join(', ')); toast('✅ コピーしました。BCCに貼ってください'); }catch(e){ sheet('アドレス',`<textarea style="width:100%" rows="6">${h(L.join(', '))}</textarea>`); } }
+});
