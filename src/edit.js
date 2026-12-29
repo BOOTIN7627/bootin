@@ -29,7 +29,7 @@ function recEdit(o){
 const numOr=x=>x===''?'':x;
 Object.assign(ACTS,{
   annedit:el=>{ const a=(S.annivs||[]).find(x=>x.id===el.dataset.id); if(!a) return;
-    recEdit({title:'記念日',val:a,fields:[{k:'date',label:'日付',type:'date',req:1},{k:'name',label:'名前',req:1},{k:'memo',label:'ひとこと'}],save:v=>{ Object.assign(a,v); }}); },
+    sheet('✏️ 記念日を直す',`<form data-form="annived" data-id="${a.id}"><div class="f"><label>名前</label><input name="name" value="${h(a.name)}" required></div><div class="f"><span class="lb">日付（年は分からなければ空で）</span>${annYmd(a.date)}</div><div class="f"><label>ひとこと</label><input name="memo" value="${h(a.memo||'')}"></div><div class="btns"><button class="btn" type="submit">登録する</button><button class="btn plain" type="button" data-act="closesheet">やめる</button></div></form>`); },
   kidedit:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.id); if(!k) return;
     recEdit({title:!['elem','teen'].includes(kidStage(k))?'子どもの名前と生まれた日':'名前・生まれた日・携帯',val:k,fields:[{k:'name',label:'名前',req:1},{k:'bday',label:'生まれた日',type:'date',req:1}].concat([{k:'boy',label:'男の子（初節句を5月5日に）',type:'check'}]).concat(['elem','teen'].includes(kidStage(k))?[{k:'tel',label:'本人の携帯の番号（持っていれば）'},{k:'line',label:'LINEのリンク（なくてもよい）'}]:[]),save:v=>{ Object.assign(k,v); }}); },
   growedit:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.k); const g=k&&(k.grow||[]).find(x=>x.date===el.dataset.d); if(!g) return;
