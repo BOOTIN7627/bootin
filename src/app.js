@@ -10,6 +10,7 @@ function routeView(r){
     case 'evnew': return vEvent('',arg);
     case 'bcard': return vBCard();
     case 'gsync': return vGsync();
+    case 'evin': return vEvIn();
     case 'node': return vNode(arg);
     case 'people': return vPeople();
     case 'person': return vPerson(arg);

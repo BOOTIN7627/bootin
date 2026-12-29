@@ -254,3 +254,82 @@ function dayTimeline(items,s){
       const go=x.it.k==='ev'?`ev/${e.id}${e.rep?'~'+s:''}`:'day/'+s;
       return `<button class="dtle ${ht<40?'one':''}" data-go="${go}" style="top:${top}px;height:${ht}px;left:calc(46px + (100% - 50px)*${x.c*w/100});width:calc((100% - 50px)*${w/100} - 3px);border-left-color:${x.it.color}"><b>${h(x.it.k==='ev'?e.title:x.it.k==='bd'?x.it.p.name+'さんの誕生日':x.it.a.name)}</b><small>${x.it.time}${x.it.k==='ev'&&e.etime?'〜'+e.etime:''}${x.it.k==='ev'&&e.place?' 📍'+h(e.place):''}</small></button>`; }).join('')}</div>`; }
 Object.assign(ACTS,{ daytl:(el,d)=>{ UI.dayTL=!!d.c; render(); } });
+
+/* ---- 8 予定1件を家族に送る（LINE・メールなど）。受け取った人がBOOTINを使っていれば、リンクを押すと「入れますか？」が出て1回で入る。
+   使っていない人にも読める文と、Googleカレンダーに入れるリンクを付ける。サーバーは使わない（中身はリンクの中だけ） ---- */
+const EV_BASE='https://bootin7627.github.io/bootin/';
+function b64u(s){ return btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function unb64u(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))); }
+function evPack(e,date){ const o={t:e.title,d:date||e.date}; if(e.time){ o.s=e.time; if(e.etime) o.e=e.etime; } if(e.tmode==='unknown') o.k=1;
+  if(e.end&&!date) o.n=e.end; if(e.rep&&!date){ o.r=e.rep; if(e.until) o.u=e.until; }
+  const pl=e.placeId&&S.places.find(p=>p.id===e.placeId); const place=e.place||(pl?pl.name:''); if(place) o.p=place.slice(0,80); if(pl&&pl.addr) o.a=pl.addr.slice(0,100);
+  if(e.memo) o.m=e.memo.slice(0,300); return o; }
+function evWhen(o){ return `${jpDate(o.d)}${o.n?'〜'+jpDate(o.n):''}${o.s?' '+o.s+(o.e?'〜'+o.e:''):o.k?' 時刻未定':' 終日'}`; }
+function evSendText(e,date){ const o=evPack(e,date), url=EV_BASE+'?ev='+b64u(JSON.stringify(o));
+  const ge={...e,date:o.d,end:o.n||'',rep:o.r||'',until:o.u||'',place:o.p||''}; const g=gcalUrl(ge);
+  return { url, text:[`📅 ${o.t}`,`🗓 ${evWhen(o)}${o.r?'（'+repLabel({...e,date:o.d})+'）':''}`,o.p?`📍 ${o.p}${o.a?'（'+o.a+'）':''}`:'',o.m?`📝 ${o.m}`:'','',
+    'BOOTINを使っている方は、下を押すと自分のカレンダーに入れられます。',url,g?'\nGoogleカレンダーに入れる方はこちら：\n'+g:''].filter((x,i)=>x!==''||i===4).join('\n') }; }
+Object.assign(ACTS,{
+  evsend:(el,d)=>{ const e=S.events.find(x=>x.id===d.id); if(!e) return; UI.evSend={id:e.id,date:d.date||''};
+    sheet('💬 この予定を家族に送る',`<p class="small" style="margin:0 0 8px">${h(e.title)}／${h(evWhen(evPack(e,d.date)))}</p>
+      <div class="btns col"><button class="btn big" data-act="evsendgo" data-how="line">💬 LINEで送る</button><button class="btn plain" data-act="evsendgo" data-how="share">📤 メールなど、ほかの方法で送る</button><button class="btn plain" data-act="evsendgo" data-how="copy">📋 送る文をコピーする</button></div>
+      ${more('<p>送った相手がBOOTINを使っていれば、届いたリンクを押すと「この予定を入れますか？」が出て、「入れる」を1回押すだけで相手のカレンダーに入ります。</p><p>BOOTINを使っていない人にも、日時・場所が文で読めます。Googleカレンダーに入れるリンクも付いています。</p><p>送った後にこちらで予定を直しても、相手の方は変わりません。変わったときは、もう一度送ってください。</p>')}`); },
+  evsendgo:async(el,d)=>{ const s=UI.evSend, e=s&&S.events.find(x=>x.id===s.id); if(!e) return; const {text}=evSendText(e,s.date);
+    if(d.how==='line'){ window.open('https://line.me/R/share?text='+encodeURIComponent(text),'_blank','noopener'); }
+    else if(d.how==='share'&&navigator.share){ try{ await navigator.share({text}); }catch(x){} }
+    else { try{ await navigator.clipboard.writeText(text); toast('✅ コピーしました'); }catch(x){ prompt('この文をコピーしてください',text); } }
+    $('.sheet-bg')?.remove(); }
+});
+/* 受け取る側：?ev= で開いたら、中身を預かって「入れますか？」の画面へ。登録前の人は、登録が済んでから出す */
+function evIn(){ try{ const m=location.search.match(/[?&]ev=([A-Za-z0-9_-]+)/); if(!m) return false; const o=JSON.parse(unb64u(m[1]));
+    if(!o||!o.t||!/^\d{4}-\d\d-\d\d$/.test(o.d||'')) return false; localStorage.setItem('bootinEvIn',JSON.stringify(o));
+    history.replaceState(null,'',location.pathname+(S.set.reg?'#evin':'')); if(S.set.reg) stack=['home','evin']; return true; }catch(x){ return false; } }
+function evInGet(){ try{ return JSON.parse(localStorage.getItem('bootinEvIn')||'null'); }catch(x){ return null; } }
+function vEvIn(){ const o=evInGet(); if(!S.set.reg) return vReg();
+  if(!o) return sub('届いた予定',`<div class="empty">届いた予定はもうありません。</div><div class="btns"><button class="btn" data-go="cal">📅 カレンダーを見る</button></div>`);
+  const dup=S.events.find(e=>e.title===o.t&&e.date===o.d&&(e.time||'')===(o.s||''));
+  return sub('届いた予定',`<div class="sec evin"><p class="small" style="margin:0 0 6px">家族や知り合いから、予定が届きました。</p>
+    <h3 style="margin:0 0 6px">📅 ${h(o.t)}</h3><p style="margin:2px 0">🗓 ${h(evWhen(o))}${o.r?`（${h(repLabel({rep:o.r,date:o.d}))}）`:''}</p>${o.p?`<p style="margin:2px 0">📍 ${h(o.p)}${o.a?`<br><small>${h(o.a)}</small>`:''}</p>`:''}${o.m?`<p style="margin:2px 0;white-space:pre-wrap">📝 ${h(o.m)}</p>`:''}</div>
+    ${dup?`<p class="small">同じ名前・日時の予定が、もう入っています。</p><div class="btns"><button class="btn" data-go="ev/${dup.id}">入っている予定を見る</button><button class="btn plain" data-act="evinno">閉じる</button></div>`
+    :`<div class="btns"><button class="btn big" data-act="evinok">✅ 自分のカレンダーに入れる</button><button class="btn plain" data-act="evinno">入れない</button></div>`}`); }
+Object.assign(ACTS,{
+  evinok:()=>{ const o=evInGet(); if(!o) return; const e={id:uid(),title:String(o.t).slice(0,80),date:o.d,time:o.s||'',etime:o.s&&o.e?o.e:'',tmode:o.k?'unknown':'',cat:'other',rep:o.r||'',until:o.r&&o.u||'',end:o.n||'',placeId:'',place:o.p||'',people:[],memo:[o.m||'',o.a?'住所：'+o.a:''].filter(Boolean).join('\n').slice(0,500),top:false,alarm:''};
+    S.events.push(e); save(); localStorage.removeItem('bootinEvIn'); if(typeof gPushOne==='function') gPushOne(e); toast('✅ 登録しました'); go('ev/'+e.id,true); },
+  evinno:()=>{ localStorage.removeItem('bootinEvIn'); go('home',true); }
+});
+/* 登録をすませてホームに来たときも、預かっていた予定を出す */
+const _vHomeEv=vHome; vHome=function(){ if(S.set.reg&&evInGet()&&!UI.evInShown){ UI.evInShown=1; setTimeout(()=>go('evin'),0); } return _vHomeEv.apply(this,arguments); };
+
+/* ---- 9 アプリを閉じていても、⭐大事な予定と🔔の予定を知らせる（Androidのホーム画面に置いたBOOTINだけ）。
+   スマホが1日に1〜2回ほどBOOTINを裏で起こす仕組み（定期バックグラウンド同期）を使う。時刻ぴったりには鳴らせない。
+   開いている間に、この先2週間の知らせる予定を「控え」にしておき、裏で起きたときはそれだけを見て知らせる ---- */
+const NT_KEY='notifyList';
+function ntList(){ const out=[], t0=today();
+  for(let i=0;i<15;i++){ const d=addDays(t0,i); for(const e of S.events){ if(!(e.top||(e.alarm!==''&&e.alarm!=null))) continue; if(!occurs(e,d)) continue;
+    out.push({k:e.id+'~'+d,d,s:e.time||'',t:e.title,p:e.place||'',top:!!e.top}); } }
+  return out.slice(0,200); }
+let ntTm=null;
+function ntPrep(){ if(!S.set.ntOn) return; try{ ddbPut(NT_KEY,JSON.stringify({at:Date.now(),list:ntList()})).catch(()=>{}); }catch(x){} }
+const _saveNt=save; save=function(){ _saveNt.apply(this,arguments); clearTimeout(ntTm); ntTm=setTimeout(ntPrep,1500); };
+async function ntCan(){ if(!('serviceWorker' in navigator)||!('Notification' in window)) return 'no';
+  try{ const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,ng)=>setTimeout(ng,2000))]); if(!('periodicSync' in r)) return 'no'; }catch(x){ return 'no'; }
+  return matchMedia('(display-mode: standalone)').matches?'ok':'icon'; }
+function ntBox(){ return `<div class="sec ntbox"><button class="btn plain w" data-act="ntopen">📲 アプリを閉じていても⭐🔔の予定を知らせる<small>${S.set.ntOn?'使っています（押すと止められます）':'Androidだけ。押すと先にご説明します'}</small></button></div>`; }
+Object.assign(ACTS,{
+  ntopen:async()=>{ const c=await ntCan();
+    sheet('📲 閉じていても知らせる',`<div class="small">
+      <p style="margin:0 0 6px"><b>先にお伝えすること（できないこと）</b></p>
+      <ul style="margin:0 0 8px;padding-left:1.2em"><li>使えるのは、<b>AndroidのスマホでBOOTINをホーム画面にアイコンで置いている場合だけ</b>です。iPhoneと、ブラウザで開いている場合は使えません。</li>
+      <li><b>時刻ぴったりには鳴りません。</b>スマホが1日に1〜2回ほどBOOTINを裏で起こしたときに、「今日の⭐🔔の予定」をまとめて知らせます。いつ起こすかはスマホが決めます。電池の節約設定やしばらく開いていないと、知らせが来ない日もあります。</li>
+      <li>時刻どおりに必ず知らせてほしい予定は、予定の画面の「📅 Googleカレンダーにも入れる」を使うか、スマホの時計のアラームも使ってください。</li></ul>
+      <p style="margin:0 0 6px"><b>知らせるもの</b>：⭐大事な予定、🔔音で知らせるを付けた予定（今日の分。夕方以降は明日の分も）。</p></div>
+      ${c==='no'?`<p class="small"><b>このスマホ（ブラウザ）では使えません。</b>代わりに「📅 Googleカレンダーにも入れる」をお使いください。</p>`
+      :c==='icon'?`<p class="small"><b>今はブラウザで開いています。</b>ホーム画面のBOOTINのアイコンから開いて、もう一度押してください。</p>`
+      :S.set.ntOn?`<div class="btns"><button class="btn plain" data-act="ntoff">知らせるのをやめる</button></div>`:`<div class="btns"><button class="btn big" data-act="nton">使う（通知を許可する）</button></div>`}`); },
+  nton:async()=>{ try{ const p=await Notification.requestPermission(); if(p!=='granted'){ toast('通知が許可されませんでした。スマホの設定でBOOTINの通知をオンにしてください'); return; }
+      const r=await navigator.serviceWorker.ready; try{ const st=await navigator.permissions.query({name:'periodic-background-sync'}); if(st.state==='denied'){ toast('このスマホでは裏で起こす仕組みが止められています'); return; } }catch(x){}
+      await r.periodicSync.register('bootin-yotei',{minInterval:6*60*60*1000}); S.set.ntOn=true; save(); ntPrep(); $('.sheet-bg')?.remove(); toast('✅ 設定しました'); render(); }
+    catch(x){ toast('設定できませんでした。ホーム画面のアイコンから開き直してお試しください'); } },
+  ntoff:async()=>{ try{ const r=await navigator.serviceWorker.ready; await r.periodicSync.unregister('bootin-yotei'); }catch(x){} S.set.ntOn=false; save(); try{ await ddbDel(NT_KEY); }catch(x){} $('.sheet-bg')?.remove(); toast('知らせるのをやめました'); render(); }
+});
+if(typeof document!=='undefined') setTimeout(ntPrep,3000);
