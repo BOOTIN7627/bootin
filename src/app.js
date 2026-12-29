@@ -331,7 +331,7 @@ const ACTS={
       ${speechOK()?'<button class="mhb" data-act="qmemomic"><span class="em">🎤</span><b>話して書く</b><small>声でメモする</small></button>':''}
       <button class="mhb" data-act="mpgo" data-c="memoedit/new"><span class="em">📝</span><b>長いメモ</b><small>大きい画面で書く</small></button>
       <button class="mhb box" data-act="mpgo" data-c="memobox"><span class="em">🗃️</span><b>メモ保管庫</b><small>整理していないメモ</small></button></div>
-      ${cc?`<button class="row" data-act="mpgo" data-c="kiroku/${encodeURIComponent(cc)}"><span class="em">📒</span><span class="t"><b>${h(cc)}記録帳</b><span>いま開いているカテゴリーの記録帳</span></span><span class="go">›</span></button>`:''}`); },
+      ${cc?`<button class="row" data-act="mpgo" data-c="kiroku/${encodeURIComponent(cc)}"><span class="em">📒</span><span class="t"><b>${h(cc)}記録帳</b><span>いま開いているカテゴリーの記録帳</span></span><span class="badge ok">使える</span><span class="go">›</span></button>`:''}`); },
   mpgo:(el,d)=>{ $('.sheet-bg')?.remove(); go(d.c); },
   otasuke:()=>otasuke(),
   evsp:()=>{ const o=$('#ev-sp'); if(o){ o.hidden=false; o.scrollTop=0; } },
