@@ -2525,6 +2525,14 @@ body.yomuon main.wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px
 .tupic img{width:100%;height:100%;object-fit:cover}
 .tupic svg{width:100%;height:auto}
 .tunoph{font-size:2.6rem}
+.tulook{position:fixed;inset:0;z-index:999;background:#111;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.tulook img{width:100%;border-radius:8px}
+.tulook .tulclose{position:sticky;top:0;flex:none}
+.tumore{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.tumitem{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.tumitem .tupic{width:100%;aspect-ratio:1;padding:0;border:0;border-radius:8px;overflow:hidden;background:#eef3f6}
+.tumore .tunoph{font-size:.8rem}
+button.tubig{width:100%}
 .tubig img{max-width:100%;max-height:none;width:100%}
 .tuph{display:block;border:0;background:none;padding:0;margin:0 0 6px}
 .tuph img{max-width:160px;max-height:160px;border-radius:10px;display:block}
