@@ -47,7 +47,7 @@ function chRows(key){ const o=CHB[key], q=(UI['q_'+key]||'').trim();
   let L=(S[key]||[]).filter(x=>!q||o.f.some(f=>String(x[f.k]||'').includes(q)));
   if(o.rec) L=L.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const first=o.f.find(f=>f.req)||o.f[0];
-  return L.map(x=>`<div style="margin:0 0 18px"><h4 style="margin:0 0 4px">${h(x[first.k]||'')}</h4>${o.f.filter(f=>f!==first&&x[f.k]&&!(o.hide||[]).includes(f.k)).map(f=>chLine(f,x)).join('')}${o.hide&&o.hide.some(k=>x[k])?`<details><summary>答えを見る</summary>${o.f.filter(f=>o.hide.includes(f.k)&&x[f.k]).map(f=>chLine(f,x)).join('')}</details>`:''}${o.act?`<div class="btns"><button class="btn plain" data-act="chact" data-b="${key}" data-id="${x.id}">${o.act[1]}</button></div>`:''}${o.copy?`<div class="btns"><button class="btn plain" data-act="chcopy" data-b="${key}" data-id="${x.id}">📋 文をコピー</button></div>`:''}
+  return L.map(x=>`<div style="margin:0 0 18px"><h4 style="margin:0 0 4px">${h(x[first.k]?chVal(first,x[first.k]):'')}</h4>${o.f.filter(f=>f!==first&&x[f.k]&&!(o.hide||[]).includes(f.k)).map(f=>chLine(f,x)).join('')}${o.hide&&o.hide.some(k=>x[k])?`<details><summary>答えを見る</summary>${o.f.filter(f=>o.hide.includes(f.k)&&x[f.k]).map(f=>chLine(f,x)).join('')}</details>`:''}${o.act?`<div class="btns"><button class="btn plain" data-act="chact" data-b="${key}" data-id="${x.id}">${o.act[1]}</button></div>`:''}${o.copy?`<div class="btns"><button class="btn plain" data-act="chcopy" data-b="${key}" data-id="${x.id}">📋 文をコピー</button></div>`:''}
     ${o.more&&o.more(x)?`<div><b>${o.more(x)}</b></div>`:''}${(o.due||[]).map(([k])=>lkLine(key+':'+x.id+':'+k)).join('')}${o.map&&(x[o.map]||x.name)?`<div class="btns"><a class="btn plain" href="${mapUrl(x[o.map]||x.name)}" target="_blank" rel="noopener">🗺️ 地図</a></div>`:''}${o.ph?lkPh(key,x):''}
     <div class="btns kbe"><button class="mini edit" data-act="chedit" data-b="${key}" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="chdel" data-b="${key}" data-id="${x.id}">削除</button></div></div>`).join('')||(q?'<p class="small muted">見つかりませんでした。</p>':'');
 }
@@ -82,7 +82,7 @@ document.addEventListener('input',e=>{ const id=e.target.id||''; if(!id.startsWi
 Object.assign(ACTS,{
   chnew:(el,d)=>chForm(d.b,null),
   chedit:(el,d)=>{ const x=lkGet(d.b,d.id); if(x) chForm(d.b,x); },
-  chdel:(el,d)=>{ const x=lkGet(d.b,d.id); if(x) askDel('「'+h(String(x[(CHB[d.b].f.find(f=>f.req)||CHB[d.b].f[0]).k]||''))+'」を<br>削除しますか？',()=>{ S[d.b]=S[d.b].filter(y=>y!==x); S.kigen=(S.kigen||[]).filter(k=>!String(k.from||'').startsWith(d.b+':'+x.id+':')); save(); toast('🗑 削除しました'); render(); }); },
+  chdel:(el,d)=>{ const x=lkGet(d.b,d.id); if(x) askDel('「'+h(String((f=>x[f.k]?chVal(f,x[f.k]):'')(CHB[d.b].f.find(f=>f.req)||CHB[d.b].f[0])))+'」を<br>削除しますか？',()=>{ S[d.b]=S[d.b].filter(y=>y!==x); S.kigen=(S.kigen||[]).filter(k=>!String(k.from||'').startsWith(d.b+':'+x.id+':')); save(); toast('🗑 削除しました'); render(); }); },
   chcopy:async(el,d)=>{ const x=lkGet(d.b,d.id); if(!x) return; const t=CHB[d.b].copy(x); try{ await navigator.clipboard.writeText(t); toast('✅ コピーしました'); }catch(e){ sheet('文',`<textarea style="width:100%" rows="10">${h(t)}</textarea>`); } },
   pladdji:()=>plAdd('寺社',['お寺','神社','教会','墓地・霊園','その他'])
 });
