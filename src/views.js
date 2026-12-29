@@ -544,6 +544,7 @@ function vPlace(id){
   <div class="sec"><dl class="kv">${p.addr?`<dt>住所</dt><dd>${h(p.addr)}</dd>`:''}${p.tel?`<dt>電話</dt><dd><a href="${telHref(p.tel)}">${h(p.tel)}</a></dd>`:''}${p.hours?`<dt>営業時間</dt><dd>${h(p.hours)}</dd>`:''}${p.hp?`<dt>HP</dt><dd><a href="${h(p.hp)}" target="_blank" rel="noopener">${h(p.hp)}</a></dd>`:''}</dl>
   ${!p.addr&&!p.tel&&!p.hours&&!p.hp?'<p class="small muted" style="margin:0">住所や電話はまだ入っていません。</p>':''}</div>
   ${evs.length?`<div class="sec"><h3>ここでの予定</h3><div class="list">${evs.map(e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}${e.time?' '+e.time:''}${e.rep?'・'+repLabel(e):''}</span></span><span class="go">›</span></button>`).join('')}</div></div>`:''}
+  ${tkPlaceBox(p)}
   ${logBox('place',p)}
   <div class="btns"><button class="btn plain" data-go="pledit/${p.id}">✏️ 直す</button><button class="btn plain delsoft" data-act="delplace" data-id="${p.id}">削除</button><button class="btn plain" data-act="evat" data-id="${p.id}">＋ ここで予定</button><button class="btn plain" data-act="plfav" data-id="${p.id}">${p.often?'⭐ よく行く印を外す':'⭐ よく行く印をつける'}</button></div>`,{crumb:'店・利用施設 › 施設帳'});
 }
