@@ -9,7 +9,7 @@ const tuTel=t=>String(t||'').normalize('NFKC').replace(/[^\d+]/g,'');
 const tuUrl=u=>/^https?:\/\//.test(u||'')?u:'';
 const tuA=(href,t)=>`<a class="btn plain" target="_blank" rel="noopener" href="${h(href)}">${t}</a>`;
 function tuFields(k){
-  if(k==='k') return [{k:'fish',label:'魚の名前',req:1},{k:'date',label:'釣った日',type:'date',req:1},{k:'time',label:'時刻（分かれば）',type:'time'},{k:'place',label:'場所（地名や船の名前）'},{k:'size',label:'大きさ（cm）',type:'num'},{k:'num',label:'数（匹）',type:'num'},
+  if(k==='k') return [{k:'fish',label:'魚の名前',req:1},{k:'date',label:'釣った日',type:'date',req:1},{k:'time',label:'時刻（分かれば）',type:'time'},{k:'place',label:'場所（地名や港）'},{k:'yado',label:'船宿（船で釣ったとき）'},{k:'size',label:'大きさ（cm）　魚の長さ',type:'num'},{k:'num',label:'数（匹）',type:'num'},
     {k:'wx',label:'天気',type:'select',opts:['','晴れ','くもり','雨','雪','風が強い'].map(x=>[x,x||'（書かない）'])},{k:'tide',label:'潮',type:'select',opts:['','大潮','中潮','小潮','長潮','若潮'].map(x=>[x,x||'（書かない）'])},{k:'rig',label:'仕掛け・えさ'},{k:'memo',label:'ひとこと',type:'area'}];
   if(k==='y') return [{k:'name',label:'船宿の名前',req:1},{k:'tel',label:'電話番号',type:'tel'},{k:'place',label:'場所（港の名前や住所）'},{k:'fee',label:'料金'},{k:'url',label:'ホームページ（https://〜）'},{k:'memo',label:'ひとこと（出船の時刻、よく釣れる魚など）',type:'area'}];
   if(k==='r') return [{k:'fish',label:'魚の名前',req:1},{k:'how',label:'料理の仕方',type:'select',opts:TU_HOW.map(x=>[x,x])},{k:'memo',label:'作り方・味付け',type:'area'},{k:'url',label:'参考のページ（https://〜）'}];
@@ -46,6 +46,7 @@ function tuForm(k,x,file,pre){
   }});
   const form=[...document.querySelectorAll('.sheet-bg form.recform')].pop(); if(!form) return;
   if(k==='k'||k==='r'){ const f=form.querySelector('#re-fish'); if(f){ f.setAttribute('list','tu-fish'); f.insertAdjacentHTML('afterend',`<datalist id="tu-fish">${TU_FISH.map(n=>`<option value="${n}">`).join('')}</datalist>`); } }
+  if(k==='k'){ const f=form.querySelector('#re-yado'); if(f&&tu().y.length){ f.setAttribute('list','tu-yado'); f.insertAdjacentHTML('afterend',`<datalist id="tu-yado">${tu().y.map(y=>`<option value="${h(y.name)}">`).join('')}</datalist>`); } }
   if(k==='k'||k==='y'||k==='p'){ const f=form.querySelector('#re-place'); if(f){
     const d=document.createElement('div'); d.className='tuhere';
     const paint=()=>{ d.innerHTML=`<button type="button" class="btn plain">📍 今いる場所を入れる</button>${pos?'<span class="small">✅ 地図の位置が入っています <button type="button" class="mini del">外す</button></span>':''}`;
@@ -66,7 +67,23 @@ function tuCard(k,x){
     ${btns.length?`<div class="btns">${btns.join('')}</div>`:''}
     <div class="btns kbe"><label class="mini move">📷 写真<input type="file" accept="image/*" class="tuadd" data-k="${k}" data-id="${x.id}" hidden></label><button class="mini edit" data-act="tuedit" data-k="${k}" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="tudel" data-k="${k}" data-id="${x.id}">削除</button></div></div>`;
 }
-function vTuri(){
+/* 12/30 本人「ずらっと写真、下に日付と場所。写真を押すと詳しく」 */
+const tuZk=n=>ZK.find(f=>f[0]===n)||ZK.find(f=>String(n||'').includes(f[0]));
+function tuTile(x){ const z=tuZk(x.fish), alt=z?zkSvg(z):'<span class="tunoph">🐟</span>';
+  return `<button class="tutile" data-go="turi/${x.id}">${x.ph?`<span class="tupic"><img data-tuph="${x.ph}" alt="${h(x.fish)}の写真"></span>`:`<span class="tupic">${alt}<small>写真なし</small></span>`}<b>${h(x.fish)}${x.size?'　'+h(x.size)+'cm':''}</b><span>${jpDate(x.date,false)}</span><span>${h(x.place||x.yado||'')}</span></button>`; }
+function tuDetail(x){
+  const z=tuZk(x.fish), y=x.yado&&tu().y.find(v=>v.name===x.yado);
+  const line=(a,b)=>b?`<div><span class="small muted">${a}</span><br>${h(String(b)).replace(/\n/g,'<br>')}</div>`:'';
+  return sub('🐟 '+h(x.fish),`<div class="sec tucard">${x.ph?`<span class="tuph tubig"><img data-tuph="${x.ph}" data-full="1" alt="${h(x.fish)}の写真"></span>`:''}
+      <div style="font-size:1.6rem;font-weight:800;margin:6px 0">${h(x.fish)}${x.size?'　'+h(x.size)+'cm':''}${x.num?'　<span style="font-size:1.1rem">'+h(x.num)+'匹</span>':''}</div>
+      ${line('釣った日',jpDate(x.date,false)+(x.time?' '+x.time:''))}${line('場所',x.place)}${line('仕掛け・えさ',x.rig)}${line('船宿',x.yado)}${line('天気・潮',[x.wx,x.tide].filter(Boolean).join('・'))}${line('ひとこと',x.memo)}
+      <div class="btns">${tuMap(x)?tuA(tuMap(x),'🗺️ 地図'):''}${y&&tuTel(y.tel)?`<a class="btn" href="tel:${tuTel(y.tel)}">📞 船宿に電話</a>`:''}${y&&tuUrl(y.url)?tuA(y.url,'🌐 船宿のページ'):''}</div>
+      <div class="btns kbe"><label class="mini move">📷 ${x.ph?'写真を入れかえる':'写真を付ける'}<input type="file" accept="image/*" class="tuadd" data-k="k" data-id="${x.id}" hidden></label><button class="mini edit" data-act="tuedit" data-k="k" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="tudel" data-k="k" data-id="${x.id}">削除</button></div></div>
+    <div class="sec"><h3>魚の特徴</h3>${z?`${zkSvg(z)}<p>${h(z[5])}</p>${z[6]?line('料理',z[6]):''}${z[7]?`<p class="zkwarn${z[7].startsWith('⚠️')?' red':''}">${h(z[7])}</p>`:''}`:'<p class="small muted">この名前の魚は、図鑑にまだありません。</p>'}
+      <div class="btns"><button class="btn plain" data-go="zukan">🐟 魚の図鑑を開く</button></div></div>`,{crumb:'趣味 › 釣りノート',noNext:1});
+}
+function vTuri(arg){
+  if(arg){ const x=tu().k.find(v=>v.id===arg); if(x) return tuDetail(x); }
   const T=tu(), tab=UI.tuTab||'k'; let L=T[tab];
   let filt='';
   if(tab==='k'){ L=[...L].sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
@@ -79,10 +96,10 @@ function vTuri(){
   const extra=tab==='p'||tab==='k'?`<button class="btn plain w" data-go="tools/tide">🌊 潮見表を見る</button>`:'';
   const fishbtn=tab==='k'||tab==='r'?`<div class="btns"><button class="btn plain" data-go="fishask">📷 写真で魚の名前を聞く</button><button class="btn plain" data-go="zukan">🐟 魚の図鑑</button></div>`:'';
   return sub('🎣 釣りノート',`<div class="chips tutabs">${TU_TABS.map(([k,n])=>`<button class="chip" aria-pressed="${tab===k}" data-act="tutab" data-k="${k}">${n}${T[k].length?` ${T[k].length}`:''}</button>`).join('')}</div>${add}${fishbtn}${filt}
-    ${L.map(x=>tuCard(tab,x)).join('')||`<p class="small muted">${T[tab].length?'この条件の記録はありません。':'まだ登録がありません。上のボタンから足してください。'}</p>`}${extra}`,{crumb:'おたのしみ › 趣味',noNext:1});
+    ${(tab==='k'&&L.length?`<div class="tugrid">${L.map(tuTile).join('')}</div>`:L.map(x=>tuCard(tab,x)).join(''))||`<p class="small muted">${T[tab].length?'この条件の記録はありません。':'まだ登録がありません。上のボタンから足してください。'}</p>`}${extra}`,{crumb:'おたのしみ › 趣味',noNext:1});
 }
 async function turiAfter(){
-  for(const img of document.querySelectorAll('img[data-tuph]')){ const p=await phGet(img.dataset.tuph).catch(()=>null); if(p) img.src=p.thumb; else img.closest('.tuph').remove(); }
+  for(const img of document.querySelectorAll('img[data-tuph]')){ const p=await phGet(img.dataset.tuph).catch(()=>null); if(p) img.src=img.dataset.full?p.img:p.thumb; else img.closest('.tuph,.tupic').innerHTML='<span class="tunoph">🐟</span>'; }
 }
 document.addEventListener('change',async e=>{ const t=e.target;
   if(t.id==='tu-place'){ UI.tuPlace=t.value; render(); return; }
@@ -95,5 +112,5 @@ Object.assign(ACTS,{
   tuseason:(el,d)=>{ UI.tuSeason=!!d.v; render(); },
   tunew:()=>{ const k=UI.tuTab||'k'; tuForm(k,null); },
   tuedit:(el,d)=>{ const x=tu()[d.k].find(y=>y.id===d.id); if(x) tuForm(d.k,x); },
-  tudel:(el,d)=>{ const x=tu()[d.k].find(y=>y.id===d.id); if(!x) return; askDel('この'+TU_WORD[d.k]+'を<br>削除しますか？'+(x.ph?'<br><small>写真は写真帳に残ります</small>':''),()=>{ S.turi[d.k]=S.turi[d.k].filter(y=>y.id!==d.id); save(); toast('🗑 削除しました'); render(); }); }
+  tudel:(el,d)=>{ const x=tu()[d.k].find(y=>y.id===d.id); if(!x) return; askDel('この'+TU_WORD[d.k]+'を<br>削除しますか？'+(x.ph?'<br><small>写真は写真帳に残ります</small>':''),()=>{ S.turi[d.k]=S.turi[d.k].filter(y=>y.id!==d.id); save(); toast('🗑 削除しました'); if(d.k==='k'&&/turi\//.test(location.hash)) go('turi'); else render(); }); }
 });
