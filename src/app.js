@@ -86,6 +86,7 @@ function routeView(r){
     case 'floor': return vFloor();
     case 'kigen': return vKigen();
     case 'wallet': return vWallet();
+    case 'resume': setTimeout(rsImg,0); return vResume();
     case 'kaimono': return vKaimono();
     case 'zaiko': return vZaiko();
     case 'ryori': return vRyori();
