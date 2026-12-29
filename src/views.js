@@ -331,8 +331,8 @@ function vEvent(id,date){
   <div class="f"><label for="ev-memo">ひとこと</label><textarea id="ev-memo" name="memo" placeholder="持ち物、話すことなど">${h(e.memo||'')}</textarea></div>
   <div class="btns"><button class="btn" type="submit">${isNew?'登録する':'直した内容を保存する'}</button>${isNew?'':`<button class="btn danger" type="button" data-act="delev" data-id="${id}">${UI.confirm==='ev'+id?'本当に削除する':'この予定を削除'}</button>`}</div>
   </form>
-  ${isNew?'':`<div class="btns"><button class="btn plain w" data-act="evcopy" data-id="${id}">📋 この予定を写して、別の日に入れる<small>同じ名前・時刻・場所・メモのまま、日にちだけ選び直せます</small></button></div>`}${isNew?'':`<div class="sec gcalbox"><a class="btn plain" href="${gcalUrl(e)}" target="_blank" rel="noopener" style="width:100%">📅 Googleカレンダーにも入れる</a>
-  <p class="small muted" style="margin:6px 0 0">Googleカレンダーに入れておくと、BOOTINを閉じていてもスマホが時間に知らせてくれます。家族とも共有できます。開いた画面で「保存」を押してください。<br><b>このボタンで入れた予定は、あとでBOOTINで直したり削除したりしても、Googleの方は変わりません。</b>Googleの方も同じように直してください。</p></div>`}`);
+  ${isNew?'':`<div class="btns"><button class="btn plain w" data-act="evcopy" data-id="${id}">📋 この予定を写して、別の日に入れる<small>同じ名前・時刻・場所・メモのまま、日にちだけ選び直せます</small></button><button class="btn plain w" data-act="evsend" data-id="${id}" data-date="${e.rep&&od?od:''}">💬 この予定を家族に送る（LINEなど）<small>相手もBOOTINなら、押すだけで相手のカレンダーに入ります</small></button></div>`}${isNew?'':`<div class="sec gcalbox"><a class="btn plain" href="${gcalUrl(e)}" target="_blank" rel="noopener" style="width:100%">📅 Googleカレンダーにも入れる</a>
+  <p class="small muted" style="margin:6px 0 0">Googleカレンダーに入れておくと、BOOTINを閉じていてもスマホが時間に知らせてくれます。家族とも共有できます。開いた画面で「保存」を押してください。<br><b>このボタンで入れた予定は、あとでBOOTINで直したり削除したりしても、Googleの方は変わりません。</b>Googleの方も同じように直してください。</p></div>`}${isNew||typeof ntBox!=='function'?'':ntBox()}`);
 }
 
 /* ---------- 人物帳 ---------- */
