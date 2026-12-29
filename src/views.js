@@ -142,7 +142,7 @@ function miniCal(){
   return `<div class="minical" data-go="cal/${t.slice(0,7)}" role="button"><button class="mch" data-go="cal/${t.slice(0,7)}">${y}年${m}月 <span>大きく ›</span></button><div class="mcw">${'日月火水木金土'.split('').map((x,i)=>`<span class="${i===0?'su':i===6?'sa':''}">${x}</span>`).join('')}</div><div class="mcg">${cells}</div></div>`;
 }
 function evRow(it,s,compact,tools){
-  if(it.k==='an'){ const a=it.a; return `<div class="ev" style="border-left-color:${it.color}"><span class="tm">${a.em||(a.me?'🎂':'💐')}</span><span class="bd"><button style="all:unset;cursor:pointer;display:block" data-go="${a.go||(a.em?'kids':'profile')}"><b>${h(a.name)}${it.yrs!=null?`（${it.yrs}${a.me?'歳':'周年'}）`:''}</b>${a.memo&&!compact?`<span>${h(a.memo)}</span>`:''}</button></span></div>`; }
+  if(it.k==='an'){ const a=it.a; return `<div class="ev" style="border-left-color:${it.color}"><span class="tm">${a.em||(a.me?'🎂':'💐')}</span><span class="bd"><button style="all:unset;cursor:pointer;display:block" data-go="${a.go||(a.em?'kids':'profile')}"><b>${h(a.name)}${a.age!=null?`（${a.age}歳）`:''}${it.yrs!=null?`（${it.yrs}${a.me?'歳':'周年'}）`:''}</b>${a.memo&&!compact?`<span>${h(a.memo)}</span>`:''}</button></span></div>`; }
   if(it.k==='bd'){ const p=it.p; const tel=p.phones&&p.phones.find(x=>x.num);
     return `<div class="ev" style="border-left-color:${it.color}"><span class="tm">🎂</span><span class="bd"><button style="all:unset;cursor:pointer" data-go="person/${p.id}"><b>${h(p.name)}さんの誕生日${it.age!=null?`（${it.age}歳）`:''}</b></button>${tel&&!compact?`<span class="minis"><a class="mini tel" href="${telHref(tel.num)}">📞 電話</a></span>`:''}</span></div>`; }
   const e=it.e; const pl=placeOf(e); const ppl=(e.people||[]).map(id=>S.people.find(p=>p.id===id)).filter(Boolean);
@@ -843,14 +843,15 @@ function vMe(){
   /* 12/3 本人：もしもの時は人に見てもらう前提。お薬に登録した薬と、おたすけの連絡先もここに出す */
   const t0=today(), mdn=(S.meds||[]).filter(x=>x.name&&(!x.end||x.end>=t0)).map(x=>x.name+(x.dose?` ${x.dose}${x.unit||''}`:''));
   const hm=(S.set.home||{}), cts=[]; if(m.contact||m.contactTel) cts.push([m.contact,m.contactTel]); if(hm.tel&&hm.tel!==m.contactTel) cts.push([hm.telName,hm.tel]);
-  const has=m.name||m.tel||m.contact||m.doc||mdn.length||cts.length;
+  const ill=(S.b_chiryo||[]).filter(x=>x.oncard&&x.name).map(x=>x.name);
+  const has=m.name||m.tel||m.contact||m.doc||mdn.length||cts.length||ill.length;
   return sub('「私のこと」カード',`
   ${has?`<div class="mecard"><h3>私のこと　关于我　About me</h3><dl class="kv" style="grid-template-columns:8.5em 1fr">
     ${m.name?L('名前','姓名','Name')+`<dd><b style="font-size:1.2rem">${h(m.name)}</b>${m.kana?`<br><span class="small">${h(m.kana)}</span>`:''}</dd>`:''}
     ${m.bday?L('生年月日','出生日期','Birth')+`<dd>${/^\d{4}-\d\d-\d\d$/.test(m.bday)?`${h(m.bday.replace(/-/g,'/'))}<br><span class="small">${bdayText(m.bday)}</span>`:h(m.bday)}</dd>`:''}
     ${m.blood?L('血液型','血型','Blood')+`<dd>${h(m.blood)}</dd>`:''}
     ${m.addr?L('住所','住址','Address')+`<dd>${h(m.addr)}</dd>`:''}
-    ${m.sick?L('持病','慢性病','Conditions')+`<dd>${h(m.sick)}</dd>`:''}
+    ${m.sick||ill.length?L('持病','慢性病','Conditions')+`<dd>${[m.sick,...ill].filter(Boolean).map(h).join('<br>')}</dd>`:''}
     ${m.med||mdn.length?L('飲んでいる薬','正在服用的药','Medicine')+`<dd>${mdn.map(h).join('<br>')}${m.med?(mdn.length?'<br>':'')+h(m.med):''}</dd>`:''}
     ${m.allergy?L('アレルギー','过敏','Allergy')+`<dd>${h(m.allergy)}</dd>`:''}
     ${m.doc||m.docTel?L('かかりつけ医','常去的医院','Doctor')+`<dd>${h(m.doc||'')}${m.docTel?`<br><a href="${telHref(m.docTel)}">${h(m.docTel)}</a>`:''}</dd>`:''}

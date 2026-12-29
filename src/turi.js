@@ -58,7 +58,7 @@ function tuCard(k,x){
   let title='', lines=[], btns=[];
   const L=(a,b)=>{ if(b) lines.push(`<div><span class="small muted">${a}</span> ${h(String(b)).replace(/\n/g,'<br>')}</div>`); };
   if(k==='k'){ title=`${h(x.fish)}　<span class="small">${x.size?h(x.size)+'cm ':''}${x.num?h(x.num)+'匹':''}</span>`; L('日',jpDate(x.date,false)+(x.time?' '+x.time:'')); L('場所',x.place); L('天気・潮',[x.wx,x.tide].filter(Boolean).join('・')); L('仕掛け',x.rig); L('コメント',x.memo); }
-  else if(k==='y'){ title=h(x.name); L('場所',x.place); L('料金',x.fee); L('電話',x.tel); L('ひとこと',x.memo); if(tuTel(x.tel)) btns.push(`<a class="btn" href="tel:${tuTel(x.tel)}">📞 電話する</a>`); if(tuUrl(x.url)) btns.push(tuA(x.url,'🌐 ホームページ')); }
+  else if(k==='y'){ title=h(x.name); L('場所',x.place); L('料金',x.fee); L('電話',x.tel); L('ひとこと',x.memo); btns.push(`<button class="btn plain" data-act="lnboat" data-id="${x.id}">📅 予約を予定に入れる</button>`); if(tuTel(x.tel)) btns.push(`<a class="btn" href="tel:${tuTel(x.tel)}">📞 電話する</a>`); if(tuUrl(x.url)) btns.push(tuA(x.url,'🌐 ホームページ')); }
   else if(k==='r'){ title=`${h(x.fish)}の${h(x.how||'料理')}`; L('作り方',x.memo); if(tuUrl(x.url)) btns.push(tuA(x.url,'🌐 参考のページ')); btns.push(tuA('https://www.google.com/search?q='+encodeURIComponent(x.fish+' '+(x.how||'')+' 作り方'),'🔎 作り方を調べる')); }
   else if(k==='p'){ title=h(x.name); L('場所',x.place); L('魚',x.fish); L('ひとこと',x.memo); }
   else { title=h(x.name); L('ねらう魚',x.fish); L('竿・リール',x.rod); L('糸・針',x.line); L('えさ',x.bait); L('ひとこと',x.memo); }

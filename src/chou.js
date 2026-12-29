@@ -27,7 +27,7 @@ chb('hinan',{t:'🏫 わが家の避難所',add:'避難所を足す',map:'addr',
 /* 車両 */
 chb('car',{t:'🚗 車・バイク・自転車',add:'車両を足す',ph:1,f:[chT('name','名前（例：軽の白）',{req:1}),chS('kind','種類',['車','バイク','自転車']),chT('model','型式'),chD('shaken','車検の期限'),chD('hoken','保険の期限'),chT('fuel','燃費'),chT('size','大きさ・重さ'),chD('oil','オイル交換した日'),chD('tire','タイヤ交換した日'),chT('bouhan','防犯登録番号（自転車）'),chT('memo','ひとこと')],due:[['shaken',x=>x.name+'の車検'],['hoken',x=>x.name+'の保険']]});
 /* 健康の控え */
-chb('chiryo',{t:'🏥 いま治療している病気',add:'足す',f:[chT('name','病名',{req:1}),chT('hosp','医院'),chT('dr','医者の名前'),chT('memo','ひとこと')]});
+chb('chiryo',{t:'🏥 いま治療している病気',add:'足す',f:[chT('name','病名',{req:1}),chT('hosp','医院'),chT('dr','医者の名前'),chT('memo','ひとこと'),{k:'oncard',label:'緊急時カードに出す',type:'check'}]});
 chb('kiou',{t:'📋 これまでにかかった病気（既往歴）',add:'足す',f:[chT('name','病名・手術',{req:1}),chT('when','いつごろ'),chT('memo','ひとこと')]});
 chb('yobou',{t:'💉 予防接種の記録',add:'足す',rec:1,f:[chT('name','内容（例：インフルエンザ）',{req:1}),chD('date','日にち'),chT('memo','ひとこと')]});
 /* 探し物・仏事・防犯 */

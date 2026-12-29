@@ -21,7 +21,7 @@ function vKaimono(){
     <div class="choose" style="margin:6px 0">${KAI_SAMPLES.filter(n=>!have.has(n)).map(n=>`<button class="chip" data-act="kaisample" data-v="${n}">＋${n}</button>`).join('')}</div>
     ${todo.map(row).join('')||'<p class="small muted">買う物はありません。</p>'}
     ${todo.length?'<div class="btns"><button class="btn plain" data-act="kaisend">📤 家族に送る（LINEなど）</button></div>':''}
-    ${done.length?`<h3>買った物</h3>${done.map(row).join('')}<div class="btns"><button class="btn plain" data-act="kaiclear">買った物を片づける</button></div>`:''}
+    ${done.length?`<h3>買った物</h3>${done.map(row).join('')}<div class="btns"><button class="btn" data-act="lnshop">💴 払った金額を家計簿に入れる</button><button class="btn plain" data-act="kaiclear">買った物を片づける</button></div>`:''}
     <div class="btns"><button class="btn plain" data-go="zaiko">🧺 家の在庫を見る</button></div>
     <h3>よく行くスーパー</h3>${sup}<button class="btn plain" style="width:100%" data-go="places">📒 施設帳を開いて足す</button>`,{crumb:'生活管理 › 日常管理',noNext:1});
 }

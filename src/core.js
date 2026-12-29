@@ -329,6 +329,8 @@ function itemsOn(s,catFilter,where){
   if(!catFilter||catFilter==='home'){
     for(const p of S.people){ if(p.bday&&p.bday.slice(5)===s.slice(5)){ const a=age(p.bday,s); out.push({k:'bd',p,allday:true,time:'',color:'#D6457A',age:a}); } }
     const mb=S.set.me&&S.set.me.bday; if(/^\d{4}-\d\d-\d\d$/.test(mb||'')&&mb.slice(5)===s.slice(5)&&mb<=s) out.push({k:'an',a:{name:'あなたの誕生日',me:true},allday:true,time:'',color:'#D6457A',yrs:age(mb,s)});
+    for(const f of (S.family||[])){ const b=f.bday||''; if(!/^\d{4}-\d\d-\d\d$/.test(b)||b.slice(5)!==s.slice(5)||b>s) continue; const p=f.personId&&S.people.find(y=>y.id===f.personId); if(p&&p.bday&&p.bday.slice(5)===b.slice(5)) continue;
+      out.push({k:'an',a:{name:f.name+'さんの誕生日',em:'🎂',go:'family',nocard:f.nocard,me:false,age:age(b,s)},allday:true,time:'',color:'#D6457A',yrs:null}); }
     for(const a of (S.annivs||[])){ if(a.date&&a.date.slice(5)===s.slice(5)&&a.date<=s){ const y=+s.slice(0,4)-+a.date.slice(0,4); out.push({k:'an',a,allday:true,time:'',color:'#C07A00',yrs:a.date.startsWith('0000')||y<=0?null:y}); } }
   }
   if(!catFilter||catFilter==='kids') out.push(...kidItemsOn(s).map(x=>({...x,nk:'kids'})));
