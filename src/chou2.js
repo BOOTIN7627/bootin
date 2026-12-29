@@ -1,0 +1,71 @@
+/* ===== 📚 いろいろな帳面 その2（設計図♠♠、12/29）。仕組みは chou.js ===== */
+const chC=(k,l)=>({k,label:l,type:'check'});
+const chN=(k,l)=>({k,label:l,type:'num'});
+const chWD=['','毎日','月','火','水','木','金','土','日'];
+const chSum=(L,k)=>Math.round(L.reduce((a,x)=>a+(Number(x[k])||0),0)*10)/10;
+/* 家族の介護 */
+chb('fkaigo',{t:'🦽 介護の帳面',add:'書き足す',rec:1,ph:1,f:[chT('text','様子・したこと',{req:1}),chD('date','日にち'),chT('who','だれの'),chT('memo','次に気をつけること')]});
+chb('odekake',{t:'🚶 おでかけのルート記録',add:'記録を足す',rec:1,f:[chT('name','行き先',{req:1}),chD('date','日にち'),chT('route','通った道・乗り物'),chT('time','かかった時間'),chT('memo','段差・トイレ・休める場所')]});
+/* 定期点検 */
+chb('kenshin',{t:'🦷 歯医者・目・耳の点検',add:'足す',rec:1,f:[chS('kind','種類',['歯医者','目','耳','そのほか']),chT('name','医院',{req:1}),chD('date','行った日'),chD('next','次の目安'),chT('memo','言われたこと')],due:[['next',x=>x.kind+'の定期点検']]});
+chb('megane',{t:'👓 メガネ・コンタクトの度数',add:'足す',rec:1,f:[chT('name','どのメガネ・レンズ',{req:1}),chD('date','作った日'),chT('r','右の度数'),chT('l','左の度数'),chT('shop','お店'),chT('memo','ひとこと')]});
+chb('kenketsu',{t:'🩸 献血・人間ドック',add:'足す',rec:1,ph:1,f:[chS('kind','種類',['献血','人間ドック','健康診断']),chT('name','場所',{req:1}),chD('date','日にち'),chD('next','次の予定'),chT('memo','結果・ひとこと')],due:[['next',x=>x.kind]]});
+/* 運動 */
+chb('menu',{t:'🏋️ 自分のメニュー',add:'種目を足す',f:[chT('name','種目（例：スクワット）',{req:1}),chN('rep','回数'),chN('set','セット'),chS('wd','曜日',chWD)]});
+chb('bike',{t:'🚲 走った記録',add:'記録を足す',rec:1,sum:L=>'合計 '+chSum(L,'km')+' km',f:[chT('name','ルート・行き先',{req:1}),chD('date','日にち'),chN('km','距離（km）'),chN('min','時間（分）'),chT('memo','ひとこと')]});
+chb('yoyaku',{t:'📅 体育館・コートの予約の控え',add:'予約を足す',rec:1,f:[chT('name','施設',{req:1}),chD('date','使う日'),chT('time','時間'),chT('sport','種目'),chT('memo','ひとこと')]});
+chb('studio',{t:'📸 教室のスケジュール（写真）',add:'足す',ph:1,f:[chT('name','クラブ・教室の名前',{req:1}),chT('memo','ひとこと')]});
+/* お付き合い */
+chb('mimai',{t:'💐 お見舞い・お悔やみ',add:'記録を足す',rec:1,find:1,f:[chT('to','どなたに',{req:1}),chS('kind','種類',['お見舞い','お悔やみ','お祝い','その他']),chD('date','日にち'),chT('what','何を'),chN('price','いくら'),chT('memo','ひとこと')]});
+chb('warikan',{t:'💴 割り勘と立て替え',add:'足す',rec:1,f:[chT('name','何の代金',{req:1}),chD('date','日にち'),chN('total','全部でいくら'),chN('n','何人で割る'),chT('paid','立て替えた人'),chT('yet','まだもらっていない人'),chC('done','精算が終わった')],
+  more:x=>Number(x.total)>0&&Number(x.n)>0?`1人 ${Math.ceil(Number(x.total)/Number(x.n)).toLocaleString()}円（切り上げ）`:''});
+/* 会の進行と係 */
+chb('shinko',{t:'📋 進行表',add:'項目を足す',f:[chT('name','内容（例：乾杯）',{req:1}),chT('time','時刻',{type:'time'}),chT('who','担当・挨拶する人'),chC('ok','依頼して引き受けてもらった'),chT('memo','ひとこと')]});
+chb('kakari',{t:'🙋 係の割り当て',add:'係を足す',f:[chS('role','係',['会計','司会','受付','乾杯','花束','写真','挨拶','その他']),chT('name','頼む人',{req:1}),chT('party','会の名前と日'),chC('asked','依頼した'),chC('ok','引き受けてもらった')],
+  copy:x=>`${x.name}さん\n\nお疲れさまです。${x.party?x.party+'で、':''}「${x.role}」の係をお願いできないでしょうか。\nご都合を教えてください。よろしくお願いします。`});
+/* 学び */
+chb('shikakuS',{t:'📖 資格・検定の勉強帳',add:'足す',rec:1,sum:L=>'勉強した時間の合計 '+chSum(L,'h')+' 時間',f:[chT('name','勉強した内容',{req:1}),chD('date','日にち'),chN('h','時間'),chT('memo','分からなかった所')]});
+chb('tango',{t:'🔤 単語帳',add:'言葉を足す',find:1,hide:['ans'],f:[chT('name','言葉・問題',{req:1}),chT('ans','意味・答え',{req:1}),chT('memo','例文')]});
+/* 仕事 */
+chb('proj',{t:'📊 プロジェクト帳',add:'プロジェクトを足す',ph:1,f:[chT('name','名前',{req:1}),chD('end','期限'),chT('who','関わる人'),chA('todo','やること'),chA('meet','会議・決まったこと'),chT('docs','書類のある場所'),chT('memo','メモ')],due:[['end',x=>x.name+'の期限']]});
+chb('shodan',{t:'🤝 商談・面談の記録',add:'記録を足す',rec:1,find:1,ph:1,f:[chT('to','相手（会社・人）',{req:1}),chD('date','日にち'),chA('text','内容'),chT('next','次の約束'),chD('nextd','次に会う日')],due:[['nextd',x=>x.to+'との約束']]});
+chb('keihi',{t:'🧾 旅費・経費メモ',add:'足す',rec:1,ph:1,sum:L=>'まだ精算していない分 '+L.filter(x=>!x.done).reduce((a,x)=>a+(Number(x.price)||0),0).toLocaleString()+'円',f:[chT('name','内容',{req:1}),chD('date','日にち'),chN('price','金額'),chS('kind','種類',['交通','宿泊','会食','消耗品','その他']),chC('done','精算した')]});
+chb('kintai',{t:'⏰ 勤怠メモ',add:'足す',rec:1,f:[chD('date','日にち'),chT('in','出社',{type:'time'}),chT('out','退社',{type:'time'}),chT('memo','ひとこと（休み・直行など）',{req:1})]});
+chb('meishi',{t:'📇 名刺交換の記録',add:'記録を足す',rec:1,find:1,ph:1,f:[chT('to','相手（会社と名前）',{req:1}),chD('date','交換した日'),chT('place','場所'),chD('next','次に会う日'),chT('memo','話したこと')],due:[['next',x=>x.to+'と会う']]});
+const chRep=(head,x,keys)=>`【${head}】${x.date?jpDate(x.date,false):''}\n`+keys.map(([k,l])=>`■${l}\n${x[k]||''}\n`).join('\n');
+chb('nippo',{t:'📝 日報・週報',add:'書く',rec:1,f:[chS('kind','種類',['日報','週報']),chD('date','日にち'),chA('did','したこと'),chA('next','これからすること'),chT('memo','相談・気づき')],copy:x=>chRep(x.kind,x,[['did','実施したこと'],['next','今後の予定'],['memo','相談・気づき']])});
+chb('gijiroku',{t:'🗒️ 議事録（雛形）',add:'書く',rec:1,find:1,f:[chT('name','会議の名前',{req:1}),chD('date','日にち'),chT('who','出席者'),chA('body','話したこと'),chA('decide','決まったこと'),chA('todo','やること・担当・期限')],copy:x=>chRep('議事録 '+x.name,x,[['who','出席者'],['body','内容'],['decide','決定事項'],['todo','やること']]),act:['todo','✅ 「やること」へ送る']});
+chb('gyoji',{t:'🎌 会社のイベント',add:'行事を足す',rec:1,f:[chT('name','行事（例：決算、異動、忘年会）',{req:1}),chD('date','日にち'),chT('memo','ひとこと')],act:['cal','📅 仕事のカレンダーに入れる']});
+chb('shuccho',{t:'🚄 出張報告書（雛形）',add:'書く',rec:1,f:[chT('name','行き先',{req:1}),chD('date','日にち'),chT('aim','目的'),chA('body','内容'),chA('res','成果・今後の対応')],copy:x=>chRep('出張報告 '+x.name,x,[['aim','目的'],['body','内容'],['res','成果・今後の対応']])});
+chb('kenshu',{t:'🎓 資格・研修と更新期限',add:'足す',ph:1,f:[chT('name','資格・研修の名前',{req:1}),chD('got','取った日・受けた日'),chD('exp','更新の期限'),chT('memo','ひとこと')],due:[['exp',x=>x.name+'の更新']]});
+Object.assign(CHP,{
+  fkaigo:['🦽 家族の介護','私と家族 › 家族のプロフィール','介護の様子と、おでかけで通った道を残します。',['fkaigo','odekake']],
+  tenken:['🩺 定期点検','健康 › 健康管理','歯医者・目・耳の点検、メガネの度数、献血や人間ドックを残します。次の目安は「期限の一覧」にも出ます。',['kenshin','megane','kenketsu']],
+  menu:['🏋️ トレーニングメニュー','健康 › 運動管理','自分の種目・回数・曜日を決めます。下の「今日やった」に○を付けられます。',['menu']],
+  bike:['🚲 自転車の走行記録','健康 › 運動管理','走った距離と時間、ルートを手で入れて残します。地図の自動記録はまだありません。',['bike']],
+  gym:['🏟️ 体育館・スポーツ施設','健康 › 運動管理','使う施設、予約の控え、教室の予定表の写真をまとめます。予約は自治体などのページでしてください。ここからは予約しません。',['yoyaku','studio']],
+  tsukiai:['💐 お付き合いの記録','交友・アドレス › まとめて使う','お見舞い・お悔やみと、割り勘・立て替えを残します。',['mimai','warikan']],
+  shinko:['📋 会の進行と係','交友・アドレス › 幹事帳','送別会などの進行と係を決めます。係の人に頼む文はコピーしてLINEやメールに貼れます。',['shinko','kakari']],
+  manabi:['📖 学び','NEWS・知識 › 学び','勉強の記録と、自分で作る単語帳です。',['shikakuS','tango']],
+  proj:['📊 プロジェクト帳','ビジネス','仕事のまとまりごとに、人・やること・決まったこと・期限を残します。写真は1枚付けられます。',['proj']],
+  shodan:['🤝 商談・面談','ビジネス','いつ誰と何を話し、次はいつかを残します。相手の名前でさがせます。',['shodan']],
+  keihi:['🧾 出張の経費','ビジネス › 出張計画','旅費と経費を控えます。レシートは写真で残せます。',['keihi']],
+  kiroku:['🗃️ 記録と雛形','ビジネス','名刺交換、勤怠、議事録と出張報告の雛形です。雛形は書いてから文をコピーできます。',['meishi','kintai','gijiroku','shuccho']],
+  hokoku:['📝 報告と記録','ビジネス','日報・週報と、資格や研修の更新期限を残します。会社の秘密は書きすぎないようにしてください。',['nippo','kenshu','gyoji']]
+});
+/* 進行表は印刷できる。メニューは今日の○を付ける */
+const CHX={
+  shinko:()=>'<div class="btns"><button class="btn plain" data-act="chprint">🖨️ 進行表を印刷・PDF</button></div><div class="btns"><button class="btn plain" data-go="kanji">🍻 幹事帳へ</button></div>',
+  menu:()=>{ const t=today(), w='日月火水木金土'[parseD(t).getDay()], L=(S.b_menu||[]).filter(x=>!x.wd||x.wd==='毎日'||x.wd===w);
+    return `<div class="sec"><h3>今日やった（${w}曜日）</h3>${L.map(x=>`<label class="ck" style="display:block;margin:8px 0"><input type="checkbox" data-chday="${x.id}" ${(x.log||[]).includes(t)?'checked':''}> ${h(x.name)}${x.rep?' '+h(x.rep)+'回':''}${x.set?' × '+h(x.set):''}</label>`).join('')||'<p class="small muted">今日の種目はありません。</p>'}</div>`; },
+  gym:()=>{ const a=((S.set.home&&S.set.home.addr)||'').slice(0,8); return `<div class="sec"><h3>使う施設</h3><p class="small muted">ここで足した施設は「施設帳」にも入ります。</p>${plRows('運動')}<button class="btn plain" data-act="pladdundo">＋ 施設を足す</button></div><div class="btns"><a class="btn plain" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(a+' 体育館 予約 公式')}">自治体の予約ページをさがす</a></div>`; },
+  tsukiai:()=>{ const lim=ymd(new Date(parseD(today()).getTime()-180*864e5)); const L=S.people.map(p=>({p,d:(p.log||[]).map(l=>l.date||l.d||'').sort().pop()})).filter(x=>x.d&&x.d<lim).sort((a,b)=>a.d.localeCompare(b.d));
+    return `<div class="sec"><h3>📞 しばらく話していない人</h3><p class="small muted">人物帳の人の「記録」が半年より前の人を出します。</p>${L.map(x=>`<button class="ev cdrow" data-go="person/${x.p.id}"><span class="bd"><b>${h(x.p.name)}</b><span>最後の記録：${jpDate(x.d,false)}</span></span></button>`).join('')||'<p class="small muted">いまはいません。</p>'}</div>`; },
+  keihi:()=>'<div class="btns"><button class="btn plain" data-go="trips">🧳 旅行計画（出張にも使えます）</button><button class="btn plain" data-go="navi">🧭 地図・ナビ</button></div>'
+};
+document.addEventListener('change',e=>{ const id=e.target.dataset&&e.target.dataset.chday; if(!id) return; const x=lkGet('b_menu',id); if(!x) return; const t=today(); x.log=(x.log||[]).filter(d=>d!==t); if(e.target.checked) x.log.push(t); save(); toast('✅ 登録しました'); });
+Object.assign(ACTS,{ chprint:()=>window.print(),
+  chact:(el,d)=>{ const x=lkGet(d.b,d.id); if(!x) return;
+    if(CHB[d.b].act[0]==='todo'){ const L=String(x.todo||'').split('\n').map(t=>t.trim()).filter(Boolean); if(!L.length){ toast('「やること」の欄が空です'); return; } if(x.sent===x.todo){ toast('もう送ってあります'); return; }
+      S.todos=S.todos||[]; for(const t of L) S.todos.push({id:uid(),t,due:'',rep:'',done:false}); x.sent=x.todo; save(); toast('✅ '+L.length+'件を「やること」に入れました'); }
+    else { if(!x.date){ toast('先に日にちを入れてください'); return; } S.events=S.events.filter(e=>e.id!==x.evId); const e={id:uid(),title:x.name,date:x.date,time:'',etime:'',rep:'',place:'',placeId:'',people:[],memo:x.memo||'',cat:'work'}; S.events.push(e); x.evId=e.id; save(); toast('✅ カレンダーに入れました'); } } });

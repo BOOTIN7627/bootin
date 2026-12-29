@@ -41,17 +41,18 @@ chb('gift',{t:'🎁 贈った物の記録',add:'記録を足す',rec:1,find:1,f:
 /* 回忌の年：1・3・7・13・17・23・27・33・50 */
 function chKaiki(d){ if(!d) return ''; const y=Number(d.slice(0,4)), now=Number(today().slice(0,4));
   for(const n of [1,3,7,13,17,23,27,33,50]){ const yy=y+(n===1?1:n-1); if(yy>=now) return `次の法要：${n}回忌　${yy}年`; } return ''; }
-const chVal=(f,v)=>f.type==='date'?jpDate(v,false):f.type==='area'?v:v;
+const chVal=(f,v)=>f.type==='date'?jpDate(v,false):v;
+const chLine=(f,x)=>f.type==='check'?`<div class="small">✅ ${f.label}</div>`:`<div class="small">${f.label.replace(/（.*?）/,'')}：${f.type==='tel'?`<a href="${telHref(x[f.k])}">${h(x[f.k])}</a>`:h(chVal(f,x[f.k])).replace(/\n/g,'<br>')}</div>`;
 function chRows(key){ const o=CHB[key], q=(UI['q_'+key]||'').trim();
   let L=(S[key]||[]).filter(x=>!q||o.f.some(f=>String(x[f.k]||'').includes(q)));
   if(o.rec) L=L.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const first=o.f.find(f=>f.req)||o.f[0];
-  return L.map(x=>`<div style="margin:0 0 18px"><h4 style="margin:0 0 4px">${h(x[first.k]||'')}</h4>${o.f.filter(f=>f!==first&&x[f.k]).map(f=>`<div class="small">${f.label.replace(/（.*?）/,'')}：${f.type==='tel'?`<a href="${telHref(x[f.k])}">${h(x[f.k])}</a>`:h(chVal(f,x[f.k])).replace(/\n/g,'<br>')}</div>`).join('')}
+  return L.map(x=>`<div style="margin:0 0 18px"><h4 style="margin:0 0 4px">${h(x[first.k]||'')}</h4>${o.f.filter(f=>f!==first&&x[f.k]&&!(o.hide||[]).includes(f.k)).map(f=>chLine(f,x)).join('')}${o.hide&&o.hide.some(k=>x[k])?`<details><summary>答えを見る</summary>${o.f.filter(f=>o.hide.includes(f.k)&&x[f.k]).map(f=>chLine(f,x)).join('')}</details>`:''}${o.act?`<div class="btns"><button class="btn plain" data-act="chact" data-b="${key}" data-id="${x.id}">${o.act[1]}</button></div>`:''}${o.copy?`<div class="btns"><button class="btn plain" data-act="chcopy" data-b="${key}" data-id="${x.id}">📋 文をコピー</button></div>`:''}
     ${o.more&&o.more(x)?`<div><b>${o.more(x)}</b></div>`:''}${(o.due||[]).map(([k])=>lkLine(key+':'+x.id+':'+k)).join('')}${o.map&&(x[o.map]||x.name)?`<div class="btns"><a class="btn plain" href="${mapUrl(x[o.map]||x.name)}" target="_blank" rel="noopener">🗺️ 地図</a></div>`:''}${o.ph?lkPh(key,x):''}
     <div class="btns kbe"><button class="mini edit" data-act="chedit" data-b="${key}" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="chdel" data-b="${key}" data-id="${x.id}">削除</button></div></div>`).join('')||(q?'<p class="small muted">見つかりませんでした。</p>':'');
 }
 function chSec(id){ const key='b_'+id, o=CHB[key];
-  return `<div class="sec"><h3>${o.t}</h3>${o.find&&(S[key]||[]).length>3?searchBox('ch-'+key,'言葉でさがす',UI['q_'+key]):''}<div id="chl-${key}">${chRows(key)}</div><button class="btn plain" data-act="chnew" data-b="${key}">＋ ${o.add}</button></div>`; }
+  return `<div class="sec"><h3>${o.t}</h3>${o.sum&&(S[key]||[]).length?`<div><b>${o.sum(S[key])}</b></div>`:''}${o.find&&(S[key]||[]).length>3?searchBox('ch-'+key,'言葉でさがす',UI['q_'+key]):''}<div id="chl-${key}">${chRows(key)}</div><button class="btn plain" data-act="chnew" data-b="${key}">＋ ${o.add}</button></div>`; }
 function chForm(key,x){ const o=CHB[key];
   const val=x?{...x}:{}; if(!x){ for(const f of o.f){ if(f.type==='select') val[f.k]=f.opts[0][0]; if(f.k==='date'&&o.rec) val.date=today(); } }
   recEdit({title:o.t.replace(/^\S+\s/,''),isNew:!x,val,doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:o.f,
@@ -72,7 +73,7 @@ const CHP={
   zoutou:['🎁 贈答の記録','ビジネス › 商談と取引先','お中元・お歳暮・手土産・お祝いを、誰に何を贈ったか残します。',['gift']]
 };
 function vChou(id){ const P=CHP[id]; if(!P) return sub('帳面','<p>見つかりませんでした。</p>');
-  const [title,crumb,help,books,links]=P; let extra='';
+  const [title,crumb,help,books,links]=P; let extra=typeof CHX!=='undefined'&&CHX[id]?CHX[id]():'';
   if(id==='butsuji') extra=`<div class="sec"><h3>⛩️ お寺・神社の連絡先</h3>${plRows('寺社')}<button class="btn plain" data-act="pladdji">＋ 足す</button></div>`;
   if(id==='bouhan') extra=`<div class="sec"><h3>知らせを見る</h3><div class="btns"><a class="btn plain" href="https://www.npa.go.jp/bureau/safetylife/sos47/" target="_blank" rel="noopener">詐欺の手口（警察庁）</a><a class="btn plain" href="https://www.google.com/search?q=${encodeURIComponent(((S.set.home&&S.set.home.addr)||'').slice(0,8)+' 不審者情報 警察 公式')}" target="_blank" rel="noopener">近くの不審者情報をさがす</a></div></div>`;
   return sub(title,`${more('<p>'+help+'</p>')}${books.map(chSec).join('')}${extra}${(links||[]).map(([r,n])=>`<div class="btns"><button class="btn plain" data-go="${r}">${n}</button></div>`).join('')}`,{crumb,noNext:1});
@@ -82,5 +83,6 @@ Object.assign(ACTS,{
   chnew:(el,d)=>chForm(d.b,null),
   chedit:(el,d)=>{ const x=lkGet(d.b,d.id); if(x) chForm(d.b,x); },
   chdel:(el,d)=>{ const x=lkGet(d.b,d.id); if(x) askDel('「'+h(String(x[(CHB[d.b].f.find(f=>f.req)||CHB[d.b].f[0]).k]||''))+'」を<br>削除しますか？',()=>{ S[d.b]=S[d.b].filter(y=>y!==x); S.kigen=(S.kigen||[]).filter(k=>!String(k.from||'').startsWith(d.b+':'+x.id+':')); save(); toast('🗑 削除しました'); render(); }); },
+  chcopy:async(el,d)=>{ const x=lkGet(d.b,d.id); if(!x) return; const t=CHB[d.b].copy(x); try{ await navigator.clipboard.writeText(t); toast('✅ コピーしました'); }catch(e){ sheet('文',`<textarea style="width:100%" rows="10">${h(t)}</textarea>`); } },
   pladdji:()=>plAdd('寺社',['お寺','神社','教会','墓地・霊園','その他'])
 });
