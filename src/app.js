@@ -65,6 +65,7 @@ function routeView(r){
     case 'me': return vMe();
     case 'profile': return vProfile();
     case 'health': return vHealth();
+    case 'hmonth': return vHmonth(arg);
     case 'todo': return vTodo();
     case 'gekijo': return vGekijo(arg);
     case 'chara': return vChara(arg);

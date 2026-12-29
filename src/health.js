@@ -36,6 +36,7 @@ function vHealth(){
   const inp=(k,ph,w,mode)=>`<input name="${k}" inputmode="${mode||'numeric'}" value="${h(r[k]??'')}" placeholder="${ph}" aria-label="${ph}" style="width:${w||4.6}em">`;
   const last7=[...Array(7)].map((_,i)=>addDays(t,-i)).filter(s=>Object.keys(hlOf(s)).length);
   return sub('健康管理',`<div class="btns"><button class="btn plain" data-go="chou/rireki">📋 病気と予防接種の控え</button></div>
+  <div class="btns"><button class="btn plain" data-go="hmonth">🗓️ 1か月の一覧表（印刷して医者に）</button></div>
   <form class="sec" data-form="hlog"><h3>📝 毎日の記録</h3><input type="hidden" name="date" value="${ds}">
     <div class="hdnav"><button type="button" class="hdb" data-act="hday" data-c="-1">◀<br>前の日</button>
       <div class="hdcur ${ds===t?'td':''}"><b>${+ds.slice(5,7)}月${+ds.slice(8)}日（${WD[parseD(ds).getDay()]}）</b><small>${ds===t?'今日':ds===addDays(t,-1)?'きのう':'過去の日'}${Object.keys(r).length?'・記録あり ✓':'・まだ記録なし'}</small></div>
@@ -142,3 +143,14 @@ function hBaseBox(b){ const has=!!(b.h||b.w||b.vr||b.vl);
     <div class="btns"><button class="btn" type="submit">登録する</button>${has?`<button class="btn plain" type="button" data-act="hbcancel">やめる</button>`:''}</div></form>`; }
 ACTS.hbedit=()=>{ UI.hbEdit=true; render(); };
 ACTS.hbcancel=()=>{ UI.hbEdit=false; render(); };
+
+/* 1か月の一覧表（設計図♠♠「印刷・PDFで医者に」） */
+function vHmonth(arg){
+  const m=/^\d{4}-\d\d$/.test(arg||'')?arg:today().slice(0,7), y=+m.slice(0,4), mo=+m.slice(5);
+  const mv=n=>{ const d=new Date(y,mo-1+n,1); return d.getFullYear()+'-'+pad(d.getMonth()+1); };
+  const days=Object.keys(S.hl||{}).filter(d=>d.startsWith(m)).sort();
+  const rows=days.map(d=>{ const r=hlOf(d); return `<tr><td>${+d.slice(8)}日</td><td>${h(bpText(r.s1,r.d1,r.p1))}</td><td>${h(bpText(r.s2,r.d2,r.p2))}</td><td>${h(String(r.w||''))}</td><td>${h(String(r.sl||''))}</td><td style="text-align:left;overflow-wrap:anywhere">${h(r.memo||'')}</td></tr>`; }).join('');
+  return sub('🗓️ 1か月の一覧表',`<div class="btns"><button class="btn plain" data-go-r="hmonth/${mv(-1)}">◀ 前の月</button><button class="btn plain" data-go-r="hmonth/${mv(1)}">次の月 ▶</button></div>
+    <div id="a4" class="sec"><h3 style="margin:0 0 6px">${y}年${mo}月の健康の記録</h3>${rows?`<table class="a4t hmt"><thead><tr><th>日</th><th>朝の血圧</th><th>夜の血圧</th><th>体重</th><th>睡眠</th><th>体調メモ</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="small muted">この月の記録はまだありません。</p>'}</div>
+    ${rows?'<div class="btns"><button class="btn w" data-act="chprint">🖨️ 印刷・PDFにする（お医者さんに見せる）</button></div>':''}`,{crumb:'健康 › 健康管理',noNext:1});
+}
