@@ -718,12 +718,21 @@ function vWeather(mode){
 /* ---------- お便り ---------- */
 function otaX(o){ return o.x?o.x.map(([t,b],i)=>`<details class="tsread sm"${i===0?' open':''}><summary>${t}</summary><div class="tsreadb">${b}</div></details>`).join(''):''; }
 /* 12/29 本人：管理者より＝「お知らせ」「ご意見・ご要望を送る」「更新情報」の3つの柱にきちんと分ける。中は新しいものが上 */
+/* 12/29 利用者の声「お知らせが長い」：題と2〜3行だけ出し、残りは消さずに「くわしく」で開く */
+function otaBody(o){
+  const br=t=>h(t).replace(/\n/g,'<br>');
+  const parts=String(o.b||'').match(/[^。！？\n]*[。！？]?\n*/g).filter(Boolean);
+  let head='', i=0; while(i<parts.length&&(i===0||(head+parts[i]).trim().length<=90&&head.trim().split('\n').length<3)) head+=parts[i++];
+  const rest=parts.slice(i).join('');
+  if(rest.trim().length<30) return sayBoo(br(String(o.b||'')));
+  return sayBoo(br(head.trim()))+`<details class="more"><summary>くわしく</summary><div class="morebody">${br(rest.trim())}</div></details>`;
+}
 const otaList=k=>OTAYORI.filter(o=>!!o.n===(k==='news')).sort((a,b)=>b.d.localeCompare(a.d));
 function vOtayori(k){
   if(S.set.otaSeen!==otaKey()){ UI.otaNew=OTAYORI[0].n?'news':'up'; S.set.otaSeen=otaKey(); save(); }
   const opt={crumb:'設定・機能 › ホーム画面の設定'};
   if(k==='news'||k==='up'){ if(UI.otaNew===k) UI.otaNew='';
-    return sub(k==='news'?'📢 お知らせ':'🆕 更新情報',otaList(k).map(o=>`<div class="sec"><div class="small muted">${jpDate(o.d)}</div>${o.req?'<span class="tag">🙌 ご要望にお応えしました</span>':''}<h3 style="margin:2px 0 6px">${h(o.t)}</h3>${sayBoo(h(o.b).replace(/\n/g,'<br>'))}${o.go?`<button class="btn" data-go="${h(o.go)}">▶ ${h(o.gol||'開いてみる')}</button>`:''}${otaX(o)}</div>`).join('')+'<p class="small muted">運営からのお知らせは、オフにできません。</p>',opt); }
+    return sub(k==='news'?'📢 お知らせ':'🆕 更新情報',otaList(k).map(o=>`<div class="sec"><div class="small muted">${jpDate(o.d)}</div>${o.req?'<span class="tag">🙌 ご要望にお応えしました</span>':''}<h3 style="margin:2px 0 6px">${h(o.t)}</h3>${otaBody(o)}${o.go?`<button class="btn" data-go="${h(o.go)}">▶ ${h(o.gol||'開いてみる')}</button>`:''}${otaX(o)}</div>`).join('')+'<p class="small muted">運営からのお知らせは、オフにできません。</p>',opt); }
   const p=(go,em,t,s2,nw)=>`<button class="row pillar" data-go="${go}"><span class="em">${em}</span><span class="t"><b>${t}${nw?' <span class="newb">新着</span>':''}</b><span>${s2}</span></span><span class="go">›</span></button>`;
   return sub('ぶーちんからのお便り',`<div class="pillars otap">${p('otayori/news','📢','お知らせ','体験版のことなど、大事な連絡',UI.otaNew==='news')}${p('iken','📮','ご意見・ご要望を送る','「使いにくい」「こんな機能欲しい」どんどん投稿をお願いします')}${p('otayori/up','🆕','更新情報','新しい機能や修正・更新のお知らせ',UI.otaNew==='up')}</div>`,opt);
 }
