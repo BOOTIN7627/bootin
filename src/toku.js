@@ -17,7 +17,7 @@ function tkPlaceBox(p){ const L=(S.toku||[]).filter(x=>x.placeId===p.id);
   return L.length?`<div class="sec"><h3>🏷️ このお店のおトク</h3>${L.map(x=>`<div style="margin:6px 0">${tkEm(x.type)} <b>${h(x.name)}</b>${lkSmall([x.off,x.cond])}${lkLine('toku:'+x.id)}</div>`).join('')}<button class="mini" data-go="toku">おトク帳を開く</button></div>`:''; }
 function otForm(x){ recEdit({title:'おトク',isNew:!x,val:x?{...x,exp:lkDate('toku:'+x.id)}:{type:UI.otk||TK_TYPES[0]},doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:[
   {k:'type',label:'種類',type:'select',opts:TK_TYPES.map(v=>[v,v])},{k:'name',label:'名前（例：50円引き券）',req:1},{k:'placeId',label:'お店（施設帳から）',type:'select',opts:[['','（選ばない）'],...S.places.slice().sort((a,b)=>a.name.localeCompare(b.name,'ja')).map(p=>[p.id,p.name])]},
-  {k:'off',label:'おトクの中身（例：1割引き）'},{k:'cond',label:'条件（例：65歳以上、水曜日）'},{k:'exp',label:'使える期限',type:'date'},{k:'memo',label:'ひとこと'}],
+  {k:'off',label:'おトクの中身（例：1割引き）'},{k:'cond',label:'条件（例：65歳以上、水曜日）'},{k:'exp',label:'使える期限',type:'date'},{k:'wallet',label:'財布に入れている（なくした時の一覧に出す）',type:'check'},{k:'lostTel',label:'なくした時の連絡先（電話）',type:'tel'},{k:'memo',label:'ひとこと'}],
   save:v=>{ const exp=v.exp; delete v.exp; const t=lkSave('toku',x,v); lkSet('toku:'+t.id,t.name,exp,'会員証・カード',t.pid); }}); }
 
 /* --- 家族情報 --- */

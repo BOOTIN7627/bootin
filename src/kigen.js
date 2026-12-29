@@ -1,27 +1,35 @@
 /* ===== 📇 期限の一覧と大切な書類（設計図★★・♠♠、12/29）=====
    S.kigen=[{id,kind,name,date,memo,pid}] 写真はカメラ・写真帳と同じ保管場所。番号は書かせない。 */
-const KG_KINDS=['免許証','保険証','パスポート','車検','定期券','保険','会員証・カード','その他'];
+/* 12/30 本人「カード類とサービスの期限は分けたい。紛失した時の連絡先もつなげて」 */
+const KG_CARD=['免許証','保険証','パスポート','マイナンバーカード','クレジットカード','キャッシュカード','交通系ICカード','定期券','会員証・カード'];
+const KG_SVC=['車検','保険','サービス・契約','サブスク','その他'];
+const KG_KINDS=[...KG_CARD,...KG_SVC];
+const kgIsCard=x=>KG_CARD.includes(x.kind);
+const kgTel=t=>String(t||'').normalize('NFKC').replace(/[^\d+#]/g,'');
 const kgDays=()=>Number(S.set.kgDays)||30;
 const kgLeft=x=>Math.round((parseD(x.date)-parseD(today()))/864e5);
 const kgBefore=x=>Number(x.before)||kgDays();
 const kgWord=n=>n<0?`${-n}日 過ぎています`:n===0?'今日まで':`あと${n}日`;
-const kgList=()=>(S.kigen||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+const kgList=()=>(S.kigen||[]).slice().sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999')));
 function vKigen(){
-  const rows=kgList().map(x=>{ const n=kgLeft(x); return `<div class="sec"><h3 style="margin:0 0 4px">${h(x.name)}</h3><div class="small">${h(x.kind)}　${jpDate(x.date)}まで</div>
-    <div><b${n<=kgBefore(x)&&x.done!==x.date?' style="color:#c0392b"':''}>${kgWord(n)}</b></div>${x.done===x.date?`<div class="small">✅ 完了（1日のカードには出ません） <button class="mini" data-act="dueundo" data-k="kigen" data-id="${x.id}">元に戻す</button></div>`:''}${x.memo?`<div class="small">${h(x.memo)}</div>`:''}
-    <div class="btns"><button class="btn plain" data-act="kgphoto" data-id="${x.id}">📷 ${x.pid?'写真をとり直す':'写真を付ける'}</button>${x.pid?`<button class="btn plain" data-act="kgshow" data-id="${x.id}">🖼️ 写真を見る</button>`:''}</div>
-    <div class="btns kbe"><button class="mini edit" data-act="kgedit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="kgdel" data-id="${x.id}">削除</button></div></div>`; }).join('');
+  const row=x=>{ const n=x.date?kgLeft(x):null; return `<div class="sec"><h3 style="margin:0 0 4px">${h(x.name)}${x.wallet?' 👛':''}</h3><div class="small">${h(x.kind)}${x.date?'　'+jpDate(x.date)+'まで':''}</div>
+    ${x.date?`<div><b${n<=kgBefore(x)&&x.done!==x.date?' style="color:#c0392b"':''}>${kgWord(n)}</b></div>`:''}${x.date&&x.done===x.date?`<div class="small">✅ 完了（1日のカードには出ません） <button class="mini" data-act="dueundo" data-k="kigen" data-id="${x.id}">元に戻す</button></div>`:''}${x.memo?`<div class="small">${h(x.memo)}</div>`:''}
+    ${x.lostTel||x.lostMemo?`<div class="small">📞 なくした時：${h(x.lostTel||'')}${x.lostMemo?'　'+h(x.lostMemo):''}</div>`:''}
+    <div class="btns">${kgTel(x.lostTel)?`<a class="btn plain" href="tel:${kgTel(x.lostTel)}">📞 紛失の連絡先に電話</a>`:''}<button class="btn plain" data-act="kgphoto" data-id="${x.id}">📷 ${x.pid?'写真をとり直す':'写真を付ける'}</button>${x.pid?`<button class="btn plain" data-act="kgshow" data-id="${x.id}">🖼️ 写真を見る</button>`:''}</div>
+    <div class="btns kbe"><button class="mini edit" data-act="kgedit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="kgdel" data-id="${x.id}">削除</button></div></div>`; };
+  const all=kgList(), cards=all.filter(kgIsCard), svc=all.filter(x=>!kgIsCard(x));
   return sub('📇 期限の一覧',`${more('<p>免許証・保険証・車検など、期限のある物をまとめておく画面です。「＋ 期限を足す」で種類と日にちを入れます。写真も付けられます。</p><p>期限が近づくと「1日のカード」の下の方に出ます。押して「完了」にすると出なくなります。新しい期限に直すと、また近くで出ます。出すかどうかは下のチェックで選べます。</p><p>番号（免許証番号など）は書かないでください。写真はこのスマホの「写真帳」にも入り、バックアップのファイルにも含まれます。閉じている間は鳴りません。</p>')}
-    <button class="btn big" style="width:100%" data-act="kgnew">＋ 期限を足す</button>
-    ${rows||'<p class="small muted">まだ登録がありません。免許証・保険証・パスポート・車検・定期券などの期限を足してください。</p>'}
+    <div class="btns"><button class="btn big" style="width:100%" data-act="kgnew">＋ 期限・カードを足す</button><button class="btn plain w" data-go="wallet">👛 財布をなくした時</button></div>
+    ${all.length?`<h3>💳 カード・証明書</h3>${cards.map(row).join('')||'<p class="small muted">まだありません。</p>'}<h3>🔁 サービス・契約の期限</h3>${svc.map(row).join('')||'<p class="small muted">まだありません。</p>'}`:'<p class="small muted">まだ登録がありません。免許証・保険証・パスポート・車検・定期券などの期限を足してください。</p>'}
     <div class="sec"><div class="f"><label for="kg-days">1日のカードに出すのは何日前から（いつもの日数）</label><select id="kg-days">${[7,14,30,60,90].map(n=>`<option value="${n}" ${n===kgDays()?'selected':''}>${n}日前から</option>`).join('')}</select></div></div>
     ${dueToggle('kigen')}`,{crumb:'私と家族 › プライベート',noNext:1});
 }
 function kgForm(x){
   const isNew=!x;
   recEdit({title:'期限',isNew,val:x||{kind:KG_KINDS[0]},doneMsg:isNew?'✅ 登録しました':'✅ 直しました',fields:[
-    {k:'kind',label:'種類',type:'select',opts:KG_KINDS.map(k=>[k,k])},{k:'name',label:'名前（空なら種類の名前）'},{k:'date',label:'期限の日',type:'date',req:1},{k:'before',label:'何日前から知らせる',type:'select',opts:[['','いつもの通り（下で選んだ日数）'],...[7,14,30,60,90,180].map(n=>[n,n+'日前から'])]},{k:'memo',label:'ひとこと'}],
-    save:v=>{ v.name=v.name||v.kind; S.kigen=S.kigen||[]; if(isNew) S.kigen.push({id:uid(),...v}); else Object.assign(x,v); }});
+    {k:'kind',label:'種類',type:'select',opts:KG_KINDS.map(k=>[k,k])},{k:'name',label:'名前（空なら種類の名前）'},{k:'date',label:'期限の日（カードで期限がなければ空で）',type:'date'},{k:'before',label:'何日前から知らせる',type:'select',opts:[['','いつもの通り（下で選んだ日数）'],...[7,14,30,60,90,180].map(n=>[n,n+'日前から'])]},{k:'memo',label:'ひとこと'},
+    {k:'wallet',label:'財布に入れている（なくした時の一覧に出す）',type:'check'},{k:'lostTel',label:'なくした時の連絡先（電話。カードの裏や公式ページで確かめて）',type:'tel'},{k:'lostMemo',label:'止め方・再発行のメモ'}],
+    save:v=>{ if(!v.date&&!KG_CARD.includes(v.kind)){ toast('期限の日を入れてください'); return false; } if(/\d{4}[\s-]?\d{4}[\s-]?\d{4}/.test([v.name,v.memo,v.lostMemo].join(' '))){ toast('カード番号のような数字は入れないでください'); return false; } v.name=v.name||v.kind; S.kigen=S.kigen||[]; if(isNew) S.kigen.push({id:uid(),...v}); else Object.assign(x,v); }});
 }
 const kgFind=id=>(S.kigen||[]).find(x=>x.id===id);
 function kgPhoto(x){
@@ -43,7 +51,7 @@ Object.assign(ACTS,{
 });
 /* 12/29 本人：期限の表示はホームに出さず、1日のカードの下の方に。済むまで出し、押して「完了」で消す */
 const DUE={
-  kigen:{em:'📇',L:()=>(S.kigen||[]).filter(x=>!String(x.from||'').startsWith('toku:')),date:x=>x.date,key:x=>x.date,near:x=>kgLeft(x)<=kgBefore(x),word:x=>x.name+'の期限',sub:x=>kgWord(kgLeft(x))+'　'+jpDate(x.date),go:'kigen'},
+  kigen:{em:'📇',L:()=>(S.kigen||[]).filter(x=>x.date&&!String(x.from||'').startsWith('toku:')),date:x=>x.date,key:x=>x.date,near:x=>kgLeft(x)<=kgBefore(x),word:x=>x.name+'の期限',sub:x=>kgWord(kgLeft(x))+'　'+jpDate(x.date),go:'kigen'},
   toku:{em:'🏷️',L:()=>(S.kigen||[]).filter(x=>String(x.from||'').startsWith('toku:')),date:x=>x.date,key:x=>x.date,near:x=>kgLeft(x)<=kgBefore(x),word:x=>x.name+'の期限',sub:x=>kgWord(kgLeft(x))+'　'+jpDate(x.date),go:'toku'},
   fridge:{em:'🧊',L:()=>S.fridge||[],date:x=>fridgeDue(x),key:x=>fridgeDue(x),near:x=>!!fridgeDue(x)&&fridgeLeft(x)<=2,word:x=>x.name,sub:x=>fridgeWord(fridgeLeft(x)),go:'ryori'},
   stock:{em:'🧺',L:()=>(S.stock||[]).filter(x=>!x.low),date:x=>x.exp||'',key:x=>(x.buys||[]).slice(-1)[0]+'|'+(x.exp||''),near:x=>!!stockDue(x),word:x=>x.name,sub:x=>stockDue(x),go:'zaiko'},
@@ -74,3 +82,16 @@ Object.assign(ACTS,{
   duego:(el,d)=>{ document.querySelector('.sheet-bg')?.remove(); go(DUE[d.k].go); },
   dueundo:(el,d)=>{ const x=dueFind(d); if(!x) return; delete x.done; save(); toast('元に戻しました'); render(); }
 });
+
+/* 👛 財布をなくした時：「財布に入れている」の印を付けた物と、電話先を並べる（番号は本人が入れた物だけ） */
+const wlList=()=>[...(S.kigen||[]).filter(x=>x.wallet&&!String(x.from||'').startsWith('toku:')),...(S.toku||[]).filter(x=>x.wallet)];
+function vWallet(){
+  const L=wlList(), left=L.filter(x=>!x.told).length;
+  return sub('👛 財布をなくした時',`<div class="sec"><p><b>落ち着いて、上から順に。</b><br>① 盗まれたと思ったら110番。落とした時は近くの交番・警察署に遺失届<br>② 銀行のカードとクレジットカードを先に止める<br>③ ほかのカードと証明書に連絡</p></div>
+    <div id="a4" class="sec"><h3 style="margin:0 0 8px">財布に入れている物と連絡先</h3>${L.map(x=>`<div class="wlrow"><b>${h(x.name)}</b>${x.kind&&x.kind!==x.name?`<span class="small">（${h(x.kind)}）</span>`:''}<div>${x.lostTel?'📞 '+h(x.lostTel):'<span class="small muted">連絡先が未登録</span>'}${x.lostMemo?'　'+h(x.lostMemo):''}</div>
+      <div class="noprint">${kgTel(x.lostTel)?`<a class="btn" href="tel:${kgTel(x.lostTel)}">📞 電話する</a>`:''}<label class="ck"><input type="checkbox" data-told="${x.id}" ${x.told?'checked':''}> 連絡した${x.told?`（${jpDate(x.told,false)}）`:''}</label></div></div>`).join('')||'<p class="small">まだありません。「期限の一覧」でカードを足すか直して、「財布に入れている」に印を付けてください。</p>'}</div>
+    ${L.length?`<p class="small">${left?`あと${left}件です。`:'全部に「連絡した」の印が付いています。'}</p><div class="btns"><button class="btn plain w" data-act="chprint">🖨️ 紙に印刷しておく（スマホもなくした時のため）</button><button class="btn plain" data-act="wlclear">「連絡した」の印を全部消す</button></div>`:''}
+    <div class="btns"><button class="btn plain" data-go="kigen">📇 期限の一覧で足す・直す</button><button class="btn plain" data-go="vault">🔐 パスワード金庫を開く（下4けたの控え）</button></div>`,{crumb:'私と家族 › もしものとき',noNext:1});
+}
+document.addEventListener('change',e=>{ const id=e.target.dataset&&e.target.dataset.told; if(!id) return; const x=wlList().find(y=>y.id===id); if(!x) return; x.told=e.target.checked?today():''; save(); render(); });
+ACTS.wlclear=()=>{ for(const x of wlList()) delete x.told; save(); toast('印を消しました'); render(); };

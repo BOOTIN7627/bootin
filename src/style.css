@@ -945,6 +945,8 @@ table.hmt{width:100%;border-collapse:collapse;font-size:.74rem;table-layout:fixe
 .hmt td{line-height:1.35}
 @media print{.hmt th,.hmt td{padding:1px 2px}}
 .hmt th:last-child{width:28%}
+.wlrow{margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid #ddd}
+@media print{.noprint{display:none!important}}
 @media print{
   @page{size:A4 portrait;margin:12mm}
   html,body{background:#fff!important}
