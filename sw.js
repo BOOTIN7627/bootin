@@ -1,4 +1,4 @@
-const C='bootin-1798503829',IC='bootin-img';
+const C='bootin-1798507735',IC='bootin-img';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon4-192.png','icon4-512.png'].map(x=>new Request(x,{cache:'reload'})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==IC).map(k=>caches.delete(k)))));self.clients.claim();imgFill();});
 /* 絵は起動を待たせず、裏で少しずつスマホにしまう（電波のない所でも絵が出るように）。使わなくなった絵は消す */
@@ -23,9 +23,9 @@ function kv(op,k,v){return new Promise((ok,ng)=>{const r=indexedDB.open('bootin-
 async function yoteiNotify(){const raw=await kv('get','notifyList');if(!raw)return;const L=JSON.parse(raw).list||[];const n=new Date(),p=x=>String(x).padStart(2,'0');
  const ymd=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());const td=ymd(n),tm=ymd(new Date(n.getFullYear(),n.getMonth(),n.getDate()+1));
  const done=JSON.parse((await kv('get','notifyDone'))||'[]');const want=[];
- for(const x of L){const kind=x.d===td?'今日':(x.d===tm&&n.getHours()>=17)?'明日':'';if(!kind)continue;const key=x.k+'|'+kind;if(done.includes(key))continue;
+ for(const x of L){const kind=x.d===td?'今日':(x.d===tm&&n.getHours()>=17&&!x.h)?'明日':'';if(!kind)continue;const key=x.k+'|'+kind;if(done.includes(key))continue;
   if(kind==='今日'&&x.s&&x.s<p(n.getHours())+':'+p(n.getMinutes()))continue;want.push({x,kind,key});}
- for(const w of want.slice(0,5)){await self.registration.showNotification('BOOTIN '+w.kind+'の'+(w.x.top?'大事な':'')+'予定',{body:(w.x.s?w.x.s+' ':'')+w.x.t+(w.x.p?'（'+w.x.p+'）':''),icon:'icon4-192.png',badge:'icon4-192.png',tag:w.key,data:{go:'day/'+w.x.d}});done.push(w.key);}
+ for(const w of want.slice(0,8)){await self.registration.showNotification('BOOTIN '+(w.x.h||w.kind+'の'+(w.x.top?'大事な':'')+'予定'),{body:(w.x.s?w.x.s+' ':'')+w.x.t+(w.x.p?'（'+w.x.p+'）':''),icon:'icon4-192.png',badge:'icon4-192.png',tag:w.key,data:{go:w.x.g||'day/'+w.x.d}});done.push(w.key);}
  await kv('put','notifyDone',JSON.stringify(done.slice(-300)));}
 self.addEventListener('periodicsync',e=>{if(e.tag==='bootin-yotei')e.waitUntil(yoteiNotify().catch(()=>{}));});
 self.addEventListener('notificationclick',e=>{e.notification.close();const g=(e.notification.data||{}).go||'';e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus' in c){c.navigate&&g&&c.navigate('./#'+g);return c.focus();}}return clients.openWindow('./'+(g?'#'+g:''));}));});

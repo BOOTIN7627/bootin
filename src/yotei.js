@@ -310,29 +310,39 @@ const NT_KEY='notifyList';
 function ntList(){ const out=[], t0=today();
   for(let i=0;i<15;i++){ const d=addDays(t0,i); for(const e of S.events){ if(!(e.top||(e.alarm!==''&&e.alarm!=null))) continue; if(!occurs(e,d)) continue;
     out.push({k:e.id+'~'+d,d,s:e.time||'',t:e.title,p:e.place||'',top:!!e.top}); } }
-  return out.slice(0,200); }
+  /* 期限・冷蔵庫・掃除：選んだものだけ。1日のカードに出る日（そろそろの日）に知らせる。済んだ物は出さない */
+  const NTD={kigen:x=>addDays(x.date,-kgBefore(x)),fridge:x=>fridgeDue(x)?addDays(fridgeDue(x),-2):'',clean:x=>cleanNext(x)};
+  if(typeof DUE!=='undefined') for(const k of Object.keys(NTD)){ if(!(S.set.ntDue||{})[k]||!DUE[k]) continue; const D=DUE[k];
+    for(const x of D.L()){ if(dueDone(k,x)) continue; let d=''; try{ d=NTD[k](x); }catch(e){} if(!d) continue; if(d<t0) d=t0; if(d>addDays(t0,14)) continue;
+      out.push({k:'due:'+k+':'+x.id+':'+D.key(x),d,s:'',t:D.word(x),p:(k!=='clean'&&D.date(x))?jpDate(D.date(x),false)+'まで':'',h:'お知らせ '+D.em,g:D.go}); } }
+  return out.slice(0,300); }
+const NT_KINDS=[['kigen','📇 期限の一覧（免許証・保険証など）'],['fridge','🧊 冷蔵庫の期限・開封日'],['clean','🧹 掃除の時期']];
+const ntStatus=()=>S.set.ntOn?'✅ 使っています':'使っていません';
 let ntTm=null;
 function ntPrep(){ if(!S.set.ntOn) return; try{ ddbPut(NT_KEY,JSON.stringify({at:Date.now(),list:ntList()})).catch(()=>{}); }catch(x){} }
 const _saveNt=save; save=function(){ _saveNt.apply(this,arguments); clearTimeout(ntTm); ntTm=setTimeout(ntPrep,1500); };
 async function ntCan(){ if(!('serviceWorker' in navigator)||!('Notification' in window)) return 'no';
   try{ const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,ng)=>setTimeout(ng,2000))]); if(!('periodicSync' in r)) return 'no'; }catch(x){ return 'no'; }
   return matchMedia('(display-mode: standalone)').matches?'ok':'icon'; }
-function ntBox(){ return `<div class="sec ntbox"><button class="btn plain w" data-act="ntopen">📲 アプリを閉じていても⭐🔔の予定を知らせる<small>${S.set.ntOn?'使っています（押すと止められます）':'Androidだけ。押すと先にご説明します'}</small></button></div>`; }
+function ntBox(){ return `<div class="sec ntbox"><button class="btn plain w" data-act="ntopen">📲 アプリを閉じていても⭐🔔の予定を知らせる<small>${S.set.ntOn?'✅ 使っています（押すと、知らせる物を選べます）':'Androidだけ。押すと先にご説明します'}</small></button></div>`; }
 Object.assign(ACTS,{
   ntopen:async()=>{ const c=await ntCan();
-    sheet('📲 閉じていても知らせる',`<div class="small">
+    const kinds=`<div class="sec" style="margin:8px 0"><b class="small">いっしょに知らせる物（選んだ物だけ）</b>${NT_KINDS.map(([k,n])=>`<label class="ck"><input type="checkbox" data-nttg="${k}" ${(S.set.ntDue||{})[k]?'checked':''}> ${n}</label>`).join('')}<p class="small muted" style="margin:2px 0 0">「1日のカード」に出るのと同じ日に知らせます。ホームには何も増えません。</p></div>`;
+    sheet('📲 閉じていても知らせる',`${S.set.ntOn&&c==='ok'?`<p class="ntst" style="margin:0 0 8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font-weight:700">✅ 使っています${S.set.ntSince?`（${h(jpDate(S.set.ntSince,false))}から）`:''}</p>`:''}<div class="small">
       <p style="margin:0 0 6px"><b>先にお伝えすること（できないこと）</b></p>
       <ul style="margin:0 0 8px;padding-left:1.2em"><li>使えるのは、<b>AndroidのスマホでBOOTINをホーム画面にアイコンで置いている場合だけ</b>です。iPhoneと、ブラウザで開いている場合は使えません。</li>
       <li><b>時刻ぴったりには鳴りません。</b>スマホが1日に1〜2回ほどBOOTINを裏で起こしたときに、「今日の⭐🔔の予定」をまとめて知らせます。いつ起こすかはスマホが決めます。電池の節約設定やしばらく開いていないと、知らせが来ない日もあります。</li>
       <li>時刻どおりに必ず知らせてほしい予定は、予定の画面の「📅 Googleカレンダーにも入れる」を使うか、スマホの時計のアラームも使ってください。</li></ul>
-      <p style="margin:0 0 6px"><b>知らせるもの</b>：⭐大事な予定、🔔音で知らせるを付けた予定（今日の分。夕方以降は明日の分も）。</p></div>
+      <p style="margin:0 0 6px"><b>知らせるもの</b>：⭐大事な予定、🔔音で知らせるを付けた予定（今日の分。夕方以降は明日の分も）。下で選んだ期限・冷蔵庫・掃除の知らせ。</p></div>
+      ${c==='no'?'':kinds}
       ${c==='no'?`<p class="small"><b>このスマホ（ブラウザ）では使えません。</b>代わりに「📅 Googleカレンダーにも入れる」をお使いください。</p>`
       :c==='icon'?`<p class="small"><b>今はブラウザで開いています。</b>ホーム画面のBOOTINのアイコンから開いて、もう一度押してください。</p>`
-      :S.set.ntOn?`<div class="btns"><button class="btn plain" data-act="ntoff">知らせるのをやめる</button></div>`:`<div class="btns"><button class="btn big" data-act="nton">使う（通知を許可する）</button></div>`}`); },
+      :S.set.ntOn?`<div class="btns"><button class="btn plain" data-act="closesheet">閉じる</button><button class="btn plain" data-act="ntoff">知らせるのをやめる</button></div>`:`<div class="btns"><button class="btn big" data-act="nton">使う（通知を許可する）</button></div>`}`); },
   nton:async()=>{ try{ const p=await Notification.requestPermission(); if(p!=='granted'){ toast('通知が許可されませんでした。スマホの設定でBOOTINの通知をオンにしてください'); return; }
       const r=await navigator.serviceWorker.ready; try{ const st=await navigator.permissions.query({name:'periodic-background-sync'}); if(st.state==='denied'){ toast('このスマホでは裏で起こす仕組みが止められています'); return; } }catch(x){}
-      await r.periodicSync.register('bootin-yotei',{minInterval:6*60*60*1000}); S.set.ntOn=true; save(); ntPrep(); $('.sheet-bg')?.remove(); toast('✅ 設定しました'); render(); }
+      await r.periodicSync.register('bootin-yotei',{minInterval:6*60*60*1000}); S.set.ntOn=true; S.set.ntSince=today(); save(); ntPrep(); render(); toast('✅ 設定しました'); ACTS.ntopen(); }
     catch(x){ toast('設定できませんでした。ホーム画面のアイコンから開き直してお試しください'); } },
   ntoff:async()=>{ try{ const r=await navigator.serviceWorker.ready; await r.periodicSync.unregister('bootin-yotei'); }catch(x){} S.set.ntOn=false; save(); try{ await ddbDel(NT_KEY); }catch(x){} $('.sheet-bg')?.remove(); toast('知らせるのをやめました'); render(); }
 });
 if(typeof document!=='undefined') setTimeout(ntPrep,3000);
+document.addEventListener('change',e=>{ const k=e.target.dataset&&e.target.dataset.nttg; if(!k) return; S.set.ntDue=S.set.ntDue||{}; S.set.ntDue[k]=e.target.checked; save(); ntPrep(); toast(e.target.checked?'✅ 知らせるようにしました':'知らせないようにしました'); });
