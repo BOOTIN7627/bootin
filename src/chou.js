@@ -2,6 +2,7 @@
    各帳面は S['b_…'] に保存。期限は「期限の一覧」に出し、写真は写真帳と同じ保管場所。 */
 const CHB={};
 const chT=(k,l,x={})=>({k,label:l,...x});
+const chN0=(k,l)=>({k,label:l,type:'num'});
 const chD=(k,l)=>({k,label:l,type:'date'});
 const chS=(k,l,o)=>({k,label:l,type:'select',opts:o.map(v=>[v,v||'（選ばない）'])});
 const chA=(k,l)=>({k,label:l,type:'area'});
@@ -18,9 +19,10 @@ chb('salon',{t:'💇 美容室・ネイル',add:'行った記録を足す',rec:1
 chb('wish',{t:'✨ 欲しい物・季節のメイク',add:'足す',f:[chT('name','品名・やりたいメイク',{req:1}),chS('season','季節',['','春','夏','秋','冬']),chT('memo','ひとこと')]});
 /* もしもの備え */
 chb('moshi',{t:'📓 もしもノート（家族に伝えたいこと）',add:'書き足す',f:[chT('title','見出し（例：ペットのこと）',{req:1}),chA('body','伝えたいこと')]});
-chb('hoken',{t:'📑 保険・サービスの一覧',add:'足す',f:[chT('name','名前（保険・会員サービスなど）',{req:1}),chT('co','会社'),chT('tel','連絡先',{type:'tel'}),chT('where','書類のある場所'),chT('memo','ひとこと')]});
-chb('sogi',{t:'🕊️ 葬儀の連絡先',add:'連絡する人を足す',f:[chT('name','名前',{req:1}),chT('rel','続き柄'),chT('addr','住所'),chT('tel','電話',{type:'tel'})]});
-chb('bousai',{t:'🎒 防災グッズ',add:'グッズを足す',f:[chT('name','品名',{req:1}),chT('qty','数'),chT('place','置き場所'),chD('exp','使える期限')],due:[['exp',x=>x.name+'（防災グッズ）']]});
+chb('hoken',{t:'📑 保険・サービスの一覧',add:'足す',f:[chT('name','名前（保険・会員サービスなど）',{req:1}),chT('co','会社'),chT('tel','連絡先',{type:'tel'}),chT('where','書類のある場所'),chA('memo','メモ')]});
+chb('sogi',{t:'🕊️ 葬儀の連絡先',add:'連絡する人を足す',f:[chT('name','名前',{req:1}),chT('rel','続き柄'),chT('addr','住所'),chT('tel','電話',{type:'tel'}),chA('memo','メモ')]});
+chb('sogisha',{t:'⚱️ 葬儀社との契約・積み立て（互助会など）',add:'契約を足す',ph:1,f:[chT('name','会社・互助会の名前',{req:1}),chT('tel','電話',{type:'tel'}),chT('member','会員番号（口座番号・カード番号は書かない）'),chN0('month','毎月の積み立て額（円）'),chD('start','契約した日'),chT('where','証書のある場所'),chA('memo','メモ（内容、解約の条件など）')]});
+chb('bousai',{t:'🎒 防災グッズ',add:'グッズを足す',f:[chT('name','品名',{req:1}),chT('qty','数'),chT('place','置き場所'),chD('exp','使える期限'),chA('memo','メモ')],due:[['exp',x=>x.name+'（防災グッズ）']]});
 chb('hinan',{t:'🏫 わが家の避難所',add:'避難所を足す',map:'addr',f:[chT('name','名前',{req:1}),chT('addr','住所'),chT('memo','集まる場所・道の注意')]});
 /* 車両 */
 chb('car',{t:'🚗 車・バイク・自転車',add:'車両を足す',ph:1,f:[chT('name','名前（例：軽の白）',{req:1}),chS('kind','種類',['車','バイク','自転車']),chT('model','型式'),chD('shaken','車検の期限'),chD('hoken','保険の期限'),chT('fuel','燃費'),chT('size','大きさ・重さ'),chD('oil','オイル交換した日'),chD('tire','タイヤ交換した日'),chT('bouhan','防犯登録番号（自転車）'),chT('memo','ひとこと')],due:[['shaken',x=>x.name+'の車検'],['hoken',x=>x.name+'の保険']]});
@@ -62,7 +64,7 @@ const CHP={
   size:['👕 サイズ帳','私と家族 › 家族のプロフィール','本人と家族の服・靴・仕立てのサイズをまとめます。買い物のときに開けば分かります。',['size']],
   pet:['🐶 ペット','私と家族 › 家族のプロフィール','ペットの名前とかかりつけ、ワクチンやトリミング、体重を残します。次の予定日を入れると「期限の一覧」にも出ます。',['pet','petlog']],
   biyou:['💄 美容・おしゃれ','私と家族 › 家族のプロフィール','化粧品の色番号や期限、肌の調子、美容室の記録を残します。この画面の中身は、家族や輪には共有しません。',['cosme','skin','salon','wish']],
-  sonae:['🧰 もしもの備え','私と家族 › もしものとき','家族に伝えたいこと、保険の一覧、葬儀の連絡先、防災グッズ、避難所をまとめます。<b>暗証番号・口座番号・カード番号は書かないでください。</b>記録はこのスマホの中だけです。',['moshi','hoken','sogi','bousai','hinan'],[['me','🪪 「私のこと」カード（緊急時）'],['wallet','👛 財布をなくした時'],['bosai','⛑️ 防災情報']]],
+  sonae:['🧰 もしもの備え','私と家族 › もしものとき','家族に伝えたいこと、保険の一覧、防災グッズ、避難所、葬儀社との契約と連絡先をまとめます。<b>暗証番号・口座番号・カード番号は書かないでください。</b>記録はこのスマホの中だけです。',['moshi','hoken','bousai','hinan','sogisha','sogi'],[['me','🪪 「私のこと」カード（緊急時）'],['wallet','👛 財布をなくした時'],['bosai','⛑️ 防災情報']]],
   kuruma:['🚗 車両管理','生活管理 › 住まい管理','車・バイク・自転車の控えです。車検と保険の期限は「期限の一覧」にも出ます。車検証などは写真で残せます。',['car'],[['menkyo','🪪 免許証と事故・違反の記録']]],
   rireki:['📋 病気と予防接種の控え','健康 › 健康管理','治療中の病気、これまでの病気、予防接種を残します。自分の控えです。',['chiryo','kiou','yobou'],[['health','❤️ 健康管理へ']]],
   sagashi:['🔎 探し物','生活管理 › 住まい管理','大事な物をしまった場所を残しておく画面です。忘れない工夫にも、家族に見せる控えにも使えます。',['sagasu']],
@@ -76,7 +78,9 @@ function vChou(id){ const P=CHP[id]; if(!P) return sub('帳面','<p>見つかり
   const [title,crumb,help,books,links]=P; let extra=typeof CHX!=='undefined'&&CHX[id]?CHX[id]():'';
   if(id==='butsuji') extra=`<div class="sec"><h3>⛩️ お寺・神社の連絡先</h3>${plRows('寺社')}<button class="btn plain" data-act="pladdji">＋ 足す</button></div>`;
   if(id==='bouhan') extra=`<div class="sec"><h3>知らせを見る</h3><div class="btns"><a class="btn plain" href="https://www.npa.go.jp/bureau/safetylife/sos47/" target="_blank" rel="noopener">詐欺の手口（警察庁）</a><a class="btn plain" href="https://www.google.com/search?q=${encodeURIComponent(((S.set.home&&S.set.home.addr)||'').slice(0,8)+' 不審者情報 警察 公式')}" target="_blank" rel="noopener">近くの不審者情報をさがす</a></div></div>`;
-  return sub(title,`${more('<p>'+help+'</p>')}${books.map(chSec).join('')}${extra}${(links||[]).map(([r,n])=>`<div class="btns"><button class="btn plain" data-go="${r}">${n}</button></div>`).join('')}`,{crumb,noNext:1});
+  const lk=(links||[]).map(([r,n])=>`<div class="btns"><button class="btn plain" data-go="${r}">${n}</button></div>`).join('');
+  /* もしもの備えは、葬儀をいちばん下にする（本人 12/30）ので、ほかの画面へのボタンは上 */
+  return sub(title,`${more('<p>'+help+'</p>')}${id==='sonae'?lk:''}${books.map(chSec).join('')}${extra}${id==='sonae'?'':lk}`,{crumb,noNext:1});
 }
 document.addEventListener('input',e=>{ const id=e.target.id||''; if(!id.startsWith('ch-b_')) return; const key=id.slice(3); UI['q_'+key]=e.target.value; const l=document.getElementById('chl-'+key); if(l) l.innerHTML=chRows(key); });
 Object.assign(ACTS,{

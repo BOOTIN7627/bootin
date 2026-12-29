@@ -100,9 +100,11 @@ function vWallet(){
   const L=wlList(), left=L.filter(x=>!x.told).length;
   return sub('👛 財布をなくした時',`<div class="sec"><p><b>落ち着いて、上から順に。</b><br>① 盗まれたと思ったら110番。落とした時は近くの交番・警察署に遺失届<br>② 銀行のカードとクレジットカードを先に止める<br>③ ほかのカードと証明書に連絡</p></div>
     <div id="a4" class="sec"><h3 style="margin:0 0 8px">財布に入れている物と連絡先</h3>${L.map(x=>`<div class="wlrow"><b>${h(x.name)}</b>${x.kind&&x.kind!==x.name?`<span class="small">（${h(x.kind)}）</span>`:''}<div>${x.lostTel?'📞 '+h(x.lostTel):'<span class="small muted">連絡先が未登録</span>'}${x.lostMemo?'　'+h(x.lostMemo):''}</div>
-      <div class="noprint">${kgTel(x.lostTel)?`<a class="btn" href="tel:${kgTel(x.lostTel)}">📞 電話する</a>`:''}<label class="ck"><input type="checkbox" data-told="${x.id}" ${x.told?'checked':''}> 連絡した${x.told?`（${jpDate(x.told,false)}）`:''}</label></div></div>`).join('')||'<p class="small">まだありません。「期限の一覧」でカードを足すか直して、「財布に入れている」に印を付けてください。</p>'}</div>
+      <div class="noprint">${kgTel(x.lostTel)?`<a class="btn" href="tel:${kgTel(x.lostTel)}">📞 電話する</a>`:''}<label class="ck"><input type="checkbox" data-told="${x.id}" ${x.told?'checked':''}> 連絡した${x.told?`（${jpDate(x.told,false)}）`:''}</label></div></div>`).join('')||'<p class="small">まだありません。「期限の一覧」でカードを足すか直して、「財布に入れている」に印を付けてください。</p>'}${S.walletMemo?`<p class="small"><b>メモ</b><br>${h(S.walletMemo).replace(/\n/g,'<br>')}</p>`:''}</div>
+    <div class="sec"><div class="f"><label for="wl-memo">📝 メモ（財布の中身、口座のある銀行名など。番号は書かない）</label><textarea id="wl-memo" rows="3">${h(S.walletMemo||'')}</textarea></div><div class="btns"><button class="btn" data-act="wlmemo">登録する</button></div></div>
     ${L.length?`<p class="small">${left?`あと${left}件です。`:'全部に「連絡した」の印が付いています。'}</p><div class="btns"><button class="btn plain w" data-act="chprint">🖨️ 紙に印刷しておく（スマホもなくした時のため）</button><button class="btn plain" data-act="wlclear">「連絡した」の印を全部消す</button></div>`:''}
     <div class="btns"><button class="btn plain" data-go="kigen">📇 期限の一覧で足す・直す</button><button class="btn plain" data-go="vault">🔐 パスワード金庫を開く（下4けたの控え）</button></div>`,{crumb:'私と家族 › もしものとき',noNext:1});
 }
 document.addEventListener('change',e=>{ const id=e.target.dataset&&e.target.dataset.told; if(!id) return; const x=wlList().find(y=>y.id===id); if(!x) return; x.told=e.target.checked?today():''; save(); render(); });
+ACTS.wlmemo=()=>{ const t=document.getElementById('wl-memo'); if(!t) return; S.walletMemo=t.value.trim(); save(); toast('✅ メモを登録しました'); render(); };
 ACTS.wlclear=()=>{ for(const x of wlList()) delete x.told; save(); toast('印を消しました'); render(); };
