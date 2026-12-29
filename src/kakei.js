@@ -31,6 +31,7 @@ function vKakei(ym){
     <div class="btns"><button class="btn big" type="submit">✓ 登録する</button></div>${UI.kkLast?`<p class="kkok">✓ 登録しました：${h(UI.kkLast)}</p>`:''}</form>
   ${cats.length?`<div class="sec"><h3>項目ごと（出たお金）</h3>${cats.map(([c,v])=>`<div class="kkbar"><span>${kkEm(c)} ${h(c)}</span><i style="width:${Math.max(4,v/mx*100)}%"></i><b>${yen(v)}</b></div>`).join('')}</div>`:''}
   <div class="sec"><h3>この月の記録</h3>${days||'<p class="muted" style="margin:0">まだありません。</p>'}</div>
+  ${mBox()}
   <p class="small muted">カード番号や口座番号は書かないでください。</p>`,{crumb:'生活管理 › 家計管理'});
 }
 Object.assign(ACTS,{
