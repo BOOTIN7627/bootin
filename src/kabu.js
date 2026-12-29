@@ -4,7 +4,7 @@
    ・銘柄ごとに「Yahoo!ファイナンス」「会社のIR（投資家向け）ページを探す」を開くボタン。保存は S.kabu（このスマホの中だけ） */
 const kbYen=n=>(n<0?'−':'')+Math.round(Math.abs(n)).toLocaleString('ja-JP')+'円';
 const kabuNum=v=>{ const n=parseFloat(String(v||'').normalize('NFKC').replace(/[,円株\s]/g,'')); return isFinite(n)?n:NaN; };
-function kabuYahoo(c){ c=String(c||'').normalize('NFKC').trim().toUpperCase(); return /^[0-9][0-9A-Z]{3}$/.test(c)?'https://finance.yahoo.co.jp/quote/'+c+'.T':'https://finance.yahoo.co.jp/search/?query='+encodeURIComponent(c); }
+function kabuYahoo(c){ c=String(c||'').normalize('NFKC').trim().toUpperCase(); return /^[0-9][0-9A-Z]{3}$/.test(c)?'https://finance.yahoo.co.jp/quote/'+c+'.T/chart':'https://finance.yahoo.co.jp/search/?query='+encodeURIComponent(c); }
 function kabuIR(x){ return x.ir||('https://www.google.com/search?q='+encodeURIComponent((x.name||'')+' IR 投資家情報')); }
 
 /* ---- 鍵（12/26 本人「購入額や損益は暗証番号つきに」）：パスワード金庫と同じしくみ（vault.js の vDerive/vEncrypt/vDecrypt）
@@ -50,9 +50,10 @@ function vKabu(){ if(!kOpen()) return kLockScreen(); kTouch(); const L=S.kabu;
     return `<div class="sec kabu1"><div class="kbh"><b class="kbn">${h(x.name)}</b><span class="kbc">${h(x.code||'')}</span></div>
     <div class="kbg"><span>株数<b>${(x.qty||0).toLocaleString()}株</b></span><span>買った値段<b>${kbYen(x.buy)}</b></span><span>今の値段<b>${has?kbYen(x.now):'—'}</b></span><span>損益<b class="${has?(p>=0?'kbup':'kbdn'):''}">${has?(p>=0?'＋':'')+kbYen(p)+`（${pc>=0?'＋':''}${pc.toFixed(1)}%）`:'今の値段を入れると出ます'}</b></span></div>
     ${x.nowAt?`<p class="small muted" style="margin:2px 0 6px">今の値段は ${h(x.nowAt)} に入れたもの</p>`:''}
-    <div class="btns kbb"><button class="btn" data-act="kabunow" data-i="${i}">💴 今の値段を入れる</button><a class="btn plain" target="_blank" rel="noopener" href="${h(kabuYahoo(x.code||x.name))}">📈 株価を見る（Yahoo!ファイナンス）</a><a class="btn plain" target="_blank" rel="noopener" href="${h(kabuIR(x))}">🏢 会社のIRページ</a></div>
+    <div class="btns kbb"><button class="btn" data-act="kabunow" data-i="${i}">💴 今の値段を入れる</button><a class="btn plain" target="_blank" rel="noopener" href="${h(kabuYahoo(x.code||x.name))}">📈 値動きを見る（Yahoo!ファイナンス）</a><a class="btn plain" target="_blank" rel="noopener" href="${h(kabuIR(x))}">🏢 会社のIRページ</a></div>
     <div class="btns kbe"><button class="mini edit" data-act="kabuedit" data-i="${i}">✏️ 直す</button><button class="mini del" data-act="kabudel" data-i="${i}">削除</button></div></div>`; }).join('');
   return sub('📈 株ノート',`<div class="btns" style="justify-content:flex-end;margin:0 0 6px"><button class="btn plain" data-act="klocknow">🔒 鍵を掛ける（人に見られそうなとき）</button></div>${sayBoo('持っている株を書いておくと、損か得かがすぐ分かるよ。株価は、ボタンでYahoo!ファイナンスを開いて見てね。')}
+  <p class="small">📈 値動きは、開いた画面の「1日・1週・1カ月・1年・10年」などを押すと切り替わります。証券コード（4けた）を入れておくと、その会社のグラフが直接開きます。</p>
   ${L.length?`<div class="sec kbsum"><div class="kbg"><span>買った金額の合計<b>${kbYen(cost)}</b></span><span>損益の合計<b class="${pl>=0?'kbup':'kbdn'}">${known?(pl>=0?'＋':'')+kbYen(pl):'—'}</b></span></div><p class="small muted" style="margin:4px 0 0">今の値段を入れた銘柄だけで計算しています。</p></div>`:''}
   ${rows||'<p class="small muted">まだ登録がありません。下から、持っている株を足してください。</p>'}
   <form data-form="kabu" class="sec"><h3 style="margin-top:0">＋ 株を足す</h3>
@@ -73,7 +74,7 @@ FORMS.kabunow=(f,fd)=>{ if(!kOpen()) return; const x=(S.kabu||[])[+f.dataset.i];
 Object.assign(ACTS,{
   klocknow:()=>{ kLock(); toast('鍵を掛けました'); render(); },
   kreset:()=>{ if(!UI.kResetAsk){ UI.kResetAsk=true; render(); return; } UI.kResetAsk=false; kLock(); delete S.kabuLock; delete S.kabuEnc; S.kabu=[]; save(); toast('株ノートを空にしました。暗証番号を決め直してください'); render(); },
-  kabunow:el=>{ const i=+el.dataset.i, x=(S.kabu||[])[i]; if(!x) return; sheet('💴 '+h(x.name)+' の今の値段',`<form data-form="kabunow" data-i="${i}"><p class="small" style="margin:0 0 6px">「📈 株価を見る」で今の株価を見て、1株の値段を入れてください。</p><div class="f"><label>今の値段（1株）</label><input name="now" inputmode="decimal" required value="${isFinite(x.now)?x.now:''}" placeholder="例：2650"></div><div class="btns"><button class="btn" type="submit">登録する</button><button class="btn plain" type="button" data-act="closesheet">やめる</button></div></form>`); },
+  kabunow:el=>{ const i=+el.dataset.i, x=(S.kabu||[])[i]; if(!x) return; sheet('💴 '+h(x.name)+' の今の値段',`<form data-form="kabunow" data-i="${i}"><p class="small" style="margin:0 0 6px">「📈 値動きを見る」で今の株価を確かめて、1株の値段を入れてください。</p><div class="f"><label>今の値段（1株）</label><input name="now" inputmode="decimal" required value="${isFinite(x.now)?x.now:''}" placeholder="例：2650"></div><div class="btns"><button class="btn" type="submit">登録する</button><button class="btn plain" type="button" data-act="closesheet">やめる</button></div></form>`); },
   kabuedit:el=>{ const i=+el.dataset.i, x=(S.kabu||[])[i]; if(!x) return; sheet('✏️ '+h(x.name)+' を直す',`<form data-form="kabued" data-i="${i}"><div class="f"><label>銘柄の名前</label><input name="name" value="${h(x.name)}" required></div><div class="f"><label>証券コード</label><input name="code" value="${h(x.code||'')}" maxlength="4"></div><div class="f2"><div class="f"><label>株数</label><input name="qty" inputmode="numeric" value="${x.qty}"></div><div class="f"><label>買った値段（1株）</label><input name="buy" inputmode="decimal" value="${x.buy}"></div></div><div class="f"><label>会社のIRページのアドレス（分かれば）</label><input name="ir" inputmode="url" value="${h(x.ir||'')}" placeholder="https://〜"></div><div class="btns"><button class="btn" type="submit">登録する</button><button class="btn plain" type="button" data-act="closesheet">やめる</button></div></form>`); },
   kabudel:el=>{ const i=+el.dataset.i, x=(S.kabu||[])[i]; if(!x) return; askDel('「'+h(x.name)+'」を<br>株ノートから削除しますか？',()=>{ S.kabu.splice(i,1); save(); toast('🗑 削除しました'); render(); }); }
 });
