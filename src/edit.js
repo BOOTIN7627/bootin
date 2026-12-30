@@ -11,6 +11,7 @@ function recEdit(o){
     if(f.type==='radio') return `<div class="f"><span class="lb">${f.label}</span><div class="choose">${f.opts.map(([a,b])=>`<label><input type="radio" name="${f.k}" value="${h(a)}" ${String(val)===String(a)?'checked':''}>${h(b)}</label>`).join('')}</div></div>`;
     if(f.type==='checks') return `<div class="f"><span class="lb">${f.label}</span><div class="choose">${f.opts.map(([a,b])=>`<label><input type="checkbox" name="${f.k}" value="${h(a)}" ${(val||[]).map(String).includes(String(a))?'checked':''}>${h(b)}</label>`).join('')}</div></div>`;
     if(f.type==='check') return `<div class="f"><label class="ck"><input type="checkbox" name="${f.k}" ${val?'checked':''}> ${f.label}</label></div>`;
+    if(f.type==='ymd') return `<div class="f"><span class="lb">${f.label}（年・月・日を選ぶ）</span>${ymdSel(f.k,val,{y0:f.y0||1900,y1:+today().slice(0,4),mid:val?0:f.mid,req:f.req})}</div>`;
     const t=f.type==='num'?'text" inputmode="decimal':f.type||'text';
     return `<div class="f">${lab}<input id="${id}" name="${f.k}" type="${t}" value="${h(val)}" ${f.req?'required':''}></div>`; };
   const fw=f=>f.only?`<div data-only="${f.only}">${fld(f)}</div>`:fld(f);
@@ -20,7 +21,7 @@ function recEdit(o){
   const form=bg.querySelector('form');
   const sync=()=>form.querySelectorAll('[data-only]').forEach(d=>{ const [k,val]=d.dataset.only.split(':'); const c=form.querySelector(`[name="${k}"]:checked`)||form.querySelector(`[name="${k}"]`); d.hidden=!(c&&c.value===val); });
   form.addEventListener('change',sync); sync();
-  form.addEventListener('submit',e=>{ e.preventDefault(); const fd=new FormData(form); const out={};
+  form.addEventListener('submit',e=>{ e.preventDefault(); if(ymdHalf(form)) return; const fd=new FormData(form); const out={};
     for(const f of o.fields) out[f.k]=f.type==='checks'?fd.getAll(f.k):f.type==='check'?!!fd.get(f.k):String(fd.get(f.k)??'').trim();
     for(const f of o.fields) if(f.req&&!out[f.k]){ toast(f.label+'を入れてください'); return; }
     if(o.save(out)===false) return; save(); bg.remove(); toast(o.doneMsg||'直しました'); render(); });
@@ -31,7 +32,7 @@ Object.assign(ACTS,{
   annedit:el=>{ const a=(S.annivs||[]).find(x=>x.id===el.dataset.id); if(!a) return;
     sheet('✏️ 記念日を直す',`<form data-form="annived" data-id="${a.id}"><div class="f"><label>名前</label><input name="name" value="${h(a.name)}" required></div><div class="f"><span class="lb">日付（年は分からなければ空で）</span>${annYmd(a.date)}</div><div class="f"><label>ひとこと</label><input name="memo" value="${h(a.memo||'')}"></div><div class="btns"><button class="btn" type="submit">登録する</button><button class="btn plain" type="button" data-act="closesheet">やめる</button></div></form>`); },
   kidedit:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.id); if(!k) return;
-    recEdit({title:!['elem','teen'].includes(kidStage(k))?'子どもの名前と生まれた日':'名前・生まれた日・携帯',val:k,fields:[{k:'name',label:'名前',req:1},{k:'bday',label:'生まれた日',type:'date',req:1}].concat([{k:'boy',label:'男の子（初節句を5月5日に）',type:'check'}]).concat(['elem','teen'].includes(kidStage(k))?[{k:'tel',label:'本人の携帯の番号（持っていれば）'},{k:'line',label:'LINEのリンク（なくてもよい）'}]:[]),save:v=>{ Object.assign(k,v); }}); },
+    recEdit({title:!['elem','teen'].includes(kidStage(k))?'子どもの名前と生まれた日':'名前・生まれた日・携帯',val:k,fields:[{k:'name',label:'名前',req:1},{k:'bday',label:'生まれた日',type:'ymd',y0:+today().slice(0,4)-30,req:1}].concat([{k:'boy',label:'男の子（初節句を5月5日に）',type:'check'}]).concat(['elem','teen'].includes(kidStage(k))?[{k:'tel',label:'本人の携帯の番号（持っていれば）'},{k:'line',label:'LINEのリンク（なくてもよい）'}]:[]),save:v=>{ Object.assign(k,v); }}); },
   growedit:el=>{ const k=(S.kids||[]).find(x=>x.id===el.dataset.k); const g=k&&(k.grow||[]).find(x=>x.date===el.dataset.d); if(!g) return;
     recEdit({title:'成長の記録',val:g,fields:[{k:'date',label:'測った日',type:'date',req:1},{k:'h',label:'身長（cm）',type:'num'},{k:'w',label:'体重（kg）',type:'num'}].concat(kidMonths(k.bday,today())<36||g.hd?[{k:'hd',label:'頭囲（cm）',type:'num'}]:[]),
       save:v=>{ k.grow=k.grow.filter(x=>x===g||x.date!==v.date); g.date=v.date; for(const x of ['h','w','hd']){ if(v[x]) g[x]=v[x]; else delete g[x]; } }}); },

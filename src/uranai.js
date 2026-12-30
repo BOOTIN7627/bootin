@@ -59,7 +59,7 @@ function vShinri(id){
 }
 function vDobutsu(){
   const bd=UI.dbBd||((S.set.me||{}).bday)||''; const i=UI.dbShow?dbIdx(bd):-1;
-  const form=`<form data-form="dobutsu" class="sec"><div class="f"><label for="db-bd">生年月日</label><input id="db-bd" name="bd" type="date" value="${h(bd)}" required></div><button class="btn">占う</button>${(S.set.me||{}).bday?'<p class="small muted" style="margin:6px 0 0">「私のこと」の生年月日を入れてあります。家族や友だちの日付に変えても占えます。</p>':''}</form>`;
+  const form=`<form data-form="dobutsu" class="sec"><div class="f"><span class="lb">生年月日（年・月・日を選ぶ）</span>${ymdSel('bd',bd,{y0:1900,mid:bd?0:1970,req:true})}</div><button class="btn">占う</button>${(S.set.me||{}).bday?'<p class="small muted" style="margin:6px 0 0">「私のこと」の生年月日を入れてあります。家族や友だちの日付に変えても占えます。</p>':''}</form>`;
   if(i<0) return sub('BOOTIN どうぶつ占い',`${sayBoo('生年月日を入れると、あなたに近いどうぶつが出るよ。BOOTINのオリジナル占いだよ。')}${form}`,{crumb:'おたのしみ › 心理テスト・占い'});
   const D=DOBUTSU[i]; const t=today(); const lucky=DOBUTSU[(i+dbIdx(t))%12];
   return sub('BOOTIN どうぶつ占い',`<div class="sec shres"><p class="small muted" style="margin:0">${h(bd.replace(/-/g,'/'))} 生まれのあなたは…</p><div class="shem big">${D[0]}</div><h2 style="margin:0">${h(D[1])}タイプ</h2>

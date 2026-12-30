@@ -267,6 +267,7 @@ document.addEventListener('change',ev=>{
 });
 document.addEventListener('submit',async ev=>{
   const f=ev.target.closest('form[data-form]'); if(!f) return; ev.preventDefault();
+  if(ymdHalf(f)) return;
   const fd=new FormData(f); [...fd.keys()].filter(k=>k.endsWith('_h')).forEach(k=>{ const b=k.slice(0,-2); if(!fd.has(b)) fd.set(b, fd.get(k)?fd.get(k)+':'+(fd.get(b+'_m')||'00'):''); }); /* 時・分を選ぶ形（timeSel）を「時刻」1つにまとめて渡す */
   const fn=FORMS[f.dataset.form]; if(fn) await fn(f,fd);
 });

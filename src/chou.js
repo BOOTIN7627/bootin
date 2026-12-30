@@ -4,13 +4,14 @@ const CHB={};
 const chT=(k,l,x={})=>({k,label:l,...x});
 const chN0=(k,l)=>({k,label:l,type:'num'});
 const chD=(k,l)=>({k,label:l,type:'date'});
+const chY=(k,l,x={})=>({k,label:l,type:'ymd',...x});
 const chS=(k,l,o)=>({k,label:l,type:'select',opts:o.map(v=>[v,v||'（選ばない）'])});
 const chA=(k,l)=>({k,label:l,type:'area'});
 function chb(id,o){ CHB['b_'+id]=o; LK_NAME['b_'+id]=x=>String(x[o.f[0].k]||o.t); }
 /* サイズ帳 */
 chb('size',{t:'👕 服と靴のサイズ',add:'人を足す',f:[chT('who','だれの',{req:1}),chT('tops','上の服（例：M、9号）'),chT('bottom','下の服・ウエスト'),chT('shoe','靴のサイズ'),chT('shoem','合う靴のメーカー'),chT('chest','胸囲（cm）'),chT('waist','ウエスト（cm）'),chT('neck','首回り（cm）'),chT('inseam','股下（cm）'),chT('yuki','裄丈（cm）'),chT('gou','号数'),chT('memo','ひとこと（指輪・帽子など）')]});
 /* ペット */
-chb('pet',{t:'🐶 うちの子',add:'ペットを足す',ph:1,f:[chT('name','名前',{req:1}),chT('kind','種類'),chD('bday','誕生日'),chT('hosp','かかりつけ動物病院'),chT('tel','病院の電話',{type:'tel'}),chT('hotel','ペットホテル'),chT('memo','ひとこと')]});
+chb('pet',{t:'🐶 うちの子',add:'ペットを足す',ph:1,f:[chT('name','名前',{req:1}),chT('kind','種類'),chY('bday','誕生日',{y0:+today().slice(0,4)-40}),chT('hosp','かかりつけ動物病院'),chT('tel','病院の電話',{type:'tel'}),chT('hotel','ペットホテル'),chT('memo','ひとこと')]});
 chb('petlog',{t:'💉 ワクチン・トリミング・体重',add:'記録を足す',rec:1,f:[chS('kind','種類',['ワクチン','トリミング','体重','病院','その他']),chT('name','どの子・内容',{req:1}),chD('date','日にち'),chT('val','体重（kg）など'),chD('next','次の予定日')],due:[['next',x=>x.name+'の'+x.kind]]});
 /* 美容・おしゃれ */
 chb('cosme',{t:'💄 化粧品帳',add:'化粧品を足す',ph:1,f:[chT('name','品名',{req:1}),chT('brand','ブランド'),chT('color','色番号'),chD('start','使い始めた日'),chD('exp','使い切りたい期限'),chT('shop','買った店'),chS('state','いまの様子',['','もうすぐ無くなる','合わなかった','使い切った']),chT('memo','ひとこと')],due:[['exp',x=>x.name+'の使用期限']]});
@@ -32,7 +33,7 @@ chb('kiou',{t:'📋 これまでにかかった病気（既往歴）',add:'足�
 chb('yobou',{t:'💉 予防接種の記録',add:'足す',rec:1,f:[chT('name','内容（例：インフルエンザ）',{req:1}),chD('date','日にち'),chT('memo','ひとこと')]});
 /* 探し物・仏事・防犯 */
 chb('sagasu',{t:'🔎 しまった場所',add:'品物を足す',ph:1,find:1,f:[chT('name','品名',{req:1}),chT('place','しまった場所',{req:1}),chT('memo','ひとこと')]});
-chb('butsu',{t:'🪷 命日と法要',add:'足す',f:[chT('name','お名前（戒名）',{req:1}),chD('date','命日'),chT('rel','続き柄'),chT('memo','ひとこと')],more:x=>chKaiki(x.date)});
+chb('butsu',{t:'🪷 命日と法要',add:'足す',f:[chT('name','お名前（戒名）',{req:1}),chY('date','命日',{mid:2000}),chT('rel','続き柄'),chT('memo','ひとこと')],more:x=>chKaiki(x.date)});
 chb('kagi',{t:'🔑 鍵と防犯カメラ',add:'記録を足す',f:[chT('name','どの鍵・カメラ',{req:1}),chT('who','合鍵を渡した人'),chD('date','交換した日'),chT('memo','ひとこと')]});
 /* 園芸・習い事・贈答 */
 chb('plant',{t:'🥬 野菜・プランター',add:'足す',ph:1,f:[chT('name','野菜の名前',{req:1}),chD('sow','種まき・植えた日'),chD('har','収穫の予定日'),chT('memo','育て方のメモ')],due:[['har',x=>x.name+'の収穫']]});
@@ -43,7 +44,7 @@ chb('gift',{t:'🎁 贈った物の記録',add:'記録を足す',rec:1,find:1,f:
 /* 回忌の年：1・3・7・13・17・23・27・33・50 */
 function chKaiki(d){ if(!d) return ''; const y=Number(d.slice(0,4)), now=Number(today().slice(0,4));
   for(const n of [1,3,7,13,17,23,27,33,50]){ const yy=y+(n===1?1:n-1); if(yy>=now) return `次の法要：${n}回忌　${yy}年`; } return ''; }
-const chVal=(f,v)=>f.type==='date'?jpDate(v,false):v;
+const chVal=(f,v)=>f.type==='date'||f.type==='ymd'?jpDate(v,false):v;
 const chLine=(f,x)=>f.type==='check'?`<div class="small">✅ ${f.label}</div>`:`<div class="small">${f.label.replace(/（.*?）/,'')}：${f.type==='tel'?`<a href="${telHref(x[f.k])}">${h(x[f.k])}</a>`:h(chVal(f,x[f.k])).replace(/\n/g,'<br>')}</div>`;
 function chRows(key){ const o=CHB[key], q=(UI['q_'+key]||'').trim();
   let L=(S[key]||[]).filter(x=>!q||o.f.some(f=>String(x[f.k]||'').includes(q)));

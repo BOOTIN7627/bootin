@@ -30,7 +30,7 @@ function vFamily(){
     <button class="btn big" style="width:100%" data-act="fmnew">＋ 家族を足す</button>${L||'<p class="small muted">まだありません。</p>'}`,{crumb:'私と家族 › 家族のプロフィール',noNext:1});
 }
 function fmForm(x){ recEdit({title:'家族',isNew:!x,val:x||{},doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:[
-  {k:'name',label:'氏名',req:1},{k:'kana',label:'ふりがな'},{k:'rel',label:'続き柄（例：妻、長男）'},{k:'bday',label:'生年月日',type:'date'},{k:'blood',label:'血液型',type:'select',opts:['','A','B','O','AB'].map(v=>[v,v||'（わからない）'])},
+  {k:'name',label:'氏名',req:1},{k:'kana',label:'ふりがな'},{k:'rel',label:'続き柄（例：妻、長男）'},{k:'bday',label:'生年月日',type:'ymd',mid:1970},{k:'blood',label:'血液型',type:'select',opts:['','A','B','O','AB'].map(v=>[v,v||'（わからない）'])},
   {k:'personId',label:'人物帳の人とつなぐ',type:'select',opts:[['','（つながない）'],...S.people.map(p=>[p.id,p.name])]},{k:'memo',label:'メモ',type:'area'}],
   save:v=>{ lkSave('family',x,v); }}); }
 LK_NAME.toku=x=>x.name; LK_NAME.family=x=>x.name+'の書類';

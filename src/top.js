@@ -276,9 +276,15 @@ function ymdSel(name,val,o={}){
   const opt=(arr,v,lab)=>`<option value="">${lab}</option>`+arr.map(x=>`<option value="${pad(x)}" ${v&&+v===+x?'selected':''}>${x}</option>`).join('');
   return `<span class="ymd"><select class="ymd-y" aria-label="年" ${o.req?'required':''}>${(()=>{ const ph=`<option value="" ${vy?'':'selected'}>年</option>`; const os=ys.map(y=>`${o.mid&&!vy&&y===o.mid?ph:''}<option value="${y}" ${+vy===y?'selected':''}>${y}年（${wareki(y+'-07-01').replace(/年.*/,'年')}）</option>`).join(''); return (o.mid&&!vy&&ys.includes(o.mid))?os:ph+os; })()}</select><select class="ymd-m" aria-label="月" ${o.req?'required':''}>${opt([...Array(12)].map((_,i)=>i+1),vm,'月')}</select><select class="ymd-d" aria-label="日" ${o.req?'required':''}>${opt([...Array(31)].map((_,i)=>i+1),vd,'日')}</select><input type="hidden" name="${name}" value="${h(val||'')}"></span>`;
 }
-document.addEventListener('change',e=>{ const w=e.target.closest&&e.target.closest('.ymd'); if(!w) return;
-  const y=w.querySelector('.ymd-y').value, m=w.querySelector('.ymd-m').value, d=w.querySelector('.ymd-d').value;
-  w.querySelector('input[type=hidden]').value=y&&m&&d?`${y}-${m}-${d}`:''; });
+/* 「生まれた年はわからない」に印がある時は、月と日だけで登録できる（年は仮に2000年で持つ） */
+const ymdNoYear=w=>!!w.closest('form')?.querySelector('input[name=noyear]:checked');
+function ymdSync(w){ const y=w.querySelector('.ymd-y').value||(ymdNoYear(w)?'2000':''), m=w.querySelector('.ymd-m').value, d=w.querySelector('.ymd-d').value;
+  w.querySelector('input[type=hidden]').value=y&&m&&d?`${y}-${m}-${d}`:''; }
+document.addEventListener('change',e=>{ const t=e.target; if(!t.closest) return; const w=t.closest('.ymd');
+  if(w) ymdSync(w); else if(t.name==='noyear') t.closest('form').querySelectorAll('.ymd').forEach(ymdSync); });
+
+/* 年・月・日を一部だけ選んだまま登録すると日付が消えるので、知らせて止める */
+function ymdHalf(form){ for(const w of form.querySelectorAll('.ymd')){ const keys=ymdNoYear(w)?['m','d']:['y','m','d']; const n=keys.filter(k=>w.querySelector('.ymd-'+k).value).length; if(n&&n<keys.length){ toast('日付は、年・月・日の3つとも選んでください'); return true; } } return false; }
 
 /* マイボタン：好きな機能（青・黄の枠も）を、ホームに9つまで足せる（S.set.grid の10番目から） */
 /* 「よく使う機能をホームに足す」：並べかえボタンの横に置く（マイボタンがまだ無いときだけ） */

@@ -2615,3 +2615,5 @@ button.tubig{width:100%}
 .dtle b{font-size:.85rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.dtle small{font-size:.7rem;opacity:.8;white-space:nowrap}
 .dtle.one{flex-direction:row;align-items:center;gap:6px}.dtle.one b{flex:0 1 auto}
 .dtle.one b{flex:0 0 auto;max-width:75%}.dtle.one small{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ymd select.ymd-y{flex:2.4!important;min-width:0}
+.ymd select.ymd-m,.ymd select.ymd-d{flex:1!important;min-width:0}
