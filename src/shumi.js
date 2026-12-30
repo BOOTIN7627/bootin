@@ -1,13 +1,14 @@
 /* ===== 📔 趣味の記録帳（設計図♠♠「記録帳の見本」16の趣味、12/30）。園芸の帳面・釣りノートと行き来できる。
    S.b_shumi=[{id,kind,title,date,place,cost,memo,ph,more:[]}]。写真は写真帳（分け方「趣味」）。作りは釣りノートと同じ（写真の並び→詳しい画面） */
-const SM_KIND=[['🌱','園芸・家庭菜園'],['🎣','釣り'],['🧶','手芸・編み物'],['🍰','お菓子作り'],['📷','写真'],['⛰️','登山・キャンプ'],['🚲','サイクリング'],['🎵','楽器・合唱'],['🖌️','書道・絵画'],['📚','読書'],['🎬','映画・ドラマ'],['🚆','鉄道・飛行機'],['🛠️','模型'],['🗃️','コレクション'],['💃','ダンス'],['🧘','ヨガ'],['⭐','そのほか']];
-const SM_WORD={'読書':'本の名前','映画・ドラマ':'作品の名前','お菓子作り':'作ったお菓子','登山・キャンプ':'山・キャンプ場の名前','コレクション':'集めた物の名前'};
+const SM_KIND=[['🌱','園芸・家庭菜園'],['🎣','釣り'],['🧶','手芸・編み物'],['🍰','お菓子作り'],['📷','写真'],['⛰️','登山・キャンプ'],['🚲','サイクリング'],['🎵','楽器・合唱'],['🖌️','書道・絵画'],['📚','読書'],['🎬','映画・ドラマ'],['🚆','鉄道・飛行機'],['🛠️','模型'],['🗃️','コレクション'],['💃','ダンス'],['🧘','ヨガ'],['✒️','俳句・短歌'],['🎤','カラオケの持ち歌'],['🪴','植物'],['🌺','華道・茶道'],['⭐','そのほか']];
+const smKinds=()=>[...SM_KIND.slice(0,-1),...(S.shumiKinds||[]).map(n=>['📔',n]),SM_KIND[SM_KIND.length-1]];
+const SM_WORD={'読書':'本の名前','映画・ドラマ':'作品の名前','お菓子作り':'作ったお菓子','登山・キャンプ':'山・キャンプ場の名前','コレクション':'集めた物の名前','俳句・短歌':'詠んだ句・歌','カラオケの持ち歌':'曲の名前','植物':'植物の名前'};
 const SM_MORE=3;
 const smL=()=>S.b_shumi||(S.b_shumi=[]);
-const smEm=k=>(SM_KIND.find(x=>x[1]===k)||['📔'])[0];
+const smEm=k=>(smKinds().find(x=>x[1]===k)||['📔'])[0];
 const smGet=id=>smL().find(x=>x.id===id);
 const smSorted=l=>[...l].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-function smFields(kind){ return [{k:'kind',label:'趣味',type:'select',opts:SM_KIND.map(([e,n])=>[n,e+' '+n])},{k:'title',label:SM_WORD[kind]||'何をしたか（題）',req:1},{k:'date',label:'日にち',type:'date',req:1},{k:'place',label:'場所・お店'},{k:'cost',label:'使ったお金（円）',type:'num',kk:{cat:'趣味・娯楽'}},{k:'memo',label:'ひとこと・感想・次にやること',type:'area'}]; }
+function smFields(kind){ return [{k:'kind',label:'趣味',type:'select',opts:smKinds().map(([e,n])=>[n,e+' '+h(n)])},{k:'title',label:SM_WORD[kind]||'何をしたか（題）',req:1},{k:'date',label:'日にち',type:'date',req:1},{k:'place',label:'場所・お店'},{k:'cost',label:'使ったお金（円）',type:'num',kk:{cat:'趣味・娯楽'}},{k:'memo',label:'ひとこと・感想・次にやること',type:'area'}]; }
 async function smPhoto(file){ const full=await shrink(file,1600,.82), thumb=await shrink(file,320,.7), now=new Date(), id=uid();
   if(!phCats().includes('趣味')) S.photoCats=[...phCats(),'趣味'];
   await phPut({id,t:ymd(now)+'T'+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds()),cat:'趣味',memo:'',img:full,thumb}); return id; }
@@ -40,7 +41,8 @@ function vShumi(arg){
   const sum=L.reduce((a,x)=>a+(+String(x.cost||'').normalize('NFKC').replace(/[^\d]/g,'')||0),0);
   return sub('📔 趣味の記録帳',`${more('<p>楽しんだこと・作った物・読んだ本などを、写真といっしょに残します。</p><p>写真を押すと詳しい画面が開き、写真を足したり、直したりできます。</p>')}
     <div class="btns"><label class="btn">📷 写真から書く<input type="file" accept="image/*" class="smnew" hidden></label><button class="btn plain" data-act="smnew">✏️ 写真なしで書く</button></div>
-    <div class="f"><label for="sm-kind" class="small">趣味を選ぶ</label><select id="sm-kind"><option value="">すべての趣味</option>${SM_KIND.map(([e,n])=>`<option value="${n}" ${k===n?'selected':''}>${e} ${n}${all.some(x=>x.kind===n)?'（'+all.filter(x=>x.kind===n).length+'）':''}</option>`).join('')}</select></div>
+    <div class="f"><label for="sm-kind" class="small">趣味を選ぶ</label><select id="sm-kind"><option value="">すべての趣味</option>${smKinds().map(([e,n])=>`<option value="${h(n)}" ${k===n?'selected':''}>${e} ${h(n)}${all.some(x=>x.kind===n)?'（'+all.filter(x=>x.kind===n).length+'）':''}</option>`).join('')}</select></div>
+    <div class="btns"><button class="btn plain" data-act="smaddkind">＋ 趣味の種類を自分で足す</button></div>
     ${k==='園芸・家庭菜園'?'<div class="btns"><button class="btn plain" data-go="chou/engei">🌱 園芸の帳面（野菜・花・肥料）</button></div>':''}${k==='釣り'?'<div class="btns"><button class="btn plain" data-go="turi">🎣 釣りノート（釣果・船宿・仕掛け）</button></div>':''}
     ${all.length>3?searchBox('shumi-q','言葉でさがす',UI.q_shumi):''}
     <div id="sm-list">${smGrid(L)}</div>${sum?`<div class="small">使ったお金の合計：${sum.toLocaleString()}円</div>`:''}`,{crumb:'おたのしみ › 趣味',noNext:1});
@@ -62,6 +64,7 @@ document.addEventListener('change',async e=>{ const t=e.target;
     render(); toast(!n?'写真は保存できませんでした':files.length>left?`✅ ${n}枚足しました（いっぱいです）`:`✅ ${n}枚足しました`); } });
 Object.assign(ACTS,{
   smnew:()=>smForm(null),
+  smaddkind:()=>recEdit({title:'趣味の種類',isNew:true,val:{},doneMsg:'✅ 足しました',fields:[{k:'name',label:'種類の名前（例：盆栽）',req:1}],save:v=>{ const n=v.name.trim(); if(!n) return false; if(!smKinds().some(x=>x[1]===n)) S.shumiKinds=[...(S.shumiKinds||[]),n]; UI.smKind=n; }}),
   smkind:(el,d)=>{ UI.smKind=d.k; render(); },
   smedit:(el,d)=>{ const x=smGet(d.id); if(x) smForm(x); },
   smlook:(el,d)=>{ const x=smGet(d.id); if(x) smLook(x); },

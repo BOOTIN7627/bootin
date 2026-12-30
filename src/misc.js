@@ -117,3 +117,8 @@ Object.assign(ACTS,{
   tkredit:(el,d)=>{ const x=tbGet(d.id); if(x&&UI.tbOpen&&UI.tbOpen.id===x.id) tbForm(x,UI.tbOpen.text); },
   tkrdel:(el,d)=>{ const x=tbGet(d.id); if(x) askDel(h(x.to)+'さんへの手紙を<br>削除しますか？<br><small>元には戻せません</small>',()=>{ S.takara=S.takara.filter(y=>y!==x); UI.tbOpen=null; save(); toast('🗑 削除しました'); go('takara'); }); }
 });
+
+Object.assign(ACTS,{ tkrsample:()=>{ S.b_teikei=S.b_teikei||[]; for(const [name,body] of TEIKEI) if(!S.b_teikei.some(x=>x.name===name)) S.b_teikei.push({id:uid(),name,body}); save(); toast('✅ 見本を足しました'); render(); } });
+Object.assign(ACTS,{ nkblog:async(el,d)=>{ const x=lkGet('diary',d.id); if(!x) return; const t=jpDate(x.date)+'\n\n'+x.text;
+  if(navigator.share){ try{ await navigator.share({text:t}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(t); toast('✅ コピーしました。ブログに貼り付けてください'); }catch(e){ sheet('文',`<textarea style="width:100%" rows="10">${h(t)}</textarea>`); } } });

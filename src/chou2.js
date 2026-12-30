@@ -35,6 +35,9 @@ chb('kintai',{t:'⏰ 勤怠メモ',add:'足す',rec:1,f:[chD('date','日にち')
 chb('meishi',{t:'📇 名刺交換の記録',add:'記録を足す',rec:1,find:1,ph:1,f:[chT('to','相手の名前（人物帳から選べます）',{req:1,list:()=>S.people.map(p=>p.name)}),chT('co','会社・役職'),chD('date','交換した日'),chT('place','場所'),chD('next','次に会う日'),chT('memo','話したこと')],due:[['next',x=>x.to+'と会う']]});
 const chRep=(head,x,keys)=>`【${head}】${x.date?jpDate(x.date,false):''}\n`+keys.map(([k,l])=>`■${l}\n${x[k]||''}\n`).join('\n');
 chb('nippo',{t:'📝 日報・週報',add:'書く',rec:1,f:[chS('kind','種類',['日報','週報']),chD('date','日にち'),chA('did','したこと'),chA('next','これからすること'),chT('memo','相談・気づき')],copy:x=>chRep(x.kind,x,[['did','実施したこと'],['next','今後の予定'],['memo','相談・気づき']])});
+chb('teikei',{t:'✉️ あいさつ・お礼の定型文',add:'文を足す',find:1,f:[chT('name','どんな時の文',{req:1}),chA('body','文')],copy:x=>x.body||''});
+chb('mitsu',{t:'🧾 見積・請求のメモ',add:'メモを足す',rec:1,find:1,ph:1,sum:L=>{ const n=L.filter(x=>x.kind==='請求'&&x.state!=='入金・支払い済み').reduce((a,x)=>a+(+String(x.amount||'').normalize('NFKC').replace(/[^\d]/g,'')||0),0); return n?'まだ済んでいない請求の合計 '+n.toLocaleString()+'円':''; },f:[chT('to','相手（会社・人）',{req:1,list:()=>allNames()}),chS('kind','種類',['見積','請求']),chD('date','日にち'),chT('name','件名'),chN('amount','金額（円）'),chD('due','期限'),chS('state','いまの様子',['','返事待ち','受注','入金・支払い済み','取りやめ'])],due:[['due',x=>x.to+'の'+(x.kind||'見積')+(x.state==='入金・支払い済み'?'（済）':'')+'の期限']]});
+const TEIKEI=[['お礼（訪問のあと）','本日はお忙しい中、お時間をいただきありがとうございました。\n今後ともどうぞよろしくお願いいたします。'],['お礼（贈り物をいただいた）','このたびは、心のこもったお品をいただき、誠にありがとうございました。\n大切に使わせていただきます。'],['日にちの相談','お世話になっております。\n打ち合わせの日にちをご相談させてください。\nご都合のよい日をいくつか教えていただけますでしょうか。'],['おわび（返事が遅れた）','お返事が遅くなり、申し訳ありませんでした。'],['年末のあいさつ','本年も大変お世話になりました。\n来年もどうぞよろしくお願いいたします。\nよいお年をお迎えください。'],['年始のあいさつ','あけましておめでとうございます。\n本年もどうぞよろしくお願いいたします。']];
 chb('gijiroku',{t:'🗒️ 議事録（雛形）',add:'書く',rec:1,find:1,f:[chT('name','会議の名前',{req:1}),chD('date','日にち'),chT('who','出席者'),chA('body','話したこと'),chA('decide','決まったこと'),chA('todo','やること・担当・期限')],copy:x=>chRep('議事録 '+x.name,x,[['who','出席者'],['body','内容'],['decide','決定事項'],['todo','やること']]),act:['todo','✅ 「やること」へ送る']});
 chb('gyoji',{t:'🎌 会社のイベント',add:'行事を足す',rec:1,f:[chT('name','行事（例：決算、異動、忘年会）',{req:1}),chD('date','日にち'),chT('memo','ひとこと')],act:['cal','📅 仕事のカレンダーに入れる']});
 chb('shuccho',{t:'🚄 出張報告書（雛形）',add:'書く',rec:1,f:[chT('name','行き先',{req:1}),chD('date','日にち'),chT('aim','目的'),chA('body','内容'),chA('res','成果・今後の対応')],copy:x=>chRep('出張報告 '+x.name,x,[['aim','目的'],['body','内容'],['res','成果・今後の対応']])});
@@ -50,14 +53,17 @@ Object.assign(CHP,{
   shinko:['📋 会の進行と係','交友・アドレス › 幹事帳','送別会などの進行と係を決めます。係の人に頼む文はコピーしてLINEやメールに貼れます。',['shinko','kakari']],
   manabi:['📖 勉強帳・単語帳','NEWS・知識 › 教養・知識','勉強の記録と、自分で作る単語帳です。',['shikakuS','tango']],
   proj:['📊 プロジェクト帳','ビジネス','仕事のまとまりごとに、人・やること・決まったこと・期限を残します。写真は1枚付けられます。',['proj']],
-  shodan:['🤝 商談・面談','ビジネス','いつ誰と何を話し、次はいつかを残します。相手の名前でさがせます。',['shodan']],
+  shodan:['🤝 商談・面談','ビジネス','いつ誰と何を話し、次はいつかを残します。相手の名前でさがせます。',['shodan'],[['chou/mitsu','🧾 見積・請求のメモ']]],
   keihi:['🧳 出張の経費と報告','ビジネス › 出張計画','旅費と経費を控え、出張報告の雛形を書きます。レシートは写真で残せます。',['keihi','shuccho']],
   kaigi:['🗒️ 会議の議事録','ビジネス › 会議','議事録の雛形です。書いてから文をコピーできます。録音は下のボタンからできます（文字に起こす機能は、まだありません）。',['gijiroku'],[['voice/会議','🎙️ 会議を録音する']]],
-  kiroku:['🗃️ 日々の記録','ビジネス › 仕事の道具','勤怠、日報・週報、免許・資格・研修の期限、会社の行事を残します。議事録は「会議」、出張報告は「出張計画」、名刺は「名刺管理」にあります。',['kintai','nippo','kenshu','gyoji'],[['meishi','📇 名刺管理・名刺交換の記録']]],
+  teikei:['✉️ あいさつ・お礼の定型文','ビジネス › 仕事の道具','よく使う文を残して、コピーしてメールやLINEに貼れます。見本を足してから、自分の言葉に直して使えます。',['teikei']],
+  mitsu:['🧾 見積・請求のメモ','ビジネス › 商談と取引先','見積や請求の金額と期限を控えるメモです。本物の見積書・請求書は作れません。',['mitsu']],
+  kiroku:['🗃️ 日々の記録','ビジネス › 仕事の道具','勤怠、日報・週報、免許・資格・研修の期限、会社の行事を残します。議事録は「会議」、出張報告は「出張計画」、名刺は「名刺管理」にあります。',['kintai','nippo','kenshu','gyoji'],[['meishi','📇 名刺管理・名刺交換の記録'],['chou/teikei','✉️ あいさつ・お礼の定型文']]],
 });
 CHP.hokoku=CHP.kiroku;
 /* 進行表は印刷できる。メニューは今日の○を付ける */
 const CHX={
+  teikei:()=>(S.b_teikei||[]).length?'':'<div class="btns"><button class="btn plain" data-act="tkrsample">見本の文を6つ足す</button></div>',
   bike:()=>tkBox(),
   shinko:()=>'<div class="btns"><button class="btn plain" data-act="chprint">🖨️ 進行表を印刷・PDF</button></div><div class="btns"><button class="btn plain" data-go="kanji">🍻 幹事帳へ</button></div>',
   menu:()=>{ const t=today(), w='日月火水木金土'[parseD(t).getDay()], L=(S.b_menu||[]).filter(x=>!x.wd||x.wd==='毎日'||x.wd===w);
