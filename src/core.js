@@ -363,11 +363,29 @@ function occurs(e,s){
    どちらもオフ＝1日のカードだけ。ホームの知らせを押すと、すぐ切りかえの画面（notiSheet）が出る。新しい知らせもここに足すだけ */
 const NOTI=[ /* [key, 名前, カレンダーにも出るか] */
   ['gomi','🗑️ ゴミ出し',1],['med','💊 お薬の時間',0],['medlow','💊 お薬の残りが少ない',0],['rain','☔ まもなく雨',0],['laundry','👕 洗濯物の取り込み',0],
-  ['backup','💾 バックアップのおすすめ',0],['star','⭐ 大事な予定',0],['cd','⏳ カウントダウン',0],['bday','🎂 誕生日・記念日',1],['kids','👶 子どもの行事・検診',1],['oshi','🌟 推しの予定',1]];
+  ['backup','💾 バックアップのおすすめ',0],['star','⭐ 大事な予定',0],['cd','⏳ カウントダウン',0],['bday','🎂 誕生日・記念日',1],['kids','👶 子どもの行事・検診',1],['oshi','🌟 推しの予定',1],['book','📒 帳面の予約・次に会う日',1]];
 /* 12/23 本人：ゴミ出しもカレンダーに出す・出さないを選べるように。カレンダーは今まで出していなかったので、はじめはオフ */
 const NOTI_OFF0={gomi:{cal:1}};
 function notiOn(k,w){ const o=(S.set.noti||{})[k]; if(o&&w in o) return o[w]!==false; return !(NOTI_OFF0[k]&&NOTI_OFF0[k][w]); }
 const NOTI_KIND={bd:'bday',an:'bday'};
+/* 分類の整理③（12/30）：帳面に入れた予約や次に会う日を、カレンダーと1日のカードに出す。写しは作らず、帳面を見に行くだけ（Googleへは送らない）。
+   次の目安などは1日のカードの「期限の知らせ」に前から出るので、そこには重ねない（due:1） */
+function bookItemsOn(s,catFilter,where){
+  const out=[];
+  const page=k=>'chou/'+(Object.keys(CHP).find(p=>CHP[p][3].includes(k))||'');
+  const add=(cat,em,name,time,go,due)=>{ if(catFilter&&catFilter!==cat) return; if(due&&where==='day') return;
+    out.push({k:'an',nk:'book',a:{name:(time?time+' ':'')+name,em,go},allday:!time,time:/^\d{1,2}:\d\d$/.test(time||'')?time.padStart(5,'0'):'',color:evCat(cat).color,yrs:null}); };
+  const inCal=id=>id&&S.events.some(e=>e.id===id);
+  for(const x of S.enkai||[]) if(x.date===s&&!inCal(x.evId)) add('other','🍻',x.name,x.time,'kanji/'+x.id);
+  for(const x of S.b_yoyaku||[]) if(x.date===s) add('hobby','🏟️',x.name+(x.sport?'（'+x.sport+'）':''),x.time,page('yoyaku'));
+  for(const x of S.b_fyotei||[]) if(x.date===s) add('home','👪',x.who+'：'+(x.where||'予定'),'',page('fyotei'));
+  for(const x of S.licenses||[]) if(x.kousyu===s) add('home','🪪',(x.who||'自分')+'の免許の更新講習','','menkyo');
+  for(const x of S.b_gyoji||[]) if(x.date===s&&!inCal(x.evId)) add('work','🎌',x.name,'',page('gyoji'));
+  for(const x of S.todos||[]) if(x.due===s&&!x.done) add('other','✅',x.t,'','todo');
+  for(const [k,f,cat,em,nm] of [['shodan','nextd','work','🤝',x=>x.to+'との約束'],['meishi','next','work','📇',x=>x.to+'と会う'],['kenshin','next','health','🦷',x=>x.kind+'の点検の目安'],['kenketsu','next','health','🩸',x=>x.kind+'の予定'],['petlog','next','home','🐶',x=>x.name+'の'+x.kind]])
+    for(const x of S['b_'+k]||[]) if(x[f]===s) add(cat,em,nm(x),'',page(k),1);
+  return out;
+}
 function itemsOn(s,catFilter,where){
   const out=[];
   for(const e of S.events){ if(occurs(e,s)&&(!catFilter||e.cat===catFilter)) out.push({k:'ev',e,allday:!e.time,unk:!e.time&&e.tmode==='unknown',time:e.time||'',color:evCat(e.cat).color}); }
@@ -380,9 +398,10 @@ function itemsOn(s,catFilter,where){
   }
   if(!catFilter||catFilter==='kids') out.push(...kidItemsOn(s).map(x=>({...x,nk:'kids'})));
   if(!catFilter||catFilter==='hobby') out.push(...oshiItemsOn(s).map(x=>({...x,nk:'oshi'})));
+  if(where==='day'?dueOn('book'):notiOn('book',where||'cal')) out.push(...bookItemsOn(s,catFilter,where));
   out.sort((a,b)=>(a.allday===b.allday?0:a.allday?-1:1)||(!!a.unk-!!b.unk)||a.time.localeCompare(b.time));
   const w=where||'cal'; if(w==='day') return out;
-  return out.filter(it=>{ if(it.k==='ev') return true; const k=it.nk||NOTI_KIND[it.k]||''; return !k||notiOn(k,w); });
+  return out.filter(it=>{ if(it.k==='ev'||it.nk==='book') return true; const k=it.nk||NOTI_KIND[it.k]||''; return !k||notiOn(k,w); });
 }
 const REP_LABEL={'':'','d':'毎日','wd':'平日だけ','w':'毎週','2w':'隔週','mn':'毎月','m':'毎月','y':'毎年'};
 /* 12/19 本人OK（他の予定アプリと比べて）：第n曜日・隔週・平日・毎日のくり返し */
