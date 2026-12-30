@@ -31,7 +31,7 @@ chb('proj',{t:'📊 プロジェクト帳',add:'プロジェクトを足す',ph:
 chb('shodan',{t:'🤝 商談・面談の記録',add:'記録を足す',rec:1,find:1,ph:1,f:[chT('to','相手（会社・人）',{req:1}),chD('date','日にち'),chA('text','内容'),chT('next','次の約束'),chD('nextd','次に会う日')],due:[['nextd',x=>x.to+'との約束']]});
 chb('keihi',{t:'🧾 旅費・経費メモ',add:'足す',rec:1,ph:1,sum:L=>'まだ精算していない分 '+L.filter(x=>!x.done).reduce((a,x)=>a+(Number(x.price)||0),0).toLocaleString()+'円',f:[chT('name','内容',{req:1}),chD('date','日にち'),chN('price','金額'),chS('kind','種類',['交通','宿泊','会食','消耗品','その他']),chC('done','精算した')]});
 chb('kintai',{t:'⏰ 勤怠メモ',add:'足す',rec:1,f:[chD('date','日にち'),chT('in','出社',{type:'time'}),chT('out','退社',{type:'time'}),chT('memo','ひとこと（休み・直行など）',{req:1})]});
-chb('meishi',{t:'📇 名刺交換の記録',add:'記録を足す',rec:1,find:1,ph:1,f:[chT('to','相手（会社と名前）',{req:1}),chD('date','交換した日'),chT('place','場所'),chD('next','次に会う日'),chT('memo','話したこと')],due:[['next',x=>x.to+'と会う']]});
+chb('meishi',{t:'📇 名刺交換の記録',add:'記録を足す',rec:1,find:1,ph:1,f:[chT('to','相手の名前（人物帳から選べます）',{req:1,list:()=>S.people.map(p=>p.name)}),chT('co','会社・役職'),chD('date','交換した日'),chT('place','場所'),chD('next','次に会う日'),chT('memo','話したこと')],due:[['next',x=>x.to+'と会う']]});
 const chRep=(head,x,keys)=>`【${head}】${x.date?jpDate(x.date,false):''}\n`+keys.map(([k,l])=>`■${l}\n${x[k]||''}\n`).join('\n');
 chb('nippo',{t:'📝 日報・週報',add:'書く',rec:1,f:[chS('kind','種類',['日報','週報']),chD('date','日にち'),chA('did','したこと'),chA('next','これからすること'),chT('memo','相談・気づき')],copy:x=>chRep(x.kind,x,[['did','実施したこと'],['next','今後の予定'],['memo','相談・気づき']])});
 chb('gijiroku',{t:'🗒️ 議事録（雛形）',add:'書く',rec:1,find:1,f:[chT('name','会議の名前',{req:1}),chD('date','日にち'),chT('who','出席者'),chA('body','話したこと'),chA('decide','決まったこと'),chA('todo','やること・担当・期限')],copy:x=>chRep('議事録 '+x.name,x,[['who','出席者'],['body','内容'],['decide','決定事項'],['todo','やること']]),act:['todo','✅ 「やること」へ送る']});
@@ -50,7 +50,7 @@ Object.assign(CHP,{
   proj:['📊 プロジェクト帳','ビジネス','仕事のまとまりごとに、人・やること・決まったこと・期限を残します。写真は1枚付けられます。',['proj']],
   shodan:['🤝 商談・面談','ビジネス','いつ誰と何を話し、次はいつかを残します。相手の名前でさがせます。',['shodan']],
   keihi:['🧾 出張の経費','ビジネス › 出張計画','旅費と経費を控えます。レシートは写真で残せます。',['keihi']],
-  kiroku:['🗃️ 記録と雛形','ビジネス','名刺交換、勤怠、議事録と出張報告の雛形です。雛形は書いてから文をコピーできます。',['meishi','kintai','gijiroku','shuccho']],
+  kiroku:['🗃️ 記録と雛形','ビジネス','勤怠、議事録と出張報告の雛形です。雛形は書いてから文をコピーできます。名刺交換の記録は「ビジネス人物帳」にあります。',['kintai','gijiroku','shuccho'],[['bizpeople','📇 名刺交換の記録（ビジネス人物帳）']]],
   hokoku:['📝 報告と記録','ビジネス','日報・週報と、資格や研修の更新期限を残します。会社の秘密は書きすぎないようにしてください。',['nippo','kenshu','gyoji']]
 });
 /* 進行表は印刷できる。メニューは今日の○を付ける */

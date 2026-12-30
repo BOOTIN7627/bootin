@@ -46,8 +46,8 @@ function chKaiki(d){ if(!d) return ''; const y=Number(d.slice(0,4)), now=Number(
   for(const n of [1,3,7,13,17,23,27,33,50]){ const yy=y+(n===1?1:n-1); if(yy>=now) return `次の法要：${n}回忌　${yy}年`; } return ''; }
 const chVal=(f,v)=>f.type==='date'||f.type==='ymd'?jpDate(v,false):v;
 const chLine=(f,x)=>f.type==='check'?`<div class="small">✅ ${f.label}</div>`:`<div class="small">${f.label.replace(/（.*?）/,'')}：${f.type==='tel'?`<a href="${telHref(x[f.k])}">${h(x[f.k])}</a>`:h(chVal(f,x[f.k])).replace(/\n/g,'<br>')}</div>`;
-function chRows(key){ const o=CHB[key], q=(UI['q_'+key]||'').trim();
-  let L=(S[key]||[]).filter(x=>!q||o.f.some(f=>String(x[f.k]||'').includes(q)));
+function chRows(key,only){ const o=CHB[key], q=only?'':(UI['q_'+key]||'').trim();
+  let L=(only||S[key]||[]).filter(x=>!q||o.f.some(f=>String(x[f.k]||'').includes(q)));
   if(o.rec) L=L.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const first=o.f.find(f=>f.req)||o.f[0];
   return L.map(x=>`<div style="margin:0 0 18px"><h4 style="margin:0 0 4px">${h(x[first.k]?chVal(first,x[first.k]):'')}</h4>${o.f.filter(f=>f!==first&&x[f.k]&&!(o.hide||[]).includes(f.k)).map(f=>chLine(f,x)).join('')}${o.hide&&o.hide.some(k=>x[k])?`<details><summary>答えを見る</summary>${o.f.filter(f=>o.hide.includes(f.k)&&x[f.k]).map(f=>chLine(f,x)).join('')}</details>`:''}${o.act?`<div class="btns"><button class="btn plain" data-act="chact" data-b="${key}" data-id="${x.id}">${o.act[1]}</button></div>`:''}${o.copy?`<div class="btns"><button class="btn plain" data-act="chcopy" data-b="${key}" data-id="${x.id}">📋 文をコピー</button></div>`:''}
@@ -58,8 +58,9 @@ function chSec(id){ const key='b_'+id, o=CHB[key];
   return `<div class="sec"><h3>${o.t}</h3>${o.sum&&(S[key]||[]).length&&o.sum(S[key])?`<div><b>${o.sum(S[key])}</b></div>`:''}${o.find&&(S[key]||[]).length>3?searchBox('ch-'+key,'言葉でさがす',UI['q_'+key]):''}<div id="chl-${key}">${chRows(key)}</div><button class="btn plain" data-act="chnew" data-b="${key}">＋ ${o.add}</button></div>`; }
 function chForm(key,x){ const o=CHB[key];
   const val=x?{...x}:{}; if(!x){ for(const f of o.f){ if(f.type==='select') val[f.k]=f.opts[0][0]; if(f.k==='date'&&o.rec) val.date=today(); } }
+  if(!x&&UI.chPre){ Object.assign(val,UI.chPre); UI.chPre=null; }
   recEdit({title:o.t.replace(/^\S+\s/,''),isNew:!x,val,doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:o.f,
-    save:v=>{ const old=x&&x.name; const t=lkSave(key,x,v); if(key==='b_renmo') famSync('renmo',t,old); if(key==='b_myshop') shToPlaces(t); if(key==='b_lesson'&&t.place) shToPlaces({name:t.place,cat:'',way:'通っている所',tel:t.tel,big:'学び・子ども'}); for(const [k,name] of o.due||[]) lkSet(key+':'+t.id+':'+k,name(t),t[k],'その他',t.pid); }}); }
+    save:v=>{ const old=x&&x.name; const t=lkSave(key,x,v); if(key==='b_renmo') famSync('renmo',t,old); if(key==='b_myshop') shToPlaces(t); if(key==='b_meishi') msLink(t); if(key==='b_lesson'&&t.place) shToPlaces({name:t.place,cat:'',way:'通っている所',tel:t.tel,big:'学び・子ども'}); for(const [k,name] of o.due||[]) lkSet(key+':'+t.id+':'+k,name(t),t[k],'その他',t.pid); }}); }
 /* ページ：[見出し, 場所, 説明, 帳面, 下に足すボタン] */
 const CHP={
   size:['👕 サイズ帳','私と家族 › 家族のプロフィール','本人と家族の服・靴・仕立てのサイズをまとめます。買い物のときに開けば分かります。',['size']],

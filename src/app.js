@@ -13,6 +13,7 @@ function routeView(r){
     case 'evin': return vEvIn();
     case 'node': return vNode(arg);
     case 'people': return vPeople();
+    case 'bizpeople': { const c=msWork(); if(c){ UI.pCat=c.id; UI.keepCat=true; } setTimeout(()=>go('people',true),0); return ''; }
     case 'person': return vPerson(arg);
     case 'pedit': return vPEdit(arg);
     case 'pcats': return vPCats();
