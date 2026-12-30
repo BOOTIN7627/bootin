@@ -12,7 +12,7 @@ function kidMonths(b,s){ const [y,m,d]=b.split('-').map(Number); const t=parseD(
 function vKids(id){
   const K=S.kids||[]; const k=K.find(x=>x.id===id)||(id?null:(K.find(x=>['baby','pre'].includes(kidStage(x)))||K[0])); /* 子育ての入口は小さい子から */
   const tabs=kidTabs(id==='new'?null:k,'kids');
-  if(!k||id==='new') return sub('子ども',`${tabs}${K.length?'':sayBoo('お子さんの名前と生まれた日を入れると、成長の記録と、健診・予防接種の表が使えるよ。')}
+  if(!k||id==='new') return sub('子ども',`${tabs}${K.length?'':sayBoo('お子さんの名前と生まれた日を入れると、成長の記録と、健診・予防接種の表が使えるよ。')}${famKidChips()}
     <form class="sec" data-form="kid"><h3>子どもを足す</h3><div class="f"><label for="kd-n">名前</label><input id="kd-n" name="name" required placeholder="例：はると"></div>
     <div class="f"><span class="lb">生まれた日（年・月・日を選ぶ）</span>${ymdSel('bday','',{y0:+today().slice(0,4)-30,y1:+today().slice(0,4),req:true})}</div><div class="btns"><button class="btn" type="submit">登録する</button></div></form>`,{crumb:'私と家族 › 子ども'});
   const g=(k.grow||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
@@ -93,7 +93,7 @@ Object.assign(ACTS,{
   kiddel:el=>{ if(!sure(el,'この子の記録を<br>すべて削除しますか？')) return; S.kids=(S.kids||[]).filter(x=>x.id!==el.dataset.id); save(); go('kids',true); }
 });
 function kidsAfter(){ $$('input[data-kdate]').forEach(i=>i.addEventListener('change',()=>{ kidSave(i,k=>{ if(i.dataset.kdate==='check'){ k.checks=k.checks||{}; (k.checks[i.dataset.n]=k.checks[i.dataset.n]||{}).date=i.value; } else { k.shots=k.shots||{}; const L=k.shots[i.dataset.n]=k.shots[i.dataset.n]||[]; (L[+i.dataset.i]=L[+i.dataset.i]||{}).date=i.value; } }); toast('日にちを入れました'); })); }
-FORMS.kid=(f,fd)=>{ S.kids=S.kids||[]; const k={id:uid(),name:String(fd.get('name')).trim(),bday:fd.get('bday'),grow:[],shots:{},checks:{}}; S.kids.push(k); save(); toast('足しました'); go('kids/'+k.id,true); };
+FORMS.kid=(f,fd)=>{ S.kids=S.kids||[]; const k={id:uid(),name:String(fd.get('name')).trim(),bday:fd.get('bday'),grow:[],shots:{},checks:{}}; S.kids.push(k); famSync('kids',k); save(); toast('足しました'); go('kids/'+k.id,true); };
 FORMS.grow=(f,fd)=>{ kidSave({dataset:{k:f.dataset.id}},k=>{ const d=fd.get('date'); const r={date:d}; for(const x of ['h','w','hd']){ const v=String(fd.get(x)||'').trim(); if(v) r[x]=v; } k.grow=(k.grow||[]).filter(g=>g.date!==d); k.grow.push(r); }); toast('記録しました'); render(); };
 FORMS.kidlink=(f,fd)=>{ const k=(S.kids||[]).find(x=>x.id===f.dataset.id); const pid=fd.get('pid'); if(!k) return; if(!pid) return toast('施設帳から選んでください（なければ「施設帳に新しく登録」）');
   k.links=(k.links||[]).filter(x=>x.pid!==pid); k.links.push({pid,role:String(fd.get('role')||'').trim(),mail:String(fd.get('mail')||'').trim(),line:String(fd.get('line')||'').trim()}); save(); render(); toast('並べました'); };

@@ -9,10 +9,10 @@ const chS=(k,l,o)=>({k,label:l,type:'select',opts:o.map(v=>[v,v||'（選ばな�
 const chA=(k,l)=>({k,label:l,type:'area'});
 function chb(id,o){ CHB['b_'+id]=o; LK_NAME['b_'+id]=x=>String(x[o.f[0].k]||o.t); }
 /* サイズ帳 */
-chb('size',{t:'👕 服と靴のサイズ',add:'人を足す',f:[chT('who','だれの',{req:1}),chT('tops','上の服（例：M、9号）'),chT('bottom','下の服・ウエスト'),chT('shoe','靴のサイズ'),chT('shoem','合う靴のメーカー'),chT('chest','胸囲（cm）'),chT('waist','ウエスト（cm）'),chT('neck','首回り（cm）'),chT('inseam','股下（cm）'),chT('yuki','裄丈（cm）'),chT('gou','号数'),chT('memo','ひとこと（指輪・帽子など）')]});
+chb('size',{t:'👕 服と靴のサイズ',add:'人を足す',f:[chT('who','だれの',{req:1,list:()=>famNames()}),chT('tops','上の服（例：M、9号）'),chT('bottom','下の服・ウエスト'),chT('shoe','靴のサイズ'),chT('shoem','合う靴のメーカー'),chT('chest','胸囲（cm）'),chT('waist','ウエスト（cm）'),chT('neck','首回り（cm）'),chT('inseam','股下（cm）'),chT('yuki','裄丈（cm）'),chT('gou','号数'),chT('memo','ひとこと（指輪・帽子など）')]});
 /* ペット */
 chb('pet',{t:'🐶 うちの子',add:'ペットを足す',ph:1,f:[chT('name','名前',{req:1}),chT('kind','種類'),chY('bday','誕生日',{y0:+today().slice(0,4)-40}),chT('hosp','かかりつけ動物病院'),chT('tel','病院の電話',{type:'tel'}),chT('hotel','ペットホテル'),chT('memo','ひとこと')]});
-chb('petlog',{t:'💉 ワクチン・トリミング・体重',add:'記録を足す',rec:1,f:[chS('kind','種類',['ワクチン','トリミング','体重','病院','その他']),chT('name','どの子・内容',{req:1}),chD('date','日にち'),chT('val','体重（kg）など'),chD('next','次の予定日')],due:[['next',x=>x.name+'の'+x.kind]]});
+chb('petlog',{t:'💉 ワクチン・トリミング・体重',add:'記録を足す',rec:1,f:[chS('kind','種類',['ワクチン','トリミング','体重','病院','その他']),chT('name','どの子・内容',{req:1,list:()=>(S.b_pet||[]).map(x=>x.name)}),chD('date','日にち'),chT('val','体重（kg）など'),chD('next','次の予定日')],due:[['next',x=>x.name+'の'+x.kind]]});
 /* 美容・おしゃれ */
 chb('cosme',{t:'💄 化粧品帳',add:'化粧品を足す',ph:1,f:[chT('name','品名',{req:1}),chT('brand','ブランド'),chT('color','色番号'),chD('start','使い始めた日'),chD('exp','使い切りたい期限'),chT('shop','買った店'),chS('state','いまの様子',['','もうすぐ無くなる','合わなかった','使い切った']),chT('memo','ひとこと')],due:[['exp',x=>x.name+'の使用期限']]});
 chb('skin',{t:'🪞 肌の調子',add:'肌の調子を書く',rec:1,f:[chD('date','日にち'),chT('text','肌の様子・合わなかった物',{req:1})]});
@@ -59,7 +59,7 @@ function chSec(id){ const key='b_'+id, o=CHB[key];
 function chForm(key,x){ const o=CHB[key];
   const val=x?{...x}:{}; if(!x){ for(const f of o.f){ if(f.type==='select') val[f.k]=f.opts[0][0]; if(f.k==='date'&&o.rec) val.date=today(); } }
   recEdit({title:o.t.replace(/^\S+\s/,''),isNew:!x,val,doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:o.f,
-    save:v=>{ const t=lkSave(key,x,v); for(const [k,name] of o.due||[]) lkSet(key+':'+t.id+':'+k,name(t),t[k],'その他',t.pid); }}); }
+    save:v=>{ const old=x&&x.name; const t=lkSave(key,x,v); if(key==='b_renmo') famSync('renmo',t,old); for(const [k,name] of o.due||[]) lkSet(key+':'+t.id+':'+k,name(t),t[k],'その他',t.pid); }}); }
 /* ページ：[見出し, 場所, 説明, 帳面, 下に足すボタン] */
 const CHP={
   size:['👕 サイズ帳','私と家族 › 家族のプロフィール','本人と家族の服・靴・仕立てのサイズをまとめます。買い物のときに開けば分かります。',['size']],
@@ -77,6 +77,7 @@ const CHP={
 };
 function vChou(id){ const P=CHP[id]; if(!P) return sub('帳面','<p>見つかりませんでした。</p>');
   const [title,crumb,help,books,links]=P; let extra=typeof CHX!=='undefined'&&CHX[id]?CHX[id]():'';
+  if(id==='renrakumo') extra=famRenmoBox();
   if(id==='butsuji') extra=`<div class="sec"><h3>⛩️ お寺・神社の連絡先</h3>${plRows('寺社')}<button class="btn plain" data-act="pladdji">＋ 足す</button></div>`;
   if(id==='bouhan') extra=sgBox()+`<div class="sec"><h3>知らせを見る</h3><div class="btns"><a class="btn plain" href="https://www.npa.go.jp/bureau/safetylife/sos47/" target="_blank" rel="noopener">詐欺の手口（警察庁）</a><a class="btn plain" href="https://www.google.com/search?q=${encodeURIComponent(((S.set.home&&S.set.home.addr)||'').slice(0,8)+' 不審者情報 警察 公式')}" target="_blank" rel="noopener">近くの不審者情報をさがす</a></div></div>`;
   const lk=(links||[]).map(([r,n])=>`<div class="btns"><button class="btn plain" data-go="${r}">${n}</button></div>`).join('');

@@ -4,7 +4,7 @@ const chN=(k,l)=>({k,label:l,type:'num'});
 const chWD=['','毎日','月','火','水','木','金','土','日'];
 const chSum=(L,k)=>Math.round(L.reduce((a,x)=>a+(Number(x[k])||0),0)*10)/10;
 /* 家族の介護 */
-chb('fkaigo',{t:'🦽 介護の帳面',add:'書き足す',rec:1,ph:1,f:[chT('text','様子・したこと',{req:1}),chD('date','日にち'),chT('who','だれの'),chT('memo','次に気をつけること')]});
+chb('fkaigo',{t:'🦽 介護の帳面',add:'書き足す',rec:1,ph:1,f:[chT('text','様子・したこと',{req:1}),chD('date','日にち'),chT('who','だれの',{list:()=>famNames()}),chT('memo','次に気をつけること')]});
 chb('odekake',{t:'🚶 おでかけのルート記録',add:'記録を足す',rec:1,f:[chT('name','行き先',{req:1}),chD('date','日にち'),chT('route','通った道・乗り物'),chT('time','かかった時間'),chT('memo','段差・トイレ・休める場所')]});
 /* 定期点検 */
 chb('kenshin',{t:'🦷 歯医者・目・耳の点検',add:'足す',rec:1,f:[chS('kind','種類',['歯医者','目','耳','そのほか']),chT('name','医院',{req:1}),chD('date','行った日'),chD('next','次の目安'),chT('memo','言われたこと')],due:[['next',x=>x.kind+'の定期点検']]});

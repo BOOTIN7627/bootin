@@ -6,7 +6,7 @@ chb('ninshin',{t:'🤰 妊娠中の記録',add:'記録を足す',rec:1,f:[chD('d
 CHP.onna=['🌸 女性の健康','健康 › からだと心','生理と体調、妊娠中の記録を残します。次の目安は入れた日からの計算で、体調で前後します。気になる時はお医者さんに相談してください。',['cycle','ninshin']];
 CHX.onna=()=>mBox();
 /* 家族の予定表・連絡網（自分のスマホの中の控え。送る時はコピーしてLINEなどに貼る） */
-chb('fyotei',{t:'📅 家族の予定表（だれがどこに）',add:'予定を足す',rec:1,f:[chT('who','だれが',{req:1}),chD('date','日にち'),chT('where','どこに・何を'),chT('back','帰る時刻'),chT('memo','ひとこと')],
+chb('fyotei',{t:'📅 家族の予定表（だれがどこに）',add:'予定を足す',rec:1,f:[chT('who','だれが',{req:1,list:()=>famNames()}),chD('date','日にち'),chT('where','どこに・何を'),chT('back','帰る時刻'),chT('memo','ひとこと')],
   copy:x=>[x.who+'の予定',x.date&&jpDate(x.date,false),x.where,x.back&&'帰り '+x.back,x.memo].filter(Boolean).join('\n')});
-chb('renmo',{t:'📞 家族の連絡網',add:'連絡先を足す',f:[chT('name','名前',{req:1}),chT('rel','続き柄'),chT('tel','電話',{type:'tel'}),chT('tel2','勤め先・学校の電話',{type:'tel'}),chT('memo','連絡の順番・ひとこと')]});
+chb('renmo',{t:'📞 家族の連絡網',add:'連絡先を足す',f:[chT('name','名前',{req:1,list:()=>famNames()}),chT('rel','続き柄'),chT('tel','電話',{type:'tel'}),chT('tel2','勤め先・学校の電話',{type:'tel'}),chT('memo','連絡の順番・ひとこと')]});
 CHP.renrakumo=['📅 家族の予定と連絡網','私と家族 › 家族のプロフィール','家族がいつどこにいるかと、いざという時の連絡先をまとめます。このスマホの中の控えで、家族のスマホには自動で届きません。知らせたい時は「コピー」してLINEなどに貼ってください。',['fyotei','renmo']];
