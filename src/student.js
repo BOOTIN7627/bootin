@@ -155,6 +155,9 @@ function vHajime(){ const g=S.g1||{};
   return sub('簡単ゲーム',`<div class="list">${r('brain','🧮','脳トレ（計算）','かんたんな計算を10問',S.brain&&S.brain.best?(S.brain.best/1000).toFixed(1)+'秒':'')}
   ${r('ntouch','🔢','数字タッチ','1から16まで、順番に早く押す',g.nt?(g.nt/1000).toFixed(1)+'秒':'')}
   ${r('pairs','🃏','絵合わせ','同じ絵のカードを2枚ずつ見つける',g.pr?g.pr+'回':'')}
+  ${r('drop','🟥','落ちものパズル','同じ色を3つつなげて消す',(S.g2||{}).drop?S.g2.drop+'点':'')}
+  ${r('mahjong','🀄','麻雀牌合わせ','同じ牌を2枚ずつ取る',(S.g2||{}).mj?S.g2.mj+'秒':'')}
+  ${r('hana','🌸','花合わせ（花札）','同じ月の札を取って点を競う')}
   ${r('shinri','🔮','心理テスト・占い','心理テスト5つと、BOOTIN どうぶつ占い')}</div>
   <p class="small muted">どれも1回1〜2分で遊べます。記録はこのスマホの中だけです。</p>`,{crumb:'おたのしみ › ゲーム'}); }
 let NT=null, PR=null;

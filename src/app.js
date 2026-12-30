@@ -144,6 +144,9 @@ function routeView(r){
     case 'aisatsu': return sub('ぶーちんからのごあいさつ',`<div class="sec aisatsu">${aisatsuHtml()}</div>`,{crumb:'設定・機能'});
     case 'ntouch': return vNTouch();
     case 'pairs': return vPairs();
+    case 'drop': return vDrop();
+    case 'mahjong': return vMahjong();
+    case 'hana': return vHana();
     case 'dict': return vDict(arg);
     case 'famcall': return vFamCall();
     case 'hlist': return vHList();
