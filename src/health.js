@@ -129,10 +129,10 @@ FORMS.hck=(f,fd)=>{
 FORMS.hckitem=(f,fd)=>{ const c=hck(); c.items.push({id:'u'+uid(),name:String(fd.get('name')).trim(),unit:String(fd.get('unit')||'').trim()}); save(); toast('項目を足しました'); render(); };
 
 /* 基本データ：ふだんは見るだけ、✏️直すで書き直す（12/3 本人） */
-function hBaseBox(b){ const has=!!(b.h||b.w||b.vr||b.vl);
+function hBaseBox(b0){ const last=Object.keys(S.hl||{}).filter(d=>Number((S.hl[d]||{}).w)>0).sort().pop(); const b=last&&(!b0.date||last>=b0.date)?{...b0,w:String(S.hl[last].w),wd:last}:b0; const has=!!(b.h||b.w||b.vr||b.vl);
   if(has&&!UI.hbEdit) return `<div class="sec"><h3>📏 基本データ${b.date?`<span class="small muted">　${jpDate(b.date,false)}に測定</span>`:''}</h3>
     <div class="hrec"><span class="lb">身長</span><span>${b.h?h(b.h)+' cm':'―'}</span>
-    <span class="lb">体重</span><span>${b.w?h(b.w)+' kg':'―'}${b.h&&b.w?`　<span class="small muted">BMI ${(b.w/((b.h/100)**2)).toFixed(1)}</span>`:''}</span>
+    <span class="lb">体重</span><span>${b.w?h(b.w)+' kg':'―'}${b.wd?`<span class="small muted">（${jpDate(b.wd,false)}の毎日の記録）</span>`:''}${b.h&&b.w?`　<span class="small muted">BMI ${(b.w/((b.h/100)**2)).toFixed(1)}</span>`:''}</span>
     <span class="lb">視力</span><span>右 ${h(b.vr||'―')}　左 ${h(b.vl||'―')}</span></div>
     <p class="small muted" style="margin:6px 0 0">時々変わったときに書き直す数字です。毎日の体重は「毎日の記録」に書きます。</p>
     <div class="btns"><button class="btn" data-act="hbedit">✏️ 直す</button></div></div>`;

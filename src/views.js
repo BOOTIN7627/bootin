@@ -836,6 +836,7 @@ function vOtasukeSet(){
   const hm=S.set.home;
   return sub('おたすけボタンの準備',`<form data-form="otasuke">
   <div class="f"><label for="o-addr">自宅の住所（「自宅へ道案内」に使います）</label><input id="o-addr" name="addr" value="${h(hm.addr)}"></div>
+  ${S.set.me&&S.set.me.addr&&hm.addr&&famKey(S.set.me.addr)!==famKey(hm.addr)?`<p class="small" style="color:#c0392b;margin:0 0 4px">マイプロフィールの住所（${h(S.set.me.addr)}）と違います。</p><div class="btns"><button type="button" class="btn plain" data-act="addrsame">マイプロフィールの住所にそろえる</button></div>`:''}
   <div class="two"><div class="f"><label for="o-tn">電話する家族の名前</label><input id="o-tn" name="telName" value="${h(hm.telName)}" placeholder="例：妻、長男"></div><div class="f"><label for="o-tel">その電話番号</label><input id="o-tel" type="tel" name="tel" value="${h(hm.tel)}"></div></div>
   <p class="small muted">家族の名簿・連絡網に入れた電話と、人物帳で「家族」に入れた人の電話も、おたすけに並びます。</p>
   <div class="btns"><button class="btn" type="submit">登録する</button></div></form>`);

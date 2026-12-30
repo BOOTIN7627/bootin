@@ -64,7 +64,7 @@ function vRenraku(arg){
     <div class="sec"><h3>🔨 リフォーム・修繕の記録</h3>${rf}<button class="btn plain" data-act="rfnew">＋ 記録を足す</button></div>`,{crumb:'生活管理 › 住まい管理',noNext:1});
 }
 function llForm(x){ recEdit({title:'ライフライン',isNew:!x,val:x||{kind:'ガス'},doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:[{k:'kind',label:'種類',type:'select',opts:LL_KINDS.map(v=>[v,v])},{k:'name',label:'会社名',req:1},{k:'tel',label:'電話番号',type:'tel'},{k:'where',label:'お客様番号が書いてある場所（検針票など）'},{k:'memo',label:'ひとこと'}],save:v=>{ lkSave('lifeline',x,v); }}); }
-function rfForm(x){ recEdit({title:'リフォーム・修繕',isNew:!x,val:x?{...x,next:lkDate('reforms:'+x.id)}:{date:today()},doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:[{k:'date',label:'日にち',type:'date',req:1},{k:'what',label:'内容（例：外壁の修繕）',req:1},{k:'by',label:'業者'},{k:'cost',label:'費用',type:'num'},{k:'war',label:'保証（例：10年）'},{k:'next',label:'次の点検・修繕の目安',type:'date'},{k:'memo',label:'ひとこと'}],
+function rfForm(x){ recEdit({title:'リフォーム・修繕',isNew:!x,val:x?{...x,next:lkDate('reforms:'+x.id)}:{date:today()},doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:[{k:'date',label:'日にち',type:'date',req:1},{k:'what',label:'内容（例：外壁の修繕）',req:1},{k:'by',label:'業者'},{k:'cost',label:'費用',type:'num',kk:{cat:'住まい'}},{k:'war',label:'保証（例：10年）'},{k:'next',label:'次の点検・修繕の目安',type:'date'},{k:'memo',label:'ひとこと'}],
   save:v=>{ const nx=v.next; delete v.next; const t=lkSave('reforms',x,v); lkSet('reforms:'+t.id,t.what+'の次の点検',nx,'その他',t.pid); }}); }
 const LK_NAME={passes:x=>'定期券 '+x.route,licenses:x=>(x.who||'自分')+'の免許証',reforms:x=>x.what};
 function lkPhoto(l,x){

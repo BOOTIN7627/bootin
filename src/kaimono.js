@@ -35,6 +35,8 @@ function vZaiko(){
     ${kaiInput('st-new','よく使う物（例：米）','stock')}
     <div class="choose" style="margin:6px 0">${KAI_SAMPLES.filter(n=>!have.has(n)).map(n=>`<button class="chip" data-act="stsample" data-v="${n}">＋${n}</button>`).join('')}</div>
     ${rows||'<p class="small muted">よく使う物を登録してください。「残り少ない」を押すとお買い物メモに入ります。</p>'}
+    ${(()=>{ const L=(S.fridge||[]).filter(x=>fridgeDue(x)&&fridgeLeft(x)<=3).sort((a,b)=>fridgeDue(a).localeCompare(fridgeDue(b)));
+      return L.length?`<h3>🧊 冷蔵庫の期限が近い物</h3><div class="list">${L.map(x=>`<button class="row" data-go="ryori"><span class="t"><b>${h(x.name)}</b><span>${fridgeWord(fridgeLeft(x))}</span></span><span class="go">›</span></button>`).join('')}</div>`:''; })()}
     <div class="btns"><button class="btn plain" data-go="kaimono">🛒 お買い物メモを見る</button></div>
     ${dueToggle('stock')}`,{crumb:'生活管理 › 日常管理',noNext:1});
 }

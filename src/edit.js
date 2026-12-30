@@ -16,7 +16,7 @@ function recEdit(o){
     if(f.list) return `<div class="f">${lab}<input id="${id}" name="${f.k}" list="${id}-l" value="${h(val)}" ${f.req?'required':''} autocomplete="off"><datalist id="${id}-l">${f.list().map(n=>`<option value="${h(n)}">`).join('')}</datalist></div>`;
     const t=f.type==='num'?'text" inputmode="decimal':f.type||'text';
     return `<div class="f">${lab}<input id="${id}" name="${f.k}" type="${t}" value="${h(val)}" ${f.req?'required':''}></div>`; };
-  const fw=f=>f.only?`<div data-only="${f.only}">${fld(f)}</div>`:fld(f);
+  const fw=f=>f.only?`<div data-only="${f.only}">${fld(f)}</div>`:fld(f)+(typeof kkHtml==='function'?kkHtml(f,v):'');
   const bg=sheet(o.isNew?'＋ '+h(o.title):'✏️ '+h(o.title)+'を直す',`<form class="recform">${o.fields.map(fw).join('')}
     <div class="btns"><button class="btn" type="submit">登録する</button><button class="btn plain" type="button" data-act="closesheet">やめる</button></div>
     ${o.del?`<div class="btns" style="margin-top:14px"><button class="btn danger" type="button" id="re-del">🗑️ 削除する</button></div>`:''}</form>`);
@@ -27,7 +27,8 @@ function recEdit(o){
     for(const f of o.fields) out[f.k]=f.type==='checks'?fd.getAll(f.k):f.type==='check'?!!fd.get(f.k):String(fd.get(f.k)??'').trim();
     for(const f of o.fields) if(f.req&&!out[f.k]){ toast(f.label+'を入れてください'); return; }
     const n0=S.places.length; plApply(o.fields,out,fd);
-    if(o.save(out)===false){ S.places.length=n0; return; } save(); bg.remove(); toast(o.doneMsg||'直しました'); render(); });
+    const nk=(S.kakei||[]).length; kkApply(o.fields,out,fd);
+    if(o.save(out)===false){ S.places.length=n0; if(S.kakei) S.kakei.length=nk; return; } save(); bg.remove(); toast(o.doneMsg||'直しました'); render(); });
   const db=bg.querySelector('#re-del'); if(db) db.addEventListener('click',()=>{ bg.remove(); askDel(o.delMsg||'削除しますか？',()=>{ o.del(); save(); render(); }); });
 }
 const numOr=x=>x===''?'':x;

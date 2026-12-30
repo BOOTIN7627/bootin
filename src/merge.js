@@ -24,6 +24,9 @@ function mergeBooks(){
       S.kigenOld=(S.kigenOld||[]).concat(x); S.kigen=S.kigen.filter(y=>y!==x); ch=true; }
     else if(!(S.licenses||[]).some(l=>(l.who||'')===(who==='自分'?'':who))){ const id=uid(); S.licenses=(S.licenses||[]).concat({id,who:who==='自分'?'':who,pid:x.pid,memo:x.memo||''}); x.from='licenses:'+id; ch=true; }
   }
+  /* G：自治会の画面に書いた避難場所 → 防災の「わが家の避難所」にも1回だけ写す */
+  const jh=S.jichi&&S.jichi.hinan;
+  if(jh&&S.jichi.hinanMoved!==jh){ if(!(S.b_hinan||[]).some(x=>famKey(x.name)===famKey(jh))) S.b_hinan=(S.b_hinan||[]).concat({id:uid(),name:jh,memo:'自治会情報から'}); S.jichi.hinanMoved=jh; ch=true; }
   if(ch) save();
 }
 /* 資格の帳面のうち、研修でない物（プロフィール・履歴書に出す） */
