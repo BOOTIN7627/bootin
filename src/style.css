@@ -2617,3 +2617,4 @@ button.tubig{width:100%}
 .dtle.one b{flex:0 0 auto;max-width:75%}.dtle.one small{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ymd select.ymd-y{flex:2.4!important;min-width:0}
 .ymd select.ymd-m,.ymd select.ymd-d{flex:1!important;min-width:0}
+.mcimgs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.mcimgs button{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:4px;width:47%;font:inherit;color:var(--ink)}.mcimgs img{width:100%;aspect-ratio:91/55;object-fit:contain;display:block}

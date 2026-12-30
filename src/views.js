@@ -366,7 +366,7 @@ function vPerson(id){
     <div class="tags">${cats.map(c=>`<span class="tag"><span class="dot" style="background:${COLORS10[c.color]}"></span>${h(c.name)}</span>`).join('')}</div></div></div>
   <div class="acts">${act('📞','電話',tel[0]&&telHref(tel[0].num),tel[0]&&tel[0].label)}${act('✉️','メール',mail[0]&&'mailto:'+mail[0])}${act('🗺️','地図',p.addr&&mapUrl(p.addr))}
     ${act('💬','LINE',p.line&&'https://line.me/R/ti/p/~'+encodeURIComponent(p.line),p.line)}${act('📘','Facebook',p.fb&&(p.fb.startsWith('http')?p.fb:'https://www.facebook.com/'+encodeURIComponent(p.fb)))}${act('🟢','WeChat',p.wechat&&'weixin://',p.wechat)}</div>
-  ${msPersonBox(p)}
+  ${mcPersonBox(p)}${msPersonBox(p)}
   <div class="sec"><dl class="kv">
     ${tel.map(x=>`<dt>📞 ${h(x.label||'電話')}</dt><dd><a href="${telHref(x.num)}">${h(x.num)}</a></dd>`).join('')}
     ${mail.map(m=>`<dt>✉️ メール</dt><dd><a href="mailto:${h(m)}">${h(m)}</a><div class="minis"><label class="mini edit">📷 写真を付けて送る<input type="file" accept="image/*" multiple hidden class="psend" data-mail="${h(m)}" data-name="${h(p.name)}"></label></div></dd>`).join('')}
