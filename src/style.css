@@ -2621,3 +2621,8 @@ button.tubig{width:100%}
 
 /* 長い一覧は、画面の外の行の描画を後回しにして速くする（12/30 磨き上げ） */
 .list>.row:nth-child(n+20){content-visibility:auto;contain-intrinsic-size:auto 76px}
+/* 押しやすさ（12/30 磨き上げ）：よく押す小さいボタンと開く見出しを、指で押せる高さに */
+button.mini,a.mini,.minis>.mini{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+.gojuon button{min-height:44px}
+details.plfilter>summary,details.more>summary,details.evmulti>summary{padding-top:10px;padding-bottom:10px;line-height:1.6}
+button.more,.linkb{padding:8px 4px}
