@@ -836,7 +836,7 @@ function vOtasukeSet(){
   return sub('おたすけボタンの準備',`<form data-form="otasuke">
   <div class="f"><label for="o-addr">自宅の住所（「自宅へ道案内」に使います）</label><input id="o-addr" name="addr" value="${h(hm.addr)}"></div>
   <div class="two"><div class="f"><label for="o-tn">電話する家族の名前</label><input id="o-tn" name="telName" value="${h(hm.telName)}" placeholder="例：妻、長男"></div><div class="f"><label for="o-tel">その電話番号</label><input id="o-tel" type="tel" name="tel" value="${h(hm.tel)}"></div></div>
-  <p class="small muted">人物帳で「家族」に入れた人の電話も、おたすけに並びます。</p>
+  <p class="small muted">家族の名簿・連絡網に入れた電話と、人物帳で「家族」に入れた人の電話も、おたすけに並びます。</p>
   <div class="btns"><button class="btn" type="submit">登録する</button></div></form>`);
 }
 function vMe(){
@@ -844,6 +844,7 @@ function vMe(){
   /* 12/3 本人：もしもの時は人に見てもらう前提。お薬に登録した薬と、おたすけの連絡先もここに出す */
   const t0=today(), mdn=(S.meds||[]).filter(x=>x.name&&(!x.end||x.end>=t0)).map(x=>x.name+(x.dose?` ${x.dose}${x.unit||''}`:''));
   const hm=(S.set.home||{}), cts=[]; if(m.contact||m.contactTel) cts.push([m.contact,m.contactTel]); if(hm.tel&&hm.tel!==m.contactTel) cts.push([hm.telName,hm.tel]);
+  for(const x of famAll()) if(x.rec&&x.rec.mecard&&(x.tel||x.tel2)&&!cts.some(c=>c[1]===(x.tel||x.tel2))) cts.push([x.name,x.tel||x.tel2]);
   const ill=(S.b_chiryo||[]).filter(x=>x.oncard&&x.name).map(x=>x.name);
   const has=m.name||m.tel||m.contact||m.doc||mdn.length||cts.length||ill.length;
   return sub('「私のこと」カード',`

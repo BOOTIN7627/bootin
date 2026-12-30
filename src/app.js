@@ -479,14 +479,23 @@ function quickMemo(o){
   setTimeout(()=>{try{$('#qm-text',bg).focus();}catch(e){}},50);
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+/* おたすけに並べる家族の電話：家族の名簿・子ども・連絡網（famAll）と、人物帳で「家族」の人。同じ番号は1回だけ */
+function otasukeFam(hm){
+  const num=t=>String(t||'').replace(/[^\d+]/g,''), seen=new Set(), names=new Set(), out=[];
+  if(hm.tel) seen.add(num(hm.tel));
+  const put=(name,tel,p)=>{ const n=num(tel); if(!n||seen.has(n)) return; seen.add(n); names.add(famKey(name)); out.push({name,tel,p}); };
+  for(const x of famAll()) put(x.name,x.tel||x.tel2,S.people.find(p=>p.id===x.personId)||famFind(S.people,x.name));
+  for(const p of S.people) if((p.cats||[]).includes('c1')&&!names.has(famKey(p.name))) put(p.name,((p.phones||[]).find(x=>x.num)||{}).num,p);
+  return out;
+}
 function otasuke(){
-  const hm=Object.assign({},S.set.home||{},{addr:homeAddr()}); const fam=S.people.filter(p=>(p.cats||[]).includes('c1')&&p.phones&&p.phones.find(x=>x.num));
+  const hm=Object.assign({},S.set.home||{},{addr:homeAddr()}); const fam=otasukeFam(hm);
   sheet('🆘 おたすけ',`<div class="list">
     <div class="emrow"><button class="bigbtn red" data-act="emcall" data-n="119"><span class="em">🚑</span><span>119番<small>救急・火事</small></span></button><button class="bigbtn red" data-act="emcall" data-n="110"><span class="em">🚓</span><span>110番<small>事件・事故</small></span></button></div>
     <a class="bigbtn" href="https://www.google.com/maps/@?api=1&map_action=map" target="_blank" rel="noopener"><span class="em">📍</span><span>ここはどこ？<small>地図で今いる場所を見る</small></span></a>
     ${hm.addr?`<a class="bigbtn" href="${naviUrl(hm.addr)}" target="_blank" rel="noopener"><span class="em">🏠</span><span>自宅へ道案内<small>${h(hm.addr)}</small></span></a>`:`<button class="bigbtn" data-go="otasukeset"><span class="em">🏠</span><span>自宅へ道案内<small>まだ自宅の住所がありません。押して入れてください</small></span></button>`}
     ${hm.tel?`<a class="bigbtn" href="${telHref(hm.tel)}"><span class="em">📞</span><span>${h(hm.telName||'家族')}へ電話<small>${h(hm.tel)}</small></span></a>`:''}
-    ${fam.map(p=>{const t=p.phones.find(x=>x.num);return `<a class="bigbtn" href="${telHref(t.num)}">${face(p,44)}<span>${h(p.name)}へ電話<small>${h(t.num)}</small></span></a>`;}).join('')}
+    ${fam.map(x=>`<a class="bigbtn" href="${telHref(x.tel)}">${x.p?face(x.p,44):'<span class="em">📞</span>'}<span>${h(x.name)}へ電話<small>${h(x.tel)}</small></span></a>`).join('')}
     ${!hm.tel&&!fam.length?`<button class="bigbtn" data-go="otasukeset"><span class="em">📞</span><span>家族へ電話<small>まだ電話番号がありません。押して入れてください</small></span></button>`:''}
     <button class="bigbtn" data-go="me"><span class="em">🪪</span><span>「私のこと」カード<small>まわりの人に見せる</small></span></button>
     <a class="bigbtn red" href="tel:188"><span class="em">☎️</span><span>188（消費者ホットライン）<small>あやしい電話・契約で困ったとき</small></span></a>
