@@ -28,7 +28,7 @@ chb('shikakuS',{t:'📖 資格・検定の勉強帳',add:'足す',rec:1,sum:L=>'
 chb('tango',{t:'🔤 単語帳',add:'言葉を足す',find:1,hide:['ans'],f:[chT('name','言葉・問題',{req:1}),chT('ans','意味・答え',{req:1}),chT('memo','例文')]});
 /* 仕事 */
 chb('proj',{t:'📊 プロジェクト帳',add:'プロジェクトを足す',ph:1,f:[chT('name','名前',{req:1}),chD('end','期限'),chT('who','関わる人'),chA('todo','やること'),chA('meet','会議・決まったこと'),chT('docs','書類のある場所'),chT('memo','メモ')],due:[['end',x=>x.name+'の期限']]});
-chb('shodan',{t:'🤝 商談・面談の記録',add:'記録を足す',rec:1,find:1,ph:1,f:[chT('to','相手（会社・人）',{req:1}),chD('date','日にち'),chA('text','内容'),chT('next','次の約束'),chD('nextd','次に会う日')],due:[['nextd',x=>x.to+'との約束']]});
+chb('shodan',{t:'🤝 商談・面談の記録',add:'記録を足す',rec:1,find:1,ph:1,f:[chT('to','相手（会社・人）',{req:1,list:()=>allNames()}),chD('date','日にち'),chA('text','内容'),chT('next','次の約束'),chD('nextd','次に会う日')],due:[['nextd',x=>x.to+'との約束']]});
 chb('keihi',{t:'🧾 旅費・経費メモ',add:'足す',rec:1,ph:1,sum:L=>'まだ精算していない分 '+L.filter(x=>!x.done).reduce((a,x)=>a+(Number(x.price)||0),0).toLocaleString()+'円',f:[chT('name','内容',{req:1}),chD('date','日にち'),chN('price','金額'),chS('kind','種類',['交通','宿泊','会食','消耗品','その他']),chC('done','精算した')]});
 chb('kintai',{t:'⏰ 勤怠メモ',add:'足す',rec:1,f:[chD('date','日にち'),chT('in','出社',{type:'time'}),chT('out','退社',{type:'time'}),chT('memo','ひとこと（休み・直行など）',{req:1})]});
 chb('meishi',{t:'📇 名刺交換の記録',add:'記録を足す',rec:1,find:1,ph:1,f:[chT('to','相手の名前（人物帳から選べます）',{req:1,list:()=>S.people.map(p=>p.name)}),chT('co','会社・役職'),chD('date','交換した日'),chT('place','場所'),chD('next','次に会う日'),chT('memo','話したこと')],due:[['next',x=>x.to+'と会う']]});

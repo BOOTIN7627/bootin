@@ -40,7 +40,7 @@ chb('plant',{t:'🥬 野菜・プランター',add:'足す',ph:1,f:[chT('name','
 chb('flower',{t:'🌷 育てている花',add:'花を足す',ph:1,f:[chT('name','花の名前',{req:1}),chS('life','多年草か一年草か',['','多年草','一年草','わからない']),chT('bloom','咲く時期'),chA('tip','特徴と育て方')]});
 chb('drug',{t:'🧴 殺虫剤・肥料',add:'足す',rec:1,f:[chT('name','品名',{req:1}),chD('date','使った日'),chT('caution','使い方の注意')]});
 chb('lesson',{t:'🎹 習い事',add:'習い事を足す',ph:1,f:[chT('name','習い事・通っている教室（例：書道）',{req:1}),chT('who','だれが通う（空なら自分）',{list:()=>famNames()}),chT('place','教室の名前',{list:()=>S.places.filter(p=>(p.big||[]).includes('学び・子ども')).map(p=>p.name)}),chT('teacher','先生'),chT('tel','電話',{type:'tel'}),chT('when','曜日と時間'),chT('fee','月謝'),chT('memo','ひとこと')],links:x=>{ const p=x.place&&famFind(S.places,x.place); return p?`<button class="btn plain" data-go="place/${p.id}">🏢 施設帳を開く</button>`:''; }});
-chb('gift',{t:'🎁 贈った物・お付き合いの記録',add:'記録を足す',rec:1,find:1,f:[chT('to','誰に',{req:1}),chD('date','日にち'),chS('kind','種類',['お中元','お歳暮','手土産','お祝い','お返し','お見舞い','お悔やみ','その他']),chT('what','何を'),chT('price','いくら',{type:'num'}),chT('memo','ひとこと')]});
+chb('gift',{t:'🎁 贈った物・お付き合いの記録',add:'記録を足す',rec:1,find:1,f:[chT('to','誰に',{req:1,list:()=>allNames()}),chD('date','日にち'),chS('kind','種類',['お中元','お歳暮','手土産','お祝い','お返し','お見舞い','お悔やみ','その他']),chT('what','何を'),chT('price','いくら',{type:'num'}),chT('memo','ひとこと')]});
 /* 回忌の年：1・3・7・13・17・23・27・33・50 */
 function chKaiki(d){ if(!d) return ''; const y=Number(d.slice(0,4)), now=Number(today().slice(0,4));
   for(const n of [1,3,7,13,17,23,27,33,50]){ const yy=y+(n===1?1:n-1); if(yy>=now) return `次の法要：${n}回忌　${yy}年`; } return ''; }

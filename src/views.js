@@ -180,7 +180,7 @@ function vDay(s){
   if(!/^\d{4}-\d\d-\d\d$/.test(s)) s=today();
   const l=lunar(s); const hj=holJP(s); const hc=holCN(s); const sk=sekki(s);
   /* 12/4 本人：色の説明はやめ、色の○だけ。時刻順、時刻のないものは下。ゴミは燃えるゴミ以外だけ脇に小さく。下は大カテゴリー9つ */
-  const items=itemsOn(s,'','day').filter(it=>!(it.k==='an'&&(it.a.me?S.set.me.bdayOff:it.a.nocard))).slice().sort((a,b)=>(!a.time-!b.time)||a.time.localeCompare(b.time));
+  const items=itemsOn(s,'','day').filter(it=>!(it.k==='an'&&(it.a.me?S.set.me.bdayOff:it.a.nocard))&&!(it.k==='bd'&&it.nocard)).slice().sort((a,b)=>(!a.time-!b.time)||a.time.localeCompare(b.time));
   /* 12/6 本人：ゴミ出しは（燃えるゴミも含めて全部）予定のいちばん最後に出す */
   const gm=dueOn('gomi')?gomiOn(s):[];
   return sub('1日のカード',`

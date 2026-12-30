@@ -6,7 +6,7 @@ const famFind=(L,n)=>(L||[]).find(x=>famKey(x.name)===famKey(n));
 /* 家族みんな（家族の名簿＋子どもの記録だけの人＋連絡網だけの人） */
 function famAll(){
   const out=(S.family||[]).map(x=>{ const r=famFind(S.b_renmo,x.name)||{}; return {...x,rec:x,tel:x.tel||r.tel||'',tel2:x.tel2||r.tel2||'',rel:x.rel||r.rel||''}; });
-  for(const k of S.kids||[]) if(!famFind(out,k.name)) { const r=famFind(S.b_renmo,k.name)||{}; out.push({name:k.name,bday:k.bday||'',rel:r.rel||'子ども',tel:r.tel||'',tel2:r.tel2||'',from:'子どもの記録'}); }
+  for(const k of S.kids||[]) if(!famFind(out,k.name)) { const r=famFind(S.b_renmo,k.name)||{}; out.push({name:k.name,bday:k.bday||'',rel:r.rel||'子ども',tel:r.tel||'',tel2:r.tel2||'',from:'子どもの記録',personId:k.personId}); }
   for(const r of S.b_renmo||[]) if(!famFind(out,r.name)) out.push({name:r.name,rel:r.rel||'',tel:r.tel||'',tel2:r.tel2||'',from:'連絡網'});
   return out;
 }
@@ -21,7 +21,7 @@ function famSync(src,v,old){
 }
 /* 人物帳の人とつないだら、空の欄は人物帳から入れる */
 function famFromPerson(v){ const p=v.personId&&S.people.find(y=>y.id===v.personId); if(!p) return v;
-  if(!v.kana&&p.kana) v.kana=p.kana; if(!v.bday&&p.bday&&!p.bday.startsWith('0000')) v.bday=p.bday; if(!v.blood&&p.blood&&['A','B','O','AB'].includes(p.blood)) v.blood=p.blood; if(!v.tel&&p.phones&&p.phones[0]) v.tel=typeof p.phones[0]==='string'?p.phones[0]:(p.phones[0].v||p.phones[0].n||''); return v; }
+  if(!v.kana&&p.kana) v.kana=p.kana; if(!v.bday&&p.bday&&!p.bday.startsWith('0000')) v.bday=p.bday; if(!v.blood&&p.blood&&['A','B','O','AB'].includes(p.blood)) v.blood=p.blood; if(!v.tel&&p.phones&&p.phones[0]) v.tel=(p.phones.find(x=>x.num)||{}).num||''; return v; }
 /* 子どもの画面：家族の名簿にいる人は、押すだけで足せる */
 function famKidChips(){ const y=+today().slice(0,4); const L=(S.family||[]).filter(f=>/^\d{4}-\d\d-\d\d$/.test(f.bday||'')&&y-+f.bday.slice(0,4)<=25&&!famFind(S.kids,f.name));
   return L.length?`<div class="sec"><h3>👪 家族の名簿から足す</h3><p class="small muted">名前と生まれた日を、もう一度入れなくて大丈夫です。</p>${L.map(f=>`<div class="btns"><button class="btn plain" data-act="famkid" data-id="${f.id}">＋ ${h(f.name)}（${jpDate(f.bday,false)}生まれ）</button></div>`).join('')}</div>`:''; }

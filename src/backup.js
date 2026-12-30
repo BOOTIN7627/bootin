@@ -75,6 +75,7 @@ async function bkStart(){
       if(recovered) toast('💾 スマホの保管場所からデータを戻しました'); } }catch(e){} }
   else if(lsHas){ try{ await ddbPut('main',saveStr(1)); }catch(e){} }
   await bkSnapDaily();
+  if(typeof linkStart==='function') await linkStart();
 }
 const bkCount=j=>({p:(j.people||[]).length,pl:(j.places||[]).length,e:(j.events||[]).length,m:(j.memos||[]).length});
 async function bkSnap(key){ try{ await ddbPut(key,saveStr(1)); }catch(e){} }
@@ -89,10 +90,10 @@ async function bkSnapDaily(){
 /* 読み込み・すべて削除・前に戻す の前に、今の状態を控える（同じ文字列をすぐ取る） */
 function bkSnapPre(){ const str=saveStr(1); const d=new Date(); const k='pre-'+ymd(d)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); ddbPut(k,str).catch(()=>{}); }
 async function bkSnapList(){
-  try{ const ks=(await ddbKeys()).filter(k=>typeof k==='string'&&/^(snap|pre)-/.test(k)).sort().reverse(); const out=[];
+  try{ const ks=(await ddbKeys()).filter(k=>typeof k==='string'&&/^(snap|pre|link)-/.test(k)).sort().reverse(); const out=[];
     for(const k of ks){ try{ const j=JSON.parse(await ddbGet(k)); out.push({k,c:bkCount(j)}); }catch(e){} } return out; }catch(e){ return null; }
 }
-function bkSnapLabel(k){ if(k.startsWith('snap-')){ const d=k.slice(5); const n=bkDays(d); return (n===0?'今日':n===1?'きのう':n+'日前')+'（'+d.slice(5).replace('-','/')+'）最初に開いたとき'; }
+function bkSnapLabel(k){ if(k==='link-before') return '家族と人物帳をつなぐ前（12月30日の直し）'; if(k.startsWith('snap-')){ const d=k.slice(5); const n=bkDays(d); return (n===0?'今日':n===1?'きのう':n+'日前')+'（'+d.slice(5).replace('-','/')+'）最初に開いたとき'; }
   const d=k.slice(4,14), tm=k.slice(15,17)+':'+k.slice(17,19); return d.slice(5).replace('-','/')+' '+tm+'（読み込み・削除などの直前）'; }
 function bkSnapSec(){
   return `<div class="sec"><h3>自動の控え（前の状態に戻す）</h3><p class="small muted" style="margin:0 0 6px">まちがえて消したときに使います。毎日1回と、読み込み・すべて削除の直前に、自動で控えを取っています（7日分）。</p><div id="bksnaps"><p class="muted small">読み込んでいます…</p></div></div>`;
@@ -106,6 +107,6 @@ async function bkSnapAfter(){
 }
 Object.assign(ACTS,{
   bkback:async(el,d)=>{ if(UI.confirm!=='bk:'+d.k){ UI.confirm='bk:'+d.k; render(); return; } UI.confirm='';
-    try{ const j=JSON.parse(await ddbGet(d.k)); if(!j||!j.v) throw 0; bkSnapPre(); delete j.vault; if(j.kabuLock) delete j.kabu; bkApply(j); save(); toast('戻しました'); stack=['home']; go('home',true); }catch(e){ toast('戻せませんでした'); } }
+    try{ const j=JSON.parse(await ddbGet(d.k)); if(!j||!j.v) throw 0; bkSnapPre(); delete j.vault; if(j.kabuLock) delete j.kabu; bkApply(j); if(d.k==='link-before') S.set.linkOff=true; /* 戻した直後に、またつながないように */ save(); toast('戻しました'); stack=['home']; go('home',true); }catch(e){ toast('戻せませんでした'); } }
 });
 setTimeout(()=>{ bkStart().catch(()=>{}); },300);

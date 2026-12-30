@@ -25,15 +25,18 @@ const famAge=b=>{ const t=today(); return Number(t.slice(0,4))-Number(b.slice(0,
 function vFamily(){
   const L=famAll().map(x=>{ const p=x.personId&&S.people.find(y=>y.id===x.personId);
     return `<div class="sec"><h3 style="margin:0 0 2px">${h(x.name)}</h3>${lkSmall([x.kana,x.rel])}${x.bday?`<div>${jpDate(x.bday,false)}生まれ（${famAge(x.bday)}歳）　${seiza(x.bday.slice(5))}</div>`:''}${lkSmall([x.blood&&x.blood+'型',x.memo])}${[x.tel,x.tel2].filter(Boolean).map(t=>`<div><a href="${telHref(t)}">📞 ${h(t)}</a></div>`).join('')}
-      ${x.rec?`${x.bday?`<label class="ck" style="display:block;margin:8px 0"><input type="checkbox" data-famcard="${x.id}" ${x.nocard?'':'checked'}> 誕生日を1日のカードに出す</label>`:''}${x.tel||x.tel2?`<label class="ck" style="display:block;margin:8px 0"><input type="checkbox" data-fammecard="${x.id}" ${x.rec.mecard?'checked':''}> 電話を緊急時カード（私のことカード）にも出す</label>`:''}${lkPh('family',x.rec)}${p?`<div class="btns"><button class="mini" data-go="person/${p.id}">📇 人物帳を開く</button></div>`:''}${lkBtns('fm',x.id)}`
+      ${lnAskBox(x.name)}${x.rec?`${x.bday?`<label class="ck" style="display:block;margin:8px 0"><input type="checkbox" data-famcard="${x.id}" ${x.nocard?'':'checked'}> 誕生日を1日のカードに出す</label>`:''}${x.tel||x.tel2?`<label class="ck" style="display:block;margin:8px 0"><input type="checkbox" data-fammecard="${x.id}" ${x.rec.mecard?'checked':''}> 電話を緊急時カードにも出す</label>`:''}${lkPh('family',x.rec)}${p?`<div class="btns"><button class="mini" data-go="person/${p.id}">📇 人物帳を開く</button></div>`:''}${lkBtns('fm',x.id)}`
       :`<p class="small muted" style="margin:4px 0">${x.from}に入れた人です。</p><div class="btns"><button class="mini edit" data-act="famtel" data-n="${h(x.name)}">✏️ 直す・くわしく入れる</button></div>`}</div>`; }).join('');
-  return sub('👪 家族の名簿',`${more('<p>家族の名前、ふりがな、生年月日、血液型、電話をまとめる画面です。年齢と星座は自動で出ます。</p><p>ここに入れた人は「子ども」「家族の連絡網」「サイズ帳」などでも使えるので、同じことを何度も入れなくて大丈夫です。子どもの記録や連絡網に先に入れた人も、ここに並びます。</p><p>保険証などの書類は写真で残せます。番号の部分は隠して撮ってください。記録はこのスマホの中だけです。</p>')}
+  return sub('👪 家族の名簿',`${more('<p>家族の名前、ふりがな、生年月日、血液型、電話をまとめる画面です。年齢と星座は自動で出ます。</p><p>ここに入れた人は「子ども」「家族の連絡網」「サイズ帳」などでも使えるので、同じことを何度も入れなくて大丈夫です。子どもの記録や連絡網に先に入れた人も、ここに並びます。</p><p>ここに入れた家族は人物帳にも並びます。電話や誕生日は、どちらで直しても両方そろいます。ここで家族を削除しても、人物帳には残ります。</p><p>保険証などの書類は写真で残せます。番号の部分は隠して撮ってください。記録はこのスマホの中だけです。</p>')}
     <button class="btn big" style="width:100%" data-act="fmnew">＋ 家族を足す</button>${L||'<p class="small muted">まだありません。</p>'}`,{crumb:'私と家族 › 家族のこと',noNext:1});
 }
 function fmForm(x,pre){ recEdit({title:'家族',isNew:!x,val:x||(pre?{name:pre.name,rel:pre.rel,bday:pre.bday,tel:pre.tel,tel2:pre.tel2}:{}),doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:[
   {k:'name',label:'氏名',req:1},{k:'kana',label:'ふりがな'},{k:'rel',label:'続き柄（例：妻、長男）'},{k:'bday',label:'生年月日',type:'ymd',mid:1970},{k:'blood',label:'血液型',type:'select',opts:['','A','B','O','AB'].map(v=>[v,v||'（わからない）'])},{k:'tel',label:'電話',type:'tel'},{k:'tel2',label:'勤め先・学校の電話',type:'tel'},
   {k:'personId',label:'人物帳の人とつなぐ',type:'select',opts:[['','（つながない）'],...S.people.map(p=>[p.id,p.name])]},{k:'memo',label:'メモ',type:'area'}],
-  save:v=>{ const old=x?x.name:pre&&pre.name; famFromPerson(v); const t=lkSave('family',x,v); famSync('family',t,old); }}); }
+  save:v=>{ const old=x?x.name:pre&&pre.name;
+    /* つなぎ先を自分で変えた時：「つながない」はそのまま守る。別の人を選んだら、あらためてそろえる */
+    if(x&&(x.personId||'')!==(v.personId||'')){ v.syn=null; v.nolink=!v.personId; v.ask=''; }
+    famFromPerson(v); const t=lkSave('family',x,v); famSync('family',t,old); }}); }
 LK_NAME.toku=x=>x.name; LK_NAME.family=x=>x.name+'の書類';
 Object.assign(ACTS,{
   otnew:()=>otForm(null), otedit:lkOf('toku',otForm), otdel:lkOf('toku',x=>lkDel('toku',x.id,x.name)), otkind:(el,d)=>{ UI.otk=d.t; render(); },
