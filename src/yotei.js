@@ -347,3 +347,28 @@ Object.assign(ACTS,{
 });
 if(typeof document!=='undefined') setTimeout(ntPrep,3000);
 document.addEventListener('change',e=>{ const k=e.target.dataset&&e.target.dataset.nttg; if(!k) return; S.set.ntDue=S.set.ntDue||{}; S.set.ntDue[k]=e.target.checked; save(); ntPrep(); toast(e.target.checked?'✅ 知らせるようにしました':'知らせないようにしました'); });
+
+/* ---- 12/30 本人「その管理表も整備しましょう」：Googleカレンダー直結の特別許可を、管理者室の名簿（コード管理）の中で管理する。
+   別の名簿は作らない。印は名簿の印（S.mbSend[名前].gcal）に入れるので、パソコンとスマホで自動でそろう（台本の貼り替えは要らない）。
+   gcal={at:'許可した日', off:'取り消した日', mail:'Gmail（試験中の形のときだけ）'}。Googleの決まりで、使った人は取り消しても100人の数から減らない */
+const GCAL_OK_URL='https://bootin7627.github.io/bootin/?gcal=ok';
+const gcalSt=n=>((S.mbSend||{})[n]||{}).gcal||null;
+function gcalMbBox(rows){ const names=Object.keys(S.mbSend||{}).filter(n=>gcalSt(n)); const on=names.filter(n=>!gcalSt(n).off);
+  return `<div class="sec gcalmb"><h3>🔗 Googleカレンダー直結の特別許可：${on.length}人／100人</h3>
+    <p class="small muted" style="margin:0 0 4px">ふだんは受け付けていません。管理者に連絡があった方だけ、下の名簿のその方の行の「🔗 直結」で許可します。</p>
+    <p class="small muted" style="margin:0">これまでに許可した方の合計：${names.length}人（取り消した方も含む。Googleは一度使った人を100人の数から減らさないため）</p>
+    ${on.length?`<p class="small" style="margin:4px 0 0">許可中：${on.map(n=>h(n)+'様').join('、')}</p>`:''}</div>`; }
+function gcalMbBtn(name){ const g=gcalSt(name); return `<button class="mini ${g&&!g.off?'on':''}" data-act="gcalmb" data-n="${h(name)}">🔗 直結${g&&!g.off?' 許可中':''}</button>`; }
+function gcalMbText(name){ return `${name}様\nGoogleカレンダーと直接つなぐ形を、特別にお使いいただけるようにしました。\n\n①下のリンクを、いつもBOOTINを使っているスマホで押してください。\n${GCAL_OK_URL}\n②開いた画面の「⚡ 今すぐそろえる」を押します。\n③Googleの画面で「このアプリはGoogleで確認されていません」と出たら、「詳細」→「BOOTIN（安全ではないページ）に移動」を押し、「許可」を押してください（BOOTINはGoogleの審査を受けていないため出る表示です。予定はスマホの中のBOOTINとGoogleカレンダーの間だけで受け渡し、ほかには渡しません）。`; }
+Object.assign(ACTS,{
+  gcalmb:el=>{ const n=el.dataset.n, g=gcalSt(n);
+    sheet('🔗 '+h(n)+'様のGoogle直結',g&&!g.off?`<p class="small" style="margin:0 0 8px">${h(jpDate(g.at,false))}に許可しました。</p>
+      <div class="btns col"><button class="btn" data-act="gcalmbcp" data-n="${h(n)}">📋 ご案内の文をもう一度コピー</button><button class="btn plain" data-act="gcalmboff" data-n="${h(n)}">許可を取り消す</button></div>`
+     :`<p class="small" style="margin:0 0 8px">${h(n)}様に、Googleカレンダーと直接つなぐ形を許可しますか？ 今の許可中は${Object.keys(S.mbSend||{}).filter(x=>gcalSt(x)&&!gcalSt(x).off).length}人です（100人まで）。</p>
+      <div class="btns col"><button class="btn big" data-act="gcalmbok" data-n="${h(n)}">許可して、ご案内の文をコピー</button><button class="btn plain" data-act="closesheet">やめる</button></div>`); },
+  gcalmbok:el=>{ const n=el.dataset.n; const on=Object.keys(S.mbSend||{}).filter(x=>gcalSt(x)&&!gcalSt(x).off).length; if(on>=100){ toast('100人に達しています。先にどなたかの許可を取り消してください'); return; }
+    S.mbSend=S.mbSend||{}; S.mbSend[n]=S.mbSend[n]||{}; S.mbSend[n].gcal={at:today()}; mbSave(); $('.sheet-bg')?.remove(); render(); mbCopyText(gcalMbText(n),'✅ 許可しました。ご案内の文をコピーしたので、LINEなどに貼って送ってください'); },
+  gcalmbcp:el=>{ mbCopyText(gcalMbText(el.dataset.n),'ご案内の文をコピーしました'); },
+  gcalmboff:el=>{ const n=el.dataset.n; sheet('許可の取り消し',`<div class="emconf"><p class="emq">${h(n)}様のGoogle直結の許可を取り消しますか？</p><p class="small muted" style="margin:-6px 0 14px">名簿の印が外れます。その方のスマホのボタンは残るので、必要ならご本人に「使わないでください」とお伝えください。</p><div class="btns" style="justify-content:center"><button class="btn big" data-act="gcalmboffyes" data-n="${h(n)}">取り消す</button><button class="btn plain" data-act="closesheet">やめる</button></div></div>`); },
+  gcalmboffyes:el=>{ const g=gcalSt(el.dataset.n); if(g){ g.off=today(); mbSave(); } $('.sheet-bg')?.remove(); toast('許可を取り消しました'); render(); }
+});
