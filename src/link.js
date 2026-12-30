@@ -122,7 +122,7 @@ const plLink=(x,k)=>{ const p=x[k+'Pid']&&S.places.find(y=>y.id===x[k+'Pid']); r
 function kkHtml(f,v){ if(!f.kk) return ''; return v[f.k+'Kk']?'<p class="small muted" style="margin:2px 0 0">✅ 家計簿に入れました（直す時は家計簿で）</p>':`<div class="f" style="margin-top:-4px"><label class="ck"><input type="checkbox" name="kk_${f.k}"> 家計簿にも入れる</label></div>`; }
 function kkApply(fields,out,fd){
   for(const f of fields){ if(!f.kk||!fd.get('kk_'+f.k)) continue; const a=+String(out[f.k]||'').normalize('NFKC').replace(/[^\d]/g,''); if(!a) continue;
-    lnPay(out[f.kk.date||'date'],typeof f.kk.cat==='function'?f.kk.cat(out):f.kk.cat,out.name||out.what||out.to||'',a); out[f.k+'Kk']=true; }
+    lnPay(out[f.kk.date||'date'],typeof f.kk.cat==='function'?f.kk.cat(out):f.kk.cat,out.name||out.what||out.to||out.title||'',a); out[f.k+'Kk']=true; }
 }
 
 ACTS.cosbuy=(el,d)=>{ const x=lkGet('b_cosme',d.id); if(!x) return; const ok=kaiAdd([x.brand,x.name,x.color].filter(Boolean).join(' ')); save(); toast(ok?'✅ お買い物メモに入れました':'もう入っています'); };

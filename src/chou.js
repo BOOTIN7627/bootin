@@ -83,6 +83,7 @@ function vChou(id){ const P=CHP[id]; if(!P) return sub('帳面','<p>見つかり
   if(id==='biyou') extra=shOrders();
   if(id==='butsuji') extra=`<div class="sec"><h3>⛩️ お寺・神社の連絡先</h3>${plRows('寺社')}<button class="btn plain" data-act="pladdji">＋ 足す</button></div>`;
   if(id==='bouhan') extra=sgBox()+`<div class="sec"><h3>知らせを見る</h3><div class="btns"><a class="btn plain" href="https://www.npa.go.jp/bureau/safetylife/sos47/" target="_blank" rel="noopener">詐欺の手口（警察庁）</a><a class="btn plain" href="https://www.google.com/search?q=${encodeURIComponent(((S.set.home&&S.set.home.addr)||'').slice(0,8)+' 不審者情報 警察 公式')}" target="_blank" rel="noopener">近くの不審者情報をさがす</a></div></div>`;
+  if(id==='engei'){ const n=(S.b_shumi||[]).filter(x=>x.kind==='園芸・家庭菜園').length; extra=`<div class="sec"><h3>📔 写真つきの記録</h3><button class="btn plain" data-act="smengei">趣味の記録帳（園芸）を開く${n?'（'+n+'件）':''}</button></div>`; }
   const lk=(links||[]).map(([r,n])=>`<div class="btns"><button class="btn plain" data-go="${r}">${n}</button></div>`).join('');
   /* 終活関連は、葬儀をいちばん下にする（本人 12/30）ので、ほかの画面へのボタンは上 */
   return sub(title,`${more('<p>'+help+'</p>')}${id==='sonae'?lk:''}${id==='biyou'?extra:''}${books.map(chSec).join('')}${id==='biyou'?'':extra}${id==='sonae'?'':lk}`,{crumb,noNext:1});
@@ -93,5 +94,6 @@ Object.assign(ACTS,{
   chedit:(el,d)=>{ const x=lkGet(d.b,d.id); if(x) chForm(d.b,x); },
   chdel:(el,d)=>{ const x=lkGet(d.b,d.id); if(x) askDel('「'+h(String((f=>x[f.k]?chVal(f,x[f.k]):'')(CHB[d.b].f.find(f=>f.req)||CHB[d.b].f[0])))+'」を<br>削除しますか？',()=>{ S[d.b]=S[d.b].filter(y=>y!==x); S.kigen=(S.kigen||[]).filter(k=>!String(k.from||'').startsWith(d.b+':'+x.id+':')); save(); toast('🗑 削除しました'); render(); }); },
   chcopy:async(el,d)=>{ const x=lkGet(d.b,d.id); if(!x) return; const t=CHB[d.b].copy(x); try{ await navigator.clipboard.writeText(t); toast('✅ コピーしました'); }catch(e){ sheet('文',`<textarea style="width:100%" rows="10">${h(t)}</textarea>`); } },
+  smengei:()=>{ UI.smKind='園芸・家庭菜園'; go('shumi'); },
   pladdji:()=>plAdd('寺社',['お寺','神社','教会','墓地・霊園','その他'])
 });
