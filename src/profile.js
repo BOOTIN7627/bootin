@@ -1,6 +1,6 @@
 
 /* ===== マイプロフィール（★1）と記念日（★2）=====
-   名前・ふりがな・生年月日・血液型・住所・電話は「私のこと」カード（S.set.me）と同じものを使う。
+   名前・ふりがな・生年月日・血液型・住所・電話は緊急時カード（S.set.me）と同じものを使う。
    S.set.me に足すもの：zip, tels[], mails[], honseki
    S.annivs=[{id,date:'YYYY-MM-DD',name,memo}] → カレンダーと1日のカードに毎年出る */
 const PF_NONE='<span class="small muted">未登録</span>';
@@ -45,7 +45,7 @@ function vProfile(){
     ${tels.map((t,i)=>`<dt>電話${tels.length>1?i+1:''}</dt><dd><a href="${telHref(t)}">${h(t)}</a></dd>`).join('')}
     ${mails.map((t,i)=>`<dt>メール${mails.length>1?i+1:''}</dt><dd><a href="mailto:${h(t)}">${h(t)}</a></dd>`).join('')}
     ${m.honseki?`<dt>本籍地</dt><dd>${h(m.honseki)}</dd>`:''}
-  </dl></div>`:sayBoo('あなたのことを書いておくページだよ。名前や生年月日は「私のこと」カードと同じものを使うよ。')}
+  </dl></div>`:sayBoo('あなたのことを書いておくページだよ。名前や生年月日は緊急時カードと同じものを使うよ。')}
   ${has&&!UI.pfEdit?`<div class="btns" style="margin-top:0"><button class="btn" data-act="pfedit" data-c="1">✏️ 直す</button></div>`:`  <form class="sec cardedit" data-form="profile"><h3>${has?'✏️ 直す':'書いておくこと'}</h3>
     <div class="f"><label for="pf-name">名前</label><input id="pf-name" name="name" value="${h(m.name||'')}"></div>
     <div class="f"><label for="pf-kana">ふりがな</label><input id="pf-kana" name="kana" value="${h(m.kana||'')}"></div>
@@ -64,7 +64,7 @@ function vProfile(){
     <div class="f"><span class="lb">メール（いくつでも）</span>${ms.map((t,i)=>`<input name="mails" type="email" value="${h(t)}" placeholder="${i?(i+1)+'つ目のアドレス':'例：name@example.com'}" aria-label="メール${i+1}" style="margin-bottom:4px">`).join('')}</div>
     <div class="f"><label for="pf-hon">本籍地</label><input id="pf-hon" name="honseki" value="${h(m.honseki||'')}"></div>
     <p class="small muted">暗証番号・カード番号・マイナンバーは書かないでください。</p>
-    <div class="btns"><button class="btn" type="submit">${has?'マイプロフィールを保存する':'登録する'}</button>${has?'<button class="btn plain" type="button" data-act="pfedit" data-c="">やめる</button>':''}<button class="btn plain" type="button" data-go="me">「私のこと」カードを見る</button></div>
+    <div class="btns"><button class="btn" type="submit">${has?'マイプロフィールを保存する':'登録する'}</button>${has?'<button class="btn plain" type="button" data-act="pfedit" data-c="">やめる</button>':''}<button class="btn plain" type="button" data-go="me">緊急時カードを見る</button></div>
   </form>`}
   <div class="btns"><button class="btn plain w" data-go="resume">📄 私の履歴書・略歴</button></div>
   <div class="sec"><h3>記念日</h3>
@@ -73,7 +73,7 @@ function vProfile(){
       <input name="memo" placeholder="ひとこと（なくてもよい）" aria-label="メモ"><button class="btn" type="submit">登録する</button></form>
     <p class="small muted" style="margin:6px 0 0">記念日は毎年くり返し出ます。いくつでも登録できます。</p>
     ${m.bday?`<label class="ck" style="display:block;margin:10px 0"><input type="checkbox" data-anncard="me" ${m.bdayOff?'':'checked'}> 自分の誕生日を1日のカードに出す</label>`:''}</div>
-`,{crumb:'私と家族 › プライベート'});
+`,{crumb:'私と家族 › 自分のこと'});
 }
 function nextAnniv(a){ const t=today(); let y=+t.slice(0,4); let s=`${y}-${a.date.slice(5)}`; if(s<t){ y++; s=`${y}-${a.date.slice(5)}`; }
   return {s,days:Math.round((parseD(s)-parseD(t))/864e5)}; }

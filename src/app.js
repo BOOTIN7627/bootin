@@ -497,7 +497,7 @@ function otasuke(){
     ${hm.tel?`<a class="bigbtn" href="${telHref(hm.tel)}"><span class="em">📞</span><span>${h(hm.telName||'家族')}へ電話<small>${h(hm.tel)}</small></span></a>`:''}
     ${fam.map(x=>`<a class="bigbtn" href="${telHref(x.tel)}">${x.p?face(x.p,44):'<span class="em">📞</span>'}<span>${h(x.name)}へ電話<small>${h(x.tel)}</small></span></a>`).join('')}
     ${!hm.tel&&!fam.length?`<button class="bigbtn" data-go="otasukeset"><span class="em">📞</span><span>家族へ電話<small>まだ電話番号がありません。押して入れてください</small></span></button>`:''}
-    <button class="bigbtn" data-go="me"><span class="em">🪪</span><span>「私のこと」カード<small>まわりの人に見せる</small></span></button>
+    <button class="bigbtn" data-go="me"><span class="em">🪪</span><span>緊急時カード<small>まわりの人に見せる</small></span></button>
     <a class="bigbtn red" href="tel:188"><span class="em">☎️</span><span>188（消費者ホットライン）<small>あやしい電話・契約で困ったとき</small></span></a>
   </div>`);
   $$('.sheet [data-go]').forEach(b=>b.addEventListener('click',()=>$('.sheet-bg')?.remove()));

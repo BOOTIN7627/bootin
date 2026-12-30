@@ -40,13 +40,13 @@ function vVaultGuide(){
     :`<a class="btn plain" href="https://passwords.google.com/" target="_blank" rel="noopener">🔑 Googleパスワードマネージャーを開く</a>`}</div></div>`;
 }
 function vVault(){
-  if(!(window.crypto&&crypto.subtle)) return sub('パスワード金庫','<p>この画面では鍵の機能が使えません。ホーム画面に追加したBOOTINから開いてください。</p>',{crumb:'私と家族 › プライベート'});
+  if(!(window.crypto&&crypto.subtle)) return sub('パスワード金庫','<p>この画面では鍵の機能が使えません。ホーム画面に追加したBOOTINから開いてください。</p>',{crumb:'私と家族 › 大切な控え'});
   if(!S.vaultLock||(UI.vPinChange&&vOpen())) return sub('パスワード金庫',`<form class="sec" data-form="vpinset"><h3>🔐 ${UI.vPinChange?'新しい暗証番号を決めます':'はじめに、金庫の暗証番号を決めます'}</h3>
     <p class="small" style="margin:0 0 8px">金庫を開くたびに、この暗証番号を入れます。中身は暗証番号で暗号にして、このスマホの中だけにしまいます。どこにも送りません。</p>
     <div class="f"><label for="vp1">暗証番号（数字4〜8けた）</label><input id="vp1" name="p1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required></div>
     <div class="f"><label for="vp2">もう一度</label><input id="vp2" name="p2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required></div>
     <div class="camnote warn" style="margin:0 0 8px"><b>暗証番号を忘れると、中身は誰にも開けません</b>（作った私たちにも開けません）。紙に書いて、スマホとは別の所にしまっておいてください。銀行の暗証番号と同じ番号は使わないでください。</div>
-    <button class="btn" type="submit">この暗証番号で鍵を掛ける</button></form>${vHow()}${vVaultGuide()}`,{crumb:'私と家族 › プライベート'});
+    <button class="btn" type="submit">この暗証番号で鍵を掛ける</button></form>${vHow()}${vVaultGuide()}`,{crumb:'私と家族 › 大切な控え'});
   if(!vOpen()){ const wait=UI.vWait&&UI.vWait>Date.now();
     return sub('パスワード金庫',`<form class="sec vlockf" data-form="vpin"><h3>🔒 金庫には鍵が掛かっています</h3>
     <div class="f"><label for="vpin">暗証番号</label><input id="vpin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" required ${wait?'disabled':''} autofocus></div>
@@ -54,7 +54,7 @@ function vVault(){
     <button class="btn" type="submit" ${wait?'disabled':''}>開ける</button>
     <p class="small muted" style="margin:8px 0 0">開いたあと、ほかの画面に移ったり、スマホを閉じたり、5分さわらなかったりすると、自動で鍵が掛かります。</p></form>${vHow()}
     <details class="sec"><summary><b>暗証番号を忘れたとき</b></summary><p class="small">暗証番号がないと、中身は開けません。金庫の中身を<b>全部消して</b>、暗証番号を決め直すことはできます。</p>
-    <button class="btn danger" data-act="vreset">${UI.vResetAsk?'もう一度押すと、金庫の中身を全部消します':'金庫の中身を全部消して、やり直す'}</button></details>`,{crumb:'私と家族 › プライベート'}); }
+    <button class="btn danger" data-act="vreset">${UI.vResetAsk?'もう一度押すと、金庫の中身を全部消します':'金庫の中身を全部消して、やり直す'}</button></details>`,{crumb:'私と家族 › 大切な控え'}); }
   vTouch();
   const L=S.vault.slice().sort((a,b)=>(a.kind||'').localeCompare(b.kind||'')||a.name.localeCompare(b.name,'ja'));
   const q=(UI.vq||'').trim(); const F=q?L.filter(x=>(x.name+x.uid+(x.note||'')).includes(q)):L;
@@ -72,7 +72,7 @@ function vVault(){
     ${x.note?`<div class="small muted">${h(x.note)}</div>`:''}</div>`).join('')||`<div class="empty">まだありません。下の「＋ 登録する」から入れてください。</div>`}</div>
   <div class="btns"><button class="btn" data-act="vaultedit" data-id="">＋ 登録する</button></div>
   ${vHow()}${vVaultGuide()}
-  <p class="small muted">「パスワードのヒント」には、本人にだけわかる手がかり（例：「いつものに猫の名前」「Googleに保存済み」）を書きます。前にパスワードそのものを入れた所は、「✏️ 直す」でヒントに書きかえてください。<br><b>銀行の暗証番号・カード番号・マイナンバーは入れないでください。</b>カードは、カードの名前・番号の下4けた・なくしたときの電話番号を入れておけます。<br><button class="linkb" data-act="vpinchange">暗証番号を変える</button></p>`,{crumb:'私と家族 › プライベート'});
+  <p class="small muted">「パスワードのヒント」には、本人にだけわかる手がかり（例：「いつものに猫の名前」「Googleに保存済み」）を書きます。前にパスワードそのものを入れた所は、「✏️ 直す」でヒントに書きかえてください。<br><b>銀行の暗証番号・カード番号・マイナンバーは入れないでください。</b>カードは、カードの名前・番号の下4けた・なくしたときの電話番号を入れておけます。<br><button class="linkb" data-act="vpinchange">暗証番号を変える</button></p>`,{crumb:'私と家族 › 大切な控え'});
 }
 function copyText(t){ const ok=()=>toast('コピーしました。貼り付けたい所で長押しして「貼り付け」');
   if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,()=>fb()); else fb();

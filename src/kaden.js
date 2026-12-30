@@ -1,6 +1,6 @@
 /* ===== 🔌 家電・家具の帳（設計図★★、12/29）=====
    S.goods=[{id,kind,name,maker,model,bought,shop,price,w,d,ht,wt,place,url,parts,memo,pid,wpid,mpid,reps:[{id,date,what,by,cost}]}]
-   保証期限は「期限の一覧」(S.kigen の goodsId) だけに持つ。写真は写真帳と同じ保管場所。 */
+   保証期限は「カード・書類と期限」(S.kigen の goodsId) だけに持つ。写真は写真帳と同じ保管場所。 */
 const GD_KINDS=['家電','家具','部屋・窓'];
 const gdList=()=>S.goods||[];
 const gdFind=id=>gdList().find(x=>x.id===id);
@@ -15,7 +15,7 @@ function gdRows(){
 }
 function vKaden(id){
   const x=id&&gdFind(id); if(x) return gdDetail(x);
-  return sub('🔌 家電・家具の帳',`${more('<p>家電・家具・部屋や窓の大きさをまとめておく画面です。買い替えや修理、引っ越しのときに役立ちます。</p><p>型番、買った日と店、サイズ、保証書の写真、説明書、修理の記録、フィルターなどの型番が入れられます。分かる所だけで大丈夫です。</p><p>保証の期限を入れると「期限の一覧」にも出て、近づくと「1日のカード」の下の方に知らせます。</p><p>記録はこのスマホの中だけに残ります。</p>')}
+  return sub('🔌 家電・家具の帳',`${more('<p>家電・家具・部屋や窓の大きさをまとめておく画面です。買い替えや修理、引っ越しのときに役立ちます。</p><p>型番、買った日と店、サイズ、保証書の写真、説明書、修理の記録、フィルターなどの型番が入れられます。分かる所だけで大丈夫です。</p><p>保証の期限を入れると「カード・書類と期限」にも出て、近づくと「1日のカード」の下の方に知らせます。</p><p>記録はこのスマホの中だけに残ります。</p>')}
     <button class="btn big" style="width:100%" data-act="gdnew">＋ 足す</button>
     ${gdList().length>5?searchBox('gd-q','名前・型番・置き場所でさがす',UI.gdq):''}
     ${gdList().length?`<div class="btns">${[['','全部'],...GD_KINDS.map(k=>[k,k])].map(([k,n])=>`<button class="mini${(UI.gdk||'')===k?' on':''}" data-act="gdkind" data-k="${k}">${(UI.gdk||'')===k?'✓ ':''}${n}</button>`).join('')}</div>`:''}

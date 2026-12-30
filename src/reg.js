@@ -150,7 +150,7 @@ function regDone(reg){
   reg.coded=1; S.set.reg=reg; UI.regDraft=null;
   /* 12/25夜 本人「徹底的にシンプルに」→ 登録のあとの「はじめに：モード設定」「ホームのボタン選び」は出さず、すぐホームへ（あとで設定からいつでも変えられる） */
   S.set.msFirst=true; S.set.tsFirst=true; S.set.newTop=1; S.set.posterDue=1;
-  /* 「私のこと」カードがまだ空なら、名前と住所を写しておく */
+  /* 緊急時カードがまだ空なら、名前と住所を写しておく */
   S.set.me=S.set.me||{}; if(!S.set.me.sex) S.set.me.sex='未選択'; if(!S.set.me.name) S.set.me.name=reg.name;
   if(reg.tel&&!(S.set.me.tels||[]).length){ S.set.me.tels=[reg.tel]; S.set.me.tel=reg.tel; }
   if(reg.mail&&!(S.set.me.mails||[]).length) S.set.me.mails=[reg.mail];

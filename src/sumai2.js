@@ -1,5 +1,5 @@
 /* ===== 🚃 定期券・ICカード、🪪 運転免許証、🚚 引っ越し・リフォーム、ケアマネ・施設の連絡先（設計図★★、12/29）=====
-   期限は「期限の一覧」(S.kigen の from) にも出す。業者と介護の連絡先は施設帳(S.places)そのもの。 */
+   期限は「カード・書類と期限」(S.kigen の from) にも出す。業者と介護の連絡先は施設帳(S.places)そのもの。 */
 const lkDue=from=>(S.kigen||[]).find(k=>k.from===from);
 function lkSet(from,name,date,kind,pid){
   S.kigen=S.kigen||[]; const g=lkDue(from);
@@ -19,7 +19,7 @@ function lkDel(l,id,name,after){ askDel('「'+h(name)+'」を<br>削除します
 function vTeiki(){
   const tk=(S.passes||[]).map(x=>`<div class="sec"><h3 style="margin:0 0 4px">🎫 ${h(x.route)}</h3>${lkSmall([x.type,x.price&&gdYen(x.price),x.memo])}${lkLine('passes:'+x.id)}${lkPh('passes',x)}${lkBtns('tk',x.id)}</div>`).join('');
   const ic=(S.iccards||[]).map(x=>`<div class="sec"><h3 style="margin:0 0 4px">💳 ${h(x.name)}</h3>${lkSmall([x.last4&&'下4けた '+x.last4,x.memo])}${lkBtns('ic',x.id)}</div>`).join('');
-  return sub('🚃 定期券・ICカード',`${more('<p>定期券の区間と期限、交通系ICカードの控えを残す画面です。期限は「期限の一覧」にも出て、近づくと「1日のカード」の下の方に知らせます。</p><p>ICカードの番号は<b>下4けただけ</b>にしてください。残高は自動では分かりません。記録はこのスマホの中だけです。</p>')}
+  return sub('🚃 定期券・ICカード',`${more('<p>定期券の区間と期限、交通系ICカードの控えを残す画面です。期限は「カード・書類と期限」にも出て、近づくと「1日のカード」の下の方に知らせます。</p><p>ICカードの番号は<b>下4けただけ</b>にしてください。残高は自動では分かりません。記録はこのスマホの中だけです。</p>')}
     <button class="btn big" style="width:100%" data-act="tknew">＋ 定期券を足す</button>${tk}
     <button class="btn big" style="width:100%;margin-top:12px" data-act="icnew">＋ ICカードを足す</button>${ic}`,{crumb:'生活管理 › 住まい管理',noNext:1});
 }
@@ -33,7 +33,7 @@ function icForm(x){ recEdit({title:'ICカード',isNew:!x,val:x||{},doneMsg:x?'�
 function vMenkyo(){
   const rows=(S.licenses||[]).map(x=>`<div class="sec"><h3 style="margin:0 0 4px">🪪 ${h(x.who||'自分')}の免許証</h3>${lkSmall([x.kinds,x.cond&&'条件：'+x.cond,x.gold?'ゴールド':''])}${lkLine('licenses:'+x.id)}${x.kousyu?`<div class="small">更新講習の予定：${jpDate(x.kousyu)}</div>`:''}${lkSmall([x.memo])}${lkPh('licenses',x)}${lkBtns('mk',x.id)}</div>`).join('');
   const ac=(S.accidents||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div style="margin:8px 0"><b>${jpDate(x.date)}</b>　${h(x.what)}${lkBtns('ac',x.id)}</div>`).join('');
-  return sub('🪪 運転免許証',`${more('<p>免許の種類、有効期限、条件、更新講習の予定を残す画面です。有効期限は「期限の一覧」にも出て、近づくと「1日のカード」の下の方に知らせます。</p><p>免許証の番号は書かないでください。写真はこのスマホの「写真帳」にだけ残ります。</p><p>下の「事故・違反の記録」は自分の控えです。</p>')}
+  return sub('🪪 運転免許証',`${more('<p>免許の種類、有効期限、条件、更新講習の予定を残す画面です。有効期限は「カード・書類と期限」にも出て、近づくと「1日のカード」の下の方に知らせます。</p><p>免許証の番号は書かないでください。写真はこのスマホの「写真帳」にだけ残ります。</p><p>下の「事故・違反の記録」は自分の控えです。</p>')}
     <button class="btn big" style="width:100%" data-act="mknew">＋ 免許証を足す</button>${rows}
     <div class="sec"><h3>事故・違反の記録</h3>${ac||'<p class="small muted">まだありません。</p>'}<button class="btn plain" data-act="acnew">＋ 記録を足す</button></div>`,{crumb:'生活管理 › 住まい管理',noNext:1});
 }
@@ -57,7 +57,7 @@ function vRenraku(arg){
     <label class="ck" style="display:block"><input type="checkbox" data-llck="stop" data-id="${x.id}" ${x.stop?'checked':''}> 引っ越し：解約・停止の手続きをした</label><label class="ck" style="display:block"><input type="checkbox" data-llck="start" data-id="${x.id}" ${x.start?'checked':''}> 引っ越し：開始の手続きをした</label>${lkBtns('ll',x.id)}</div>`).join('');
   const mv=(S.moving||[]).map(x=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><label class="ck" style="flex:1"><input type="checkbox" data-mvck="${x.id}" ${x.done?'checked':''}> ${h(x.text)}</label><button class="mini del" data-act="mvdel" data-id="${x.id}">削除</button></div>`).join('');
   const rf=(S.reforms||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div style="margin:0 0 16px"><h4 style="margin:0 0 4px">${h(x.what)}</h4>${lkSmall([jpDate(x.date),x.by,x.cost&&gdYen(x.cost),x.war&&'保証：'+x.war,x.memo])}${lkDue('reforms:'+x.id)?'<div class="small">次の点検・修繕の目安</div>'+lkLine('reforms:'+x.id):''}${lkPh('reforms',x)}${lkBtns('rf',x.id)}</div>`).join('');
-  return sub('🚚 引っ越し・リフォーム',`${more('<p>業者やライフライン（ガス・電気・水道など）の連絡先、引っ越しの手続き、リフォームの記録をまとめる画面です。</p><p>お客様番号そのものは書かず、「どこに書いてあるか」を残します。</p><p>リフォームの「次の点検の目安」を入れると「期限の一覧」にも出ます。</p>')}
+  return sub('🚚 引っ越し・リフォーム',`${more('<p>業者やライフライン（ガス・電気・水道など）の連絡先、引っ越しの手続き、リフォームの記録をまとめる画面です。</p><p>お客様番号そのものは書かず、「どこに書いてあるか」を残します。</p><p>リフォームの「次の点検の目安」を入れると「カード・書類と期限」にも出ます。</p>')}
     <div class="sec"><h3>🧰 業者の連絡先</h3>${src}${plRows('業者')}<button class="btn plain" data-act="pladdgyo">＋ 業者を足す</button></div>
     <div class="sec"><h3>💡 ライフラインの連絡先</h3>${ll}<button class="btn plain" data-act="llnew">＋ 足す</button></div>
     <div class="sec"><h3>📦 引っ越しの手続き</h3>${mv||'<button class="btn plain" data-act="mvpreset">よくある手続きを入れる</button> '}<button class="btn plain" data-act="mvnew">＋ 手続きを足す</button></div>

@@ -2,7 +2,7 @@
    見た目の土台はクラフトホワイト（data-style="white"）を使い、data-fx で色合いを変える。
    ホームの時計とカレンダーを、写真の入れられる大きな「ウィジェット」の形で見せる。写真はスマホの中だけ。 */
 /* 12/3 本人：fashion の表示名は「クールファッション・アクア」（元ブルー）。12/2 本人：「クールファッション ブルー」（style=fashion）と「クールファッション セピア」（style=sepia）の2つに分けた */
-const FX_EN={'私と家族':'FAMILY','健康':'HEALTH','生活管理':'LIFE','交友・アドレス':'FRIENDS','店・利用施設':'PLACES','おたのしみ':'FUN','NEWS・知識':'NEWS','ビジネス':'BUSINESS','設定・機能':'SETTINGS','カレンダー':'CALENDAR','1日のカード':'DAY CARD','ナビ':'NAVI','パスワード金庫':'VAULT','メモ帳':'NOTES','人物帳':'PEOPLE','施設帳':'PLACES','お店の帳':'SHOPS','ゴミ出し':'GARBAGE','天気':'WEATHER','ゲーム':'GAMES','家計管理':'MONEY','お薬':'MEDICINE'};
+const FX_EN={'私と家族':'FAMILY','健康':'HEALTH','生活管理':'LIFE','交友・アドレス':'FRIENDS','店・利用施設':'PLACES','おたのしみ':'FUN','NEWS・知識':'NEWS','ビジネス':'BUSINESS','設定・機能':'SETTINGS','カレンダー':'CALENDAR','1日のカード':'DAY CARD','ナビ':'NAVI','パスワード金庫':'VAULT','メモ帳':'NOTES','人物帳':'PEOPLE','施設帳':'PLACES','食事・買い物のお店':'SHOPS','ゴミ出し':'GARBAGE','天気':'WEATHER','ゲーム':'GAMES','家計管理':'MONEY','お薬':'MEDICINE'};
 function fxSet(){ return S.set.fx=S.set.fx||{tone:'aqua',pic:'',wall:'',noSample:false}; }
 /* 自分の写真がなければ、色合いごとの見本の写真（自作）を使う */
 function fxImg(k,tt){ const f=fxSet(), t=tt||fxTone(); return f[t+'_'+k]||(f.noSample?'':(FX_IMG[t+'_'+k]||'')); }

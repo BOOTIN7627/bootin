@@ -29,7 +29,7 @@ function vTsusho(){ const c=cr(), t=today();
 function vJosei(){ const c=cr();
   const tk=(S.careTickets||[]).map(x=>`<div style="margin:0 0 16px"><h4 style="margin:0 0 4px">${h(x.name)}　残り ${Number(x.left)||0}枚</h4>${lkLine('careTickets:'+x.id)}${lkSmall([x.memo])}<button class="btn" data-act="crtkuse" data-id="${x.id}" ${Number(x.left)>0?'':'disabled'}>1枚 使った</button>${lkBtns('crtk',x.id)}</div>`).join('');
   const city=c.cityq||(S.set.home&&S.set.home.addr)||'';
-  return crPage('josei','📝 助成と手続き','<p>タクシー券やおむつ券などの残り枚数、要介護度と認定の更新日、利用料を残す画面です。</p><p>期限は「期限の一覧」にも出て、近づくと「1日のカード」の下の方に知らせます。利用料は「家計簿」の医療に入ります。</p><p>制度の中身は市区町村で違います。市のページやケアマネに確かめてください。</p>',
+  return crPage('josei','📝 助成と手続き','<p>タクシー券やおむつ券などの残り枚数、要介護度と認定の更新日、利用料を残す画面です。</p><p>期限は「カード・書類と期限」にも出て、近づくと「1日のカード」の下の方に知らせます。利用料は「家計簿」の医療に入ります。</p><p>制度の中身は市区町村で違います。市のページやケアマネに確かめてください。</p>',
     `<div class="sec"><h3>要介護度と認定</h3>${crRow('要介護度',c.level)}${lkLine('care:nintei')}<button class="btn plain" data-act="crlevel">✏️ 入れる・直す</button></div>
     <div class="sec"><h3>🎫 助成の券</h3>${tk}<button class="btn plain" data-act="crtknew">＋ 券を足す</button></div>
     <div class="sec"><h3>💴 利用料</h3><button class="btn plain" data-act="crfee">＋ 払った利用料を家計簿に入れる</button></div>

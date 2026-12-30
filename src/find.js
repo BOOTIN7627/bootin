@@ -115,7 +115,7 @@ function shareBanner(p){ const m=UI.shareMsg; if(!m||m.id!==p.id) return '';
   return `<p class="sharebn1 small">${m.dup?(m.add?'📒 前に登録したお店です。届いた住所などを書き足しました。':'📒 前に登録したお店です。'):'✅ 施設帳に登録しました。'}${miss.length?` ${miss.join('・')}は届かなかったので「✏️ 直す」で入れられます。`:''}${UI.shareRaw?` <details class="sharebnraw"><summary>届いた文</summary><pre>${h(UI.shareRaw)}</pre></details>`:''}<button class="x" data-act="sharebnx" aria-label="閉じる">×</button></p>`; }
 ACTS.sharebnx=()=>{ UI.shareMsg=null; try{ sessionStorage.removeItem('bootinShare'); }catch(e){} render(); };
 
-/* 施設帳・お店の帳の「さがす」と外のサイト（plFindBox は views.js）。12/7 本人：さがすを押したらキーボードを閉じて候補を見せる */
+/* 施設帳・食事・買い物のお店の「さがす」と外のサイト（plFindBox は views.js）。12/7 本人：さがすを押したらキーボードを閉じて候補を見せる */
 Object.assign(ACTS,{
   plfgo:(el,d)=>{ const i=$('#'+d.i); if(!i) return; if(!i.value.trim()){ toast('名前や種類を入れてください'); i.focus(); return; } UI.plIme=false; plFindUpdate(i); i.blur(); const l=$('#'+d.l); if(l) l.scrollIntoView({behavior:'smooth',block:'start'}); },
   plnet:(el,d)=>{ const q=(d.q||'').trim(); if(!q) return; const e=encodeURIComponent; window.open(d.s==='tabelog'?`https://tabelog.com/rst/rstsearch/?sk=${e(q)}`:d.s==='hp'?`https://www.google.com/search?q=${e('site:hotpepper.jp '+q)}`:`https://www.google.com/maps/search/?api=1&query=${e(q)}`,'_blank','noopener'); }

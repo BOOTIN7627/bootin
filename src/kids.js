@@ -46,7 +46,7 @@ function vKids(id){
     :stage==='elem'?[P.tt,H.contacts,P.tests,M,H.memo,EV,P.club,fold('📏 成長の記録',growth),checks]
     :[kidPhone(k),P.tt,P.tests,P.club,H.contacts,M,H.memo,EV,fold('📏 成長の記録',growth),checks];
   return sub('子ども',`${tabs}${kidBase(k)}${parts.join('')}
-  <div class="btns"><button class="btn danger" data-act="kiddel" data-id="${k.id}">${h(k.name)}の記録を削除</button></div>`,{crumb:'私と家族 › 家族のプロフィール'});
+  <div class="btns"><button class="btn danger" data-act="kiddel" data-id="${k.id}">${h(k.name)}の記録を削除</button></div>`,{crumb:'私と家族 › 家族のこと'});
 }
 /* 12/4 本人：子どものページは、名前・生年月日などの基本が先頭。子育てと学生の子で同じ形 */
 /* 12/4 本人：赤ちゃんの時期と、保育園から上は全然違う → 赤ちゃん（3歳まで）／保育園・幼稚園／小学生／中高生 */

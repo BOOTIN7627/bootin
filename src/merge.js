@@ -13,7 +13,7 @@ function mergeBooks(){
   const lic=S.resume&&S.resume.lic;
   if(lic){ for(const r of lic){ if(!r.t) continue; const got=r.y?`${r.y}-${pad(+r.m||1)}-01`:''; const k=famFind(K(),r.t); if(!k) K().push({id:uid(),name:r.t,got}); else if(!k.got&&got) k.got=got; }
     S.resume.licOld=lic; delete S.resume.lic; ch=true; }
-  /* D：期限の一覧に直接入れた保険 → 保険・サービスの一覧（期限はつながったまま） */
+  /* D：カード・書類と期限に直接入れた保険 → 保険・サービスの一覧（期限はつながったまま） */
   for(const x of S.kigen||[]) if(x.kind==='保険'&&!x.from&&x.date){ const id=uid(); S.b_hoken=S.b_hoken||[];
     S.b_hoken.push({id,name:x.name,tel:x.lostTel||'',exp:x.date,memo:x.memo||'',pid:x.pid}); x.from='b_hoken:'+id+':exp'; ch=true; }
   if(ch) save();

@@ -316,7 +316,7 @@ function ntList(){ const out=[], t0=today();
     for(const x of D.L()){ if(dueDone(k,x)) continue; let d=''; try{ d=NTD[k](x); }catch(e){} if(!d) continue; if(d<t0) d=t0; if(d>addDays(t0,14)) continue;
       out.push({k:'due:'+k+':'+x.id+':'+D.key(x),d,s:'',t:D.word(x),p:(k!=='clean'&&D.date(x))?jpDate(D.date(x),false)+'まで':'',h:'お知らせ '+D.em,g:D.go}); } }
   return out.slice(0,300); }
-const NT_KINDS=[['kigen','📇 期限の一覧（免許証・保険証など）'],['fridge','🧊 冷蔵庫の期限・開封日'],['clean','🧹 掃除の時期']];
+const NT_KINDS=[['kigen','📇 カード・書類と期限（免許証・保険証など）'],['fridge','🧊 冷蔵庫の期限・開封日'],['clean','🧹 掃除の時期']];
 const ntStatus=()=>S.set.ntOn?'✅ 使っています':'使っていません';
 let ntTm=null;
 function ntPrep(){ if(!S.set.ntOn) return; try{ ddbPut(NT_KEY,JSON.stringify({at:Date.now(),list:ntList()})).catch(()=>{}); }catch(x){} }
