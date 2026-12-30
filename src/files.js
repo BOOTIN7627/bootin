@@ -46,7 +46,8 @@ async function recGo(){
 }
 const recStop=()=>{ if(RC.m&&RC.m.state!=='inactive') RC.m.stop(); };
 /* 画面を離れたら、録った分を残して止める（録りっぱなしにしない） */
-addEventListener('hashchange',()=>{ if(RC.m&&!/#voice/.test(location.hash)) recStop(); });
+/* go() は hashchange を出さないので、描くたびに app.js から呼ぶ */
+function leaveStop(r){ const at=x=>r===x||r.startsWith(x+'/'); if(RC.m&&!at('voice')) recStop(); if(TK.on&&r!=='chou/bike') tkEnd(); if(!at('takara')) UI.tbOpen=null; }
 const F_URL=[];
 /* ---- 書類のフォルダー ---- */
 function vDocs(){

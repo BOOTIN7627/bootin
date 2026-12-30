@@ -101,6 +101,7 @@ function routeView(r){
     case 'sekai': return vSekai();
     case 'voice': return vRec(arg);
     case 'docs': return vDocs();
+    case 'takara': return vTakara(arg);
     case 'sonota': return vSonota();
     case 'mypage': return vMypage();
     case 'benri': return vBenri();
@@ -178,6 +179,7 @@ function render(){
   if(S.set.theme==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',S.set.theme||'light');
   root.setAttribute('data-gline',S.set.gline||'r'); root.setAttribute('data-kise',(S.set.kise==='kisetsu')?['yuki','yuki','haru','haru','haru','natsu','natsu','natsu','momiji','momiji','momiji','yuki'][new Date().getMonth()]:(S.set.kise||'bee'));
   const r=cur();
+  if(typeof leaveStop==='function') leaveStop(r);
   if(r!=='tools/light'&&typeof ltStop==='function') ltStop(); /* 12/13 ライトの画面を離れたら消す */
   if(typeof mergeBooks==='function') mergeBooks();
   if(typeof famPeopleSync==='function'&&famPeopleSync()) save();

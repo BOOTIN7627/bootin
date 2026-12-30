@@ -548,6 +548,7 @@ function vPlace(id){
   ${!p.addr&&!p.tel&&!p.hours&&!p.hp?'<p class="small muted" style="margin:0">住所や電話はまだ入っていません。</p>':''}</div>
   ${evs.length?`<div class="sec"><h3>ここでの予定</h3><div class="list">${evs.map(e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}${e.time?' '+e.time:''}${e.rep?'・'+repLabel(e):''}</span></span><span class="go">›</span></button>`).join('')}</div></div>`:''}
   ${tkPlaceBox(p)}
+  ${(p.big||[]).some(b=>/買い物|美容/.test(b))?'<div class="btns"><button class="btn plain" data-go="chou/size">👕 服と靴のサイズを見る</button></div>':''}
   ${logBox('place',p)}
   <div class="btns"><button class="btn plain" data-go="pledit/${p.id}">✏️ 直す</button><button class="btn plain delsoft" data-act="delplace" data-id="${p.id}">削除</button><button class="btn plain" data-act="evat" data-id="${p.id}">＋ ここで予定</button><button class="btn plain" data-act="plfav" data-id="${p.id}">${p.often?'⭐ よく行く印を外す':'⭐ よく行く印をつける'}</button></div>`,{crumb:'店・利用施設 › 施設帳'});
 }

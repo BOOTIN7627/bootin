@@ -32,8 +32,7 @@ function tkEnd(discard){ if(!TK.on) return; TK.on=false; navigator.geolocation.c
   if(TK.path.length<2){ toast('道を記録できませんでした（動いていないか、場所が分かりませんでした）'); return; }
   const step=Math.max(1,Math.ceil(TK.path.length/300)), path=TK.path.filter((_,i)=>i%step===0||i===TK.path.length-1);
   S.b_bike=S.b_bike||[]; S.b_bike.push({id:uid(),kind:TK.kind,name:TK.kind==='歩き'?'歩いた道':'自転車で走った道',date:today(),km:String(Math.round(TK.km*100)/100),min:String(Math.max(1,tkMin())),path}); save(); toast('✅ 記録を残しました'); }
-/* 画面を離れたら、そこまでを残して止める */
-addEventListener('hashchange',()=>{ if(TK.on&&!/chou\/bike/.test(location.hash)) tkEnd(); });
+/* 画面を離れたら、そこまでを残して止める（files.js の leaveStop） */
 /* ---- その他の機能の一覧（今ある画面への入口をまとめる） ---- */
 function vSonota(){
   const addr=((S.set.home&&S.set.home.addr)||'').slice(0,8);
@@ -82,3 +81,39 @@ function wkBox(){
     row('🍱','食事のカロリー',kd?'入れた日の1日平均 '+Math.round(sum(meals,'kcal')/kd).toLocaleString()+' kcal（'+kd+'日分）':'「食の記録」に入れると出ます','shoku')
   ].join('')}</div></div>`;
 }
+
+/* ---- 💝 想いの宝箱：宛先ごとに合言葉の鍵をかけた手紙。S.takara=[{id,to,salt,enc,u}]。中身は暗号のまま保存し、バックアップにもそのまま入る ---- */
+const TB_IT=200000;
+const tbGet=id=>(S.takara||[]).find(x=>x.id===id);
+function vTakara(arg){
+  const C={crumb:'私と家族 › 自分のこと',noNext:1};
+  if(!(window.crypto&&crypto.subtle)) return sub('💝 想いの宝箱','<p>この画面では鍵の機能が使えません。ホーム画面に追加したBOOTINから開いてください。</p>',C);
+  const open=UI.tbOpen&&UI.tbOpen.id===arg?UI.tbOpen:null, x=arg&&tbGet(arg);
+  if(x) return sub('💝 '+h(x.to)+'さんへ',open?`<div class="sec" style="white-space:pre-wrap;line-height:1.9;font-size:1.1rem">${h(open.text)}</div>
+      <div class="btns kbe"><button class="mini edit" data-act="tkredit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="tkrdel" data-id="${x.id}">削除</button></div>`
+    :`<div class="sec"><p>この手紙には鍵がかかっています。</p><div class="f"><label for="tb-pw">合言葉</label><input id="tb-pw" type="password" autocomplete="off"></div><button class="btn big" style="width:100%" data-act="tkropen" data-id="${x.id}">開ける</button></div>
+      <div class="btns kbe"><button class="mini del" data-act="tkrdel" data-id="${x.id}">削除</button></div>`,C);
+  return sub('💝 想いの宝箱',`${more('<p>家族などに遺したい言葉を、相手ごとに合言葉の鍵をかけて残します。</p><p><b>合言葉を忘れると、だれにも開けられません。</b>相手には、どうやって合言葉を知るかを伝えておいてください。</p><p>手紙はこのスマホの中だけにあります（バックアップには鍵がかかったまま入ります）。自動で相手に届くことはありません。</p>')}
+    <button class="btn big" style="width:100%" data-act="tkrnew">＋ 手紙を書く</button>
+    <div class="list">${(S.takara||[]).map(x=>`<button class="row" data-go="takara/${x.id}"><span class="em">🔒</span><span class="t"><b>${h(x.to)}さんへ</b><span>${jpDate(x.u)}に書いた</span></span></button>`).join('')}</div>`,C);
+}
+function tbForm(x,text){
+  const d=sheet(x?'手紙を直す':'手紙を書く',`<form class="recform" id="tb-form"><div class="f"><label for="tb-to">だれに</label><input id="tb-to" list="tb-l" value="${h(x?x.to:'')}" required autocomplete="off"><datalist id="tb-l">${famNames().map(n=>`<option value="${h(n)}">`).join('')}</datalist></div>
+    <div class="f"><label for="tb-text">伝えたいこと（暗証番号や口座番号は書かない）</label><textarea id="tb-text" rows="8" required>${h(text||'')}</textarea></div>
+    <div class="f"><label for="tb-p1">${x?'合言葉（同じでも、新しくてもよい）':'合言葉（4文字以上）'}</label><input id="tb-p1" type="password" autocomplete="new-password" required></div>
+    <div class="f"><label for="tb-p2">合言葉をもう一度</label><input id="tb-p2" type="password" autocomplete="new-password" required></div>
+    <button class="btn big" style="width:100%">登録する</button></form>`);
+  d.querySelector('#tb-form').addEventListener('submit',async e=>{ e.preventDefault(); e.stopPropagation();
+    const v=id=>d.querySelector(id).value, to=v('#tb-to').trim(), body=v('#tb-text').trim(), p1=v('#tb-p1');
+    if(!to||!body) return; if(p1.length<4){ toast('合言葉は4文字以上にしてください'); return; } if(p1!==v('#tb-p2')){ toast('2つの合言葉がちがいます'); return; }
+    const salt=crypto.getRandomValues(new Uint8Array(16)), key=await vDerive(p1,salt,TB_IT), rec={to,salt:b64(salt),enc:await vEncrypt(key,body),u:today()};
+    S.takara=S.takara||[]; if(x) Object.assign(x,rec); else S.takara.push({id:uid(),...rec}); UI.tbOpen=null; save(); d.remove(); toast('✅ 鍵をかけて残しました'); render(); });
+}
+/* 画面を離れたら、開いた手紙は閉じる（files.js の leaveStop） */
+Object.assign(ACTS,{
+  tkrnew:()=>tbForm(null,''),
+  tkropen:async(el,d)=>{ const x=tbGet(d.id), i=document.getElementById('tb-pw'); if(!x||!i||!i.value) return;
+    try{ const key=await vDerive(i.value,unb64(x.salt),TB_IT); UI.tbOpen={id:x.id,text:await vDecrypt(key,x.enc)}; render(); }catch(e){ toast('合言葉がちがいます'); } },
+  tkredit:(el,d)=>{ const x=tbGet(d.id); if(x&&UI.tbOpen&&UI.tbOpen.id===x.id) tbForm(x,UI.tbOpen.text); },
+  tkrdel:(el,d)=>{ const x=tbGet(d.id); if(x) askDel(h(x.to)+'さんへの手紙を<br>削除しますか？<br><small>元には戻せません</small>',()=>{ S.takara=S.takara.filter(y=>y!==x); UI.tbOpen=null; save(); toast('🗑 削除しました'); go('takara'); }); }
+});
