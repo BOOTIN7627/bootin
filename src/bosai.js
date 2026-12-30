@@ -101,6 +101,8 @@ function vBosai(){
   body+=`<div class="sec"><h3>🌀 台風情報</h3>${tc==null?'<p class="small muted" style="margin:0">読み込めませんでした。</p>':tc.length?`<p style="margin:0"><b>今、台風が${tc.length}個あります。</b>位置と進路の予想は、気象庁の台風の地図で見られます。</p>`:'<p style="margin:0">今、台風は発生していません。</p>'}
     <a class="btn plain" style="margin-top:8px" href="https://www.jma.go.jp/bosai/map.html#contents=typhoon" target="_blank" rel="noopener">気象庁の台風の位置・進路予想図を開く</a></div>
     <p class="small muted">情報のもと：気象庁・国土地理院・P2P地震情報（どれも無料）。このアプリは補助です。大事な判断は公式の発表で確かめてください。</p>`;
+  /* 12/30 本人「紛失や防災と、死んだ後の話は一緒にしない」：防災グッズと避難所はここへ */
+  body+=chSec('bousai')+chSec('hinan');
   return sub('防災情報',body,{crumb:'生活管理 › 天気・防災'});
 }
 

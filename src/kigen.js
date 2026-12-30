@@ -24,7 +24,7 @@ function vKigen(){
     <div class="btns kbe"><button class="mini edit" data-act="kgedit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="kgdel" data-id="${x.id}">削除</button></div></div>`; };
   const all=kgList(), cards=all.filter(kgIsCard), svc=all.filter(x=>!kgIsCard(x));
   return sub('📇 期限の一覧',`${more('<p>免許証・保険証・車検など、期限のある物をまとめておく画面です。「＋ 期限を足す」で種類と日にちを入れます。写真も付けられます。</p><p>期限が近づくと「1日のカード」の下の方に出ます。押して「完了」にすると出なくなります。新しい期限に直すと、また近くで出ます。出すかどうかは下のチェックで選べます。</p><p>番号（免許証番号など）は書かないでください。写真はこのスマホの「写真帳」にも入り、バックアップのファイルにも含まれます。閉じている間は鳴りません。</p>')}
-    <div class="btns"><button class="btn big" style="width:100%" data-act="kgnew">＋ 期限・カードを足す</button><button class="btn plain w" data-go="wallet">👛 財布をなくした時</button></div>
+    <div class="btns"><button class="btn big" style="width:100%" data-act="kgnew">＋ 期限・カードを足す</button><button class="btn plain w" data-go="wallet">👛 財布紛失時など</button></div>
     ${all.length?`<h3>💳 カード・証明書</h3>${cards.map(row).join('')||'<p class="small muted">まだありません。</p>'}<h3>🔁 サービス・契約の期限</h3>${svc.map(row).join('')||'<p class="small muted">まだありません。</p>'}`:'<p class="small muted">まだ登録がありません。免許証・保険証・パスポート・車検・定期券などの期限を足してください。</p>'}
     <div class="sec"><div class="f"><label for="kg-days">1日のカードに出すのは何日前から（いつもの日数）</label><select id="kg-days">${[7,14,30,60,90].map(n=>`<option value="${n}" ${n===kgDays()?'selected':''}>${n}日前から</option>`).join('')}</select></div></div>
     ${dueToggle('kigen')}`,{crumb:'私と家族 › プライベート',noNext:1});
@@ -98,7 +98,7 @@ Object.assign(ACTS,{
 const wlList=()=>[...(S.kigen||[]).filter(x=>x.wallet&&!String(x.from||'').startsWith('toku:')),...(S.toku||[]).filter(x=>x.wallet)];
 function vWallet(){
   const L=wlList(), left=L.filter(x=>!x.told).length;
-  return sub('👛 財布をなくした時',`<div class="sec"><p><b>落ち着いて、上から順に。</b><br>① 盗まれたと思ったら110番。落とした時は近くの交番・警察署に遺失届<br>② 銀行のカードとクレジットカードを先に止める<br>③ ほかのカードと証明書に連絡</p></div>
+  return sub('👛 財布紛失時など',`<div class="sec"><p><b>落ち着いて、上から順に。</b><br>① 盗まれたと思ったら110番。落とした時は近くの交番・警察署に遺失届<br>② 銀行のカードとクレジットカードを先に止める<br>③ ほかのカードと証明書に連絡</p></div>
     <div id="a4" class="sec"><h3 style="margin:0 0 8px">財布に入れている物と連絡先</h3>${L.map(x=>`<div class="wlrow"><b>${h(x.name)}</b>${x.kind&&x.kind!==x.name?`<span class="small">（${h(x.kind)}）</span>`:''}<div>${x.lostTel?'📞 '+h(x.lostTel):'<span class="small muted">連絡先が未登録</span>'}${x.lostMemo?'　'+h(x.lostMemo):''}</div>
       <div class="noprint">${kgTel(x.lostTel)?`<a class="btn" href="tel:${kgTel(x.lostTel)}">📞 電話する</a>`:''}<label class="ck"><input type="checkbox" data-told="${x.id}" ${x.told?'checked':''}> 連絡した${x.told?`（${jpDate(x.told,false)}）`:''}</label></div></div>`).join('')||'<p class="small">まだありません。「期限の一覧」でカードを足すか直して、「財布に入れている」に印を付けてください。</p>'}${S.walletMemo?`<p class="small"><b>メモ</b><br>${h(S.walletMemo).replace(/\n/g,'<br>')}</p>`:''}</div>
     <div class="sec"><div class="f"><label for="wl-memo">📝 メモ（財布の中身、口座のある銀行名など。番号は書かない）</label><textarea id="wl-memo" rows="3">${h(S.walletMemo||'')}</textarea></div><div class="btns"><button class="btn" data-act="wlmemo">登録する</button></div></div>
