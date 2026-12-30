@@ -1,0 +1,12 @@
+{
+  "name": "bootin-tsunagu",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "vars": { "ALLOW": "https://bootin7627.github.io" },
+  "durable_objects": { "bindings": [
+    { "name": "WA", "class_name": "Wa" },
+    { "name": "SHOTAI", "class_name": "Shotai" },
+    { "name": "MON", "class_name": "Mon" }
+  ] },
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Wa", "Shotai", "Mon"] } ]
+}
