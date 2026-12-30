@@ -11,12 +11,12 @@ function chb(id,o){ CHB['b_'+id]=o; LK_NAME['b_'+id]=x=>String(x[o.f[0].k]||o.t)
 /* サイズ帳 */
 chb('size',{t:'👕 服と靴のサイズ',add:'人を足す',f:[chT('who','だれの',{req:1,list:()=>famNames()}),chT('tops','上の服（例：M、9号）'),chT('bottom','下の服・ウエスト'),chT('shoe','靴のサイズ'),chT('shoem','合う靴のメーカー'),chT('chest','胸囲（cm）'),chT('waist','ウエスト（cm）'),chT('neck','首回り（cm）'),chT('inseam','股下（cm）'),chT('yuki','裄丈（cm）'),chT('gou','号数'),chT('memo','ひとこと（指輪・帽子など）')]});
 /* ペット */
-chb('pet',{t:'🐶 うちの子',add:'ペットを足す',ph:1,f:[chT('name','名前',{req:1}),chT('kind','種類'),chY('bday','誕生日',{y0:+today().slice(0,4)-40}),chT('hosp','かかりつけ動物病院'),chT('tel','病院の電話',{type:'tel'}),chT('hotel','ペットホテル'),chT('memo','ひとこと')]});
+chb('pet',{t:'🐶 うちの子',add:'ペットを足す',ph:1,f:[chT('name','名前',{req:1}),chT('kind','種類'),chY('bday','誕生日',{y0:+today().slice(0,4)-40}),chT('hosp','かかりつけ動物病院'),chT('tel','病院の電話',{type:'tel'}),chT('hotel','ペットホテル'),chA('memo','メモ（好きな物、体の様子など）')]});
 chb('petlog',{t:'💉 ワクチン・トリミング・体重',add:'記録を足す',rec:1,f:[chS('kind','種類',['ワクチン','トリミング','体重','病院','その他']),chT('name','どの子・内容',{req:1,list:()=>(S.b_pet||[]).map(x=>x.name)}),chD('date','日にち'),chT('val','体重（kg）など'),chD('next','次の予定日')],due:[['next',x=>x.name+'の'+x.kind]]});
 /* 美容・おしゃれ */
-chb('cosme',{t:'💄 化粧品帳',add:'化粧品を足す',ph:1,f:[chT('name','品名',{req:1}),chT('brand','ブランド'),chT('color','色番号'),chD('start','使い始めた日'),chD('exp','使い切りたい期限'),chT('shop','買った店'),chS('state','いまの様子',['','もうすぐ無くなる','合わなかった','使い切った']),chT('memo','ひとこと')],due:[['exp',x=>x.name+'の使用期限']]});
+chb('cosme',{t:'💄 化粧品帳',add:'化粧品を足す',ph:1,f:[chT('name','品名',{req:1}),chT('brand','ブランド'),chT('color','色番号'),chD('start','使い始めた日'),chD('exp','使い切りたい期限'),chT('shop','買った店',{list:()=>shNames()}),chS('state','いまの様子',['','もうすぐ無くなる','合わなかった','使い切った']),chT('memo','ひとこと')],due:[['exp',x=>x.name+'の使用期限']]});
 chb('skin',{t:'🪞 肌の調子',add:'肌の調子を書く',rec:1,f:[chD('date','日にち'),chT('text','肌の様子・合わなかった物',{req:1})]});
-chb('salon',{t:'💇 美容室・ネイル',add:'行った記録を足す',rec:1,ph:1,f:[chT('shop','お店',{req:1}),chD('date','日にち'),chT('staff','担当の人'),chT('memo','注文した内容・ひとこと')]});
+chb('salon',{t:'💇 美容室・ネイル・ヨガなどに行った記録',add:'行った記録を足す',rec:1,ph:1,f:[chT('shop','お店',{req:1,list:()=>shNames()}),chD('date','日にち'),chT('staff','担当の人'),chT('memo','注文した内容・ひとこと')]});
 chb('wish',{t:'✨ 欲しい物・季節のメイク',add:'足す',f:[chT('name','品名・やりたいメイク',{req:1}),chS('season','季節',['','春','夏','秋','冬']),chT('memo','ひとこと')]});
 /* もしもの備え */
 chb('moshi',{t:'📓 もしもノート（家族に伝えたいこと）',add:'書き足す',f:[chT('title','見出し（例：ペットのこと）',{req:1}),chA('body','伝えたいこと')]});
@@ -51,20 +51,20 @@ function chRows(key){ const o=CHB[key], q=(UI['q_'+key]||'').trim();
   if(o.rec) L=L.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const first=o.f.find(f=>f.req)||o.f[0];
   return L.map(x=>`<div style="margin:0 0 18px"><h4 style="margin:0 0 4px">${h(x[first.k]?chVal(first,x[first.k]):'')}</h4>${o.f.filter(f=>f!==first&&x[f.k]&&!(o.hide||[]).includes(f.k)).map(f=>chLine(f,x)).join('')}${o.hide&&o.hide.some(k=>x[k])?`<details><summary>答えを見る</summary>${o.f.filter(f=>o.hide.includes(f.k)&&x[f.k]).map(f=>chLine(f,x)).join('')}</details>`:''}${o.act?`<div class="btns"><button class="btn plain" data-act="chact" data-b="${key}" data-id="${x.id}">${o.act[1]}</button></div>`:''}${o.copy?`<div class="btns"><button class="btn plain" data-act="chcopy" data-b="${key}" data-id="${x.id}">📋 文をコピー</button></div>`:''}
-    ${o.more&&o.more(x)?`<div><b>${o.more(x)}</b></div>`:''}${(o.due||[]).map(([k])=>lkLine(key+':'+x.id+':'+k)).join('')}${o.map&&(x[o.map]||x.name)?`<div class="btns"><a class="btn plain" href="${mapUrl(x[o.map]||x.name)}" target="_blank" rel="noopener">🗺️ 地図</a></div>`:''}${o.ph?lkPh(key,x):''}
+    ${o.more&&o.more(x)?`<div><b>${o.more(x)}</b></div>`:''}${(o.due||[]).map(([k])=>lkLine(key+':'+x.id+':'+k)).join('')}${o.map&&(x[o.map]||x.name)?`<div class="btns"><a class="btn plain" href="${mapUrl(x[o.map]||x.name)}" target="_blank" rel="noopener">🗺️ 地図</a></div>`:''}${o.ph?lkPh(key,x):''}${o.links&&o.links(x)?`<div class="btns">${o.links(x)}</div>`:''}
     <div class="btns kbe"><button class="mini edit" data-act="chedit" data-b="${key}" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="chdel" data-b="${key}" data-id="${x.id}">削除</button></div></div>`).join('')||(q?'<p class="small muted">見つかりませんでした。</p>':'');
 }
 function chSec(id){ const key='b_'+id, o=CHB[key];
-  return `<div class="sec"><h3>${o.t}</h3>${o.sum&&(S[key]||[]).length?`<div><b>${o.sum(S[key])}</b></div>`:''}${o.find&&(S[key]||[]).length>3?searchBox('ch-'+key,'言葉でさがす',UI['q_'+key]):''}<div id="chl-${key}">${chRows(key)}</div><button class="btn plain" data-act="chnew" data-b="${key}">＋ ${o.add}</button></div>`; }
+  return `<div class="sec"><h3>${o.t}</h3>${o.sum&&(S[key]||[]).length&&o.sum(S[key])?`<div><b>${o.sum(S[key])}</b></div>`:''}${o.find&&(S[key]||[]).length>3?searchBox('ch-'+key,'言葉でさがす',UI['q_'+key]):''}<div id="chl-${key}">${chRows(key)}</div><button class="btn plain" data-act="chnew" data-b="${key}">＋ ${o.add}</button></div>`; }
 function chForm(key,x){ const o=CHB[key];
   const val=x?{...x}:{}; if(!x){ for(const f of o.f){ if(f.type==='select') val[f.k]=f.opts[0][0]; if(f.k==='date'&&o.rec) val.date=today(); } }
   recEdit({title:o.t.replace(/^\S+\s/,''),isNew:!x,val,doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:o.f,
-    save:v=>{ const old=x&&x.name; const t=lkSave(key,x,v); if(key==='b_renmo') famSync('renmo',t,old); for(const [k,name] of o.due||[]) lkSet(key+':'+t.id+':'+k,name(t),t[k],'その他',t.pid); }}); }
+    save:v=>{ const old=x&&x.name; const t=lkSave(key,x,v); if(key==='b_renmo') famSync('renmo',t,old); if(key==='b_myshop') shToPlaces(t); for(const [k,name] of o.due||[]) lkSet(key+':'+t.id+':'+k,name(t),t[k],'その他',t.pid); }}); }
 /* ページ：[見出し, 場所, 説明, 帳面, 下に足すボタン] */
 const CHP={
   size:['👕 サイズ帳','私と家族 › 家族のプロフィール','本人と家族の服・靴・仕立てのサイズをまとめます。買い物のときに開けば分かります。',['size']],
   pet:['🐶 ペット','私と家族 › 家族のプロフィール','ペットの名前とかかりつけ、ワクチンやトリミング、体重を残します。次の予定日を入れると「期限の一覧」にも出ます。',['pet','petlog']],
-  biyou:['💄 美容・おしゃれ','私と家族 › 家族のプロフィール','化粧品の色番号や期限、肌の調子、美容室の記録を残します。この画面の中身は、家族や輪には共有しません。',['cosme','skin','salon','wish']],
+  biyou:['💄 美容・おしゃれ','私と家族 › 家族のプロフィール','洋服や化粧品の買い物、注文中の物、よく行くお店や通う所、化粧品の色番号、肌の調子を残します。この画面の中身は、家族や輪には共有しません。',['buy','myshop','cosme','salon','skin','wish']],
   sonae:['🧰 もしもの備え','私と家族 › もしものとき','家族に伝えたいこと、保険の一覧、防災グッズ、避難所、葬儀社との契約と連絡先をまとめます。<b>暗証番号・口座番号・カード番号は書かないでください。</b>記録はこのスマホの中だけです。',['moshi','hoken','bousai','hinan','sogisha','sogi'],[['me','🪪 「私のこと」カード（緊急時）'],['wallet','👛 財布をなくした時'],['bosai','⛑️ 防災情報']]],
   kuruma:['🚗 車両管理','生活管理 › 住まい管理','車・バイク・自転車の控えです。車検と保険の期限は「期限の一覧」にも出ます。車検証などは写真で残せます。',['car'],[['menkyo','🪪 免許証と事故・違反の記録']]],
   rireki:['📋 病気と予防接種の控え','健康 › 健康管理','治療中の病気、これまでの病気、予防接種を残します。自分の控えです。',['chiryo','kiou','yobou'],[['health','❤️ 健康管理へ']]],
@@ -78,11 +78,12 @@ const CHP={
 function vChou(id){ const P=CHP[id]; if(!P) return sub('帳面','<p>見つかりませんでした。</p>');
   const [title,crumb,help,books,links]=P; let extra=typeof CHX!=='undefined'&&CHX[id]?CHX[id]():'';
   if(id==='renrakumo') extra=famRenmoBox();
+  if(id==='biyou') extra=shOrders();
   if(id==='butsuji') extra=`<div class="sec"><h3>⛩️ お寺・神社の連絡先</h3>${plRows('寺社')}<button class="btn plain" data-act="pladdji">＋ 足す</button></div>`;
   if(id==='bouhan') extra=sgBox()+`<div class="sec"><h3>知らせを見る</h3><div class="btns"><a class="btn plain" href="https://www.npa.go.jp/bureau/safetylife/sos47/" target="_blank" rel="noopener">詐欺の手口（警察庁）</a><a class="btn plain" href="https://www.google.com/search?q=${encodeURIComponent(((S.set.home&&S.set.home.addr)||'').slice(0,8)+' 不審者情報 警察 公式')}" target="_blank" rel="noopener">近くの不審者情報をさがす</a></div></div>`;
   const lk=(links||[]).map(([r,n])=>`<div class="btns"><button class="btn plain" data-go="${r}">${n}</button></div>`).join('');
   /* もしもの備えは、葬儀をいちばん下にする（本人 12/30）ので、ほかの画面へのボタンは上 */
-  return sub(title,`${more('<p>'+help+'</p>')}${id==='sonae'?lk:''}${books.map(chSec).join('')}${extra}${id==='sonae'?'':lk}`,{crumb,noNext:1});
+  return sub(title,`${more('<p>'+help+'</p>')}${id==='sonae'?lk:''}${id==='biyou'?extra:''}${books.map(chSec).join('')}${id==='biyou'?'':extra}${id==='sonae'?'':lk}`,{crumb,noNext:1});
 }
 document.addEventListener('input',e=>{ const id=e.target.id||''; if(!id.startsWith('ch-b_')) return; const key=id.slice(3); UI['q_'+key]=e.target.value; const l=document.getElementById('chl-'+key); if(l) l.innerHTML=chRows(key); });
 Object.assign(ACTS,{
