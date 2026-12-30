@@ -742,16 +742,86 @@ function vOtayori(k){
 }
 
 /* ---------- 探す ---------- */
+/* 12/30 本人OK（魅力の検証・案1）：ふだんの言葉でも見つかるように、言葉→機能の対応をここに持つ。
+   機能を足したら、その機能を人が呼びそうな言葉を1行足す。n=NODES の id（オフの機能は出ない）、go/act/url=それ以外の行き先。
+   まだ無い機能（ラジオなど）は書かない */
+const SW_TOOL='設定・機能/その他の機能/';
+const SEARCH_WORDS=[
+  {w:'懐中電灯 かいちゅうでんとう 電灯 明かり 灯り 暗い 停電',n:SW_TOOL+'ライト'},
+  {w:'字を大きく 字が小さい 文字を大きく 文字が小さい 文字サイズ 大きい字 見えない 見えにくい 老眼',act:'srfont',em:'🔠',t:'文字の大きさ',d:'BOOTINの字を大きく'},
+  {w:'字を大きく 字が小さい 文字を大きく 文字が小さい 大きい字 見えない 見えにくい 老眼 拡大 ルーペ 拡大鏡',n:SW_TOOL+'虫めがね'},
+  {w:'シルバー 高齢者 字を大きく お年寄り かんたん 簡単 大きいボタン ボタンを大きく',go:'modeset',em:'👵',t:'シルバーに変える',d:'字とボタンが大きい画面'},
+  {w:'道に迷った 迷子 迷った 帰り道 帰れない 帰りたい 家に帰る 自宅',act:'gohome',em:'🏠',t:'家に帰る',d:'自宅まで地図で案内'},
+  {w:'道に迷った 迷子 迷った 現在地 今どこ ここはどこ 駐車した場所 車を停めた',act:'park',em:'📍',t:'現在地メモリー',d:'今いる場所を覚える・地図で見る・送る'},
+  {w:'道案内 行き方 地図 マップ ナビ カーナビ',go:'navi',em:'🧭',t:'ナビ',d:'行き先を入れて地図で案内'},
+  {w:'財布をなくした 財布を落とした 財布がない カードをなくした カードを落とした 紛失 落とし物 盗まれた 盗難',n:'私と家族/プライベート/財布紛失時など'},
+  {w:'スマホをなくした スマホを落とした スマホがない 携帯をなくした 携帯を落とした 紛失 落とし物',act:'findphone',em:'📱',t:'スマホを探す',d:'なくしたスマホの場所を調べる'},
+  {w:'どこに置いた 見つからない 失くした 無くした なくした 物忘れ しまった場所',n:'生活管理/住まい管理/探し物'},
+  {w:'物忘れ 忘れる 忘れっぽい 覚え書き 控え',n:SW_TOOL+'さらっとメモ（メモの一元管理）'},
+  {w:'脳トレ 頭の体操 物忘れ ボケ防止 認知症',go:'brain',em:'🧠',t:'脳トレ',d:'頭の体操の問題'},
+  {w:'認知症 物忘れ 顔が分からない 名前が出ない 名前を忘れた',n:'ビジネス/ビジネス人物帳/顔を覚える'},
+  {w:'認知症 デイサービス ヘルパー ケアマネ 親の世話',n:'私と家族/家族のプロフィール/介護'},
+  {w:'避難所 避難 地震 台風 警報 津波 大雨 災害 防災グッズ 非常食',n:'生活管理/天気・防災/防災情報'},
+  {w:'119 110 救急車 警察 緊急 倒れた 助けて 避難所 避難 災害 171 伝言ダイヤル',go:'moshi',em:'🚨',t:'もしもの時',d:'おたすけ・緊急時カード・近くの避難所・171'},
+  {w:'薬 くすり お薬手帳 飲み忘れ 服薬',n:'健康/健康管理/お薬'},
+  {w:'血圧 体重 体温 脈拍 健康診断 通院',n:'健康/健康管理/健康管理'},
+  {w:'肩こり 腰痛 ヨガ 体操 運動不足',n:'健康/運動管理/ストレッチ動画'},
+  {w:'お金 家計 支出 出費 レシート 節約',n:'生活管理/家計管理/家計管理'},
+  {w:'クーポン 割引 ポイント ポイントカード 節約',n:'生活管理/家計管理/おトク帳'},
+  {w:'遺言 相続 お墓 終活 エンディングノート 葬式 お葬式',n:'私と家族/プライベート/もしものとき'},
+  {w:'香典 法事 法要 命日 お盆',n:'生活管理/住まい管理/仏事'},
+  {w:'孫 赤ちゃん 予防接種 保育園 幼稚園',n:'私と家族/家族のプロフィール/子ども'},
+  {w:'孫 息子 娘 夫 妻 親戚',n:'私と家族/家族のプロフィール/家族のプロフィール'},
+  {w:'電話 電話帳 連絡先 家族に電話 電話番号',go:'famcall',em:'📞',t:'家族に連絡',d:'家族へすぐ電話'},
+  {w:'電話 電話帳 連絡先 住所録 友達 友だち 電話番号',n:'交友・アドレス/人物帳/登録すること'},
+  {w:'写真 アルバム',n:'設定・機能/写真管理/写真管理'},
+  {w:'買い物 買う物 買い忘れ スーパー',n:'生活管理/日常管理/お買い物メモ'},
+  {w:'冷蔵庫 賞味期限 消費期限 献立 おかず',n:'生活管理/日常管理/料理'},
+  {w:'ゴミ ごみ 燃えるゴミ 収集日 粗大ごみ',n:'生活管理/日常管理/ゴミ出し'},
+  {w:'冷蔵庫が壊れた 保証書 説明書 修理 家電',n:'生活管理/住まい管理/家電'},
+  {w:'詐欺 空き巣 不審 戸締まり オレオレ',n:'生活管理/住まい管理/防犯'},
+  {w:'パスワード 暗証番号 ログイン',n:'私と家族/プライベート/パスワード金庫'},
+  {w:'車検 車 自動車 オイル交換 ガソリン代',n:'生活管理/住まい管理/車両管理'},
+  {w:'電車 路線 乗り換え 乗換 時刻表 終電 駅',url:'https://transit.yahoo.co.jp/',em:'🚃',t:'路線検索',d:'Yahoo!の乗換案内を開く'},
+  {w:'翻訳 英語 外国語 通訳',url:GURL.ctrans,em:'🈂️',t:'カメラで翻訳',d:'外国語を日本語に（Google翻訳を開く）'},
+  {w:'漢字 意味 読み方 国語 辞典',go:'dict',em:'📖',t:'辞書',d:'国語・漢和・和英'},
+  {w:'割り勘 電卓 計算 消費税 税込み',n:SW_TOOL+'計算機'},
+  {w:'アラーム 目覚まし 目覚し 知らせて 時間をはかる',n:SW_TOOL+'タイマー'},
+  {w:'読んで 音読 朗読 耳で聞く 声で',n:SW_TOOL+'読み上げ'},
+  {w:'新聞 記事',n:'NEWS・知識/NEWS/分野'},
+  {w:'旅行 観光 しおり 温泉',n:'おたのしみ/旅行/旅行計画'},
+  {w:'日記 日誌',n:'おたのしみ/日記・ブログ/日記'},
+  {w:'機種変更 データが消えた 引き継ぎ 引継ぎ バックアップ 復元',act:'bkgo',em:'💾',t:'バックアップ',d:'データを守る・戻す'}
+];
+/* 空白・大文字小文字・カタカナとひらがなの違いを気にしないでくらべる */
+const swNorm=x=>String(x||'').normalize('NFKC').toLowerCase().replace(/[\s　、。・！？!?]/g,'').replace(/[無失亡]く/g,'なく').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+function wordHits(q){
+  const k=swNorm(q); if(!k) return {ids:[],rows:[]}; const ids=[], rows=[];
+  /* 打った言葉が対応の言葉の始まり（ぴったりも）か、対応の言葉（2文字以上）を含む時に当たり。短い言葉は当たり過ぎないようにする */
+  const hit=w=>{ const x=swNorm(w); return x===k||(k.length>=2&&x.startsWith(k))||(x.length>=3&&k.includes(x)); };
+  for(const e of SEARCH_WORDS){ if(!e.w.split(' ').some(hit)) continue;
+    if(e.go==='modeset'&&S.set.mode==='elder') continue; /* もうシルバーの人には出さない */
+    if(e.n){ if(NODES[e.n]&&!isOff(e.n)&&readyOf(e.n)&&!ids.includes(e.n)) ids.push(e.n); } else rows.push(e); }
+  return {ids,rows};
+}
+const swRow=e=>{ const in_=`<span class="em">${e.em}</span><span class="t"><b>${h(e.t)}</b><span>${h(e.d)}</span></span><span class="go">›</span>`;
+  return e.url?`<a class="row" href="${h(e.url)}" target="_blank" rel="noopener">${in_}</a>`:`<button class="row" ${e.act?`data-act="${e.act}"`:`data-go="${e.go}"`}>${in_}</button>`; };
 function searchRes(q){
   q=(q||'').trim(); let res='';
   if(q){
-    const nodes=Object.values(NODES).filter(n=>!isOff(n.id)&&([n.name,...(n.alias||[])].some(a=>a.includes(q))||(n.items||[]).some(x=>x[0].includes(q)))).slice(0,30);
+    const wh=wordHits(q), nm=n=>[n.name,...(n.alias||[])].some(a=>a.includes(q));
+    /* 順番：①ふだんの言葉の対応 ②名前に入っている ③説明に入っている */
+    const rank=n=>{ const i=wh.ids.indexOf(n.id); return i>=0?i:nm(n)?1000:2000; };
+    const nodes=Object.values(NODES).filter(n=>!isOff(n.id)&&(wh.ids.includes(n.id)||nm(n)||(n.items||[]).some(x=>x[0].includes(q)))).sort((a,b)=>rank(a)-rank(b)).slice(0,30);
+    /* 「近くを探す」の言葉（トイレ・コンビニなど）は、地図で開くボタンを出す */
+    const kq=swNorm(q); const near=kq.length>=2?NEAR.filter(([,n])=>swNorm(n).includes(kq)||kq.includes(swNorm(n))).map(([em,n,g])=>({w:'',url:nearUrl(g),em,t:'近くの'+n,d:'地図で今いる場所の近くを探す'})):[];
+    const quick=near.concat(wh.rows);
     const ppl=S.people.filter(p=>[p.name,p.kana,(p.log||[]).map(x=>x.text).join(' ')].join(' ').includes(q));
     const pls=S.places.filter(p=>plText(p).includes(q));
     const evs=S.events.filter(e=>(e.title+' '+(e.memo||'')).includes(q)).slice(0,20);
     const mms=allMemos().filter(m=>m.text.includes(q)).slice(0,20);
     const sec=(t,arr,f)=>arr.length?`<div class="sec"><h3>${t}（${arr.length}）</h3><div class="list">${arr.map(f).join('')}</div></div>`:'';
-    res=sec('機能',nodes,n=>`<button class="row" data-act="open" data-id="${h(n.id)}"><span class="em">${emojiOf(n.id)}</span><span class="t"><b>${h(n.name)}</b><span>${crumbOf(n.id)}</span></span>${badgeOf(n.id)}</button>`)
+    res=(quick.length?`<div class="sec"><h3>すぐ使える</h3><div class="list">${quick.map(swRow).join('')}</div></div>`:'')+sec('機能',nodes,n=>`<button class="row" data-act="open" data-id="${h(n.id)}"><span class="em">${emojiOf(n.id)}</span><span class="t"><b>${h(n.name)}</b><span>${crumbOf(n.id)}</span></span>${badgeOf(n.id)}</button>`)
       +sec('人',ppl,p=>`<button class="row" data-go="person/${p.id}">${face(p,40)}<span class="t"><b>${h(p.name)}</b></span></button>`)
       +sec('場所',pls,placeRow)
       +sec('予定',evs,e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}</span></span></button>`)
