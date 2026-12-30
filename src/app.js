@@ -99,6 +99,8 @@ function routeView(r){
     case 'ikkatsu': return vIkkatsu();
     case 'kao': return vKao(arg);
     case 'sekai': return vSekai();
+    case 'voice': return vRec(arg);
+    case 'docs': return vDocs();
     case 'benri': return vBenri();
     case 'zatsu': return vZatsu();
     case 'toku': return vToku();
@@ -214,7 +216,7 @@ function after(r){
   const hd=$('#hl-date'); if(hd) hd.addEventListener('change',()=>{ if(hd.value) hGoDate(hd.value); });
   const dw=$('#dict-w'); if(dw) dw.addEventListener('input',()=>{UI.dictW=dw.value.trim(); $$('a[data-dict]').forEach(a=>{a.href=UI.dictW?a.dataset.dict+encodeURIComponent(UI.dictW):'#'; a.querySelector('.t span').textContent=UI.dictW||'言葉を入れてから押します';});});
   kidsAfter();
-  photosAfter(); photoAfter(); turiAfter(); if(typeof bkSnapAfter==='function') bkSnapAfter();
+  photosAfter(); photoAfter(); turiAfter(); filesAfter(); if(typeof bkSnapAfter==='function') bkSnapAfter();
   zipAfter();
   medAfter();
   $$('details.tree[data-red]').forEach(d=>d.addEventListener('toggle',()=>{d.open?UI.openReds.add(d.dataset.red):UI.openReds.delete(d.dataset.red);}));
@@ -405,8 +407,9 @@ const ACTS={
   qphoto:async()=>{},
 };
 function doImport(txt){
-  try{ const j=JSON.parse(txt); if(!j||!j.v||!j.set) throw 0; if(typeof bkSnapPre==='function') bkSnapPre(); const ph=j._photos; if(j._bk&&j._bk.at) j.set.lastBackup=j._bk.at.slice(0,10); delete j._photos; delete j._bk; delete j.vault; S=j; const f=fresh(); for(const k in f) if(S[k]===undefined) S[k]=f[k]; save();
+  try{ const j=JSON.parse(txt); if(!j||!j.v||!j.set) throw 0; if(typeof bkSnapPre==='function') bkSnapPre(); const ph=j._photos, fl=j._files; delete j._files; if(j._bk&&j._bk.at) j.set.lastBackup=j._bk.at.slice(0,10); delete j._photos; delete j._bk; delete j.vault; S=j; const f=fresh(); for(const k in f) if(S[k]===undefined) S[k]=f[k]; save();
     if(ph&&ph.length&&typeof bkRestorePhotos==='function'){ bkRestorePhotos(ph).then(n=>toast('読み込みました（写真'+n+'枚も戻しました）')); } else toast('読み込みました');
+    if(fl&&fl.length) bkRestoreFiles(fl).then(n=>toast('録音・書類'+n+'件も戻しました'));
     stack=['home']; go('home',true); }
   catch(e){ toast('読み込めませんでした。BOOTINで書き出したものか確かめてください'); }
 }
