@@ -106,7 +106,8 @@ const NODES={}; const ROOTS=[];
   const tb='設定・機能/その他の機能';
   /* 12/31 ボイスレコーダーと書類のフォルダー */
   { const id=tb+'/ボイスレコーダー'; if(NODES[tb]&&!NODES[id]){ NODES[id]={id,name:'ボイスレコーダー',lv:'y',kids:[],parent:tb,items:[]}; NODES[tb].kids.push(id); IMPL[id]='voice'; }
-    if(NODES['ビジネス/出張計画/書類とメール']) IMPL['ビジネス/出張計画/書類とメール']='docs'; }
+    if(NODES['ビジネス/出張計画/書類とメール']) IMPL['ビジネス/出張計画/書類とメール']='docs';
+    for(const [n,r] of [['設定・機能/その他の機能/その他の機能','sonota'],['設定・機能/マイルームの設定/自分のページ','mypage']]) if(NODES[n]) IMPL[n]=r; }
   /* 12/8 本人：青枠の柱の名前は「店・施設を探す」（外食だけでなく病院・役所なども） */
   for(const id of ['店・利用施設/お店をネットでさがす','店・利用施設/お店をネットでさがす/お店をネットでさがす']) if(NODES[id]) NODES[id].name='店・施設を探す';
   /* 12/30 本人：「人のカード」「施設のカード」は「詳細を見る」（中のidはそのまま、名前だけ差しかえ） */

@@ -1,0 +1,69 @@
+/* ===== 🚲 走った・歩いた道の記録（GPS、画面を開いている間だけ）／🧰 その他の機能の一覧／🙋 自分のページ（設計図♠♠、12/31） */
+const TK={on:false,watch:null,lock:null,path:[],km:0,start:0,kind:'自転車',timer:0,msg:''};
+const tkDist=(a,b)=>{ const r=Math.PI/180, x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2; return 12742*Math.asin(Math.sqrt(x)); };
+const tkMin=()=>Math.round((Date.now()-TK.start)/60000);
+function tkText(){ const s=Math.floor((Date.now()-TK.start)/1000); return `${TK.km.toFixed(2)} km　${Math.floor(s/60)}分${pad(s%60)}秒`; }
+function tkShape(path){ if(!path||path.length<2) return ''; const k=Math.cos(path[0][0]*Math.PI/180), P=path.map(([a,o])=>[o*k,-a]);
+  const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]), x0=Math.min(...xs), y0=Math.min(...ys), w=Math.max(...xs)-x0, hh=Math.max(...ys)-y0, s=280/Math.max(w,hh,1e-6);
+  const pt=P.map(([x,y])=>[10+(x-x0)*s+(280-w*s)/2,10+(y-y0)*s+(280-hh*s)/2].map(v=>v.toFixed(1))), e=pt[pt.length-1];
+  return `<svg viewBox="0 0 300 300" style="width:100%;max-width:300px;display:block;background:#eef3f6;border-radius:12px;margin:6px 0" role="img" aria-label="通った道の形"><polyline points="${pt.join(' ')}" fill="none" stroke="#2b6cb0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pt[0][0]}" cy="${pt[0][1]}" r="8" fill="#2f855a"/><circle cx="${e[0]}" cy="${e[1]}" r="8" fill="#c53030"/></svg>`; }
+/* Googleマップは途中の点を9つまで */
+function tkMapUrl(path){ const n=path.length, mid=[]; for(let i=1;i<=8;i++){ const p=path[Math.round(i*(n-1)/9)]; if(p) mid.push(p.join(',')); }
+  return `https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=${path[0].join(',')}&destination=${path[n-1].join(',')}&waypoints=${encodeURIComponent(mid.join('|'))}`; }
+const tkMore=x=>x.path&&x.path.length>1?`${tkShape(x.path)}<div class="btns"><a class="btn plain" target="_blank" rel="noopener" href="${tkMapUrl(x.path)}">🗺️ 地図で見る（だいたいの道）</a></div>`:'';
+function tkBox(){ return `<div class="sec"><h3>📍 道を自動で記録</h3><p class="small muted">緑が出発、赤がゴールです。画面を開いている間だけ記録できます。画面を消したり、ほかのアプリに切りかえると止まります。走りながら画面を見ないでください。</p>
+  ${TK.on?`<p style="text-align:center;font-size:1.6rem" aria-live="polite"><b id="tk-now">${tkText()}</b></p><p class="small muted" id="tk-msg">${TK.msg}</p><button class="btn big" style="width:100%;background:#c0392b;color:#fff" data-act="tkstop">⏹ 終わって残す</button>`
+  :`<div class="btns"><button class="btn" data-act="tkgo" data-k="自転車">🚲 自転車で始める</button><button class="btn" data-act="tkgo" data-k="歩き">🚶 歩きで始める</button></div>`}</div>`; }
+function tkPoint(p){ if(!TK.on) return; const c=p.coords, msg=document.getElementById('tk-msg');
+  if(c.accuracy>50){ TK.msg='場所の精度が低いので、少し待っています（屋外だと良くなります）'; if(msg) msg.textContent=TK.msg; return; }
+  const q=[+c.latitude.toFixed(5),+c.longitude.toFixed(5)], last=TK.path[TK.path.length-1];
+  if(last){ const d=tkDist(last,q); if(d<Math.max(.008,c.accuracy/2000)) return; TK.km+=d; }
+  TK.path.push(q); TK.msg='記録しています'; if(msg) msg.textContent=TK.msg; }
+async function tkGo(kind){
+  if(TK.on) return; if(!navigator.geolocation){ toast('このスマホでは場所がわかりません'); return; }
+  Object.assign(TK,{on:true,path:[],km:0,start:Date.now(),kind,msg:'場所を調べています…'});
+  TK.watch=navigator.geolocation.watchPosition(tkPoint,e=>{ if(e.code===1){ tkEnd(true); toast('場所を使う許可が必要です'); render(); } },{enableHighAccuracy:true,maximumAge:0});
+  TK.timer=setInterval(()=>{ const el=document.getElementById('tk-now'); if(el) el.textContent=tkText(); },1000);
+  render();
+  try{ if('wakeLock' in navigator) TK.lock=await navigator.wakeLock.request('screen'); }catch(e){}
+}
+function tkEnd(discard){ if(!TK.on) return; TK.on=false; navigator.geolocation.clearWatch(TK.watch); clearInterval(TK.timer); try{ TK.lock&&TK.lock.release(); }catch(e){} TK.lock=null;
+  if(discard) return;
+  if(TK.path.length<2){ toast('道を記録できませんでした（動いていないか、場所が分かりませんでした）'); return; }
+  const step=Math.max(1,Math.ceil(TK.path.length/300)), path=TK.path.filter((_,i)=>i%step===0||i===TK.path.length-1);
+  S.b_bike=S.b_bike||[]; S.b_bike.push({id:uid(),kind:TK.kind,name:TK.kind==='歩き'?'歩いた道':'自転車で走った道',date:today(),km:String(Math.round(TK.km*100)/100),min:String(Math.max(1,tkMin())),path}); save(); toast('✅ 記録を残しました'); }
+/* 画面を離れたら、そこまでを残して止める */
+addEventListener('hashchange',()=>{ if(TK.on&&!/chou\/bike/.test(location.hash)) tkEnd(); });
+/* ---- その他の機能の一覧（今ある画面への入口をまとめる） ---- */
+function vSonota(){
+  const addr=((S.set.home&&S.set.home.addr)||'').slice(0,8);
+  const R=(em,t,d,go,url)=>`<${url?`a class="row" style="text-decoration:none;color:inherit" href="${h(url)}" ${/^https/.test(url)?'target="_blank" rel="noopener"':''}`:`button class="row" data-go="${go}"`}><span class="em">${em}</span><span class="t"><b>${t}</b><span>${d}</span></span></${url?'a':'button'}>`;
+  return sub('🧰 その他の機能',`<div class="list">${[
+    R('📖','辞書','国語・漢和・和英','dict'), R('🌐','翻訳','外国の言葉','node/NEWS・知識/翻訳'),
+    R('🗺️','地図とナビ','Googleマップを開く','','https://www.google.com/maps'), R('🚃','路線検索','Yahoo!の乗換案内','','https://transit.yahoo.co.jp/'),
+    R('🔢','計算機','割り勘もできます','tools/calc'), R('🌏','海外の時間','世界の時計','tools/world'), R('✉️','メール','スマホのメールを開く','','mailto:'),
+    R('🎙️','ボイスレコーダー','声を録音して残す','voice'), R('🔐','パスワード金庫','鍵をかけてしまう','vault'), R('🏦','ローン状況','鍵をかけられます','chou/loan'),
+    R('🧳','旅行の計画','行き先と予定をまとめる','trips'), R('🏨','宿をさがす','楽天トラベルを開く','','https://travel.rakuten.co.jp/'),
+    R('📰','ニュース','分野を選んで読む','news'), R('🎪','地域のイベント','住んでいる町の催しを調べる','','https://www.google.com/search?q='+encodeURIComponent(addr+' イベント 今週'))
+  ].join('')}</div>`,{crumb:'設定・機能',noNext:1});
+}
+/* ---- 自分のページ：名前・勤め先・所属はマイプロフィールと同じ記録（二度入力しない） ---- */
+function vMypage(){
+  const m=S.set.me, line=(a,b)=>b?`<div style="margin-bottom:8px"><span class="small muted">${a}</span><br>${h(b).replace(/\n/g,'<br>')}</div>`:'';
+  const link=m.link&&/^https?:\/\//.test(m.link)?m.link:'';
+  const aff=[m.work,...(m.groups||[])].filter(Boolean).join('\n');
+  return sub('🙋 自分のページ',`<div class="sec" style="text-align:center">${m.icon?`<img src="${m.icon}" alt="アイコン" style="width:110px;height:110px;border-radius:50%;object-fit:cover">`:'<div style="font-size:64px">🙂</div>'}
+      <div style="font-size:1.5rem;font-weight:800">${h(m.name||'（名前はまだ）')}</div>
+      <label class="btn plain">📷 アイコンの写真を選ぶ<input type="file" accept="image/*" class="my-icon" hidden></label></div>
+    <div class="sec">${line('ひとこと・PR',m.pr)}${line('勤め先・所属',aff)}${link?`<div class="btns"><a class="btn plain" target="_blank" rel="noopener" href="${h(link)}">🔗 私のリンク</a></div>`:''}
+      <button class="btn big" style="width:100%" data-act="myedit">✏️ PRとリンクを直す</button><div class="btns"><button class="btn plain" data-go="profile">名前・勤め先はマイプロフィールで直す</button></div></div>
+    <div class="sec"><h3>私の利用サイト</h3>${(S.sites||[]).map(x=>`<a class="btn plain" ${/^https?:/.test(x.url)?'target="_blank" rel="noopener"':''} href="${h(x.url)}">${h(x.name)}</a>`).join(' ')||'<p class="small muted">まだありません。</p>'}<div class="btns"><button class="btn plain" data-go="sites">📦 アプリBOXで足す・直す</button></div></div>`,{crumb:'設定・機能 › マイルームの設定',noNext:1});
+}
+document.addEventListener('change',async e=>{ const t=e.target; if(!t.classList||!t.classList.contains('my-icon')) return; const f=t.files&&t.files[0]; if(!f) return;
+  try{ S.set.me.icon=await shrink(f,240,.8); save(); toast('✅ 登録しました'); render(); }catch(err){ toast('写真を読み込めませんでした'); } });
+function myEdit(){ recEdit({title:'自分のページ',isNew:false,val:S.set.me,doneMsg:'✅ 直しました',fields:[{k:'pr',label:'ひとこと・PR文',type:'area'},{k:'link',label:'私のリンク（https://〜）'}],
+  save:v=>{ if(v.link&&!/^https?:\/\//.test(v.link)){ toast('リンクは https:// から入れてください'); return false; } Object.assign(S.set.me,v); }}); }
+Object.assign(ACTS,{
+  tkgo:(el,d)=>tkGo(d.k), tkstop:()=>{ tkEnd(); render(); },
+  myedit:()=>myEdit()
+});

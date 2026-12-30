@@ -13,7 +13,7 @@ chb('megane',{t:'👓 メガネ・コンタクトの度数',add:'足す',rec:1,f
 chb('kenketsu',{t:'🩸 献血・人間ドック',add:'足す',rec:1,ph:1,f:[chS('kind','種類',['献血','人間ドック','健康診断']),chT('name','場所',{pl:'医療',req:1}),chD('date','日にち'),chD('next','次の予定'),chT('memo','結果・ひとこと')],due:[['next',x=>x.kind]]});
 /* 運動 */
 chb('menu',{t:'🏋️ 自分のメニュー',add:'種目を足す',f:[chT('name','種目（例：スクワット）',{req:1}),chN('rep','回数'),chN('set','セット'),chS('wd','曜日',chWD)]});
-chb('bike',{t:'🚲 走った記録',add:'記録を足す',rec:1,sum:L=>'合計 '+chSum(L,'km')+' km',f:[chT('name','ルート・行き先',{req:1}),chD('date','日にち'),chN('km','距離（km）'),chN('min','時間（分）'),chT('memo','ひとこと')]});
+chb('bike',{t:'🚲 走った・歩いた記録',map2:x=>tkMore(x),add:'記録を足す',rec:1,sum:L=>'合計 '+chSum(L,'km')+' km',f:[chT('name','ルート・行き先',{req:1}),chS('kind','どちら',['自転車','歩き']),chD('date','日にち'),chN('km','距離（km）'),chN('min','時間（分）'),chT('memo','ひとこと')]});
 chb('yoyaku',{t:'📅 体育館・コートの予約の控え',add:'予約を足す',rec:1,f:[chT('name','施設',{pl:'運動',req:1}),chD('date','使う日'),chT('time','時間'),chT('sport','種目'),chT('memo','ひとこと')]});
 chb('studio',{t:'📸 教室のスケジュール（写真）',add:'足す',ph:1,f:[chT('name','クラブ・教室の名前',{req:1}),chT('memo','ひとこと')]});
 /* お付き合い */
@@ -44,7 +44,7 @@ Object.assign(CHP,{
   fkaigo:['🦽 家族の介護','私と家族 › 家族のこと','介護の様子と、おでかけで通った道を残します。',['fkaigo','kaigodoc','odekake'],[['josei','📝 助成の券と認定の更新日'],['tsusho','🚐 通所の毎日と施設からの連絡']]],
   tenken:['🩺 歯・目・耳の点検','健康 › 健康管理','歯医者・目・耳の点検、メガネの度数、献血や人間ドックを残します。次の目安は「カード・書類と期限」にも出ます。',['kenshin','megane','kenketsu']],
   menu:['🏋️ トレーニングメニュー','健康 › 運動管理','自分の種目・回数・曜日を決めます。下の「今日やった」に○を付けられます。',['menu']],
-  bike:['🚲 自転車の走行記録','健康 › 運動管理','走った距離と時間、ルートを手で入れて残します。地図の自動記録はまだありません。',['bike']],
+  bike:['🚲 自転車・歩きの記録','健康 › 運動管理','走ったり歩いたりした距離と時間を残します。「道を自動で記録」を使うか、手で入れます。',['bike']],
   gym:['🏟️ 体育館・スポーツ施設','健康 › 運動管理','使う施設、予約の控え、教室の予定表の写真をまとめます。予約は自治体などのページでしてください。ここからは予約しません。',['yoyaku','studio']],
   tsukiai:['💐 お付き合いの記録','交友・アドレス › まとめて使う','贈った物・お見舞い・お悔やみと、割り勘・立て替えを残します。「贈答の記録」と同じ記録です。',['gift','warikan']],
   shinko:['📋 会の進行と係','交友・アドレス › 幹事帳','送別会などの進行と係を決めます。係の人に頼む文はコピーしてLINEやメールに貼れます。',['shinko','kakari']],
@@ -58,6 +58,7 @@ Object.assign(CHP,{
 CHP.hokoku=CHP.kiroku;
 /* 進行表は印刷できる。メニューは今日の○を付ける */
 const CHX={
+  bike:()=>tkBox(),
   shinko:()=>'<div class="btns"><button class="btn plain" data-act="chprint">🖨️ 進行表を印刷・PDF</button></div><div class="btns"><button class="btn plain" data-go="kanji">🍻 幹事帳へ</button></div>',
   menu:()=>{ const t=today(), w='日月火水木金土'[parseD(t).getDay()], L=(S.b_menu||[]).filter(x=>!x.wd||x.wd==='毎日'||x.wd===w);
     return `<div class="sec"><h3>今日やった（${w}曜日）</h3>${L.map(x=>`<label class="ck" style="display:block;margin:8px 0"><input type="checkbox" data-chday="${x.id}" ${(x.log||[]).includes(t)?'checked':''}> ${h(x.name)}${x.rep?' '+h(x.rep)+'回':''}${x.set?' × '+h(x.set):''}</label>`).join('')||'<p class="small muted">今日の種目はありません。</p>'}</div>`; },

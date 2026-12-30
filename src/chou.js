@@ -51,7 +51,7 @@ function chRows(key,only){ const o=CHB[key], q=only?'':(UI['q_'+key]||'').trim()
   if(o.rec) L=L.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const first=o.f.find(f=>f.req)||o.f[0];
   return L.map(x=>`<div style="margin:0 0 18px"><h4 style="margin:0 0 4px">${h(x[first.k]?chVal(first,x[first.k]):'')}</h4>${o.f.filter(f=>f!==first&&x[f.k]&&!(o.hide||[]).includes(f.k)).map(f=>chLine(f,x)).join('')}${o.hide&&o.hide.some(k=>x[k])?`<details><summary>答えを見る</summary>${o.f.filter(f=>o.hide.includes(f.k)&&x[f.k]).map(f=>chLine(f,x)).join('')}</details>`:''}${o.act?`<div class="btns"><button class="btn plain" data-act="chact" data-b="${key}" data-id="${x.id}">${o.act[1]}</button></div>`:''}${o.copy?`<div class="btns"><button class="btn plain" data-act="chcopy" data-b="${key}" data-id="${x.id}">📋 文をコピー</button></div>`:''}
-    ${o.f.filter(f=>f.pl).map(f=>plLink(x,f.k)).join(' ')}${key==='b_cosme'&&x.state==='もうすぐ無くなる'?`<div class="btns"><button class="btn plain" data-act="cosbuy" data-id="${x.id}">🛒 お買い物メモに入れる</button></div>`:''}${o.more&&o.more(x)?`<div><b>${o.more(x)}</b></div>`:''}${(o.due||[]).map(([k])=>lkLine(key+':'+x.id+':'+k)).join('')}${o.map&&(x[o.map]||x.name)?`<div class="btns"><a class="btn plain" href="${mapUrl(x[o.map]||x.name)}" target="_blank" rel="noopener">🗺️ 地図</a></div>`:''}${o.ph?lkPh(key,x):''}${o.links&&o.links(x)?`<div class="btns">${o.links(x)}</div>`:''}
+    ${o.f.filter(f=>f.pl).map(f=>plLink(x,f.k)).join(' ')}${key==='b_cosme'&&x.state==='もうすぐ無くなる'?`<div class="btns"><button class="btn plain" data-act="cosbuy" data-id="${x.id}">🛒 お買い物メモに入れる</button></div>`:''}${o.map2?o.map2(x):''}${o.more&&o.more(x)?`<div><b>${o.more(x)}</b></div>`:''}${(o.due||[]).map(([k])=>lkLine(key+':'+x.id+':'+k)).join('')}${o.map&&(x[o.map]||x.name)?`<div class="btns"><a class="btn plain" href="${mapUrl(x[o.map]||x.name)}" target="_blank" rel="noopener">🗺️ 地図</a></div>`:''}${o.ph?lkPh(key,x):''}${o.links&&o.links(x)?`<div class="btns">${o.links(x)}</div>`:''}
     <div class="btns kbe"><button class="mini edit" data-act="chedit" data-b="${key}" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="chdel" data-b="${key}" data-id="${x.id}">削除</button></div></div>`).join('')||(q?'<p class="small muted">見つかりませんでした。</p>':'');
 }
 function chSec(id){ const key='b_'+id, o=CHB[key];
@@ -86,7 +86,7 @@ function vChou(id){ const P=CHP[id]; if(!P) return sub('帳面','<p>見つかり
   if(id==='engei'){ const n=(S.b_shumi||[]).filter(x=>x.kind==='園芸・家庭菜園').length; extra=`<div class="sec"><h3>📔 写真つきの記録</h3><button class="btn plain" data-act="smengei">趣味の記録帳（園芸）を開く${n?'（'+n+'件）':''}</button></div>`; }
   const lk=(links||[]).map(([r,n])=>`<div class="btns"><button class="btn plain" data-go="${r}">${n}</button></div>`).join('');
   /* 終活関連は、葬儀をいちばん下にする（本人 12/30）ので、ほかの画面へのボタンは上 */
-  return sub(title,`${more('<p>'+help+'</p>')}${id==='sonae'?lk:''}${id==='biyou'?extra:''}${books.map(chSec).join('')}${id==='biyou'?'':extra}${id==='sonae'?'':lk}`,{crumb,noNext:1});
+  return sub(title,`${more('<p>'+help+'</p>')}${id==='sonae'?lk:''}${id==='biyou'?extra:''}${id==='bike'?extra:''}${books.map(chSec).join('')}${id==='biyou'||id==='bike'?'':extra}${id==='sonae'?'':lk}`,{crumb,noNext:1});
 }
 document.addEventListener('input',e=>{ const id=e.target.id||''; if(!id.startsWith('ch-b_')) return; const key=id.slice(3); UI['q_'+key]=e.target.value; const l=document.getElementById('chl-'+key); if(l) l.innerHTML=chRows(key); });
 Object.assign(ACTS,{
