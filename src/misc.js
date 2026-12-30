@@ -67,3 +67,18 @@ Object.assign(ACTS,{
   tkgo:(el,d)=>tkGo(d.k), tkstop:()=>{ tkEnd(); render(); },
   myedit:()=>myEdit()
 });
+
+/* ---- 今週の体のまとめ（挑戦表の一番上。もとの記録を見に行くだけで、写しは作らない） ---- */
+function wkBox(){
+  const days=krDays(7), from=days[0], inW=x=>x.date>=from&&x.date<=today(), sum=(L,k)=>Math.round(L.reduce((a,x)=>a+(Number(String(x[k]||'').normalize('NFKC'))||0),0)*10)/10;
+  const sl=days.map(d=>Number(((S.hl||{})[d]||{}).sl)||0).filter(Boolean), ex=(S.exercises||[]).filter(inW), bk=(S.b_bike||[]).filter(inW), meals=(S.meals||[]).filter(x=>inW(x)&&x.kcal);
+  const menu=(S.b_menu||[]).reduce((a,x)=>a+(x.log||[]).filter(d=>d>=from&&d<=today()).length,0), kd=new Set(meals.map(x=>x.date)).size;
+  const row=(em,t,v,go)=>`<button class="row" data-go="${go}"><span class="em">${em}</span><span class="t"><b>${t}</b><span>${v}</span></span></button>`;
+  return `<div class="sec"><h3>📊 今週の体（この7日）</h3><div class="list">${[
+    row('😴','睡眠',sl.length?'1日平均 '+(Math.round(sl.reduce((a,b)=>a+b,0)/sl.length*10)/10)+'時間（'+sl.length+'日分）':'まだ記録なし','undo'),
+    row('🏊','運動',ex.length?ex.length+'回　'+sum(ex,'min')+'分':'まだ記録なし','undo'),
+    row('🚲','自転車・歩き',bk.length?sum(bk,'km')+' km　'+sum(bk,'min')+'分':'まだ記録なし','chou/bike'),
+    row('💪','トレーニングメニュー',menu?'「今日やった」'+menu+'回':'まだ記録なし','chou/menu'),
+    row('🍱','食事のカロリー',kd?'入れた日の1日平均 '+Math.round(sum(meals,'kcal')/kd).toLocaleString()+' kcal（'+kd+'日分）':'「食の記録」に入れると出ます','shoku')
+  ].join('')}</div></div>`;
+}

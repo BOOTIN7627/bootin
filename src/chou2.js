@@ -73,3 +73,11 @@ Object.assign(ACTS,{ chprint:()=>window.print(),
     if(CHB[d.b].act[0]==='todo'){ const L=String(x.todo||'').split('\n').map(t=>t.trim()).filter(Boolean); if(!L.length){ toast('「やること」の欄が空です'); return; } if(x.sent===x.todo){ toast('もう送ってあります'); return; }
       S.todos=S.todos||[]; for(const t of L) S.todos.push({id:uid(),t,due:'',rep:'',done:false}); x.sent=x.todo; save(); toast('✅ '+L.length+'件を「やること」に入れました'); }
     else { if(!x.date){ toast('先に日にちを入れてください'); return; } S.events=S.events.filter(e=>e.id!==x.evId); const e={id:uid(),title:x.name,date:x.date,time:'',etime:'',rep:'',place:'',placeId:'',people:[],memo:x.memo||'',cat:'work'}; S.events.push(e); x.evId=e.id; save(); toast('✅ カレンダーに入れました'); } } });
+
+/* ---- ふるさと・ゆかりの地 ---- */
+const fsLinks=x=>{ const q=encodeURIComponent(x.name), a=(u,t)=>`<a class="btn plain" target="_blank" rel="noopener" href="${u}">${t}</a>`;
+  return `<div class="btns">${a('https://news.google.com/search?hl=ja&gl=JP&ceid=JP:ja&q='+q,'📰 ニュース')}${a('https://www.google.com/search?q='+q+encodeURIComponent(' イベント 今月'),'🎪 催し')}${a('https://www.google.com/maps/search/?api=1&query='+q,'🗺️ 地図')}</div>`; };
+chb('furusato',{t:'🏞️ ふるさと・ゆかりの地',add:'地名を足す',map2:fsLinks,f:[chT('name','地名（例：岡山市）',{req:1}),chT('rel','どんな縁',{list:()=>['ふるさと','実家','住んでいた所','家族がいる所','旅で好きになった所']}),chT('memo','思い出・ひとこと')]});
+CHP.furusato=['🏞️ ふるさと・ゆかりの地','私と家族 › 自分のこと','地名を登録すると、その土地のニュースや催し、地図をすぐ開けます。',['furusato'],[['benri','🗾 各県の城と名物を見る']]];
+CHX.furusato=()=>{ const from=(S.set.me||{}).from; return from&&!(S.b_furusato||[]).some(x=>x.name===from)?`<div class="btns"><button class="btn plain" data-act="fsfrom">出身地の「${h(from)}」を足す</button></div>`:''; };
+Object.assign(ACTS,{ fsfrom:()=>{ const from=(S.set.me||{}).from; if(!from) return; S.b_furusato=S.b_furusato||[]; S.b_furusato.push({id:uid(),name:from,rel:'ふるさと'}); save(); toast('✅ 登録しました'); render(); } });

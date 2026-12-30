@@ -25,6 +25,7 @@ function vChosen(){
   const pts=krDays(90).filter(d=>S.hl&&S.hl[d]&&S.hl[d].w).map(d=>[d,Number(S.hl[d].w)]);
   const ch=(S.quits||[]).map(x=>{ const n=Math.max(0,Math.round((parseD(today())-parseD(x.date))/864e5)); return `<div style="margin:0 0 16px"><h4 style="margin:0 0 4px">${h(x.what)}</h4><div><b>${n}日 続いています</b>（${jpDate(x.date)}から）</div><button class="btn plain" data-act="qtreset" data-id="${x.id}">今日から数え直す</button>${lkBtns('qt',x.id)}</div>`; }).join('');
   return sub('🏆 挑戦表',`${more('<p>禁煙・禁酒などは、始めた日から何日続いたかを数えます。</p><p>ダイエットは、毎日の体重の線と目標を並べて見ます。体重は「健康管理の毎日の記録」と同じ物なので、どちらに入れても1回で済みます。</p>')}
+    ${wkBox()}
     <div class="sec"><h3>⚖️ 体重と目標</h3>${last?`<div>いま <b>${last} kg</b>${goal?`　目標 ${goal} kg　<b>${last>goal?'あと '+(Math.round((last-goal)*10)/10)+' kg':'目標に届いています'}</b>`:''}</div>`:'<p class="small muted">まだ体重の記録がありません。</p>'}
       <div class="btns"><button class="btn" data-act="wtoday">今日の体重を入れる</button><button class="btn plain" data-act="wgoal">目標を決める</button></div>
       ${pts.length>1?lineChart([{name:'体重',color:'#2E8B57',pts}],{label:'体重のグラフ（90日）'}):''}</div>
@@ -54,12 +55,12 @@ function vNikki(){ return sub('📓 日記',`${more('<p>文と写真1枚の、�
   <button class="btn big" style="width:100%" data-act="nknew">＋ 今日の日記を書く</button>${(S.diary||[]).length>5?searchBox('nk-q','言葉でさがす',UI.nkq):''}<div class="btns"><button class="btn plain" data-go="docs">📁 付けた書類を見る</button></div><div id="nk-list">${nkRows()}</div>`,{crumb:'おたのしみ › 日記・ブログ',noNext:1}); }
 const nkForm=x=>krForm('日記','diary',x,{date:today()},[{k:'date',label:'日にち',type:'date',req:1},{k:'text',label:'今日のこと',type:'area',req:1}]);
 function mlRows(){ const q=(UI.mlq||'').trim(), f=UI.mlc||''; const L=krList('meals').filter(x=>(!f||x.cat===f)&&(!q||[x.name,x.shop,x.memo].join(' ').includes(q)));
-  return L.slice(0,60).map(x=>`<div class="sec"><h3 style="margin:0 0 4px">${h(x.name)}</h3><div>${krStars(Number(x.score)||0)}</div>${lkSmall([jpDate(x.date),x.cat,x.shop,x.memo])}${krImg(x)}<div class="btns">${krPhBtn('meals',x)}</div>${lkBtns('ml',x.id)}</div>`).join('')||`<p class="small muted">${q||f?'見つかりませんでした。':'まだありません。'}</p>`; }
+  return L.slice(0,60).map(x=>`<div class="sec"><h3 style="margin:0 0 4px">${h(x.name)}</h3><div>${krStars(Number(x.score)||0)}</div>${lkSmall([jpDate(x.date),x.cat,x.shop,x.kcal&&x.kcal+' kcal',x.memo])}${krImg(x)}<div class="btns">${krPhBtn('meals',x)}</div>${lkBtns('ml',x.id)}</div>`).join('')||`<p class="small muted">${q||f?'見つかりませんでした。':'まだありません。'}</p>`; }
 function vShoku(){ const cats=[...new Set((S.meals||[]).map(x=>x.cat))];
   return sub('🍱 食の記録',`${more('<p>食べた物を、写真・分類・星で残します。「あの店のあれ」を後でさがせます。記録はこのスマホの中だけです。</p>')}
-  <button class="btn big" style="width:100%" data-act="mlnew">＋ 食べた物を足す</button>${(S.meals||[]).length>5?searchBox('ml-q','料理やお店でさがす',UI.mlq):''}
+  <button class="btn big" style="width:100%" data-act="mlnew">＋ 食べた物を足す</button><div class="btns"><button class="btn plain" data-go="chou/biyou">💇 美容室・服の買い物の記録</button><button class="btn plain" data-go="chou/size">👕 服と靴のサイズ</button></div>${(S.meals||[]).length>5?searchBox('ml-q','料理やお店でさがす',UI.mlq):''}
   ${cats.length>1?`<div class="btns">${['',...cats].map(c=>`<button class="mini" data-act="mlcat" data-c="${h(c)}">${(UI.mlc||'')===c?'✓ ':''}${c?h(c):'全部'}</button>`).join('')}</div>`:''}<div id="ml-list">${mlRows()}</div>`,{crumb:'店・利用施設',noNext:1}); }
-const mlForm=x=>krForm('食べた物','meals',x,{date:today(),cat:MEAL_CATS[0],score:'3'},[{k:'name',label:'料理の名前',req:1},{k:'date',label:'日にち',type:'date',req:1},{k:'cat',label:'分類',type:'select',opts:MEAL_CATS.map(v=>[v,v])},{k:'score',label:'星',type:'select',opts:[5,4,3,2,1].map(n=>[n,krStars(n)])},{k:'shop',label:'お店（家なら空で）'},{k:'memo',label:'ひとこと'}]);
+const mlForm=x=>krForm('食べた物','meals',x,{date:today(),cat:MEAL_CATS[0],score:'3'},[{k:'name',label:'料理の名前',req:1},{k:'date',label:'日にち',type:'date',req:1},{k:'cat',label:'分類',type:'select',opts:MEAL_CATS.map(v=>[v,v])},{k:'score',label:'星',type:'select',opts:[5,4,3,2,1].map(n=>[n,krStars(n)])},{k:'shop',label:'お店（家なら空で）',pl:'外食'},{k:'kcal',label:'カロリー（分かれば、kcal）',type:'num'},{k:'memo',label:'ひとこと'}]);
 function krPhoto(l,x){
   document.querySelectorAll('#kr-file').forEach(e=>e.remove());
   const f=document.createElement('input'); f.type='file'; f.accept='image/*'; f.id='kr-file'; f.hidden=true; document.body.appendChild(f);
