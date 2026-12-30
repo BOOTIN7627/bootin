@@ -86,5 +86,37 @@ Object.assign(ACTS,{
   lnsame:(el,d)=>{ const f=famFind(S.family,d.n)||famFind(S.kids,d.n); if(!f||!f.ask) return; f.personId=f.ask; delete f.ask; delete f.syn; save(); toast('✅ つなぎました'); render(); },
   lnother:(el,d)=>{ const f=famFind(S.family,d.n)||famFind(S.kids,d.n); if(!f||!f.ask) return; f.notSame=(f.notSame||[]).concat(f.ask); delete f.ask; save(); toast('✅ 別の人にしました'); render(); }
 });
+/* ===== 分類の整理⑤：店・病院・教室の欄は、施設帳から選ぶ =====
+   欄に pl:'分け方' を付けると、施設帳の名前が候補に出る。帳面にない名前は「施設帳にも入れる」の印で1回だけ足す。
+   記録には欄の名前はそのまま残し、つなぐ印（欄の名前＋Pid）を足す。施設帳で名前を直すと、記録の名前もそろう */
+const plByName=n=>n?famFind(S.places,n):null;
+const plNames=big=>[...S.places].sort((a,b)=>(b.big||[]).includes(big)-(a.big||[]).includes(big)).map(p=>p.name);
+function plFieldHtml(f,val){ const id='re-'+f.k;
+  return `<div class="f"><label for="${id}">${f.label}</label><input id="${id}" name="${f.k}" list="${id}-l" value="${h(val)}" ${f.req?'required':''} autocomplete="off" data-pl="${f.k}" placeholder="打つと、施設帳の名前が出ます"><datalist id="${id}-l">${[...new Set((f.list?f.list():[]).concat(plNames(f.pl)))].map(n=>`<option value="${h(n)}">`).join('')}</datalist>
+    <div class="small" data-plhint="${f.k}" style="margin-top:4px" ${val&&!plByName(val)?'':'hidden'}><label class="ck"><input type="checkbox" name="pl_${f.k}" ${val?'':'checked'}> 施設帳にも入れる</label></div></div>`;
+}
+document.addEventListener('input',e=>{ const k=e.target.dataset&&e.target.dataset.pl; if(!k) return; const b=e.target.closest('.f').querySelector('[data-plhint]'); if(!b) return;
+  const show=!!e.target.value.trim()&&!plByName(e.target.value); if(show&&b.hidden) b.querySelector('input').checked=true; b.hidden=!show; });
+/* 登録の時：つなぐ印を付ける。印のある新しい名前は施設帳に足す */
+function plApply(fields,out,fd){
+  for(const f of fields){ if(!f.pl) continue; const n=out[f.k]; let p=plByName(n);
+    if(n&&!p&&fd.get('pl_'+f.k)){ p={id:uid(),log:[],name:n,big:[f.pl],genre:[],addr:'',pref:'',city:'',tel:(f.plTel&&out[f.plTel])||'',hp:'',hours:'',score:0,often:false,want:false,silver:false}; S.places.push(p); toast('✅ 施設帳にも入れました'); }
+    out[f.k+'Pid']=p?p.id:''; }
+}
+/* つなぐ欄のある記録（帳面は CHB から、その他はここに並べる） */
+function plTargets(){
+  const out=[]; for(const key in CHB){ const fs=CHB[key].f.filter(f=>f.pl); if(fs.length) for(const x of S[key]||[]) for(const f of fs) out.push([x,f.k]); }
+  for(const x of S.goods||[]) out.push([x,'shop']); if(S.care) out.push([S.care,'fac']);
+  return out;
+}
+function plSync(){
+  let ch=false;
+  for(const [x,k] of plTargets()){ const v=x[k]; if(!v) continue; const pid=x[k+'Pid'];
+    if(pid){ const p=S.places.find(y=>y.id===pid); if(p&&p.name!==v){ x[k]=p.name; ch=true; } else if(!p){ x[k+'Pid']=''; ch=true; } }
+    else if(pid===undefined){ const p=plByName(v); if(p){ x[k+'Pid']=p.id; ch=true; } } }
+  return ch;
+}
+const plLink=(x,k)=>{ const p=x[k+'Pid']&&S.places.find(y=>y.id===x[k+'Pid']); return p?`<button class="mini" data-go="place/${p.id}">📒 ${h(p.name)}（施設帳）</button>`:''; };
+
 /* 人を選ぶ欄に出す名前（家族と人物帳） */
 const allNames=()=>[...new Set([...famNames(),...S.people.map(p=>p.name)])];

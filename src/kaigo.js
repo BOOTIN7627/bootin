@@ -45,7 +45,7 @@ document.addEventListener('change',e=>{ const t=e.target;
   if(t.id==='cr-every'){ cr().bathEvery=+t.value; save(); toast('✅ 登録しました'); render(); }
   else if(t.dataset&&t.dataset.bag){ const x=lkGet('careBag',t.dataset.bag); if(x){ x.on=t.checked?today():''; save(); } } });
 Object.assign(ACTS,{
-  crfac:()=>CR_F('施設と担当',cr(),[{k:'fac',label:'通っている施設'},{k:'staff',label:'担当の人'},{k:'cm',label:'ケアマネの名前'},{k:'cmtel',label:'ケアマネの電話番号',type:'tel'}],v=>{ Object.assign(cr(),v); }),
+  crfac:()=>CR_F('施設と担当',cr(),[{k:'fac',label:'通っている施設',pl:'介護'},{k:'staff',label:'担当の人'},{k:'cm',label:'ケアマネの名前'},{k:'cmtel',label:'ケアマネの電話番号',type:'tel'}],v=>{ Object.assign(cr(),v); }),
   crdays:()=>CR_F('利用日と送迎',cr(),[{k:'days',label:'通う曜日',type:'checks',opts:CR_WD.map((w,i)=>[i,w])},{k:'t1',label:'迎えの時刻',type:'time'},{k:'t2',label:'送りの時刻',type:'time'}],v=>{ const c=cr(); v.days=v.days.map(Number); Object.assign(c,v);
     const old=c.evIds||[]; S.events=S.events.filter(e=>!old.includes(e.id));
     c.evIds=v.days.map(w=>{ const d=new Date(); d.setDate(d.getDate()+(w-d.getDay()+7)%7); const e=crEv({title:'デイサービス'+(c.fac?'（'+c.fac+'）':''),date:ymd(d),time:v.t1,etime:v.t2,cat:'health',rep:'w'}); S.events.push(e); return e.id; }); }),

@@ -8,7 +8,7 @@ const shUrl=u=>/^https?:\/\//.test(u||'')?u:'';
 chb('myshop',{t:'🏬 お店・通う所（ネットショップと実際のお店）',add:'お店を足す',find:1,f:[chT('name','お店の名前',{req:1,list:()=>shNames()}),chS('way','どんな所',SH_WAY),chS('cat','分類',SH_CAT),chT('brand','扱っているブランド'),chT('url','ホームページのアドレス（ネットショップなど）'),chT('tel','電話',{type:'tel'}),chT('addr','住所'),chA('memo','メモ')],
   links:x=>{ const p=famFind(S.places,x.name); return (shUrl(x.url)?`<a class="btn plain" href="${h(x.url)}" target="_blank" rel="noopener">🌐 お店を開く</a>`:'')+(p?`<button class="btn plain" data-go="place/${p.id}">🏢 施設帳を開く</button>`:''); }});
 chb('buy',{t:'🧾 買った物・注文した物',add:'記録を足す',rec:1,find:1,ph:1,sum:L=>{ const y=today().slice(0,4), a=L.filter(x=>String(x.date||'').startsWith(y)).reduce((s,x)=>s+(Number(x.price)||0),0); return a?`今年の合計 ${a.toLocaleString()}円`:''; },
-  f:[chT('name','品名',{req:1}),chS('cat','分類',['洋服','靴・かばん','アクセサリー','化粧品','その他']),chS('state','状態',['買った・届いた','注文中']),chD('date','買った日・注文した日'),chT('shop','お店',{list:()=>shNames()}),chN('price','金額（円）'),chT('memo','ひとこと（色・サイズなど）')],
+  f:[chT('name','品名',{req:1}),chS('cat','分類',['洋服','靴・かばん','アクセサリー','化粧品','その他']),chS('state','状態',['買った・届いた','注文中']),chD('date','買った日・注文した日'),chT('shop','お店',{pl:'買い物',list:()=>shNames()}),chN('price','金額（円）'),chT('memo','ひとこと（色・サイズなど）')],
   links:x=>x.state==='注文中'?`<button class="btn" data-act="buygot" data-id="${x.id}">✅ 届いた</button>`:''});
 /* 実際のお店は施設帳にも入れる */
 function shToPlaces(x){ if(!x.name||x.way==='ネットショップ'||famFind(S.places,x.name)) return;

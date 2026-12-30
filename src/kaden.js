@@ -38,7 +38,7 @@ function gdForm(x){
   recEdit({title:'家電・家具',isNew,val:x?{...x,war:k?k.date:''}:{kind:UI.gdk||'家電'},doneMsg:isNew?'✅ 登録しました':'✅ 直しました',fields:[
     {k:'kind',label:'種類',type:'select',opts:GD_KINDS.map(v=>[v,v])},{k:'name',label:'名前（例：冷蔵庫、居間の窓）',req:1},{k:'place',label:'置き場所（部屋）'},{k:'maker',label:'メーカー（ブランド）'},{k:'model',label:'型番'},
     {k:'w',label:'幅（cm）',type:'num'},{k:'d',label:'奥行き（cm）',type:'num'},{k:'ht',label:'高さ（cm）',type:'num'},{k:'wt',label:'重さ（kg）',type:'num'},
-    {k:'bought',label:'買った日（だいたいでよい）',type:'date'},{k:'shop',label:'買った店'},{k:'price',label:'値段',type:'num'},{k:'war',label:'保証が切れる日',type:'date'},
+    {k:'bought',label:'買った日（だいたいでよい）',type:'date'},{k:'shop',label:'買った店',pl:'買い物'},{k:'price',label:'値段',type:'num'},{k:'war',label:'保証が切れる日',type:'date'},
     {k:'url',label:'説明書のページ（https://〜）',type:'url'},{k:'parts',label:'フィルターなど消耗品の型番',type:'area'},{k:'memo',label:'ひとこと'}],
     save:v=>{ const war=v.war; delete v.war; let t=x; S.goods=S.goods||[]; if(isNew){ t={id:uid(),...v}; S.goods.push(t); } else Object.assign(t,v);
       S.kigen=S.kigen||[]; const g=gdWar(t);

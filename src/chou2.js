@@ -7,13 +7,13 @@ const chSum=(L,k)=>Math.round(L.reduce((a,x)=>a+(Number(x[k])||0),0)*10)/10;
 chb('fkaigo',{t:'🦽 介護の帳面',add:'書き足す',rec:1,ph:1,f:[chT('text','様子・したこと',{req:1}),chD('date','日にち'),chT('who','だれの',{list:()=>famNames()}),chT('memo','次に気をつけること')]});
 chb('odekake',{t:'🚶 おでかけのルート記録',add:'記録を足す',rec:1,f:[chT('name','行き先',{req:1}),chD('date','日にち'),chT('route','通った道・乗り物'),chT('time','かかった時間'),chT('memo','段差・トイレ・休める場所')]});
 /* 歯・目・耳の点検 */
-chb('kenshin',{t:'🦷 歯医者・目・耳の点検',add:'足す',rec:1,f:[chS('kind','種類',['歯医者','目','耳','そのほか']),chT('name','医院',{req:1}),chD('date','行った日'),chD('next','次の目安'),chT('memo','言われたこと')],due:[['next',x=>x.kind+'の歯・目・耳の点検']]});
-chb('megane',{t:'👓 メガネ・コンタクトの度数',add:'足す',rec:1,f:[chT('name','どのメガネ・レンズ',{req:1}),chD('date','作った日'),chT('r','右の度数'),chT('l','左の度数'),chT('shop','お店'),chT('memo','ひとこと')]});
-chb('kenketsu',{t:'🩸 献血・人間ドック',add:'足す',rec:1,ph:1,f:[chS('kind','種類',['献血','人間ドック','健康診断']),chT('name','場所',{req:1}),chD('date','日にち'),chD('next','次の予定'),chT('memo','結果・ひとこと')],due:[['next',x=>x.kind]]});
+chb('kenshin',{t:'🦷 歯医者・目・耳の点検',add:'足す',rec:1,f:[chS('kind','種類',['歯医者','目','耳','そのほか']),chT('name','医院',{pl:'医療',req:1}),chD('date','行った日'),chD('next','次の目安'),chT('memo','言われたこと')],due:[['next',x=>x.kind+'の歯・目・耳の点検']]});
+chb('megane',{t:'👓 メガネ・コンタクトの度数',add:'足す',rec:1,f:[chT('name','どのメガネ・レンズ',{req:1}),chD('date','作った日'),chT('r','右の度数'),chT('l','左の度数'),chT('shop','お店',{pl:'買い物'}),chT('memo','ひとこと')]});
+chb('kenketsu',{t:'🩸 献血・人間ドック',add:'足す',rec:1,ph:1,f:[chS('kind','種類',['献血','人間ドック','健康診断']),chT('name','場所',{pl:'医療',req:1}),chD('date','日にち'),chD('next','次の予定'),chT('memo','結果・ひとこと')],due:[['next',x=>x.kind]]});
 /* 運動 */
 chb('menu',{t:'🏋️ 自分のメニュー',add:'種目を足す',f:[chT('name','種目（例：スクワット）',{req:1}),chN('rep','回数'),chN('set','セット'),chS('wd','曜日',chWD)]});
 chb('bike',{t:'🚲 走った記録',add:'記録を足す',rec:1,sum:L=>'合計 '+chSum(L,'km')+' km',f:[chT('name','ルート・行き先',{req:1}),chD('date','日にち'),chN('km','距離（km）'),chN('min','時間（分）'),chT('memo','ひとこと')]});
-chb('yoyaku',{t:'📅 体育館・コートの予約の控え',add:'予約を足す',rec:1,f:[chT('name','施設',{req:1}),chD('date','使う日'),chT('time','時間'),chT('sport','種目'),chT('memo','ひとこと')]});
+chb('yoyaku',{t:'📅 体育館・コートの予約の控え',add:'予約を足す',rec:1,f:[chT('name','施設',{pl:'運動',req:1}),chD('date','使う日'),chT('time','時間'),chT('sport','種目'),chT('memo','ひとこと')]});
 chb('studio',{t:'📸 教室のスケジュール（写真）',add:'足す',ph:1,f:[chT('name','クラブ・教室の名前',{req:1}),chT('memo','ひとこと')]});
 /* お付き合い */
 chb('mimai',{t:'💐 お見舞い・お悔やみ',add:'記録を足す',rec:1,find:1,f:[chT('to','どなたに',{req:1}),chS('kind','種類',['お見舞い','お悔やみ','お祝い','その他']),chD('date','日にち'),chT('what','何を'),chN('price','いくら'),chT('memo','ひとこと')]});

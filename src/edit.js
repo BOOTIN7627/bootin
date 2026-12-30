@@ -12,6 +12,7 @@ function recEdit(o){
     if(f.type==='checks') return `<div class="f"><span class="lb">${f.label}</span><div class="choose">${f.opts.map(([a,b])=>`<label><input type="checkbox" name="${f.k}" value="${h(a)}" ${(val||[]).map(String).includes(String(a))?'checked':''}>${h(b)}</label>`).join('')}</div></div>`;
     if(f.type==='check') return `<div class="f"><label class="ck"><input type="checkbox" name="${f.k}" ${val?'checked':''}> ${f.label}</label></div>`;
     if(f.type==='ymd') return `<div class="f"><span class="lb">${f.label}（年・月・日を選ぶ）</span>${ymdSel(f.k,val,{y0:f.y0||1900,y1:+today().slice(0,4),mid:val?0:f.mid,req:f.req})}</div>`;
+    if(f.pl) return plFieldHtml(f,val);
     if(f.list) return `<div class="f">${lab}<input id="${id}" name="${f.k}" list="${id}-l" value="${h(val)}" ${f.req?'required':''} autocomplete="off"><datalist id="${id}-l">${f.list().map(n=>`<option value="${h(n)}">`).join('')}</datalist></div>`;
     const t=f.type==='num'?'text" inputmode="decimal':f.type||'text';
     return `<div class="f">${lab}<input id="${id}" name="${f.k}" type="${t}" value="${h(val)}" ${f.req?'required':''}></div>`; };
@@ -25,7 +26,8 @@ function recEdit(o){
   form.addEventListener('submit',e=>{ e.preventDefault(); if(ymdHalf(form)) return; const fd=new FormData(form); const out={};
     for(const f of o.fields) out[f.k]=f.type==='checks'?fd.getAll(f.k):f.type==='check'?!!fd.get(f.k):String(fd.get(f.k)??'').trim();
     for(const f of o.fields) if(f.req&&!out[f.k]){ toast(f.label+'を入れてください'); return; }
-    if(o.save(out)===false) return; save(); bg.remove(); toast(o.doneMsg||'直しました'); render(); });
+    const n0=S.places.length; plApply(o.fields,out,fd);
+    if(o.save(out)===false){ S.places.length=n0; return; } save(); bg.remove(); toast(o.doneMsg||'直しました'); render(); });
   const db=bg.querySelector('#re-del'); if(db) db.addEventListener('click',()=>{ bg.remove(); askDel(o.delMsg||'削除しますか？',()=>{ o.del(); save(); render(); }); });
 }
 const numOr=x=>x===''?'':x;
