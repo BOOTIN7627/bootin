@@ -26,7 +26,7 @@ function vProfile(){
   const m=S.set.me; const tels=meTels(); const mails=(m.mails||[]).filter(Boolean);
   const isD=/^\d{4}-\d\d-\d\d$/.test(m.bday||'');
   const sz=isD?seiza(m.bday.slice(5)):'';
-  const has=m.name||tels.length||m.addr||m.bday||m.work||(m.schools||[]).length||(m.groups||[]).length||m.from||(m.skills||[]).length||(m.hobbies||[]).length;
+  const has=m.name||tels.length||m.addr||m.bday||m.work||(m.schools||[]).length||(m.groups||[]).length||m.from||meSkills().length||(m.hobbies||[]).length;
   const pad=a=>a.concat(['','']).slice(0,Math.max(2,a.length+1)); const ts=pad(tels), ms=pad(mails);
   const an=(S.annivs||[]).slice().sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5)));
   return sub('マイプロフィール',`
@@ -38,7 +38,7 @@ function vProfile(){
     <dt>出身校</dt><dd>${pfList(m.schools)}</dd>
     <dt>勤務先</dt><dd>${m.work?h(m.work):PF_NONE}</dd>
     <dt>所属団体</dt><dd>${pfList(m.groups)}</dd>
-    <dt>資格・免許</dt><dd>${pfList(m.skills)}</dd>
+    <dt>資格・免許</dt><dd>${pfList(meSkills().map(x=>x.name))}</dd>
     <dt>趣味・特技</dt><dd>${pfList(m.hobbies)}</dd>
     ${m.sex&&m.sex!=='未選択'?`<dt>性別</dt><dd>${h(m.sex)}</dd>`:''}
     ${m.addr||m.zip?`<dt>住所</dt><dd>${m.zip?`〒${h(m.zip)}<br>`:''}${h(m.addr||'')}${m.addr?`<span class="minis">${mapBtns(m.addr)}</span>`:''}</dd>`:''}
@@ -56,7 +56,7 @@ function vProfile(){
     ${pfMulti('schools',m.schools,'出身校','例：〇〇高校')}
     <div class="f"><label for="pf-work">勤務先</label><input id="pf-work" name="work" value="${h(m.work||'')}"></div>
     ${pfMulti('groups',m.groups,'所属団体','例：町内会、同窓会')}
-    ${pfMulti('skills',m.skills,'資格・免許','例：普通自動車免許')}
+    <div class="btns"><button type="button" class="btn plain" data-go="chou/shikaku">🎓 免許・資格を足す・直す</button></div>
     ${pfMulti('hobbies',m.hobbies,'趣味・特技','例：釣り')}
     <div class="f"><label for="pf-zip">郵便番号</label><input id="pf-zip" name="zip" inputmode="numeric" placeholder="例：420-0000" value="${h(m.zip||'')}" style="max-width:10em"></div>
     <div class="f"><label for="pf-addr">住所</label><input id="pf-addr" name="addr" value="${h(m.addr||'')}"></div>
@@ -85,7 +85,7 @@ Object.assign(ACTS,{
 FORMS.profile=(f,fd)=>{
   const m=S.set.me;
   for(const k of ['name','kana','bday','sex','blood','zip','addr','honseki','work','from']) m[k]=String(fd.get(k)||'').trim();
-  for(const k of ['schools','groups','skills','hobbies']) m[k]=fd.getAll(k).map(x=>String(x).trim()).filter(Boolean);
+  for(const k of ['schools','groups','hobbies']) m[k]=fd.getAll(k).map(x=>String(x).trim()).filter(Boolean);
   m.tels=fd.getAll('tels').map(x=>String(x).trim()).filter(Boolean); m.tel=m.tels[0]||'';
   m.mails=fd.getAll('mails').map(x=>String(x).trim()).filter(Boolean);
   UI.pfEdit=false; save(); toast('保存しました'); render(); window.scrollTo(0,0);

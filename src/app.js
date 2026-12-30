@@ -173,6 +173,7 @@ function render(){
   root.setAttribute('data-gline',S.set.gline||'r'); root.setAttribute('data-kise',(S.set.kise==='kisetsu')?['yuki','yuki','haru','haru','haru','natsu','natsu','natsu','momiji','momiji','momiji','yuki'][new Date().getMonth()]:(S.set.kise||'bee'));
   const r=cur();
   if(r!=='tools/light'&&typeof ltStop==='function') ltStop(); /* 12/13 ライトの画面を離れたら消す */
+  if(typeof mergeBooks==='function') mergeBooks();
   if(typeof msStop==='function') msStop(); /* 虫めがね：描き直し・画面移動のたびにカメラを止める */
   if(r!=='tools/qr'&&typeof qrStop==='function') qrStop(); /* 12/9 QR読み取りの画面を離れたらカメラを止める */
   if(r==='home'&&!IN_FRAME) {}

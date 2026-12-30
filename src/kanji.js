@@ -32,6 +32,7 @@ function vKanji(id){
     .map(v=>`<div class="sec" style="padding:10px 12px"><b>${h(v.title)}</b><div class="small muted">${jpDate(v.date)}${v.time?' '+h(v.time):''}</div><button class="btn plain" data-act="ekfromcal" data-id="${v.id}" style="width:100%">＋ 一覧に入れる</button></div>`).join('');
   return sub('🍻 飲み会・会食の一覧',`${more('<p>飲み会や会食を1か所にまとめます。幹事の時は、人の名前と金額を入れると、割り勘の計算・集金の確認・案内文づくりができます。</p><p>カレンダーに「忘年会」「会食」などの予定があると、下に出て「一覧に入れる」で写せます。</p>')}
     <button class="btn" style="width:100%" data-act="eknew">＋ 飲み会・会食を登録</button>
+    <div class="btns"><button class="btn plain" data-go="chou/shinko">📋 会の進行と係（当日の進行表・係の割り当て）</button></div>
     ${next.length?'<h3>これから</h3><div class="list">'+next.map(row).join('')+'</div>':'<p class="small muted">これからの予定はまだありません。</p>'}
     ${cal?'<h3>カレンダーにある会</h3>'+cal:''}
     ${past.length?'<details class="sec"><summary><b>前の会（'+past.length+'件）</b></summary><div class="list">'+past.map(row).join('')+'</div></details>':''}`,{crumb:'交友・アドレス › 交流の輪',noNext:1});

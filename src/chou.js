@@ -20,8 +20,8 @@ chb('salon',{t:'💇 美容室・ネイル・ヨガなどに行った記録',add
 chb('wish',{t:'✨ 欲しい物・季節のメイク',add:'足す',f:[chT('name','品名・やりたいメイク',{req:1}),chS('season','季節',['','春','夏','秋','冬']),chT('memo','ひとこと')]});
 /* もしもの備え */
 chb('moshi',{t:'📓 もしもノート（家族に伝えたいこと）',add:'書き足す',f:[chT('title','見出し（例：ペットのこと）',{req:1}),chA('body','伝えたいこと')]});
-chb('hoken',{t:'📑 保険・サービスの一覧',add:'足す',f:[chT('name','名前（保険・会員サービスなど）',{req:1}),chT('co','会社'),chT('tel','連絡先',{type:'tel'}),chT('where','書類のある場所'),chA('memo','メモ')]});
-chb('sogi',{t:'🕊️ 葬儀の連絡先',add:'連絡する人を足す',f:[chT('name','名前',{req:1}),chT('rel','続き柄'),chT('addr','住所'),chT('tel','電話',{type:'tel'}),chA('memo','メモ')]});
+chb('hoken',{t:'📑 保険・サービスの一覧',add:'足す',f:[chT('name','名前（保険・会員サービスなど）',{req:1}),chT('co','会社'),chT('tel','連絡先',{type:'tel'}),chT('where','書類のある場所'),chD('exp','更新・満期の日'),chA('memo','メモ')],dueKind:'保険',due:[['exp',x=>x.name]]});
+chb('sogi',{t:'🕊️ 葬儀の連絡先',add:'連絡する人を足す',f:[chT('name','名前（人物帳から選べます）',{req:1,list:()=>S.people.map(p=>p.name)}),chT('rel','続き柄'),chT('addr','住所'),chT('tel','電話',{type:'tel'}),chA('memo','メモ')],links:x=>sogiFrom(x)});
 chb('sogisha',{t:'⚱️ 葬儀社との契約・積み立て（互助会など）',add:'契約を足す',ph:1,f:[chT('name','会社・互助会の名前',{req:1}),chT('tel','電話',{type:'tel'}),chT('member','会員番号（口座番号・カード番号は書かない）'),chN0('month','毎月の積み立て額（円）'),chD('start','契約した日'),chT('where','証書のある場所'),chA('memo','メモ（内容、解約の条件など）')]});
 chb('bousai',{t:'🎒 防災グッズ',add:'グッズを足す',f:[chT('name','品名',{req:1}),chT('qty','数'),chT('place','置き場所'),chD('exp','使える期限'),chA('memo','メモ')],due:[['exp',x=>x.name+'（防災グッズ）']]});
 chb('hinan',{t:'🏫 わが家の避難所',add:'避難所を足す',map:'addr',f:[chT('name','名前',{req:1}),chT('addr','住所'),chT('memo','集まる場所・道の注意')]});
@@ -40,7 +40,7 @@ chb('plant',{t:'🥬 野菜・プランター',add:'足す',ph:1,f:[chT('name','
 chb('flower',{t:'🌷 育てている花',add:'花を足す',ph:1,f:[chT('name','花の名前',{req:1}),chS('life','多年草か一年草か',['','多年草','一年草','わからない']),chT('bloom','咲く時期'),chA('tip','特徴と育て方')]});
 chb('drug',{t:'🧴 殺虫剤・肥料',add:'足す',rec:1,f:[chT('name','品名',{req:1}),chD('date','使った日'),chT('caution','使い方の注意')]});
 chb('lesson',{t:'🎹 習い事',add:'習い事を足す',ph:1,f:[chT('name','習い事・通っている教室（例：書道）',{req:1}),chT('who','だれが通う（空なら自分）',{list:()=>famNames()}),chT('place','教室の名前',{list:()=>S.places.filter(p=>(p.big||[]).includes('学び・子ども')).map(p=>p.name)}),chT('teacher','先生'),chT('tel','電話',{type:'tel'}),chT('when','曜日と時間'),chT('fee','月謝'),chT('memo','ひとこと')],links:x=>{ const p=x.place&&famFind(S.places,x.place); return p?`<button class="btn plain" data-go="place/${p.id}">🏢 施設帳を開く</button>`:''; }});
-chb('gift',{t:'🎁 贈った物の記録',add:'記録を足す',rec:1,find:1,f:[chT('to','誰に',{req:1}),chD('date','日にち'),chS('kind','種類',['お中元','お歳暮','手土産','お祝い','お返し','その他']),chT('what','何を'),chT('price','いくら',{type:'num'}),chT('memo','ひとこと')]});
+chb('gift',{t:'🎁 贈った物・お付き合いの記録',add:'記録を足す',rec:1,find:1,f:[chT('to','誰に',{req:1}),chD('date','日にち'),chS('kind','種類',['お中元','お歳暮','手土産','お祝い','お返し','お見舞い','お悔やみ','その他']),chT('what','何を'),chT('price','いくら',{type:'num'}),chT('memo','ひとこと')]});
 /* 回忌の年：1・3・7・13・17・23・27・33・50 */
 function chKaiki(d){ if(!d) return ''; const y=Number(d.slice(0,4)), now=Number(today().slice(0,4));
   for(const n of [1,3,7,13,17,23,27,33,50]){ const yy=y+(n===1?1:n-1); if(yy>=now) return `次の法要：${n}回忌　${yy}年`; } return ''; }
@@ -60,7 +60,7 @@ function chForm(key,x){ const o=CHB[key];
   const val=x?{...x}:{}; if(!x){ for(const f of o.f){ if(f.type==='select') val[f.k]=f.opts[0][0]; if(f.k==='date'&&o.rec) val.date=today(); } }
   if(!x&&UI.chPre){ Object.assign(val,UI.chPre); UI.chPre=null; }
   recEdit({title:o.t.replace(/^\S+\s/,''),isNew:!x,val,doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:o.f,
-    save:v=>{ const old=x&&x.name; const t=lkSave(key,x,v); if(key==='b_renmo') famSync('renmo',t,old); if(key==='b_myshop') shToPlaces(t); if(key==='b_meishi') msLink(t); if(key==='b_lesson'&&t.place) shToPlaces({name:t.place,cat:'',way:'通っている所',tel:t.tel,big:'学び・子ども'}); for(const [k,name] of o.due||[]) lkSet(key+':'+t.id+':'+k,name(t),t[k],'その他',t.pid); }}); }
+    save:v=>{ const old=x&&x.name; const t=lkSave(key,x,v); if(key==='b_renmo') famSync('renmo',t,old); if(key==='b_sogi') sogiLink(t); if(key==='b_myshop') shToPlaces(t); if(key==='b_meishi') msLink(t); if(key==='b_lesson'&&t.place) shToPlaces({name:t.place,cat:'',way:'通っている所',tel:t.tel,big:'学び・子ども'}); for(const [k,name] of o.due||[]) lkSet(key+':'+t.id+':'+k,name(t),t[k],o.dueKind||'その他',t.pid); }}); }
 /* ページ：[見出し, 場所, 説明, 帳面, 下に足すボタン] */
 const CHP={
   size:['👕 サイズ帳','私と家族 › 家族のプロフィール','本人と家族の服・靴・仕立てのサイズをまとめます。買い物のときに開けば分かります。',['size']],
@@ -75,7 +75,7 @@ const CHP={
   engei:['🌱 園芸','おたのしみ › 趣味','野菜の植えた日と収穫の予定、花の育て方、使った薬や肥料を残します。収穫の予定日は「期限の一覧」にも出ます。',['plant','flower','drug']],
   narai:['🎹 習い事','おたのしみ › 趣味','習い事の教室、先生、曜日、月謝をまとめます。「私と家族 → プライベート → 学び」と同じ記録です。',['lesson']],
   manabu:['📚 学び','私と家族 › プライベート','通っている教室や習い事をまとめます。「おたのしみ → 習い事」と同じ記録なので、どちらかに1回入れれば両方に出ます。教室の名前を入れると施設帳にも入ります。',['lesson']],
-  zoutou:['🎁 贈答の記録','ビジネス › 商談と取引先','お中元・お歳暮・手土産・お祝いを、誰に何を贈ったか残します。',['gift']]
+  zoutou:['🎁 贈答の記録','ビジネス › 商談と取引先','お中元・お祝い・お見舞い・お悔やみなど、誰に何を贈ったかをまとめて残します。「お付き合いの記録」と同じ記録です。',['gift']]
 };
 function vChou(id){ const P=CHP[id]; if(!P) return sub('帳面','<p>見つかりませんでした。</p>');
   const [title,crumb,help,books,links]=P; let extra=typeof CHX!=='undefined'&&CHX[id]?CHX[id]():'';

@@ -4,9 +4,9 @@
 const rsm=()=>{ const r=S.resume=S.resume||{}; const m=S.set.me||{};
   if(!r.edu) r.edu=(m.schools||[]).map(t=>({y:'',m:'',t}));
   if(!r.work) r.work=m.work?[{y:'',m:'',t:m.work}]:[];
-  if(!r.lic) r.lic=(m.skills||[]).map(t=>({y:'',m:'',t}));
   return r; };
-const RS_LISTS=[['edu','🎓 学歴','例：〇〇高等学校 卒業'],['work','💼 職歴','例：株式会社〇〇 入社'],['lic','📜 免許・資格','例：普通自動車第一種運転免許 取得']];
+const RS_LISTS=[['edu','🎓 学歴','例：〇〇高等学校 卒業'],['work','💼 職歴','例：株式会社〇〇 入社']];
+const rsLic=()=>meSkills().map(x=>({y:(x.got||'').slice(0,4),m:x.got?String(+x.got.slice(5,7)):'',t:x.name}));
 const rsRow=(k,x,ex)=>`<div class="rsrow" data-k="${k}"><input inputmode="numeric" maxlength="4" data-f="y" value="${h(x.y||'')}" placeholder="年" aria-label="年"><input inputmode="numeric" maxlength="2" data-f="m" value="${h(x.m||'')}" placeholder="月" aria-label="月"><input data-f="t" value="${h(x.t||'')}" placeholder="${ex||''}" aria-label="内容"></div>`;
 function vResume(){
   const r=rsm(), m=S.set.me||{};
@@ -15,6 +15,7 @@ function vResume(){
     ${m.name?'':'<p class="small" style="color:#c0392b">先にマイプロフィールで名前や住所を入れてください。</p>'}
     <div class="btns"><button class="btn plain" data-go="profile">✏️ 名前・住所などを直す（マイプロフィール）</button></div>
     <div class="sec" id="rsform">${RS_LISTS.map(([k,l,ex])=>`<h3>${l}</h3><p class="small muted" style="margin:0 0 4px">年・月・内容（古い順）</p><div id="rsl-${k}">${[...r[k],{},...(r[k].length?[]:[{}])].map((x,i)=>rsRow(k,x,i?'':ex)).join('')}</div><button class="mini" data-act="rsadd" data-k="${k}">＋ 行を足す</button>`).join('')}
+      <h3>📜 免許・資格</h3><p class="small muted" style="margin:0 0 4px">資格の帳面の内容が出ます。</p><div class="btns"><button type="button" class="btn plain" data-go="chou/shikaku">🎓 免許・資格を足す・直す</button></div>
       ${area('motive','志望の動機、特技、アピールしたいこと','')}${area('wish','本人希望記入欄（勤務時間、勤務地など）','例：貴社の規定に従います')}${area('award','賞罰（空なら「なし」と載ります）','')}
       <div class="f"><label for="rs-addr2">連絡先（現住所と違う時だけ）</label><input id="rs-addr2" data-rs="addr2" value="${h(r.addr2||'')}"></div>
       <label class="ck" style="display:block;margin:10px 0"><input type="checkbox" data-rs="showSex" ${r.showSex?'checked':''}> 性別を書く（任意）</label>
@@ -38,7 +39,7 @@ function rsSheet(r,m){
       <div class="rsphoto">${r.pid?'<img data-rsph="'+r.pid+'" alt="写真">':'<span>写真<br>縦40×横30mm</span>'}</div></div>
     <table class="rst"><tbody><tr><th class="h">現住所</th><td class="l">${m.zip?'〒'+h(m.zip)+'<br>':''}${h(m.addr||'')}</td></tr><tr><th class="h">電話</th><td class="l">${meTels().map(h).join('、')}</td></tr><tr><th class="h">メール</th><td class="l">${(m.mails||[]).filter(Boolean).map(h).join('、')}</td></tr><tr><th class="h">連絡先</th><td class="l">${h(r.addr2||'同上')}</td></tr></tbody></table>
     ${table('学歴・職歴',hist.join('')+blank(12-hist.length))}
-    ${table('免許・資格',r.lic.map(line).join('')+blank(4-r.lic.length))}
+    ${table('免許・資格',rsLic().map(line).join('')+blank(4-rsLic().length))}
     <div class="rsbox"><b>志望の動機、特技、アピールしたいこと</b><div>${br(r.motive)}</div></div>
     <div class="rsbox short"><b>本人希望記入欄</b><div>${br(r.wish)}</div></div></div>`;
 }
@@ -48,10 +49,10 @@ function rsBioText(long,r,m){
   const ym=x=>x.y?x.y+'年'+(x.m?x.m+'月':'')+'　':'', list=a=>(a||[]).filter(x=>x.t), born=/^\d{4}/.test(m.bday||'')&&!m.bday.startsWith('0000')?m.bday.slice(0,4)+'年生まれ':'';
   const who=(m.name||'（名前）')+(m.kana?'（'+m.kana+'）':''), from=m.from?m.from+'出身':'';
   if(!long){ const e=list(r.edu).slice(-1)[0], w=list(r.work).slice(-1)[0];
-    return [who,[born,from].filter(Boolean).join('、'),[e&&e.t,w&&w.t,...list(r.lic).map(x=>x.t)].filter(Boolean).join('／')].filter(Boolean).join('\n'); }
+    return [who,[born,from].filter(Boolean).join('、'),[e&&e.t,w&&w.t,...rsLic().map(x=>x.t)].filter(Boolean).join('／')].filter(Boolean).join('\n'); }
   const part=(title,rows)=>rows.length?'\n■'+title+'\n'+rows.join('\n'):'';
   return [who,[born,from].filter(Boolean).join('、')].filter(Boolean).join('\n')
-    +part('学歴',list(r.edu).map(x=>ym(x)+x.t))+part('職歴',list(r.work).map(x=>ym(x)+x.t))+part('免許・資格',list(r.lic).map(x=>ym(x)+x.t))
+    +part('学歴',list(r.edu).map(x=>ym(x)+x.t))+part('職歴',list(r.work).map(x=>ym(x)+x.t))+part('免許・資格',rsLic().map(x=>ym(x)+x.t))
     +part('所属団体',(m.groups||[]).filter(Boolean))+part('賞罰',r.award?[r.award]:[])+part('趣味・特技',(m.hobbies||[]).filter(Boolean));
 }
 const RS_BIO=[['bioS','短い版',4],['bioL','詳しい版',12]];
