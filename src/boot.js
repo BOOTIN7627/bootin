@@ -1,6 +1,7 @@
 
 /* はじめ */
 load();
+if(!IN_FRAME&&typeof gOkIn==='function') gOkIn();
 if(!IN_FRAME){ if(!(typeof evIn==='function'&&evIn())&&!shareIn()) shareRestore(); } /* 共有→BOOTIN で来たとき（開き直しても「入れました」を出す） */
 /* アイコン長押しの近道（アイデアN6）：?go=day などで開いたら、その画面へ */
 if(!IN_FRAME){ const g=new URLSearchParams(location.search).get('go'); if(['day','memo','kaimono','cal'].includes(g)&&!location.hash){ try{ history.replaceState(null,'',location.pathname+'?app=2#'+g); }catch(e){} } }

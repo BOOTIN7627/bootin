@@ -1,11 +1,15 @@
-/* ===== Googleカレンダーと直接つなぐ（一発反映）=====
-   12/28 本人：審査を通して使えるようにする（B）。サーバーなし・無料：ブラウザだけで Google の許可（OAuth）をもらい、
+/* ===== Googleカレンダーと直接つなぐ（一発反映）＝特別許可の人だけ =====
+   12/28 本人：審査を通す（B）→ 12/30 本人：審査は保留、特別許可で100人まで。サーバーなし・無料：ブラウザだけで Google の許可（OAuth）をもらい、
    Google Calendar API で読み書きする。GCLIENT（Google Cloud で作るクライアントID）が入るまでは画面に出さない。
    受け取った予定はスマホの中だけ（privacy.html のとおり）。 */
 const GCLIENT='';
 const GSCOPE='https://www.googleapis.com/auth/calendar.events';
 let gTok=null, gTokAt=0, gTc=null;
-function gReady(){ return !!GCLIENT; }
+/* 12/30 本人：直結は「特別許可」。審査は保留。Googleの決まりで、審査なしでつなげるのは100人まで（使った人の数は減らない）。
+   藤原さんが受付で認めた人にだけ、特別なリンク（?gcal=ok）を送る。そのリンクで開いたスマホにだけ、つなぐボタンが出る。
+   一度つないだ人（S.set.gOk か S.set.gSyncAt がある人）は、そのまま使える。1件ずつGoogleに入れるボタンは、だれでも今までどおり */
+function gOkIn(){ try{ if(/[?&]gcal=ok\b/.test(location.search)&&S.set.reg){ S.set.gOk=true; save(); history.replaceState(null,'',location.pathname+'#gsync'); } }catch(e){} } /* boot.js の load() の後に呼ぶ */
+function gReady(){ return !!GCLIENT&&!!(S.set.gOk||S.set.gSyncAt); }
 function gLoad(){ return new Promise((ok,ng)=>{ if(window.google&&google.accounts&&google.accounts.oauth2) return ok();
   const s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.async=true; s.onload=()=>ok(); s.onerror=()=>ng(new Error('load')); document.head.appendChild(s); }); }
 async function gToken(){
