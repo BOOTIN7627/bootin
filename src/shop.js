@@ -12,7 +12,7 @@ chb('buy',{t:'🧾 買った物・注文した物',add:'記録を足す',rec:1,f
   links:x=>x.state==='注文中'?`<button class="btn" data-act="buygot" data-id="${x.id}">✅ 届いた</button>`:''});
 /* 実際のお店は施設帳にも入れる */
 function shToPlaces(x){ if(!x.name||x.way==='ネットショップ'||famFind(S.places,x.name)) return;
-  const big=SH_BIG[x.cat]||(x.way==='通っている所'?'その他':'買い物');
+  const big=x.big||SH_BIG[x.cat]||(x.way==='通っている所'?'その他':'買い物');
   S.places.push({id:uid(),log:[],name:x.name,big:[big],genre:x.cat?[x.cat]:[],addr:x.addr||'',pref:prefOf(x.addr||''),city:cityOf(x.addr||''),tel:x.tel||'',hp:shUrl(x.url),hours:'',score:0,often:false,want:false,silver:false}); toast('✅ 施設帳にも入れました'); }
 /* 注文中の一覧（上に出す） */
 function shOrders(){ const L=(S.b_buy||[]).filter(x=>x.state==='注文中').sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));

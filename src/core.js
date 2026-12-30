@@ -106,6 +106,8 @@ const NODES={}; const ROOTS=[];
   const tb='設定・機能/その他の機能';
   /* 12/8 本人：青枠の柱の名前は「店・施設を探す」（外食だけでなく病院・役所なども） */
   for(const id of ['店・利用施設/お店をネットでさがす','店・利用施設/お店をネットでさがす/お店をネットでさがす']) if(NODES[id]) NODES[id].name='店・施設を探す';
+  /* 12/30 本人：自分のこと（プライベート）に「学び」の枠 */
+  { const pv='私と家族/プライベート', id=pv+'/学び'; if(NODES[pv]&&!NODES[id]){ NODES[id]={id,name:'学び',lv:'y',kids:[],parent:pv,items:[]}; NODES[pv].kids.push(id); IMPL[id]='chou/manabu'; } }
   if(NODES[tb]) for(const [k,n] of TOOL_LIST){ const id=tb+'/'+n; if(NODES[id]) continue; NODES[id]={id,name:n,lv:'y',kids:[],parent:tb,items:[],tool:k}; NODES[tb].kids.push(id); IMPL[id]='tools/'+k; }
 })();
 function redOf(id){let n=NODES[id];while(n&&n.parent)n=NODES[n.parent];return n?n.name:'';}

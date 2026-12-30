@@ -39,7 +39,7 @@ chb('kagi',{t:'🔑 鍵と防犯カメラ',add:'記録を足す',f:[chT('name','
 chb('plant',{t:'🥬 野菜・プランター',add:'足す',ph:1,f:[chT('name','野菜の名前',{req:1}),chD('sow','種まき・植えた日'),chD('har','収穫の予定日'),chT('memo','育て方のメモ')],due:[['har',x=>x.name+'の収穫']]});
 chb('flower',{t:'🌷 育てている花',add:'花を足す',ph:1,f:[chT('name','花の名前',{req:1}),chS('life','多年草か一年草か',['','多年草','一年草','わからない']),chT('bloom','咲く時期'),chA('tip','特徴と育て方')]});
 chb('drug',{t:'🧴 殺虫剤・肥料',add:'足す',rec:1,f:[chT('name','品名',{req:1}),chD('date','使った日'),chT('caution','使い方の注意')]});
-chb('lesson',{t:'🎹 習い事',add:'習い事を足す',ph:1,f:[chT('name','習い事（例：書道）',{req:1}),chT('place','教室'),chT('teacher','先生'),chT('tel','電話',{type:'tel'}),chT('when','曜日と時間'),chT('fee','月謝'),chT('memo','ひとこと')]});
+chb('lesson',{t:'🎹 習い事',add:'習い事を足す',ph:1,f:[chT('name','習い事・通っている教室（例：書道）',{req:1}),chT('who','だれが通う（空なら自分）',{list:()=>famNames()}),chT('place','教室の名前',{list:()=>S.places.filter(p=>(p.big||[]).includes('学び・子ども')).map(p=>p.name)}),chT('teacher','先生'),chT('tel','電話',{type:'tel'}),chT('when','曜日と時間'),chT('fee','月謝'),chT('memo','ひとこと')],links:x=>{ const p=x.place&&famFind(S.places,x.place); return p?`<button class="btn plain" data-go="place/${p.id}">🏢 施設帳を開く</button>`:''; }});
 chb('gift',{t:'🎁 贈った物の記録',add:'記録を足す',rec:1,find:1,f:[chT('to','誰に',{req:1}),chD('date','日にち'),chS('kind','種類',['お中元','お歳暮','手土産','お祝い','お返し','その他']),chT('what','何を'),chT('price','いくら',{type:'num'}),chT('memo','ひとこと')]});
 /* 回忌の年：1・3・7・13・17・23・27・33・50 */
 function chKaiki(d){ if(!d) return ''; const y=Number(d.slice(0,4)), now=Number(today().slice(0,4));
@@ -59,7 +59,7 @@ function chSec(id){ const key='b_'+id, o=CHB[key];
 function chForm(key,x){ const o=CHB[key];
   const val=x?{...x}:{}; if(!x){ for(const f of o.f){ if(f.type==='select') val[f.k]=f.opts[0][0]; if(f.k==='date'&&o.rec) val.date=today(); } }
   recEdit({title:o.t.replace(/^\S+\s/,''),isNew:!x,val,doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:o.f,
-    save:v=>{ const old=x&&x.name; const t=lkSave(key,x,v); if(key==='b_renmo') famSync('renmo',t,old); if(key==='b_myshop') shToPlaces(t); for(const [k,name] of o.due||[]) lkSet(key+':'+t.id+':'+k,name(t),t[k],'その他',t.pid); }}); }
+    save:v=>{ const old=x&&x.name; const t=lkSave(key,x,v); if(key==='b_renmo') famSync('renmo',t,old); if(key==='b_myshop') shToPlaces(t); if(key==='b_lesson'&&t.place) shToPlaces({name:t.place,cat:'',way:'通っている所',tel:t.tel,big:'学び・子ども'}); for(const [k,name] of o.due||[]) lkSet(key+':'+t.id+':'+k,name(t),t[k],'その他',t.pid); }}); }
 /* ページ：[見出し, 場所, 説明, 帳面, 下に足すボタン] */
 const CHP={
   size:['👕 サイズ帳','私と家族 › 家族のプロフィール','本人と家族の服・靴・仕立てのサイズをまとめます。買い物のときに開けば分かります。',['size']],
@@ -72,7 +72,8 @@ const CHP={
   butsuji:['🪷 仏事','生活管理 › 住まい管理','命日を入れると、次の回忌の年が出ます。宗派や地域で数え方が違うことがあります。お寺の連絡先は「施設帳」にも入ります。',['butsu']],
   bouhan:['🛡️ 防犯','生活管理 › 住まい管理','鍵や防犯カメラの控えと、詐欺などの知らせを見るページです。あやしいと思ったら、お金を払う前に家族や警察（#9110）に相談してください。',['kagi']],
   engei:['🌱 園芸','おたのしみ › 趣味','野菜の植えた日と収穫の予定、花の育て方、使った薬や肥料を残します。収穫の予定日は「期限の一覧」にも出ます。',['plant','flower','drug']],
-  narai:['🎹 習い事','おたのしみ › 趣味','習い事の教室、先生、曜日、月謝をまとめます。',['lesson']],
+  narai:['🎹 習い事','おたのしみ › 趣味','習い事の教室、先生、曜日、月謝をまとめます。「私と家族 → プライベート → 学び」と同じ記録です。',['lesson']],
+  manabu:['📚 学び','私と家族 › プライベート','通っている教室や習い事をまとめます。「おたのしみ → 習い事」と同じ記録なので、どちらかに1回入れれば両方に出ます。教室の名前を入れると施設帳にも入ります。',['lesson']],
   zoutou:['🎁 贈答の記録','ビジネス › 商談と取引先','お中元・お歳暮・手土産・お祝いを、誰に何を贈ったか残します。',['gift']]
 };
 function vChou(id){ const P=CHP[id]; if(!P) return sub('帳面','<p>見つかりませんでした。</p>');
