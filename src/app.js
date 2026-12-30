@@ -99,6 +99,7 @@ function routeView(r){
     case 'ikkatsu': return vIkkatsu();
     case 'kao': return vKao(arg);
     case 'sekai': return vSekai();
+    case 'benri': return vBenri();
     case 'zatsu': return vZatsu();
     case 'toku': return vToku();
     case 'family': return vFamily();

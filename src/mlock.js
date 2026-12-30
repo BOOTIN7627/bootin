@@ -60,6 +60,6 @@ const _vKakei=vKakei; vKakei=function(a){ if(mOn()&&!mOpen){ const p=mLockPage('
 const mSetup=()=>sub('🌸 女性の健康',`<div class="sec"><p>この画面は、ほかの人に見られないように<b>暗証番号を決めてから</b>使います。同じ番号の鍵が、家計簿とローン状況の画面にも掛かります。</p></div>${mBox().replace('<details class="sec">','<details class="sec" open>')}`,{crumb:'健康 › からだと心',noNext:1});
 const _vChou=vChou; vChou=function(id){ if(id==='loan'||id==='onna'){ if(id==='onna'&&!mOn()) return mSetup(); if(mOn()&&!mOpen){ const p=id==='onna'?mLockPage('🌸 女性の健康','健康 › からだと心'):mLockPage('🏦 ローン状況'); if(p) return p; if(id==='onna') return mSetup(); } if(mOpen) mTouch(); } return _vChou(id); };
 /* ローン状況（設計図♠♠） */
-chb('loan',{t:'🏦 ローン',add:'ローンを足す',sum:L=>'残りの合計 '+L.reduce((a,x)=>a+(Number(x.left)||0),0).toLocaleString()+'円',f:[chT('name','ローンの名前（例：住宅）',{req:1}),chT('bank','借りた先'),chT('rate','利率（％）'),chN('start','借りた金額'),chN('left','残っている金額'),chN('month','毎月の返済'),chD('end','払い終わる予定'),chA('log','返済の経緯・ひとこと')]});
+chb('loan',{t:'🏦 ローン',add:'ローンを足す',ph:1,sum:L=>'残りの合計 '+L.reduce((a,x)=>a+(Number(x.left)||0),0).toLocaleString()+'円',f:[chT('name','ローンの名前（例：住宅）',{req:1}),chT('bank','借りた先'),chT('rate','利率（％）'),chN('start','借りた金額'),chN('left','残っている金額'),chN('month','毎月の返済'),chD('end','払い終わる予定'),chA('log','返済の経緯・ひとこと')]});
 CHP.loan=['🏦 ローン状況','生活管理 › 家計管理','ローンの利率、残り、毎月の返済を控えます。口座番号・カード番号・暗証番号は書かないでください。',['loan']];
 CHX.loan=()=>mBox();
