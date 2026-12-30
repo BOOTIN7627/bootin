@@ -16,6 +16,14 @@ function mergeBooks(){
   /* D：カード・書類と期限に直接入れた保険 → 保険・サービスの一覧（期限はつながったまま） */
   for(const x of S.kigen||[]) if(x.kind==='保険'&&!x.from&&x.date){ const id=uid(); S.b_hoken=S.b_hoken||[];
     S.b_hoken.push({id,name:x.name,tel:x.lostTel||'',exp:x.date,memo:x.memo||'',pid:x.pid}); x.from='b_hoken:'+id+':exp'; ch=true; }
+  /* F：カード・書類と期限に直接入れた免許証 → 運転免許証の画面と同じ1件にする（重なる分は控えへ） */
+  for(const x of (S.kigen||[]).slice()) if(x.kind==='免許証'&&!x.from&&x.date){
+    const same=S.kigen.find(y=>y!==x&&y.date===x.date&&String(y.from||'').startsWith('licenses:'));
+    const who=(String(x.name||'').match(/^(.+)の免許証$/)||[])[1]||'';
+    if(same){ for(const k of ['memo','pid','wallet','lostTel','lostMemo']) if(!same[k]&&x[k]) same[k]=x[k];
+      S.kigenOld=(S.kigenOld||[]).concat(x); S.kigen=S.kigen.filter(y=>y!==x); ch=true; }
+    else if(!(S.licenses||[]).some(l=>(l.who||'')===(who==='自分'?'':who))){ const id=uid(); S.licenses=(S.licenses||[]).concat({id,who:who==='自分'?'':who,pid:x.pid,memo:x.memo||''}); x.from='licenses:'+id; ch=true; }
+  }
   if(ch) save();
 }
 /* 資格の帳面のうち、研修でない物（プロフィール・履歴書に出す） */

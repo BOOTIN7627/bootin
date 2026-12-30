@@ -26,7 +26,7 @@ function vTeiki(){
 function tkForm(x){ recEdit({title:'定期券',isNew:!x,val:x?{...x,exp:lkDate('passes:'+x.id)}:{type:'通勤'},doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:[
   {k:'route',label:'区間（例：三原〜広島）',req:1},{k:'type',label:'種類',type:'select',opts:['通勤','通学','その他'].map(v=>[v,v])},{k:'exp',label:'有効期限',type:'date'},{k:'price',label:'金額',type:'num'},{k:'memo',label:'ひとこと'}],
   save:v=>{ const exp=v.exp; delete v.exp; const t=lkSave('passes',x,v); lkSet('passes:'+t.id,'定期券 '+t.route,exp,'定期券',t.pid); }}); }
-function icForm(x){ recEdit({title:'ICカード',isNew:!x,val:x||{},doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:[{k:'name',label:'カードの名前（Suica、ICOCAなど）',req:1},{k:'last4',label:'番号の下4けた',type:'num'},{k:'memo',label:'ひとこと'}],
+function icForm(x){ recEdit({title:'ICカード',isNew:!x,val:x?{wallet:true,...x}:{wallet:true},doneMsg:x?'✅ 直しました':'✅ 登録しました',fields:[{k:'name',label:'カードの名前（Suica、ICOCAなど）',req:1},{k:'last4',label:'番号の下4けた',type:'num'},{k:'wallet',label:'財布に入れている（なくした時の一覧に出す）',type:'check'},{k:'lostTel',label:'なくした時の連絡先（電話。公式ページで確かめて）',type:'tel'},{k:'memo',label:'ひとこと'}],
   save:v=>{ if(v.last4&&!/^\d{1,4}$/.test(v.last4)){ toast('番号は下4けただけにしてください'); return false; } lkSave('iccards',x,v); }}); }
 
 /* --- 運転免許証 --- */

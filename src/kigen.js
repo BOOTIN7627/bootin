@@ -15,7 +15,17 @@ const kgDays=()=>Number(S.set.kgDays)||30;
 const kgLeft=x=>Math.round((parseD(x.date)-parseD(today()))/864e5);
 const kgBefore=x=>Number(x.before)||kgDays();
 const kgWord=n=>n<0?`${-n}日 過ぎています`:n===0?'今日まで':`あと${n}日`;
-const kgList=()=>(S.kigen||[]).slice().sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999')));
+/* 分類の整理⑥：同じ物の知らせが2つ並ぶ時は1つだけ出す（記録は両方そのまま）。
+   ・車の保険の日（車両管理）と、保険の一覧の自動車保険が同じ日 → 連絡先のある保険の一覧の方
+   ・免許・資格の帳面に書いた運転免許が、運転免許証の画面と同じ日 → 運転免許証の方 */
+function kgDup(x){
+  if(x.wallet||x.lostTel) return false;
+  const [b,id]=String(x.from||'').split(':'), others=()=>(S.kigen||[]).filter(y=>y!==x&&y.date===x.date);
+  const c=kgCar(x); if(c&&c.k==='hoken') return others().some(y=>String(y.from||'').startsWith('b_hoken:')&&/車|バイク/.test(y.name||''));
+  if(b==='b_kenshu'&&/(運転|自動車)免許/.test(x.name||'')) return others().some(y=>String(y.from||'').startsWith('licenses:'));
+  return false;
+}
+const kgList=()=>(S.kigen||[]).filter(x=>!kgDup(x)).sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999')));
 function vKigen(){
   const row=x=>{ const n=x.date?kgLeft(x):null; return `<div class="sec"><h3 style="margin:0 0 4px">${h(x.name)}${x.wallet?' 👛':''}</h3><div class="small">${h(kgKind(x))}${kgCar(x)?'（車両管理とつながっています）':''}${x.date?'　'+jpDate(x.date)+'まで':''}</div>
     ${x.date?`<div><b${n<=kgBefore(x)&&x.done!==x.date?' style="color:#c0392b"':''}>${kgWord(n)}</b></div>`:''}${x.date&&x.done===x.date?`<div class="small">✅ 完了（1日のカードには出ません） <button class="mini" data-act="dueundo" data-k="kigen" data-id="${x.id}">元に戻す</button></div>`:''}${x.memo?`<div class="small">${h(x.memo)}</div>`:''}
@@ -62,7 +72,7 @@ Object.assign(ACTS,{
 });
 /* 12/29 本人：期限の表示はホームに出さず、1日のカードの下の方に。済むまで出し、押して「完了」で消す */
 const DUE={
-  kigen:{em:'📇',L:()=>(S.kigen||[]).filter(x=>x.date&&!String(x.from||'').startsWith('toku:')),date:x=>x.date,key:x=>x.date,near:x=>kgLeft(x)<=kgBefore(x),word:x=>x.name+'の期限',sub:x=>kgWord(kgLeft(x))+'　'+jpDate(x.date),go:'kigen'},
+  kigen:{em:'📇',L:()=>(S.kigen||[]).filter(x=>x.date&&!kgDup(x)&&!String(x.from||'').startsWith('toku:')),date:x=>x.date,key:x=>x.date,near:x=>kgLeft(x)<=kgBefore(x),word:x=>x.name+'の期限',sub:x=>kgWord(kgLeft(x))+'　'+jpDate(x.date),go:'kigen'},
   toku:{em:'🏷️',L:()=>(S.kigen||[]).filter(x=>String(x.from||'').startsWith('toku:')),date:x=>x.date,key:x=>x.date,near:x=>kgLeft(x)<=kgBefore(x),word:x=>x.name+'の期限',sub:x=>kgWord(kgLeft(x))+'　'+jpDate(x.date),go:'toku'},
   fridge:{em:'🧊',L:()=>S.fridge||[],date:x=>fridgeDue(x),key:x=>fridgeDue(x),near:x=>!!fridgeDue(x)&&fridgeLeft(x)<=2,word:x=>x.name,sub:x=>fridgeWord(fridgeLeft(x)),go:'ryori'},
   stock:{em:'🧺',L:()=>(S.stock||[]).filter(x=>!x.low),date:x=>x.exp||'',key:x=>(x.buys||[]).slice(-1)[0]+'|'+(x.exp||''),near:x=>!!stockDue(x),word:x=>x.name,sub:x=>stockDue(x),go:'zaiko'},
@@ -95,7 +105,7 @@ Object.assign(ACTS,{
 });
 
 /* 👛 財布をなくした時：「財布に入れている」の印を付けた物と、電話先を並べる（番号は本人が入れた物だけ） */
-const wlList=()=>[...(S.kigen||[]).filter(x=>x.wallet&&!String(x.from||'').startsWith('toku:')),...(S.toku||[]).filter(x=>x.wallet)];
+const wlList=()=>[...(S.kigen||[]).filter(x=>x.wallet&&!String(x.from||'').startsWith('toku:')),...(S.toku||[]).filter(x=>x.wallet),...(S.iccards||[]).filter(x=>x.wallet!==false)]; /* 交通系ICカードの画面に入れた物も */
 function vWallet(){
   const L=wlList(), left=L.filter(x=>!x.told).length;
   return sub('👛 財布紛失時など',`<div class="sec"><p><b>落ち着いて、上から順に。</b><br>① 盗まれたと思ったら110番。落とした時は近くの交番・警察署に遺失届<br>② 銀行のカードとクレジットカードを先に止める<br>③ ほかのカードと証明書に連絡</p></div>
