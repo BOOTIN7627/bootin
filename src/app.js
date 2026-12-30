@@ -99,6 +99,7 @@ function routeView(r){
     case 'ikkatsu': return vIkkatsu();
     case 'kao': return vKao(arg);
     case 'sekai': return vSekai();
+    case 'gamec': return vGameC(arg);
     case 'voice': return vRec(arg);
     case 'docs': return vDocs();
     case 'atena': return vAtena();
