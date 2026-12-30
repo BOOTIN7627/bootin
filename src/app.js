@@ -101,6 +101,7 @@ function routeView(r){
     case 'sekai': return vSekai();
     case 'voice': return vRec(arg);
     case 'docs': return vDocs();
+    case 'atena': return vAtena();
     case 'takara': return vTakara(arg);
     case 'sonota': return vSonota();
     case 'mypage': return vMypage();

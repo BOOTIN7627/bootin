@@ -2626,3 +2626,22 @@ button.mini,a.mini,.minis>.mini{min-height:40px;display:inline-flex;align-items:
 .gojuon button{min-height:44px}
 details.plfilter>summary,details.more>summary,details.evmulti>summary{padding-top:10px;padding-bottom:10px;line-height:1.6}
 button.more,.linkb{padding:8px 4px}
+/* 宛名（はがき 100×148mm、シール A4 12面） */
+.atwrap{color:#111;overflow-x:auto}
+.athg{position:relative;width:100mm;height:148mm;background:#fff;border:1px solid #bbb;margin:8px auto;overflow:hidden;font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;line-height:1.25;zoom:.82}
+.atzip{position:absolute;top:12mm;right:8mm;display:flex;gap:2.4mm;font-size:5mm}
+.atzip span{display:inline-block;width:4.6mm;text-align:center}
+.atadr,.atnm,.atme>div{writing-mode:vertical-rl;text-orientation:mixed}
+.atadr{position:absolute;top:28mm;right:10mm;max-height:105mm;font-size:5.5mm}
+.atadr.s{font-size:4.6mm}
+.atbld{margin-top:12mm}
+.atnm{position:absolute;top:36mm;left:44mm;max-height:100mm;font-size:10mm;white-space:nowrap}
+.atnm.s{font-size:7.6mm}
+.atme{position:absolute;left:7mm;bottom:22mm;display:flex;flex-direction:row-reverse;align-items:flex-end;gap:1.5mm;font-size:3.2mm;max-height:70mm}
+.atme>div{max-height:70mm}
+.atme .atmn{font-size:4.4mm}
+.atmz{position:absolute;left:7mm;bottom:11mm;font-size:3.4mm}
+.atpage{display:grid;grid-template-columns:repeat(2,86.4mm);grid-auto-rows:42.3mm;background:#fff;width:-moz-fit-content;width:fit-content;margin:8px auto;zoom:.5}
+.atlb{border:1px dashed #ccc;padding:4mm 6mm;font-size:3.6mm;line-height:1.5;overflow:hidden;overflow-wrap:anywhere}
+.atln{font-size:5mm;margin-top:2mm}
+@media print{.athg{zoom:1;border:0;margin:0;break-after:page}.athg:last-child{break-after:auto}.atpage{zoom:1;margin:0;break-after:page}.atpage:last-child{break-after:auto}.atlb{border:0}.atwrap{overflow:visible}}
