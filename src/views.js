@@ -598,6 +598,7 @@ function allMemos(){
   for(const x of S.kairan||[]) if(x.text) out.push({src:'回覧板',sub:x.kind||'',t:x.date||'',text:x.text,go:'kairan'});
   for(const o of S.oshi||[]) if(o.memo) out.push({src:'推しの帳',sub:o.name,t:o.u||'',text:o.memo,go:'oshi/'+o.id});
   for(const k of S.kids||[]) for(const [n,e] of Object.entries(k.evs||{})) if(e&&e.memo) out.push({src:'子ども',sub:k.name+'・'+n,t:e.date||'',text:e.memo,go:'kids/'+k.id});
+  for(const x of S.b_shumi||[]) out.push({src:'趣味の記録帳',sub:x.kind||'',t:x.date||'',text:[x.title,x.place,x.memo].filter(Boolean).join('　'),go:'shumi/'+x.id});
   return out.map(m=>(m.t=m.t||'',m.text=m.text||'',m)).sort((a,b)=>b.t.localeCompare(a.t));
 }
 function vMemo(){
