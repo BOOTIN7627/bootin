@@ -18,10 +18,13 @@ function vKakei(ym){
   let days=''; let cur='';
   for(const x of L){ if(x.date!==cur){ cur=x.date; days+=`<div class="kkday">${+x.date.slice(5,7)}/${+x.date.slice(8)}（${WD[parseD(x.date).getDay()]}）</div>`; }
     days+=`<div class="kkrow"><span class="em">${kkEm(x.cat)}</span><span class="t"><b>${h(x.cat)}</b>${x.memo?`<span>${h(x.memo)}</span>`:''}</span><span class="amt ${x.io}">${x.io==='in'?'+':''}${yen(x.amount)}</span><button class="mini edit" data-act="kkedit" data-id="${x.id}">✏️ 直す</button><button class="mini del" data-act="kkdel" data-id="${x.id}">削除</button></div>`; }
+  /* ふり返り：先月の同じ時期とくらべる（今月の途中は、同じ日まで） */
+  const upto=ym===today().slice(0,7)?today().slice(8):'31', pOut=(S.kakei||[]).filter(x=>x.date.startsWith(prev)&&x.date.slice(8)<=upto&&x.io==='out').reduce((a,x)=>a+(+x.amount||0),0);
+  const diff=out-pOut, cmp=pOut&&out?`先月${upto==='31'?'':'の同じ日まで'}より <b>${yen(Math.abs(diff))}</b> ${diff>0?'多い':diff<0?'少ない':'（同じ）'}${cats.length?`　いちばん多いのは「${h(cats[0][0])}」`:''}`:'';
   return sub('家計簿',`
   ${calNav(`${y}年${m}月`,`data-go-r="kakei/${prev}"`,`data-go-r="kakei/${next}"`,ym!==today().slice(0,7)?`data-go-r="kakei/${today().slice(0,7)}"`:'')}
   <div class="sec kksum"><div><span>出たお金</span><b class="out">${yen(out)}</b></div><div><span>入ったお金</span><b class="in">${yen(inn)}</b></div><div><span>差し引き</span><b>${inn-out<0?'−':''}${yen(Math.abs(inn-out))}</b></div>
-    <p class="small muted" style="grid-column:1/-1;margin:2px 0 0">${y}年1月からの出たお金の累計：<b>${yen(yOut)}</b></p></div>
+    <p class="small muted" style="grid-column:1/-1;margin:2px 0 0">${cmp?cmp+'<br>':''}${y}年1月からの出たお金の累計：<b>${yen(yOut)}</b></p></div>
   <form class="sec" data-form="kakei"><h3>＋ 書く</h3>
     <div class="choose kkio"><button type="button" class="chip" aria-pressed="${io==='out'}" data-act="kkio" data-v="out">出たお金</button><button type="button" class="chip" aria-pressed="${io==='in'}" data-act="kkio" data-v="in">入ったお金</button></div>
     <div class="chips kkcats">${CL.map(([e,n])=>`<button type="button" class="chip" aria-pressed="${n===sel}" data-act="kkcat" data-v="${n}">${e} ${n}</button>`).join('')}</div>
