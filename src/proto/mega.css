@@ -26,3 +26,12 @@
 body:has(.mega){background:var(--mgbg,#bfe6f7)!important}
 /* 本人 12/31：前半のますは白、後半（すべらせた先）はグレー */
 .mgc.mgback{background:#c3c7ce}
+/* 1段ずつ動く */
+.mgrows{display:flex;flex-direction:column;gap:4px}
+.mgrowband{border:2px solid;border-radius:12px;padding:2px 4px}
+.mgrow{display:grid;grid-auto-flow:column;grid-auto-rows:50px;grid-auto-columns:calc((100% - 18px)/4);column-gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.mgrow::-webkit-scrollbar{display:none}
+.mgrow .mgc{grid-row:1!important;grid-column:auto!important;scroll-snap-align:start!important}
+.mgsel{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mgsel button{border:2px solid #111;border-radius:10px;background:#fff;color:#111;font-weight:700;font-size:.82rem;padding:5px}
+.mgsel button.on{background:#111;color:#fff}
