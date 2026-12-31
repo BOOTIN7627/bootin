@@ -262,9 +262,10 @@ const GUIDE=[
 /* 12/22 本人「使い方のボタンを押したら、懇切丁寧な説明書が出てほしい」→ 章立ての説明書（8章）。
    決まり（本人 12/22）：機能を足す・変えるたびに、その説明をここに足して MANUAL_DATE を変える。準備中の機能は書かない。
    1月下旬・3月（4月1日の公開前）に全体を見直して差し替える */
-const MANUAL_DATE='2026年12月31日';
+const MANUAL_DATE='2027年1月1日';
 const MANUAL=[
  ['1','BOOTINとは',[
+  ['動く紙芝居で見る','「使い方の説明」の上の「🎬 紙芝居で見る」を押すと、ぶーちんとエンちんが約5分で紹介します。「▶ 見る」で始まり、章を選んで見ることもできます。声を出したくないときは「🔊 声あり」を押して消します。'],
   ['どんなアプリ？','BOOTIN（ぶーちん）は、暮らしの「予定・お店・道案内・天気・メモ・健康・お金」などを、1つにまとめたアプリです。たくさん入っていますが、全部使う必要はありません。自分に要るものだけをホームに並べて使います。'],
   ['入れたものはどこにある？','入れた予定やメモは、あなたのスマホの中だけにしまわれます。管理者（ぶーちん）にも、ほかの人にも見えません。そのかわり、スマホをなくすと消えてしまうので、第7章の「バックアップ」を必ずしてください。'],
   ['体験版です','今は体験版です（3月15日まで）。4月1日に公開します。体験版で入れたものは、同じスマホで続けて使えば、公開後もそのまま使えます。まだ「準備中」と出る機能もあります。'],
@@ -337,6 +338,7 @@ function vGuide(){
     return `<div class="sec gd ${em==='⚠️'?'gdwarn':''}"><h3>${em} ${h(t)}</h3>${it.map(([a,b])=>`<details ${q?'open':''}><summary>${h(a)}</summary><p>${h(b)}</p></details>`).join('')}</div>`; }).join('');
   const man=`<div class="sec gdman"><p class="gdnote">この説明書は、<b>${MANUAL_DATE}時点で動いている機能の説明だけ</b>です。機能が増えたら、そのたびに書き足します。</p>${MANUAL.map(([n,t,items])=>`<details class="gdch"><summary><span class="gdn">第${n}章</span>${h(t)}</summary>${items.map(([a,b])=>`<div class="gdit"><b>${h(a)}</b><p>${b}</p></div>`).join('')}</details>`).join('')}</div>`;
   return sub('使い方の説明',`<h2 class="gdcatch">ライフサポート万能アプリ<b>「BOOTIN」</b>の使い方（説明書）</h2>
+  ${q?'':`<button class="setbig" data-go="shibai"><span class="em">🎬</span><span class="t"><b>紙芝居で見る（約5分）</b><small>ぶーちんとエンちんが、声で使い方を紹介します</small></span><span class="go">›</span></button>`}
   ${q?'':man}
   <h3 class="gdsub">📚 機能別のくわしい説明（辞書）</h3>
   <div class="sec gdq"><h3 class="gdqh">🔎 言葉で探す</h3>

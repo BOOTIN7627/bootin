@@ -42,6 +42,7 @@ function routeView(r){
     case 'featosu': return vFeatOsu();
     case 'osusume': return vOsusume();
     case 'dests': return vDests();
+    case 'shibai': return vShibai();
     case 'zip': return vZip();
     case 'weather': return vWeather(arg);
     case 'bosai': return vBosai();
@@ -188,6 +189,7 @@ function render(){
   root.setAttribute('data-gline',S.set.gline||'r'); root.setAttribute('data-kise',(S.set.kise==='kisetsu')?['yuki','yuki','haru','haru','haru','natsu','natsu','natsu','momiji','momiji','momiji','yuki'][new Date().getMonth()]:(S.set.kise||'bee'));
   const r=cur();
   if(typeof leaveStop==='function') leaveStop(r);
+  if(r!=='shibai'&&typeof sbStop==='function') sbStop();
   if(r!=='tools/light'&&typeof ltStop==='function') ltStop(); /* 12/13 ライトの画面を離れたら消す */
   if(typeof mergeBooks==='function') mergeBooks();
   if(typeof famPeopleSync==='function'&&famPeopleSync()) save();
