@@ -34,14 +34,14 @@ function vMega(){
   const t=today(), now=new Date(), keys=mgCells(), ed=UI.mgEdit;
   const cell=(k,i)=>{ const x=mgItem(k), page=Math.floor(i/20), r=Math.floor((i%20)/4), col=(i%4)+page*4+1;
     const at=ed?`data-act="mgpick" data-i="${i}"`:x?(x.n?`data-act="open" data-id="${h(x.n)}"`:`data-go="${h(x.g)}"`):`data-act="mgpick" data-i="${i}"`;
-    return `<button class="mgc${page&&i%4===0?' mgsnap':!page&&i%4===0?' mgsnap':''}" style="grid-row:${r+1};grid-column:${col};border-color:${MG_COL[r][1]}" ${at}><span>${x?x.em:'＋'}</span><b>${h(x?x.nm:'空き')}</b></button>`; };
+    return `<button class="mgc${page?' mgback':''}${page&&i%4===0?' mgsnap':!page&&i%4===0?' mgsnap':''}" style="grid-row:${r+1};grid-column:${col};border-color:${MG_COL[r][1]}" ${at}><span>${x?x.em:'＋'}</span><b>${h(x?x.nm:'空き')}</b></button>`; };
   setTimeout(mgWatch,0);
   return `<div class="mega"><div class="hd hhd"><button class="brand grow" data-act="opening"><img src="${BOO_F}" alt=""><span class="bn">BOOTIN${mgBiz()?'<i class="tkmark">BUSINESS</i>':''}</span></button><button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">クロにゃんに聞く</button></div>
   <div class="mgtop"><button class="mgbox" data-go="cal/${t.slice(0,7)}"><b id="mg-clock">${now.getHours()}:${pad(now.getMinutes())}</b><span>${now.getMonth()+1}月${now.getDate()}日（${'日月火水木金土'[now.getDay()]}）</span></button>${wxMini0()}<label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b></label></div>
   ${ed?'<p class="mgnote"><b>入れかえ中</b>：変えたい枠を押してください。</p>':''}
   <div class="mgwrap">${MG_COL.map(([bg,bd],r)=>`<div class="mgband" style="top:${r*62}px;background:${bg};border-color:${bd}"></div>`).join('')}<div class="mgscroll" id="mgscroll">${keys.map(cell).join('')}</div></div>
   <div class="mgdots"><button data-act="mgpage" data-p="0" aria-label="1枚目" id="mgd0">●</button><button data-act="mgpage" data-p="1" aria-label="2枚目" id="mgd1">○</button><span>横にすべらせると、続きが出ます</span><button class="mini" data-act="mgedit">${ed?'✓ 終わる':'✎ 入れかえ'}</button></div>
-  <div class="mgmid">${miniCal()}<div class="mgside">${menuBtn()}<button class="tb mgsw" data-act="mgmode">${mgBiz()?'🏠 通常版へ':'💼 ビジネス版へ'}</button>${osuTile()}${styleBtn(1)}${otaTile()}${bkTile()}</div></div>
+  <div class="mgmid">${miniCal()}<div class="mgside">${menuBtn()}<button class="tb mgsw" data-act="mgmode">${mgBiz()?'🏠 通常版へ':'💼 ビジネス版へ'}</button>${osuTile()}<button class="tb mgsw" data-go="node/設定・機能">⚙️ 設定</button>${otaTile()}${bkTile()}</div></div>
   ${extRow()}${mgToday(t)}${newsBox()}${featBig()}<p class="mgnote">メガモードの試作です。登録した中身は、ふだんのBOOTINと同じものです。</p></div>`;
 }
 function mgWatch(){ const s=document.getElementById('mgscroll'); if(!s) return; const dots=()=>{ const p=s.scrollLeft>s.clientWidth/2?1:0; UI.mgPage=p; [0,1].forEach(i=>{ const d=document.getElementById('mgd'+i); if(d) d.textContent=i===p?'●':'○'; }); };
@@ -57,4 +57,7 @@ Object.assign(ACTS,{
 });
 setInterval(()=>{ const e=document.getElementById('mg-clock'); if(e){ const n=new Date(); e.textContent=n.getHours()+':'+pad(n.getMinutes()); } },5000);
 vHome=vMega;
+/* 本人 12/31：シアターモードの一種ではなく独立したモード。ほかのモードの色や壁紙はホームに持ち込まない */
+const mgRender=render;
+render=function(){ mgRender(); if(cur()!=='home') return; const r=document.documentElement; r.removeAttribute('data-style'); r.removeAttribute('data-fx'); r.classList.remove('fxwall'); r.style.removeProperty('--fxwall'); r.setAttribute('data-theme','light'); };
 render();

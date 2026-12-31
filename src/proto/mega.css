@@ -24,3 +24,5 @@
 .mgtoday{margin:0}
 /* 本人 12/31：ほかのモードと違いがわかる背景色 */
 body:has(.mega){background:var(--mgbg,#bfe6f7)!important}
+/* 本人 12/31：前半のますは白、後半（すべらせた先）はグレー */
+.mgc.mgback{background:#c3c7ce}
