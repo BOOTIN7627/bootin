@@ -24,6 +24,12 @@ function mgCells(){ let mine=[]; if(!mgBiz()) for(const id of S.set.grid||[]) if
   const used=new Set(mine.map(k=>IMPL[k.slice(2)]).filter(Boolean)), rest=mgList().filter(d=>!used.has(d[2])).map(d=>'g:'+d[2]);
   const auto=[...mine,...rest]; const c=mgSlots(); const set=new Set(c.filter(Boolean)); let j=0;
   return [...Array(40)].map((_,i)=>{ if(c[i]&&mgItem(c[i])) return c[i]; while(j<auto.length&&set.has(auto[j])) j++; return auto[j++]||''; }); }
+/* 本人 12/31：本日の予定とニュースを下に続ける */
+function mgToday(t){ const star=notiOn('star','home')?S.events.filter(e=>e.top&&occurs(e,t)):[]; const items=itemsOn(t,undefined,'home');
+  return `${rainNote()}${laundryBar()}<div class="sec mgtoday"><div class="sh"><h3>🗓️ 今日の予定</h3><button class="mini" data-go="day/${t}">1日のカード ›</button></div>
+  ${star.map(e=>`<button class="evstar" data-noti="star" data-go="ev/${e.id}"><span class="em">⭐</span><span class="t"><b>${h(e.title)}</b><span>今日 ${e.time?e.time.replace(/^0/,'')+'から':'（時間なし）'}${e.place?'　'+h(e.place):''}</span></span><span class="go">›</span></button>`).join('')}
+  ${items.length?`<div class="evs">${items.map(it=>evRow(it,t,true)).join('')}</div>`:'<p class="muted" style="margin:0">今日の予定はまだありません。</p>'}
+  <div class="btns evaddrow"><button class="btn evadd" data-go="evnew/${t}">＋ 予定を入れる</button>${choreCells()}</div>${medLow()}</div>`; }
 function vMega(){
   const t=today(), now=new Date(), keys=mgCells(), ed=UI.mgEdit;
   const cell=(k,i)=>{ const x=mgItem(k), page=Math.floor(i/20), r=Math.floor((i%20)/4), col=(i%4)+page*4+1;
@@ -36,7 +42,7 @@ function vMega(){
   <div class="mgwrap">${MG_COL.map(([bg,bd],r)=>`<div class="mgband" style="top:${r*62}px;background:${bg};border-color:${bd}"></div>`).join('')}<div class="mgscroll" id="mgscroll">${keys.map(cell).join('')}</div></div>
   <div class="mgdots"><button data-act="mgpage" data-p="0" aria-label="1枚目" id="mgd0">●</button><button data-act="mgpage" data-p="1" aria-label="2枚目" id="mgd1">○</button><span>横にすべらせると、続きが出ます</span><button class="mini" data-act="mgedit">${ed?'✓ 終わる':'✎ 入れかえ'}</button></div>
   <div class="mgmid">${miniCal()}<div class="mgside">${menuBtn()}<button class="tb mgsw" data-act="mgmode">${mgBiz()?'🏠 通常版へ':'💼 ビジネス版へ'}</button>${osuTile()}${styleBtn(1)}${otaTile()}${bkTile()}</div></div>
-  ${extRow()}<p class="mgnote">メガモードの試作です。登録した中身は、ふだんのBOOTINと同じものです。</p></div>`;
+  ${extRow()}${mgToday(t)}${newsBox()}${featBig()}<p class="mgnote">メガモードの試作です。登録した中身は、ふだんのBOOTINと同じものです。</p></div>`;
 }
 function mgWatch(){ const s=document.getElementById('mgscroll'); if(!s) return; const dots=()=>{ const p=s.scrollLeft>s.clientWidth/2?1:0; UI.mgPage=p; [0,1].forEach(i=>{ const d=document.getElementById('mgd'+i); if(d) d.textContent=i===p?'●':'○'; }); };
   s.scrollLeft=(UI.mgPage||0)*(s.clientWidth+6); dots(); s.addEventListener('scroll',dots,{passive:true}); }
