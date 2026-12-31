@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BOOTIN</title><meta name="theme-color" content="#F6C915"><link rel="manifest" href="manifest.webmanifest?v=7">
 <link rel="icon" href="icon4-192.png"><link rel="apple-touch-icon" href="icon4-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BOOTIN">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@500;700;900&family=Shippori+Mincho+B1:wght@600;700&display=swap"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style></head><body><style>/* 配置：上に日付と時計の大きな札、真ん中に3×3の入口、右下に「さっとメモ」。黄色と黒の手帳 */
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@500;700;900&family=Shippori+Mincho+B1:wght@600;700&display=swap"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style><style>#splash{display:none!important}</style></head><body><style>/* 配置：上に日付と時計の大きな札、真ん中に3×3の入口、右下に「さっとメモ」。黄色と黒の手帳 */
 :root{
   --paper:#FBF8EE; --card:#FFFFFF; --ink:#1E1B14; --sub:#6B6450; --line:#E6DFC8; --soft:#F3EEDC;
   --bee:#F6C915; --beeInk:#1E1B14; --accent:#2D6CDF; --ok:#2E8B57; --warn:#C0392B;
@@ -24669,12 +24669,12 @@ function vMega(){
     const at=ed?`data-act="mgpick" data-i="${i}"`:x?(x.n?`data-act="open" data-id="${h(x.n)}"`:`data-go="${h(x.g)}"`):`data-act="mgpick" data-i="${i}"`;
     return `<button class="mgc${page?' mgback':''}${page&&i%4===0?' mgsnap':!page&&i%4===0?' mgsnap':''}" style="grid-row:${r+1};grid-column:${col};border-color:${MG_COL[r][1]}" ${at}><span>${x?x.em:'＋'}</span><b>${h(x?x.nm:'空き')}</b></button>`; };
   setTimeout(mgWatch,0);
-  return `<div class="mega"><div class="hd hhd"><button class="brand grow" data-act="opening"><img src="${BOO_F}" alt=""><span class="bn">BOOTIN${mgBiz()?'<i class="tkmark">BUSINESS</i>':''}</span></button><button class="ib hb kuro" data-go="kuro"><img src="${charaImg('kuro')}" alt="">クロにゃんに聞く</button></div>
+  return `<div class="mega"><div class="hd hhd"><div class="brand grow"><span class="bn">BOOTIN${mgBiz()?'<i class="tkmark">BUSINESS</i>':''}</span></div><button class="ib hb kuro" data-go="kuro">AIに聞く</button></div>
   <div class="mgtop"><button class="mgbox" data-go="cal/${t.slice(0,7)}"><b id="mg-clock">${now.getHours()}:${pad(now.getMinutes())}</b><span>${now.getMonth()+1}月${now.getDate()}日（${'日月火水木金土'[now.getDay()]}）</span></button>${wxMini0()}<label class="camb" aria-label="カメラで撮る"><input type="file" accept="image/*" capture="environment" class="cam-in" hidden><span class="em">📷</span><b>カメラ</b></label></div>
   ${ed?'<p class="mgnote"><b>入れかえ中</b>：変えたい枠を押してください。</p>':''}
   <div class="mgwrap">${MG_COL.map(([bg,bd],r)=>`<div class="mgband" style="top:${r*62}px;background:${bg};border-color:${bd}"></div>`).join('')}<div class="mgscroll" id="mgscroll">${keys.map(cell).join('')}</div></div>
   <div class="mgdots"><button data-act="mgpage" data-p="0" aria-label="1枚目" id="mgd0">●</button><button data-act="mgpage" data-p="1" aria-label="2枚目" id="mgd1">○</button><span>横にすべらせると、続きが出ます</span><button class="mini" data-act="mgedit">${ed?'✓ 終わる':'✎ 入れかえ'}</button></div>
-  <div class="mgmid">${miniCal()}<div class="mgside">${menuBtn()}<button class="tb mgsw" data-act="mgmode">${mgBiz()?'🏠 通常版へ':'💼 ビジネス版へ'}</button>${osuTile()}<button class="tb mgsw" data-go="node/設定・機能">⚙️ 設定</button>${otaTile()}${bkTile()}</div></div>
+  <div class="mgmid">${miniCal()}<div class="mgside">${menuBtn()}<button class="tb mgsw" data-act="mgmode">${mgBiz()?'🏠 通常版へ':'💼 ビジネス版へ'}</button>${osuTile()}<button class="tb mgsw" data-go="node/設定・機能">⚙️ 設定</button><button class="tb mgsw" data-go="otayori">✉️ お便り${S.set.otaSeen!==otaKey()?'（新着）':''}</button>${bkTile()}</div></div>
   ${extRow()}${mgToday(t)}${newsBox()}${featBig()}<p class="mgnote">メガモードの試作です。登録した中身は、ふだんのBOOTINと同じものです。</p></div>`;
 }
 function mgWatch(){ const s=document.getElementById('mgscroll'); if(!s) return; const dots=()=>{ const p=s.scrollLeft>s.clientWidth/2?1:0; UI.mgPage=p; [0,1].forEach(i=>{ const d=document.getElementById('mgd'+i); if(d) d.textContent=i===p?'●':'○'; }); };
@@ -24690,6 +24690,8 @@ Object.assign(ACTS,{
 });
 setInterval(()=>{ const e=document.getElementById('mg-clock'); if(e){ const n=new Date(); e.textContent=n.getHours()+':'+pad(n.getMinutes()); } },5000);
 vHome=vMega;
+/* 本人 12/31：このモードはキャラを出さない（オープニングの動画は別の物を後で入れる） */
+cameoTry=()=>cameoOff(); ACTS.opening=()=>{};
 /* 本人 12/31：シアターモードの一種ではなく独立したモード。ほかのモードの色や壁紙はホームに持ち込まない */
 const mgRender=render;
 render=function(){ mgRender(); if(cur()!=='home') return; const r=document.documentElement; r.removeAttribute('data-style'); r.removeAttribute('data-fx'); r.classList.remove('fxwall'); r.style.removeProperty('--fxwall'); r.setAttribute('data-theme','light'); };
