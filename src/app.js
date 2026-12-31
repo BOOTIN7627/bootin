@@ -147,6 +147,9 @@ function routeView(r){
     case 'drop': return vDrop();
     case 'mahjong': return vMahjong();
     case 'hana': return vHana();
+    case 'bangumi': return vBangumi();
+    case 'shiai': return vShiai();
+    case 'honyaku': return vHonyaku();
     case 'dict': return vDict(arg);
     case 'famcall': return vFamCall();
     case 'hlist': return vHList();
