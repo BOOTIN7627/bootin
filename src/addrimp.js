@@ -89,10 +89,12 @@ function parseVcf(txt){
       else if(k==='SORT-STRING'&&!kf) kf=val.trim();
       else if(k==='TEL'){ const lb=/CELL/.test(params)?'携帯':/HOME/.test(params)?'自宅':/WORK/.test(params)?'仕事':''; if(val.trim()) p.phones.push({label:lb,num:telJp(val)}); }
       else if(k==='EMAIL'){ if(val.trim()) p.emails.push(val.trim()); }
-      else if(k==='ADR'&&!p.addr){ p.zip=(f[5]||'').replace(/^〒/,''); p.addr=[f[4],f[3],f[2],f[1]].filter(Boolean).join(''); }
+      else if(k==='ORG'){ if(!p.co){ p.co=f[0]||''; p.dept=f.slice(1).filter(Boolean).join(' '); } }
+      else if(k==='TITLE'){ p.title=val.trim(); }
+      else if(k==='ADR'){ const z=(f[5]||'').replace(/^〒/,''), a=[f[4],f[3],f[2],f[1]].filter(Boolean).join(''); if(/WORK/.test(params)){ if(!p.coaddr){ p.cozip=z; p.coaddr=a; } } else if(!p.addr){ p.zip=z; p.addr=a; } }
       else if(k==='BDAY'){ const m=val.replace(/-/g,'').match(/^(\d{4})(\d\d)(\d\d)/); if(m) p.bday=`${m[1]}-${m[2]}-${m[3]}`; }
     }
-    if(!p.name) p.name=(fam+' '+giv).trim(); p.kana=(kf+' '+kg).trim(); p.alt=fam&&giv?[fam+giv,giv+fam]:[];
+    p.post=[p.dept,p.title].filter(Boolean).join(' '); delete p.dept; delete p.title; if(!p.name) p.name=(fam+' '+giv).trim(); p.kana=(kf+' '+kg).trim(); p.alt=fam&&giv?[fam+giv,giv+fam]:[];
     if(p.name) out.push(p);
   }
   return out;
@@ -111,16 +113,17 @@ function csvRows(txt){ const rows=[]; let row=[],cell='',q=false;
 function parseAddrCsv(txt){
   const rows=csvRows(txt); if(rows.length<2) return [];
   const hd=rows[0].map(x=>x.normalize('NFKC').trim()); const find=re=>hd.findIndex(x=>re.test(x)); const all=re=>hd.map((x,i)=>re.test(x)?i:-1).filter(i=>i>=0);
-  let nm=find(/^(氏名|名前|姓名|お名前|フルネーム|宛名|name)$/i); const sei=find(/^(姓|氏)$/), mei=find(/^名$/);
+  let nm=find(/^(氏名|名前|姓名|お名前|フルネーム|宛名|name)$/i); const sei=find(/^(姓|氏|last name)$/i), mei=find(/^(名|first name)$/i);
   let kn=find(/^((氏名|名前|姓名)?(ふりがな|フリガナ|よみがな|ヨミガナ|読み|よみ|ヨミ|カナ))$/); const ksei=find(/^(姓|氏)?(ふりがな|フリガナ|よみ|ヨミ)$/), kmei=find(/^名(ふりがな|フリガナ|よみ|ヨミ)$/);
   if(nm<0&&sei<0) nm=find(/氏名|名前|宛名/);
   if(nm<0&&sei<0){ toast('見出しに「氏名」や「名前」が見つかりませんでした'); return []; }
   const home=all(/自宅.*(郵便|〒)/); const isCo=/会社|勤務|勤め/; const zp=home.length?home[0]:hd.findIndex(x=>/郵便番号|〒/.test(x)&&!isCo.test(x));
   /* 筆ぐるめなど：敬称・連名1〜5・会社の住所（12/31） */
   const kei=find(/^敬称$/), ren=[1,2,3,4,5].map(n=>({n:find(new RegExp('^連名\\s*'+n+'$')),k:find(new RegExp('^(敬称\\s*'+n+'|連名\\s*'+n+'.*敬称)$'))}));
-  const co=find(/^(会社名|会社|勤務先|勤務先名)$/), cz=find(/(会社|勤務|勤め).*(郵便|〒)/), ca=all(/(会社|勤務|勤め).*住所/), memo=find(/^(メモ|備考)$/);
+  const dept=find(/^(部署|部署名|所属|所属1|department)$/i), title=find(/^(役職|役職名|肩書|肩書き|job title)$/i), co=find(/^(会社名|会社|勤務先|勤務先名|company)$/i), cz=find(/(会社|勤務|勤め).*(郵便|〒)/), ca=all(/(会社|勤務|勤め).*住所/), memo=find(/^(メモ|備考)$/);
   let ad=all(/自宅.*住所/); if(!ad.length) ad=all(/住所/).filter(i=>!/会社|勤務|勤め/.test(hd[i]));
-  const tels=all(/電話|TEL|携帯|ケータイ/i).filter(i=>!/FAX/i.test(hd[i]));
+  const eng=(re)=>find(re), bs=eng(/^business street$/i), bz=eng(/^business postal code$/i);
+  const tels=all(/電話|TEL|携帯|ケータイ|phone$/i).filter(i=>!/FAX/i.test(hd[i]));
   const mails=all(/メール|e-?mail/i); const bd=find(/誕生日|生年月日/);
   const out=[];
   for(const r of rows.slice(1)){ const g=i=>i>=0?(r[i]||'').trim():'';
@@ -128,8 +131,8 @@ function parseAddrCsv(txt){
     const kana=kn>=0?g(kn):(g(ksei)+' '+g(kmei)).trim();
     let bday=''; const m=g(bd).replace(/[年月\/.]/g,'-').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) bday=`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
     const one=s=>s.replace(/\s*[\r\n]+\s*/g,' ');
-    out.push({name,kana,zip:g(zp).replace(/^〒/,''),addr:one(ad.map(g).filter(Boolean).join(' ')),
-      kei:kei>=0?g(kei):'様',ren:ren.filter(x=>g(x.n)).map(x=>({n:g(x.n),k:x.k>=0?g(x.k):'様'})),co:g(co),cozip:g(cz).replace(/^〒/,''),coaddr:one(ca.map(g).filter(Boolean).join(' ')),memo:g(memo),phones:tels.map(i=>({label:/携帯|ケータイ/.test(hd[i])?'携帯':/自宅/.test(hd[i])?'自宅':/会社|勤務/.test(hd[i])?'仕事':'',num:telJp(g(i))})).filter(x=>x.num),emails:mails.map(g).filter(Boolean),bday}); }
+    out.push({name,kana,zip:!ad.some(g)&&(ca.some(g)||g(bs))?'':g(zp).replace(/^〒/,''),addr:one(ad.map(g).filter(Boolean).join(' ')),
+      kei:kei>=0?g(kei):'様',ren:ren.filter(x=>g(x.n)).map(x=>({n:g(x.n),k:x.k>=0?g(x.k):'様'})),co:g(co),post:[g(dept),g(title)].filter(Boolean).join(' '),cozip:(g(cz)||g(bz)||(!ad.some(g)&&(ca.some(g)||g(bs))?g(zp):'')).replace(/^〒/,''),coaddr:one([...ca.map(g),g(bs)].filter(Boolean).join(' ')),memo:g(memo),phones:tels.map(i=>({label:/携帯|ケータイ|mobile/i.test(hd[i])?'携帯':/自宅|home/i.test(hd[i])?'自宅':/会社|勤務|business/i.test(hd[i])?'仕事':'',num:telJp(g(i))})).filter(x=>x.num),emails:mails.map(g).filter(Boolean),bday}); }
   return out;
 }
 document.addEventListener('change',ev=>{ const el=ev.target;
@@ -139,7 +142,7 @@ document.addEventListener('change',ev=>{ const el=ev.target;
 /* 空いている欄だけを足す（入っている物は上書きしない） */
 function aimpFill(x,p){ const e=k=>!String(x[k]||'').trim();
   if(e('addr')&&p.addr){ x.addr=p.addr; if(p.zip) x.zip=p.zip; } else if(e('zip')&&p.zip&&x.addr===p.addr) x.zip=p.zip;
-  for(const k of ['kana','bday','co']) if(e(k)&&p[k]) x[k]=p[k];
+  for(const k of ['kana','bday','co','post']) if(e(k)&&p[k]) x[k]=p[k];
   if(e('coaddr')&&p.coaddr){ x.coaddr=p.coaddr; x.cozip=p.cozip||''; }
   if(p.kei!=null&&x.kei==null&&p.kei!=='様') x.kei=p.kei;
   if(!(x.ren&&x.ren.length)&&p.ren&&p.ren.length) x.ren=p.ren.slice(0,5);
@@ -151,7 +154,7 @@ Object.assign(ACTS,{
   aimpall:(el,d)=>{ if(!AIMP) return; AIMP.forEach(p=>p.on=!!d.c); render(); },
   aimpclear:()=>{ AIMP=null; AIMP_TEL=null; render(); },
   aimptel:(el,d)=>{ const M=AIMP_TEL; if(!M) return; const got=new Set();
-    for(const {c,p} of [...M.auto,...M.cand.filter(x=>x.on)]) if(aimpTel(p,c)) got.add(p.id);
+    for(const {c,p} of [...M.auto,...M.cand.filter(x=>x.on)]){ if(aimpTel(p,c)) got.add(p.id); if(c.co||c.post) aimpFill(p,c); }
     let add=0; const rest=aimpNew(M);
     if(d.new){ const seen=new Map(); for(const c of rest){ const k=aimpNm(c.name), old=seen.get(k); if(old){ aimpFill(old,c); continue; } const x=aimpPerson(c); seen.set(k,x); S.people.push(x); add++; } }
     AIMP_DONE={n:got.size,add,no:S.people.filter(p=>!(p.phones||[]).some(t=>t.num)).map(p=>p.name),none:d.new?[]:rest.filter(c=>aimpNums(c).length).map(c=>c.name)};

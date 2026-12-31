@@ -33,11 +33,27 @@ function mcRows(){ const q=toHira((UI.mcQ||'').trim()), all=S.people.filter(mcHa
   setTimeout(mcFill,0);
   if(!all.length) return '<p class="small muted">まだありません。「＋ 名刺を登録」で、もらった名刺を撮って入れてください。</p>';
   return L.map(p=>`<div class="sec"><button class="row" data-go="person/${p.id}">${face(p,44)}<span class="t"><b>${h(p.name)}</b><span>${h([p.co,p.post].filter(Boolean).join('　'))}</span></span><span class="go">›</span></button>${mcImgs(p)}<div class="btns"><button class="mini edit" data-act="mhedit" data-id="${p.id}">✏️ 名刺を直す</button></div></div>`).join('')||'<p class="small muted">見つかりませんでした。</p>'; }
+/* 名刺アプリ myBridge との受け渡し（12/8に約束、12/31）。自動でつなぐのは規約で不可なので、ファイルで行き来する */
+const mbBox=()=>`<details class="sec"><summary><b>🔁 myBridge（名刺アプリ）との受け渡し</b></summary>
+  <p class="small"><b>myBridge から BOOTIN へ</b><br>myBridge で「ファイルでエクスポート」を選び、形式は「端末の連絡先用（.vcf）」にします。できたファイルを下のボタンで選びます（Excel の形は読めません）。同じ名前の人は二重にせず、空いている欄を足します。</p>
+  <div class="btns"><button class="btn" data-go="addrimp">📂 ファイルを取り込む</button></div>
+  <p class="small"><b>BOOTIN から myBridge へ</b><br>会社か役職か名刺が入っている人を、ファイル（CSV）にします。パソコンで myBridge の取り込みの画面を開いて、そのファイルを登録します。写真は入りません。</p>
+  <div class="btns"><button class="btn plain" data-act="mbcsv">📤 名刺のファイルを作る</button></div>
+  <div class="btns"><a class="btn plain" target="_blank" rel="noopener" href="https://jp.mybridge.com/">myBridgeを開く ↗</a><a class="btn plain" target="_blank" rel="noopener" href="https://jp.mybridge.com/provider/import">取り込みの画面 ↗</a></div></details>`;
+/* Outlook の CSV の形（myBridge が受け付ける形）。表計算で式にならないように = + - @ の前に ' を付ける */
+function mbCsv(){ const q=v=>{ let s=String(v??''); if(/^[=@]|^[+\-](?![\d\s])/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
+  const rows=S.people.filter(mcHas).map(p=>{ const n=String(p.name).trim().split(/[\s　]+/), ph=(p.phones||[]).filter(t=>t.num), mob=ph.find(t=>/^0[789]0/.test(t.num)), tel=ph.find(t=>t!==mob);
+    return [n.length>1?n.slice(1).join(' '):'',n[0],p.co||'',p.post||'',(p.emails||[])[0]||'',p.coaddr||p.addr||'',p.coaddr?p.cozip||'':p.zip||'',tel?tel.num:'',mob?mob.num:'']; });
+  return '\ufeff'+[['First Name','Last Name','Company','Job Title','E-mail Address','Business Street','Business Postal Code','Business Phone','Mobile Phone'],...rows].map(r=>r.map(q).join(',')).join('\r\n'); }
+Object.assign(ACTS,{
+  mbcsv:()=>{ const n=S.people.filter(mcHas).length; if(!n){ toast('会社や役職が入っている人がいません'); return; }
+    const f=new File([mbCsv()],'BOOTIN名刺_'+today()+'.csv',{type:'text/csv'}), u=URL.createObjectURL(f), x=document.createElement('a'); x.href=u; x.download=f.name; document.body.appendChild(x); x.click(); x.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); toast(n+'人分をファイルにしました',1); }
+});
 function vMeishi(){
   return sub('📇 名刺管理',`${more('<p>もらった名刺の表と裏を撮り、名前・会社・役職を手で入れてしまっておきます。持ち主は人物帳の人と同じ記録なので、どちらから見ても同じで、二度入れなくて大丈夫です。</p><p>字の読み取りは、登録の画面の「📖 名刺の文字を読み取る」で、Googleレンズなどで読んだ文字を貼る形です。このアプリに入れた写真は、このスマホの中だけです。</p>')}
     <button class="btn big" style="width:100%" data-act="mhnew">＋ 名刺を登録</button>
     ${S.people.filter(mcHas).length>3?searchBox('mcq','名前・会社でさがす',UI.mcQ||''):''}<div id="mclist">${mcRows()}</div>
-    ${msPeopleBox(true)}`,{crumb:'ビジネス',noNext:1});
+    ${msPeopleBox(true)}${mbBox()}`,{crumb:'ビジネス',noNext:1});
 }
 /* 名刺の下の人物帳の画面の箱 */
 function mcPersonBox(p){ if(!(p.co||p.post||p.cardF||p.cardB)) return `<div class="btns"><button class="btn plain" data-act="mhedit" data-id="${p.id}">📇 名刺を入れる</button></div>`;
