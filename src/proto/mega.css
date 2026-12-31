@@ -35,3 +35,7 @@ body:has(.mega){background:var(--mgbg,#bfe6f7)!important}
 .mgsel{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .mgsel button{border:2px solid #111;border-radius:10px;background:#fff;color:#111;font-weight:700;font-size:.82rem;padding:5px}
 .mgsel button.on{background:#111;color:#fff}
+.mega-set{display:flex;flex-direction:column;gap:8px}
+.mega-set .mgrowband{display:flex;flex-direction:column;gap:5px;padding:4px 6px 6px}
+.mega-set .mglab{font-size:.78rem;color:#111}
+.mgfour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mgfour .mgc{height:52px}

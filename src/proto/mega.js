@@ -12,7 +12,7 @@ const MG_BIZ=[['📅','カレンダー','cal'],['🗓️','1日カード','day']
 ['✉️','定型文','chou/teikei'],['📨','文を整える','keigo'],['✉️','宛名印刷','atena'],['📁','書類','docs'],['🎓','資格・研修','chou/kenshu'],['🎌','会社の行事','chou/gyoji'],['🍻','幹事帳','kanji'],['💴','割り勘','chou/warikan'],
 ['📋','進行表','chou/shinko'],['🙋','係の割り当て','chou/kakari'],['📇','交換記録','chou/meishi'],['🏢','施設帳','places'],['🧭','ナビ','navi'],['🌤️','天気','weather'],['📈','株ノート','kabu'],['🌐','翻訳','honyaku'],
 ['📖','辞書','dict'],['🔤','単語帳','chou/tango'],['🛠️','便利道具','tools'],['📰','早見表','benri'],['🔍','探す','search/'],['🔐','金庫','vault'],['📱','アプリBOX','sites'],['⚙️','設定','node/設定・機能']];
-const mgBiz=()=>!!mgM().biz;
+const mgBiz=()=>cur()==='megaset'&&UI.mgSetBiz!=null?!!UI.mgSetBiz:!!mgM().biz;
 const mgList=()=>mgBiz()?MG_BIZ:MG_DEF;
 const mgSlots=()=>{ const m=mgM(); return mgBiz()?(m.bcells||(m.bcells=[])):(m.cells||(m.cells=[])); };
 const mgPut=c=>{ mgM()[mgBiz()?'bcells':'cells']=c; };
@@ -23,7 +23,7 @@ const mgItem=k=>{ if(!k) return null; if(k.startsWith('n:')){ const id=k.slice(2
 function mgCells(){ let mine=[]; if(!mgBiz()) for(const id of S.set.grid||[]) if(id&&NODES[id]&&!isOff(id)&&!mine.includes('n:'+id)) mine.push('n:'+id);
   const used=new Set(mine.map(k=>IMPL[k.slice(2)]).filter(Boolean)), rest=mgList().filter(d=>!used.has(d[2])).map(d=>'g:'+d[2]);
   const auto=[...mine,...rest]; const c=mgSlots(); const set=new Set(c.filter(Boolean)); let j=0;
-  return [...Array(40)].map((_,i)=>{ if(c[i]&&mgItem(c[i])) return c[i]; while(j<auto.length&&set.has(auto[j])) j++; return auto[j++]||''; }); }
+  return [...Array(40)].map((_,i)=>{ if(c[i]==='-') return ''; if(c[i]&&mgItem(c[i])) return c[i]; while(j<auto.length&&set.has(auto[j])) j++; return auto[j++]||''; }); }
 /* 本人 12/31：本日の予定とニュースを下に続ける */
 function mgToday(t){ const star=notiOn('star','home')?S.events.filter(e=>e.top&&occurs(e,t)):[]; const items=itemsOn(t,undefined,'home');
   return `${rainNote()}${laundryBar()}<div class="sec mgtoday"><div class="sh"><h3>🗓️ 今日の予定</h3><button class="mini" data-go="day/${t}">1日のカード ›</button></div>
@@ -34,12 +34,26 @@ function mgToday(t){ const star=notiOn('star','home')?S.events.filter(e=>e.top&&
 const mgWhole=()=>!!mgM().whole;
 function mgArea(keys,cell,ed){
   const sw=`<div class="mgsel"><button data-act="mgmove" data-w="" class="${mgWhole()?'':'on'}">1段ずつ動く</button><button data-act="mgmove" data-w="1" class="${mgWhole()?'on':''}">全体が動く</button></div>`;
-  const edit=`<button class="mini" data-act="mgedit">${ed?'✓ 終わる':'✎ 入れかえ'}</button>`;
+  const edit='<button class="mini" data-go="megaset">✎ ボタンを選ぶ</button>';
   if(!mgWhole()) return `${sw}<div class="mgrows">${MG_COL.map(([bg,bd],r)=>`<div class="mgrowband" style="background:${bg};border-color:${bd}"><div class="mgrow" data-r="${r}">${[0,1,2,3,20,21,22,23].map(n=>{ const i=n+r*4; return cell(keys[i],i); }).join('')}</div></div>`).join('')}</div>
   <div class="mgdots"><span>段ごとに、横にすべらせると続きが出ます</span>${edit}</div>`;
   return `${sw}<div class="mgwrap">${MG_COL.map(([bg,bd],r)=>`<div class="mgband" style="top:${r*62}px;background:${bg};border-color:${bd}"></div>`).join('')}<div class="mgscroll" id="mgscroll">${keys.map(cell).join('')}</div></div>
   <div class="mgdots"><button data-act="mgpage" data-p="0" aria-label="1枚目" id="mgd0">●</button><button data-act="mgpage" data-p="1" aria-label="2枚目" id="mgd1">○</button><span>横にすべらせると、続きが出ます</span>${edit}</div>`;
 }
+/* 本人 12/31：このモード用のボタンの選択。5段×8のます目のまま選ぶ */
+function vMegaSet(){
+  if(UI.mgSetBiz==null) UI.mgSetBiz=!!mgM().biz;
+  const keys=mgCells();
+  const cell=i=>{ const x=mgItem(keys[i]); return `<button class="mgc${i>=20?' mgback':''}" data-act="mgpick" data-i="${i}"><span>${x?x.em:'＋'}</span><b>${h(x?x.nm:'空き')}</b></button>`; };
+  const four=n=>`<div class="mgfour">${[0,1,2,3].map(c=>cell(n+c)).join('')}</div>`;
+  return sub('メガモードのボタン',`<div class="mega-set">
+  <div class="mgsel"><button data-act="mgver" data-b="" class="${mgBiz()?'':'on'}">通常版</button><button data-act="mgver" data-b="1" class="${mgBiz()?'on':''}">ビジネス版</button></div>
+  <p class="small" style="margin:0">変えたい枠を押して、入れる物を選びます。ほかの枠にある物を選ぶと、場所が入れ替わります。白は前半、グレーはすべらせた先です。</p>
+  ${MG_COL.map(([bg,bd],r)=>`<div class="mgrowband" style="background:${bg};border-color:${bd}"><b class="mglab">${r+1}段目</b>${four(r*4)}${four(20+r*4)}</div>`).join('')}
+  <button class="btn plain w" data-act="mgreset">↩️ この版をおまかせの並びに戻す</button></div>`);
+}
+const mgRouteView=routeView;
+routeView=function(r){ if(r==='megaset') return vMegaSet(); UI.mgSetBiz=null; return mgRouteView(r); };
 function vMega(){
   const t=today(), now=new Date(), keys=mgCells(), ed=UI.mgEdit;
   const cell=(k,i)=>{ const x=mgItem(k), page=Math.floor(i/20), r=Math.floor((i%20)/4), col=(i%4)+page*4+1;
@@ -60,11 +74,14 @@ Object.assign(ACTS,{
   mgpage:(el,d)=>{ const s=document.getElementById('mgscroll'); if(s) s.scrollTo({left:+d.p*(s.clientWidth+6),behavior:'smooth'}); },
   mgmode:()=>{ mgM().biz=!mgBiz(); UI.mgPage=0; UI.mgRow={}; UI.mgEdit=false; save(); render(); window.scrollTo(0,0); },
   mgmove:(el,d)=>{ mgM().whole=d.w?1:0; UI.mgPage=0; UI.mgRow={}; save(); render(); },
-  mgedit:()=>{ UI.mgEdit=!UI.mgEdit; render(); },
+  mgver:(el,d)=>{ UI.mgSetBiz=!!d.b; render(); },
+  mgreset:()=>{ sheet('おまかせの並びに戻しますか？',`<p>${mgBiz()?'ビジネス版':'通常版'}のボタンの並びだけを戻します。登録した中身は消えません。</p><div class="btns"><button class="btn" data-act="mgresetok">戻す</button><button class="btn plain" data-act="mgresetno">やめる</button></div>`); },
+  mgresetok:()=>{ mgPut([]); save(); document.querySelector('.sheet-bg')?.remove(); render(); },
+  mgresetno:()=>document.querySelector('.sheet-bg')?.remove(),
   mgpick:(el,d)=>{ UI.mgSlot=+d.i; const nodes=Object.values(NODES).filter(n=>n.parent&&IMPL[n.id]&&readyOf(n.id)&&!isOff(n.id));
     const opt=(k,em,nm)=>`<button class="row" data-act="mgset" data-k="${h(k)}"><span class="em">${em}</span><span class="t"><b>${h(nm)}</b></span></button>`;
-    sheet('この枠に入れる物',`<div class="list">${opt('','↩️','おまかせに戻す')}${mgList().map(x=>opt('g:'+x[2],x[0],x[1])).join('')}${nodes.map(n=>opt('n:'+n.id,emojiOf(n.id),shortName(n.id))).join('')}</div>`); },
-  mgset:(el,d)=>{ const keys=mgCells(), i=UI.mgSlot, k=d.k, c=keys.slice(); if(k){ const j=c.indexOf(k); if(j>=0) c[j]=c[i]; c[i]=k; } else c[i]=''; mgPut(c); save(); document.querySelector('.sheet-bg')?.remove(); render(); }
+    const i=+d.i; sheet(`${Math.floor((i%20)/4)+1}段目の${(i<20?0:4)+i%4+1}番目に入れる物`,`<div class="list">${opt('','↩️','おまかせにする')}${opt('-','⬜','空けておく')}${mgList().map(x=>opt('g:'+x[2],x[0],x[1])).join('')}${nodes.map(n=>opt('n:'+n.id,emojiOf(n.id),shortName(n.id))).join('')}</div>`); },
+  mgset:(el,d)=>{ const i=UI.mgSlot, k=d.k, old=mgSlots(), c=mgCells().map((x,j)=>old[j]==='-'?'-':x); if(k&&k!=='-'){ const j=c.indexOf(k); if(j>=0) c[j]=c[i]; } c[i]=k; mgPut(c); save(); document.querySelector('.sheet-bg')?.remove(); render(); }
 });
 setInterval(()=>{ const e=document.getElementById('mg-clock'); if(e){ const n=new Date(); e.textContent=n.getHours()+':'+pad(n.getMinutes()); } },5000);
 vHome=vMega;
