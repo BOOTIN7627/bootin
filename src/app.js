@@ -438,7 +438,8 @@ const FORMS={
     let bday=fd.get('bday')||''; if(bday&&fd.get('noyear')) bday='0000'+bday.slice(4);
     Object.assign(p,{name:fd.get('name').trim(),kana:fd.get('kana').trim(),cats:fd.getAll('cats'),photo:fd.get('photo')||'',
       phones:[0,1,2,3].map(i=>({label:fd.get('pl'+i).trim(),num:fd.get('pn'+i).trim()})),emails:[fd.get('m0').trim(),fd.get('m1').trim()].filter(Boolean),
-      zip:fd.get('zip').trim(),addr:fd.get('addr').trim(),bday,blood:fd.get('blood'),line:fd.get('line').trim(),fb:fd.get('fb').trim(),wechat:fd.get('wechat').trim(),fav:!!fd.get('fav')});
+      zip:fd.get('zip').trim(),addr:fd.get('addr').trim(),bday,blood:fd.get('blood'),line:fd.get('line').trim(),fb:fd.get('fb').trim(),wechat:fd.get('wechat').trim(),fav:!!fd.get('fav'),
+      kei:fd.get('kei'),ren:[0,1,2,3,4].map(i=>({n:fd.get('rn'+i).trim(),k:fd.get('rk'+i)})).filter(x=>x.n),co:fd.get('co').trim(),cozip:fd.get('cozip').trim(),coaddr:fd.get('coaddr').trim(),to:fd.get('to')});
     if(!id) S.people.push(p); save(); toast('登録しました'); go('person/'+p.id,true);
   },
   place:(f,fd)=>{

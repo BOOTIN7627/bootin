@@ -7,13 +7,13 @@ function vAddrImp(){
   <div class="sec"><h3>1. 住所録をファイルにする</h3>
    <details class="gitem"><summary>📱 Androidの電話帳（連絡帳）</summary><p>「連絡帳」アプリ →（右上の︙や「修正と管理」）→「ファイルにエクスポート」→ 保存。「.vcf」という名前のファイルができます。</p></details>
    <details class="gitem"><summary>📱 iPhoneの連絡先</summary><p>パソコンで iCloud.com の「連絡先」を開き、全部選んで「vCardを書き出す」。できた「.vcf」ファイルをスマホに送ります。</p></details>
-   <details class="gitem"><summary>🖌️ 筆ぐるめ・筆まめ・はがきソフト</summary><p>住所録を開いて「ファイル」→「書き出し（エクスポート）」→ 形式は「CSV」を選んで保存。できた「.csv」ファイルをメールなどでスマホに送ります。</p></details>
+   <details class="gitem"><summary>🖌️ 筆ぐるめ・筆まめ・はがきソフト</summary><p>筆ぐるめは、住所録の画面の「保存」の右の「▼」→「別形式保存」→「CSV形式」で保存します。ほかのソフトは「書き出し（エクスポート）」で「CSV」を選びます。できたファイルをメールなどでスマホに送ります。連名・敬称・会社の住所も取り込みます。</p></details>
    <details class="gitem"><summary>📊 エクセルの住所録</summary><p>「名前を付けて保存」で「CSV」を選んで保存します。1行目に「氏名」「住所」「電話」などの見出しがあれば読めます。</p></details></div>
   <div class="sec"><h3>2. ファイルを選ぶ</h3><label class="btn" for="aimp-file">📂 ファイルを選ぶ（.vcf／.csv）</label><input type="file" id="aimp-file" accept=".vcf,.csv,.txt,text/vcard,text/csv" hidden></div>
   ${L?`<div class="sec"><h3>3. 取り込む人を確かめる（${L.length}人）</h3>
-    <p class="small muted" style="margin:0 0 6px">✓の付いた人が入ります。人物帳にもう同じ名前の人がいる場合は、最初から✓を外してあります。</p>
+    <p class="small muted" style="margin:0 0 6px">✓の付いた人が入ります。「登録あり」の人は二重にせず、まだ空いている欄（住所・連名など）だけを足します。</p>
     <div class="btns" style="margin-top:0"><button class="btn plain" data-act="aimpall" data-c="1">全部に✓</button><button class="btn plain" data-act="aimpall" data-c="">全部外す</button></div>
-    <div class="list">${L.map((p,i)=>`<label class="row aimprow"><input type="checkbox" data-act="aimpck" data-i="${i}" ${p.on?'checked':''}><span class="t"><b>${h(p.name)}${p.dup?' <span class="badge wait">登録あり</span>':''}</b><span>${h([p.zip?'〒'+p.zip:'',p.addr,(p.phones.find(x=>x.num)||{}).num].filter(Boolean).join('　'))||'（名前だけ）'}</span></span></label>`).join('')}</div>
+    <div class="list">${L.map((p,i)=>`<label class="row aimprow"><input type="checkbox" data-act="aimpck" data-i="${i}" ${p.on?'checked':''}><span class="t"><b>${h(p.name)}${p.dup?' <span class="badge wait">登録あり</span>':''}</b><span>${h([p.ren&&p.ren.length?'連名：'+p.ren.map(x=>x.n).join('・'):'',p.zip?'〒'+p.zip:'',p.addr,p.addr?'':p.coaddr?'（会社）'+p.coaddr:'',(p.phones.find(x=>x.num)||{}).num].filter(Boolean).join('　'))||'（名前だけ）'}</span></span></label>`).join('')}</div>
     <div class="btns"><button class="btn" data-act="aimpgo">✓の付いた ${L.filter(p=>p.on).length}人を人物帳に入れる</button><button class="btn plain" data-act="aimpclear">やめる</button></div></div>`:''}`,{crumb:'交友・アドレス › 人物帳'});
 }
 async function aimpRead(file){
@@ -23,7 +23,7 @@ async function aimpRead(file){
   const list=/BEGIN:VCARD/i.test(txt)?parseVcf(txt):parseAddrCsv(txt);
   if(!list.length){ toast('読み取れる人が見つかりませんでした'); return; }
   const have=new Set(S.people.map(p=>p.name.replace(/\s/g,'')));
-  list.forEach(p=>{ p.dup=have.has(p.name.replace(/\s/g,'')); p.on=!p.dup; });
+  list.forEach(p=>{ p.dup=have.has(p.name.replace(/\s/g,'')); p.on=true; });
   AIMP=list; render(); toast(list.length+'人を読み取りました');
 }
 function qpDecode(s){ const b=[]; s=s.replace(/=\r?\n/g,''); for(let i=0;i<s.length;i++){ if(s[i]==='='&&/^[0-9A-F]{2}$/i.test(s.substr(i+1,2))){ b.push(parseInt(s.substr(i+1,2),16)); i+=2; } else b.push(s.charCodeAt(i)&255); } return new TextDecoder('utf-8').decode(new Uint8Array(b)); }
@@ -59,12 +59,15 @@ function csvRows(txt){ const rows=[]; let row=[],cell='',q=false;
   if(cell||row.length){ row.push(cell); rows.push(row); } return rows.filter(r=>r.some(c=>c.trim())); }
 function parseAddrCsv(txt){
   const rows=csvRows(txt); if(rows.length<2) return [];
-  const hd=rows[0].map(x=>x.trim()); const find=re=>hd.findIndex(x=>re.test(x)); const all=re=>hd.map((x,i)=>re.test(x)?i:-1).filter(i=>i>=0);
+  const hd=rows[0].map(x=>x.normalize('NFKC').trim()); const find=re=>hd.findIndex(x=>re.test(x)); const all=re=>hd.map((x,i)=>re.test(x)?i:-1).filter(i=>i>=0);
   let nm=find(/^(氏名|名前|姓名|お名前|フルネーム|宛名|name)$/i); const sei=find(/^(姓|氏)$/), mei=find(/^名$/);
-  let kn=find(/^(ふりがな|フリガナ|よみがな|ヨミガナ|読み|よみ|カナ)$/); const ksei=find(/^(姓|氏)?(ふりがな|フリガナ|よみ|ヨミ)$/), kmei=find(/^名(ふりがな|フリガナ|よみ|ヨミ)$/);
+  let kn=find(/^((氏名|名前|姓名)?(ふりがな|フリガナ|よみがな|ヨミガナ|読み|よみ|ヨミ|カナ))$/); const ksei=find(/^(姓|氏)?(ふりがな|フリガナ|よみ|ヨミ)$/), kmei=find(/^名(ふりがな|フリガナ|よみ|ヨミ)$/);
   if(nm<0&&sei<0) nm=find(/氏名|名前|宛名/);
   if(nm<0&&sei<0){ toast('見出しに「氏名」や「名前」が見つかりませんでした'); return []; }
-  const home=all(/自宅.*(郵便|〒)/); const zp=home.length?home[0]:find(/郵便番号|〒/);
+  const home=all(/自宅.*(郵便|〒)/); const isCo=/会社|勤務|勤め/; const zp=home.length?home[0]:hd.findIndex(x=>/郵便番号|〒/.test(x)&&!isCo.test(x));
+  /* 筆ぐるめなど：敬称・連名1〜5・会社の住所（12/31） */
+  const kei=find(/^敬称$/), ren=[1,2,3,4,5].map(n=>({n:find(new RegExp('^連名\\s*'+n+'$')),k:find(new RegExp('^(敬称\\s*'+n+'|連名\\s*'+n+'.*敬称)$'))}));
+  const co=find(/^(会社名|会社|勤務先|勤務先名)$/), cz=find(/(会社|勤務|勤め).*(郵便|〒)/), ca=all(/(会社|勤務|勤め).*住所/), memo=find(/^(メモ|備考)$/);
   let ad=all(/自宅.*住所/); if(!ad.length) ad=all(/住所/).filter(i=>!/会社|勤務|勤め/.test(hd[i]));
   const tels=all(/電話|TEL|携帯|ケータイ/i).filter(i=>!/FAX/i.test(hd[i]));
   const mails=all(/メール|e-?mail/i); const bd=find(/誕生日|生年月日/);
@@ -73,17 +76,34 @@ function parseAddrCsv(txt){
     const name=nm>=0?g(nm):(g(sei)+' '+g(mei)).trim(); if(!name) continue;
     const kana=kn>=0?g(kn):(g(ksei)+' '+g(kmei)).trim();
     let bday=''; const m=g(bd).replace(/[年月\/.]/g,'-').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) bday=`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
-    out.push({name,kana,zip:g(zp).replace(/^〒/,''),addr:ad.map(g).filter(Boolean).join(' '),phones:tels.map(i=>({label:/携帯|ケータイ/.test(hd[i])?'携帯':/自宅/.test(hd[i])?'自宅':/会社|勤務/.test(hd[i])?'仕事':'',num:g(i)})).filter(x=>x.num),emails:mails.map(g).filter(Boolean),bday}); }
+    const one=s=>s.replace(/\s*[\r\n]+\s*/g,' ');
+    out.push({name,kana,zip:g(zp).replace(/^〒/,''),addr:one(ad.map(g).filter(Boolean).join(' ')),
+      kei:kei>=0?g(kei):'様',ren:ren.filter(x=>g(x.n)).map(x=>({n:g(x.n),k:x.k>=0?g(x.k):'様'})),co:g(co),cozip:g(cz).replace(/^〒/,''),coaddr:one(ca.map(g).filter(Boolean).join(' ')),memo:g(memo),phones:tels.map(i=>({label:/携帯|ケータイ/.test(hd[i])?'携帯':/自宅/.test(hd[i])?'自宅':/会社|勤務/.test(hd[i])?'仕事':'',num:g(i)})).filter(x=>x.num),emails:mails.map(g).filter(Boolean),bday}); }
   return out;
 }
 document.addEventListener('change',ev=>{ const el=ev.target;
   if(el.id==='aimp-file'&&el.files[0]) aimpRead(el.files[0]).catch(()=>toast('ファイルを読めませんでした'));
   if(el.dataset&&el.dataset.act==='aimpck'&&AIMP){ AIMP[+el.dataset.i].on=el.checked; const b=$('[data-act=aimpgo]'); if(b) b.textContent=`✓の付いた ${AIMP.filter(p=>p.on).length}人を人物帳に入れる`; } });
+/* 空いている欄だけを足す（入っている物は上書きしない） */
+function aimpFill(x,p){ const e=k=>!String(x[k]||'').trim();
+  if(e('addr')&&p.addr){ x.addr=p.addr; if(p.zip) x.zip=p.zip; } else if(e('zip')&&p.zip&&x.addr===p.addr) x.zip=p.zip;
+  for(const k of ['kana','bday','co']) if(e(k)&&p[k]) x[k]=p[k];
+  if(e('coaddr')&&p.coaddr){ x.coaddr=p.coaddr; x.cozip=p.cozip||''; }
+  if(p.kei!=null&&x.kei==null&&p.kei!=='様') x.kei=p.kei;
+  if(!(x.ren&&x.ren.length)&&p.ren&&p.ren.length) x.ren=p.ren.slice(0,5);
+  const num=s=>String(s).replace(/\D/g,''); x.phones=x.phones||[];
+  for(const t of p.phones){ if(x.phones.some(y=>num(y.num)===num(t.num))) continue; const i=x.phones.findIndex(y=>!y.num); if(i>=0) x.phones[i]={...t}; else if(x.phones.length<4) x.phones.push({...t}); }
+  x.emails=[...new Set([...(x.emails||[]),...p.emails])].filter(Boolean).slice(0,2);
+  x.log=x.log||[]; if(p.memo&&!x.log.some(l=>l.text===p.memo)) x.log.push({d:today(),text:p.memo}); }
 Object.assign(ACTS,{
   aimpall:(el,d)=>{ if(!AIMP) return; AIMP.forEach(p=>p.on=!!d.c); render(); },
   aimpclear:()=>{ AIMP=null; render(); },
   aimpgo:()=>{ if(!AIMP) return; const sel=AIMP.filter(p=>p.on); if(!sel.length){ toast('✓の付いた人がいません'); return; }
-    for(const p of sel){ const ph=p.phones.slice(0,4); while(ph.length<4) ph.push({label:'',num:''});
-      S.people.push({id:uid(),log:[],name:p.name,kana:p.kana,cats:[],photo:'',phones:ph,emails:p.emails.slice(0,2),zip:p.zip,addr:p.addr,bday:p.bday,blood:'',line:'',fb:'',wechat:'',fav:false}); }
-    save(); AIMP=null; toast(sel.length+'人を人物帳に入れました'); go('people'); }
+    let add=0, upd=0;
+    for(const p of sel){ const nm=p.name.replace(/\s/g,''), old=S.people.find(x=>x.name.replace(/\s/g,'')===nm);
+      if(old){ aimpFill(old,p); upd++; continue; }
+      const ph=p.phones.slice(0,4); while(ph.length<4) ph.push({label:'',num:''});
+      const x={id:uid(),log:[],name:p.name,kana:p.kana,cats:[],photo:'',phones:ph,emails:p.emails.slice(0,2),zip:p.zip,addr:p.addr,bday:p.bday,blood:'',line:'',fb:'',wechat:'',fav:false};
+      aimpFill(x,p); S.people.push(x); add++; }
+    save(); AIMP=null; toast([add?add+'人を人物帳に入れました':'',upd?upd+'人の空いている欄を足しました':''].filter(Boolean).join('、')); go('people'); }
 });

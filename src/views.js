@@ -371,6 +371,8 @@ function vPerson(id){
     ${tel.map(x=>`<dt>📞 ${h(x.label||'電話')}</dt><dd><a href="${telHref(x.num)}">${h(x.num)}</a></dd>`).join('')}
     ${mail.map(m=>`<dt>✉️ メール</dt><dd><a href="mailto:${h(m)}">${h(m)}</a><div class="minis"><label class="mini edit">📷 写真を付けて送る<input type="file" accept="image/*" multiple hidden class="psend" data-mail="${h(m)}" data-name="${h(p.name)}"></label></div></dd>`).join('')}
     ${p.addr?`<dt>🏠 住所</dt><dd>${p.zip?'〒'+h(p.zip)+'<br>':''}${h(p.addr)}<div class="minis">${mapBtns(p.addr)}</div></dd>`:''}
+    ${p.ren&&p.ren.length?`<dt>👫 連名</dt><dd>${p.ren.map(x=>h(x.n+' '+x.k)).join('<br>')}</dd>`:''}
+    ${p.co||p.coaddr?`<dt>🏢 会社</dt><dd>${h(p.co||'')}${p.coaddr?`<br>${p.cozip?'〒'+h(p.cozip)+'<br>':''}${h(p.coaddr)}<div class="minis">${mapBtns(p.coaddr)}</div>`:''}</dd>`:''}
     ${p.bday?`<dt>🎂 誕生日</dt><dd>${p.bday.startsWith('0000')?`${+md.slice(0,2)}月${+md.slice(3)}日`:`${jpDate(p.bday,false)}（${wareki(p.bday)}）`}${a!=null?`　${a}歳`:''}<br><span class="small muted">${seiza(md)}</span></dd>`:''}
     ${p.blood?`<dt>🩸 血液型</dt><dd>${h(p.blood)}型</dd>`:''}
     <dt>⭕ 輪</dt><dd class="small muted">輪（グループで共有）は準備中です</dd>
@@ -387,6 +389,8 @@ function logBox(kind,obj){
   <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px">${kind==='person'?'<label class="ck"><input type="checkbox" name="met"> 会った記録にする</label>':'<label class="ck"><input type="checkbox" name="met"> 行った記録にする</label>'}<button class="btn" type="submit">書き足す</button></div></form>
   ${log.length?`<ul class="log" style="margin-top:10px">${log.map(x=>`<li><span class="minis" style="float:right"><button class="mini edit" data-act="logedit" data-kind="${kind}" data-id="${obj.id}" data-i="${obj.log.indexOf(x)}">✏️ 直す</button><button class="mini del" data-act="logdel" data-kind="${kind}" data-id="${obj.id}" data-i="${obj.log.indexOf(x)}">削除</button></span><time>${jpDate(x.d.slice(0,10))}${x.met?(kind==='person'?'　🤝会った':'　👣行った'):''}</time>${h(x.text)}</li>`).join('')}</ul>`:''}</div>`;
 }
+const KEI=['様','殿','先生','君','ちゃん','御中',''];
+function keiSel(n,v){ const c=v==null?'様':v; return `<select id="p-${n}" name="${n}">${(KEI.includes(c)?KEI:[c,...KEI]).map(k=>`<option value="${h(k)}" ${k===c?'selected':''}>${h(k)||'なし'}</option>`).join('')}</select>`; }
 function vPEdit(id){
   const isNew=id==='new'; const p=isNew?{name:'',kana:'',cats:[],phones:[],emails:[],zip:'',addr:'',bday:'',blood:'',line:'',fb:'',wechat:'',photo:'',fav:false}:S.people.find(x=>x.id===id);
   if(!p) return sub('人物帳','<p>見つかりませんでした。</p>');
@@ -401,6 +405,13 @@ function vPEdit(id){
   <div class="f"><label for="p-m1">メール2</label><input id="p-m1" name="m1" type="email" value="${h((p.emails||[])[1]||'')}"></div>
   <div class="two"><div class="f"><label for="p-zip">郵便番号</label><input id="p-zip" name="zip" inputmode="numeric" value="${h(p.zip||'')}" placeholder="420-0000"></div><div class="f"><label for="p-blood">血液型</label><select id="p-blood" name="blood">${['','A','B','O','AB'].map(b=>`<option ${p.blood===b?'selected':''} value="${b}">${b||'―'}</option>`).join('')}</select></div></div>
   <div class="f"><label for="p-addr">住所</label><input id="p-addr" name="addr" value="${h(p.addr||'')}"></div>
+  <details class="gitem" ${(p.ren&&p.ren.length)||p.coaddr||p.kei!=null?'open':''}><summary>✉️ 宛名の欄（敬称・連名・会社）</summary>
+  <div class="f"><label for="p-kei">敬称</label>${keiSel('kei',p.kei)}</div>
+  ${[0,1,2,3,4].map(i=>{ const r=(p.ren||[])[i]||{}; return `<div class="two"><div class="f"><label for="p-rn${i}">連名${i+1}</label><input id="p-rn${i}" name="rn${i}" value="${h(r.n||'')}"></div><div class="f"><label for="p-rk${i}">敬称</label>${keiSel('rk'+i,r.k)}</div></div>`; }).join('')}
+  <div class="f"><label for="p-co">会社名</label><input id="p-co" name="co" value="${h(p.co||'')}"></div>
+  <div class="f"><label for="p-cozip">会社の郵便番号</label><input id="p-cozip" name="cozip" inputmode="numeric" value="${h(p.cozip||'')}"></div>
+  <div class="f"><label for="p-coaddr">会社の住所</label><input id="p-coaddr" name="coaddr" value="${h(p.coaddr||'')}"></div>
+  <div class="f"><label for="p-to">年賀状の送り先</label><select id="p-to" name="to"><option value="">自宅（自宅がなければ会社）</option><option value="co" ${p.to==='co'?'selected':''}>会社</option></select></div></details>
   <div class="f"><span class="lb">誕生日（年・月・日を選ぶ）</span>${ymdSel('bday',p.bday&&!noYear?p.bday:p.bday?'2000'+p.bday.slice(4):'',{y0:1910,y1:+today().slice(0,4)})}<label class="ck"><input type="checkbox" name="noyear" ${noYear?'checked':''}> 生まれた年はわからない</label></div>
   <div class="two"><div class="f"><label for="p-line">LINE ID</label><input id="p-line" name="line" value="${h(p.line||'')}"></div><div class="f"><label for="p-wc">WeChat ID</label><input id="p-wc" name="wechat" value="${h(p.wechat||'')}"></div></div>
   <div class="f"><label for="p-fb">Facebook（名前かアドレス）</label><input id="p-fb" name="fb" value="${h(p.fb||'')}"></div>

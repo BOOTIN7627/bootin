@@ -2631,12 +2631,18 @@ button.more,.linkb{padding:8px 4px}
 .athg{position:relative;width:100mm;height:148mm;background:#fff;border:1px solid #bbb;margin:8px auto;overflow:hidden;font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;line-height:1.25;zoom:.82}
 .atzip{position:absolute;top:12mm;right:8mm;display:flex;gap:2.4mm;font-size:5mm}
 .atzip span{display:inline-block;width:4.6mm;text-align:center}
-.atadr,.atnm,.atme>div{writing-mode:vertical-rl;text-orientation:mixed}
+.atadr,.atme>div{writing-mode:vertical-rl;text-orientation:mixed}
 .atadr{position:absolute;top:28mm;right:10mm;max-height:105mm;font-size:5.5mm}
 .atadr.s{font-size:4.6mm}
 .atbld{margin-top:12mm}
-.atnm{position:absolute;top:36mm;left:44mm;max-height:100mm;font-size:10mm;white-space:nowrap}
-.atnm.s{font-size:7.6mm}
+.atnm{position:absolute;top:36mm;left:18mm;width:62mm;display:flex;flex-direction:row-reverse;justify-content:center;align-items:stretch;gap:3mm;font-size:10mm}
+.atnm.s{font-size:7.6mm;gap:2mm}
+.atnm.xs{font-size:6.6mm;gap:1.4mm}
+.atcol{display:flex;flex-direction:column;align-items:center;max-height:100mm}
+.atcol>span{writing-mode:vertical-rl;white-space:nowrap}
+.atcol.r{justify-content:flex-end}
+.atk{margin-top:3mm}
+.atco{position:absolute;writing-mode:vertical-rl;top:32mm;right:19mm;max-height:100mm;font-size:4.2mm}
 .atme{position:absolute;left:7mm;bottom:22mm;display:flex;flex-direction:row-reverse;align-items:flex-end;gap:1.5mm;font-size:3.2mm;max-height:70mm}
 .atme>div{max-height:70mm}
 .atme .atmn{font-size:4.4mm}
