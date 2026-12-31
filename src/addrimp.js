@@ -55,7 +55,7 @@ async function aimpRead(file){
   const M=aimpMatch(list); AIMP_DONE=null; AIMP_TEL=M.auto.length||M.cand.length?M:null;
   const book=new Set(S.people.map(p=>aimpNm(p.name)));
   list.forEach(p=>{ p.dup=have.has(p.name.replace(/\s/g,''))||book.has(aimpNm(p.name)); p.on=true; });
-  AIMP=list; render(); toast(list.length+'人を読み取りました');
+  AIMP=list; render(); toast(list.length+'人を読み取りました'); document.getElementById('aimp-tel')?.scrollIntoView();
 }
 function qpDecode(s,cs){ const b=[]; s=s.replace(/=\r?\n/g,''); for(let i=0;i<s.length;i++){ if(s[i]==='='&&/^[0-9A-F]{2}$/i.test(s.substr(i+1,2))){ b.push(parseInt(s.substr(i+1,2),16)); i+=2; } else b.push(s.charCodeAt(i)&255); } return new TextDecoder(cs||'utf-8').decode(new Uint8Array(b)); }
 /* 長い行の折り返しをつなぐ（Androidの連絡帳は行末の = で折る。ほかは次の行が空白で始まる） */
