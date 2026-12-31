@@ -23,27 +23,37 @@ const aimpKana=s=>String(s||'').normalize('NFKC').replace(/[\s・]/g,'').replace
 const aimpNm=s=>aimpKana(String(s||'').normalize('NFKC').replace(/[（(【\[].*?[）)】\]]/g,'').trim().replace(/(様|さま|さん|殿|先生|君|くん|ちゃん|氏)$/,'')).replace(/./gu,c=>AIMP_OLD[c]||c).toLowerCase();
 const aimpNums=p=>p.phones.filter(t=>String(t.num).trim());
 /* 連絡帳の人（番号あり）を人物帳と比べる。auto＝名前が1人だけに合う。cand＝ふりがなが同じ、または同じ名前が2人以上（自分で✓） */
-function aimpMatch(list){ const auto=[], cand=[], none=[], P=S.people;
-  for(const c of list){ if(!aimpNums(c).length) continue;
-    const keys=new Set([c.name,...(c.alt||[])].map(aimpNm).filter(Boolean)), hit=P.filter(p=>keys.has(aimpNm(p.name)));
+/* 人物帳が多くても固まらないよう、名前とふりがなの索引を先に作る */
+function aimpIndex(){ const nm=new Map(), kn=new Map(), put=(m,k,p)=>{ if(!k) return; (m.get(k)||m.set(k,[]).get(k)).push(p); };
+  for(const p of S.people){ put(nm,aimpNm(p.name),p); put(kn,aimpKana(p.kana),p); } return {nm,kn}; }
+const aimpKeys=c=>[...new Set([c.name,...(c.alt||[])].map(aimpNm).filter(Boolean))];
+function aimpMatch(list){ const auto=[], cand=[], none=[], fresh=[], X=aimpIndex();
+  for(const c of list){ const hit=[...new Set(aimpKeys(c).flatMap(k=>X.nm.get(k)||[]))];
+    if(!aimpNums(c).length){ if(!hit.length&&!(aimpKana(c.kana)&&X.kn.has(aimpKana(c.kana)))) fresh.push(c); continue; }
     if(hit.length===1){ auto.push({c,p:hit[0]}); continue; }
-    const k=aimpKana(c.kana), m=hit.length?hit:k?P.filter(p=>aimpKana(p.kana)===k):[];
-    if(m.length) m.forEach(p=>cand.push({c,p,on:false})); else none.push(c); }
-  return {auto,cand,none}; }
+    const m=hit.length?hit:X.kn.get(aimpKana(c.kana))||[];
+    if(m.length) m.forEach(p=>cand.push({c,p,on:false,same:!!hit.length})); else none.push(c); }
+  return {auto,cand,none,fresh}; }
+/* 人物帳にいない人（番号なしも）。「もしかして」で✓を付けなかった人は別の人として入れる。同じ名前が人物帳に2人以上いる時は増やさない */
+function aimpNew(M){ const used=new Set(M.cand.filter(x=>x.on||x.same).map(x=>x.c));
+  return [...new Set([...M.none,...M.cand.map(x=>x.c).filter(c=>!used.has(c)),...M.fresh])]; }
+function aimpPerson(c){ const ph=c.phones.slice(0,4).map(t=>({...t})); while(ph.length<4) ph.push({label:'',num:''});
+  const x={id:uid(),log:[],name:c.name,kana:c.kana,cats:[],photo:'',phones:ph,emails:c.emails.slice(0,2),zip:c.zip,addr:c.addr,bday:c.bday,blood:'',line:'',fb:'',wechat:'',fav:false}; aimpFill(x,c); return x; }
 /* 番号だけを空いている欄へ足す。足した番号の数を返す（電話は4つまで） */
-function aimpTel(x,c){ const num=s=>String(s).normalize('NFKC').replace(/\D/g,'').replace(/^81/,'0'); x.phones=x.phones||[]; let n=0;
+function aimpTel(x,c){ const num=telKey; x.phones=x.phones||[]; let n=0;
   for(const t of aimpNums(c)){ if(x.phones.some(y=>y.num&&num(y.num)===num(t.num))) continue; const i=x.phones.findIndex(y=>!y.num); if(i>=0) x.phones[i]={...t}; else if(x.phones.length<4) x.phones.push({...t}); else continue; n++; }
   return n; }
 function aimpTelBox(){ const M=AIMP_TEL, done=AIMP_DONE;
-  if(done) return `<div class="sec" id="aimp-done"><h3>✅ 番号を足した結果</h3><p>番号を足した人：<b>${done.n}人</b></p>
+  if(done) return `<div class="sec" id="aimp-done"><h3>✅ 番号を足した結果</h3><p>番号を足した人：<b>${done.n}人</b>${done.add?`<br>新しく入れた人：<b>${done.add}人</b>`:''}</p>
     ${done.no.length?`<details class="gitem"><summary>人物帳で、まだ番号がない人（${done.no.length}人）</summary><p>${done.no.map(h).join('、')}</p></details>`:'<p>人物帳の全員に番号があります。</p>'}
     ${done.none.length?`<details class="gitem"><summary>連絡帳にあって、人物帳の人と合わなかった人（${done.none.length}人・入れていません）</summary><p>${done.none.map(h).join('、')}</p></details>`:''}
     <div class="btns"><button class="btn" data-go="people">人物帳を見る</button></div></div>`;
   if(!M) return '';
   const nAuto=new Set(M.auto.map(x=>x.p.id)).size;
-  return `<div class="sec" id="aimp-tel"><h3>📞 人物帳にいる人に、電話番号だけ足す</h3><p>名前が合った人：<b>${nAuto}人</b>。新しい人は入れません。今ある番号は消しません。</p>
-    ${M.cand.length?`<p style="margin-bottom:4px"><b>もしかして同じ人？</b>（同じ人だけ✓を付けてください）</p>${M.cand.map((x,i)=>`<label class="ck" style="display:block;margin:8px 0"><input type="checkbox" class="aimp-cand" data-i="${i}" ${x.on?'checked':''}> 連絡帳の「${h(x.c.name)}」→ 人物帳の「${h(x.p.name)}」<span class="small muted">　${h(aimpNums(x.c)[0].num)}</span></label>`).join('')}`:''}
-    <div class="btns"><button class="btn big" data-act="aimptel">📞 電話番号だけ足す</button></div></div>`; }
+  return `<div class="sec" id="aimp-tel"><h3>📞 連絡帳の電話番号を人物帳へ</h3><p>名前が合った人：<b>${nAuto}人</b>。人物帳にいない人：<b>${aimpNew(M).length}人</b>。今ある番号は消しません。</p>
+    ${M.cand.length?`<p style="margin-bottom:4px"><b>もしかして同じ人？</b>（同じ人だけ✓を付けてください。付けない人は別の人として扱います）</p>${M.cand.map((x,i)=>`<label class="ck" style="display:block;margin:8px 0"><input type="checkbox" class="aimp-cand" data-i="${i}" ${x.on?'checked':''}> 連絡帳の「${h(x.c.name)}」→ 人物帳の「${h(x.p.name)}」<span class="small muted">　${h(aimpNums(x.c)[0].num)}</span></label>`).join('')}`:''}
+    <div class="btns"><button class="btn big" data-act="aimptel" data-new="1">📞 番号を足して、いない人も入れる</button></div>
+    <div class="btns"><button class="btn plain" data-act="aimptel">番号を足すだけ（新しい人は入れない）</button></div></div>`; }
 let AIMP_TEL=null, AIMP_DONE=null;
 async function aimpRead(file){
   const buf=await file.arrayBuffer(); let txt;
@@ -52,7 +62,7 @@ async function aimpRead(file){
   const list=/BEGIN:VCARD/i.test(txt)?parseVcf(txt):parseAddrCsv(txt);
   if(!list.length){ toast('読み取れる人が見つかりませんでした'); return; }
   const have=new Set(S.people.map(p=>p.name.replace(/\s/g,'')));
-  const M=aimpMatch(list); AIMP_DONE=null; AIMP_TEL=M.auto.length||M.cand.length?M:null;
+  const M=aimpMatch(list), vcf=/BEGIN:VCARD/i.test(txt); AIMP_DONE=null; AIMP_TEL=vcf||M.auto.length||M.cand.length?M:null;
   const book=new Set(S.people.map(p=>aimpNm(p.name)));
   list.forEach(p=>{ p.dup=have.has(p.name.replace(/\s/g,''))||book.has(aimpNm(p.name)); p.on=true; });
   AIMP=list; render(); toast(list.length+'人を読み取りました'); document.getElementById('aimp-tel')?.scrollIntoView();
@@ -77,7 +87,7 @@ function parseVcf(txt){
       else if(k==='N'){ fam=f[0]||''; giv=f[1]||''; }
       else if(k==='X-PHONETIC-LAST-NAME') kf=val.trim(); else if(k==='X-PHONETIC-FIRST-NAME') kg=val.trim();
       else if(k==='SORT-STRING'&&!kf) kf=val.trim();
-      else if(k==='TEL'){ const lb=/CELL/.test(params)?'携帯':/HOME/.test(params)?'自宅':/WORK/.test(params)?'仕事':''; if(val.trim()) p.phones.push({label:lb,num:val.trim()}); }
+      else if(k==='TEL'){ const lb=/CELL/.test(params)?'携帯':/HOME/.test(params)?'自宅':/WORK/.test(params)?'仕事':''; if(val.trim()) p.phones.push({label:lb,num:telJp(val)}); }
       else if(k==='EMAIL'){ if(val.trim()) p.emails.push(val.trim()); }
       else if(k==='ADR'&&!p.addr){ p.zip=(f[5]||'').replace(/^〒/,''); p.addr=[f[4],f[3],f[2],f[1]].filter(Boolean).join(''); }
       else if(k==='BDAY'){ const m=val.replace(/-/g,'').match(/^(\d{4})(\d\d)(\d\d)/); if(m) p.bday=`${m[1]}-${m[2]}-${m[3]}`; }
@@ -87,6 +97,12 @@ function parseVcf(txt){
   }
   return out;
 }
+/* +81… は国内の 0… に直す。区切りがない時は、切り方が決まっている番号だけハイフンを入れる（ほかの市外局番は長さがまちまちなので入れない） */
+function telJp(s){ const v=String(s||'').normalize('NFKC').trim(); if(!/^\+\s*81/.test(v)) return v;
+  let t='0'+v.replace(/^\+\s*81[\s\-]*(\(0\)|0)?[\s\-]*/,'').replace(/[()\s]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');
+  if(!t.includes('-')) t=t.replace(/^(0[5789]0)(\d{4})(\d{4})$/,'$1-$2-$3').replace(/^(0120|0800)(\d{3})(\d{3,4})$/,'$1-$2-$3').replace(/^(0[36])(\d{4})(\d{4})$/,'$1-$2-$3');
+  return t; }
+const telKey=s=>telJp(s).replace(/\D/g,'');
 function csvRows(txt){ const rows=[]; let row=[],cell='',q=false;
   for(let i=0;i<txt.length;i++){ const ch=txt[i];
     if(q){ if(ch==='"'){ if(txt[i+1]==='"'){ cell+='"'; i++; } else q=false; } else cell+=ch; }
@@ -113,7 +129,7 @@ function parseAddrCsv(txt){
     let bday=''; const m=g(bd).replace(/[年月\/.]/g,'-').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) bday=`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
     const one=s=>s.replace(/\s*[\r\n]+\s*/g,' ');
     out.push({name,kana,zip:g(zp).replace(/^〒/,''),addr:one(ad.map(g).filter(Boolean).join(' ')),
-      kei:kei>=0?g(kei):'様',ren:ren.filter(x=>g(x.n)).map(x=>({n:g(x.n),k:x.k>=0?g(x.k):'様'})),co:g(co),cozip:g(cz).replace(/^〒/,''),coaddr:one(ca.map(g).filter(Boolean).join(' ')),memo:g(memo),phones:tels.map(i=>({label:/携帯|ケータイ/.test(hd[i])?'携帯':/自宅/.test(hd[i])?'自宅':/会社|勤務/.test(hd[i])?'仕事':'',num:g(i)})).filter(x=>x.num),emails:mails.map(g).filter(Boolean),bday}); }
+      kei:kei>=0?g(kei):'様',ren:ren.filter(x=>g(x.n)).map(x=>({n:g(x.n),k:x.k>=0?g(x.k):'様'})),co:g(co),cozip:g(cz).replace(/^〒/,''),coaddr:one(ca.map(g).filter(Boolean).join(' ')),memo:g(memo),phones:tels.map(i=>({label:/携帯|ケータイ/.test(hd[i])?'携帯':/自宅/.test(hd[i])?'自宅':/会社|勤務/.test(hd[i])?'仕事':'',num:telJp(g(i))})).filter(x=>x.num),emails:mails.map(g).filter(Boolean),bday}); }
   return out;
 }
 document.addEventListener('change',ev=>{ const el=ev.target;
@@ -127,24 +143,25 @@ function aimpFill(x,p){ const e=k=>!String(x[k]||'').trim();
   if(e('coaddr')&&p.coaddr){ x.coaddr=p.coaddr; x.cozip=p.cozip||''; }
   if(p.kei!=null&&x.kei==null&&p.kei!=='様') x.kei=p.kei;
   if(!(x.ren&&x.ren.length)&&p.ren&&p.ren.length) x.ren=p.ren.slice(0,5);
-  const num=s=>String(s).replace(/\D/g,''); x.phones=x.phones||[];
+  const num=telKey; x.phones=x.phones||[];
   for(const t of p.phones){ if(x.phones.some(y=>num(y.num)===num(t.num))) continue; const i=x.phones.findIndex(y=>!y.num); if(i>=0) x.phones[i]={...t}; else if(x.phones.length<4) x.phones.push({...t}); }
   x.emails=[...new Set([...(x.emails||[]),...p.emails])].filter(Boolean).slice(0,2);
   x.log=x.log||[]; if(p.memo&&!x.log.some(l=>l.text===p.memo)) x.log.push({d:today(),text:p.memo}); }
 Object.assign(ACTS,{
   aimpall:(el,d)=>{ if(!AIMP) return; AIMP.forEach(p=>p.on=!!d.c); render(); },
   aimpclear:()=>{ AIMP=null; AIMP_TEL=null; render(); },
-  aimptel:()=>{ const M=AIMP_TEL; if(!M) return; const got=new Set();
+  aimptel:(el,d)=>{ const M=AIMP_TEL; if(!M) return; const got=new Set();
     for(const {c,p} of [...M.auto,...M.cand.filter(x=>x.on)]) if(aimpTel(p,c)) got.add(p.id);
-    const used=new Set(M.cand.filter(x=>x.on).map(x=>x.c));
-    AIMP_DONE={n:got.size,no:S.people.filter(p=>!(p.phones||[]).some(t=>t.num)).map(p=>p.name),none:[...new Set([...M.none,...M.cand.map(x=>x.c).filter(c=>!used.has(c))])].map(c=>c.name)};
-    save(); AIMP=null; AIMP_TEL=null; render(); window.scrollTo(0,0); toast(got.size+'人に電話番号を足しました',1); },
+    let add=0; const rest=aimpNew(M);
+    if(d.new){ const seen=new Map(); for(const c of rest){ const k=aimpNm(c.name), old=seen.get(k); if(old){ aimpFill(old,c); continue; } const x=aimpPerson(c); seen.set(k,x); S.people.push(x); add++; } }
+    AIMP_DONE={n:got.size,add,no:S.people.filter(p=>!(p.phones||[]).some(t=>t.num)).map(p=>p.name),none:d.new?[]:rest.filter(c=>aimpNums(c).length).map(c=>c.name)};
+    save(); AIMP=null; AIMP_TEL=null; render(); window.scrollTo(0,0); toast([got.size+'人に電話番号を足しました',add?add+'人を新しく入れました':''].filter(Boolean).join('。'),1); },
   aimpgo:()=>{ if(!AIMP) return; const sel=AIMP.filter(p=>p.on); if(!sel.length){ toast('✓の付いた人がいません'); return; }
-    let add=0, upd=0;
-    for(const p of sel){ const nm=p.name.replace(/\s/g,''), old=S.people.find(x=>x.name.replace(/\s/g,'')===nm);
+    let add=0, upd=0; const X=aimpIndex();
+    for(const p of sel){ const nm=p.name.replace(/\s/g,''), hit=X.nm.get(aimpNm(p.name))||[], old=hit.find(x=>x.name.replace(/\s/g,'')===nm)||hit[0];
       if(old){ aimpFill(old,p); upd++; continue; }
       const ph=p.phones.slice(0,4); while(ph.length<4) ph.push({label:'',num:''});
       const x={id:uid(),log:[],name:p.name,kana:p.kana,cats:[],photo:'',phones:ph,emails:p.emails.slice(0,2),zip:p.zip,addr:p.addr,bday:p.bday,blood:'',line:'',fb:'',wechat:'',fav:false};
-      aimpFill(x,p); S.people.push(x); add++; }
+      aimpFill(x,p); S.people.push(x); const k=aimpNm(x.name); (X.nm.get(k)||X.nm.set(k,[]).get(k)).push(x); add++; }
     save(); AIMP=null; AIMP_TEL=null; go('people'); toast([add?add+'人を人物帳に入れました':'',upd?'登録済みの'+upd+'人は、空いている欄を足しました':''].filter(Boolean).join('。'),1); }
 });
