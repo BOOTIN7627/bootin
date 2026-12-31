@@ -39,3 +39,4 @@ body:has(.mega){background:var(--mgbg,#bfe6f7)!important}
 .mega-set .mgrowband{display:flex;flex-direction:column;gap:5px;padding:4px 6px 6px}
 .mega-set .mglab{font-size:.78rem;color:#111}
 .mgfour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mgfour .mgc{height:52px}
+.mgdots{flex-wrap:wrap}.mgdots>span{flex-basis:100%;text-align:center}
