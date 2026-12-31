@@ -268,12 +268,16 @@ const today=()=>ymd(new Date());
 const WD='日月火水木金土';
 function jpDate(s,withWd=true){const d=parseD(s);return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`+(withWd?`（${WD[d.getDay()]}）`:'');}
 /* 12/13 本人：登録・削除・直す・移すなど「〜しました」は、画面の中ほどに大きく1.5秒ポンと出す。注意（〜してください等）は下の帯のまま字を大きく */
-function toast(msg){ const m=String(msg); const pop=(/ました[！!。]?(（[^）]*）)?$/.test(m)||/完了$/.test(m))&&!/でき(ません|なかった)|失敗/.test(m);
+/* stay=1：大事な知らせは「OK」を押すまで残す（12/31 本人：一瞬で消えて読めない）。ほかも長さに合わせて読める時間だけ出す */
+function toast(msg,stay){ const m=String(msg); const pop=(/ました[！!。]?(（[^）]*）)?$/.test(m)||/完了$/.test(m))&&!/でき(ません|なかった)|失敗/.test(m);
   document.querySelectorAll('.toast.pop').forEach(e=>e.remove());
   const t=document.createElement('div'); t.className='toast'+(pop?' pop':''); t.setAttribute('role','status');
   if(pop){ const em=/^[^\p{L}\p{N}]+/u.exec(m); const body=em?m.slice(em[0].length).trim():m; t.innerHTML=`<span class="tpe">${h(em?em[0].trim():/削除|外し|空に/.test(m)?'🗑️':'✅')}</span><span>${h(body)}</span>`; }
   else t.textContent=m;
-  document.body.appendChild(t); setTimeout(()=>t.remove(),pop?1500:2800); }
+  document.querySelectorAll('.toast.stay').forEach(e=>e.remove());
+  if(stay){ t.classList.add('stay'); const b=document.createElement('button'); b.className='btn'; b.textContent='OK'; b.onclick=()=>t.remove(); t.appendChild(b); document.body.appendChild(t); return; }
+  const ms=Math.min(9000,Math.max(pop?2500:3200,m.length*170)); if(pop) t.style.animationDuration=ms+'ms';
+  document.body.appendChild(t); setTimeout(()=>t.remove(),ms); }
 const mapUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 /* 12/12 本人：Google Earth・ゼンリンの地図も（費用ゼロ＝その場所を外の地図で開くだけ。ゼンリンの地図はYahoo!マップ＝地図データがゼンリン） */
 const MAPX={earth:['🌍','Google Earth',q=>'https://earth.google.com/web/search/'+encodeURIComponent(q)],sat:['🛰️','航空写真',q=>'https://www.google.com/maps?t=k&q='+encodeURIComponent(q)],zen:['🗾','ゼンリンの地図',q=>'https://map.yahoo.co.jp/search?q='+encodeURIComponent(q)]};

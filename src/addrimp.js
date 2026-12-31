@@ -105,5 +105,5 @@ Object.assign(ACTS,{
       const ph=p.phones.slice(0,4); while(ph.length<4) ph.push({label:'',num:''});
       const x={id:uid(),log:[],name:p.name,kana:p.kana,cats:[],photo:'',phones:ph,emails:p.emails.slice(0,2),zip:p.zip,addr:p.addr,bday:p.bday,blood:'',line:'',fb:'',wechat:'',fav:false};
       aimpFill(x,p); S.people.push(x); add++; }
-    save(); AIMP=null; toast([add?add+'人を人物帳に入れました':'',upd?upd+'人の空いている欄を足しました':''].filter(Boolean).join('、')); go('people'); }
+    save(); AIMP=null; go('people'); toast([add?add+'人を人物帳に入れました':'',upd?'登録済みの'+upd+'人は、空いている欄を足しました':''].filter(Boolean).join('。'),1); }
 });
