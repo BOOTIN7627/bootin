@@ -48,7 +48,7 @@ function vMegaSet(){
   const four=n=>`<div class="mgfour">${[0,1,2,3].map(c=>cell(n+c)).join('')}</div>`;
   return sub('メガモードのボタン',`<div class="mega-set">
   <div class="mgsel"><button data-act="mgver" data-b="" class="${mgBiz()?'':'on'}">通常版</button><button data-act="mgver" data-b="1" class="${mgBiz()?'on':''}">ビジネス版</button></div>
-  <p class="small" style="margin:0">変えたい枠を押して、入れる物を選びます。ほかの枠にある物を選ぶと、場所が入れ替わります。白は前半、グレーはすべらせた先です。</p>
+  <p class="small" style="margin:0">変えたい枠を押して、入れる物を選びます。ほかの枠にある物を選ぶと、場所が入れ替わります。白は前半、レモン色はすべらせた先です。</p>
   ${MG_COL.map(([bg,bd],r)=>`<div class="mgrowband" style="background:${bg};border-color:${bd}"><b class="mglab">${r+1}段目</b>${four(r*4)}${four(20+r*4)}</div>`).join('')}
   <button class="btn plain w" data-act="mgreset">↩️ この版をおまかせの並びに戻す</button></div>`);
 }
