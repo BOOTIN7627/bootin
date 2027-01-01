@@ -417,6 +417,9 @@ function itemsOn(s,catFilter,where){
 const REP_LABEL={'':'','d':'毎日','wd':'平日だけ','w':'毎週','2w':'隔週','mn':'毎月','m':'毎月','y':'毎年'};
 /* 12/19 本人OK（他の予定アプリと比べて）：第n曜日・隔週・平日・毎日のくり返し */
 function repLabel(e,date){ const r=e.rep||''; if(r!=='mn') return REP_LABEL[r]||''; const d=parseD(date||e.date); return '毎月第'+Math.ceil(d.getDate()/7)+'日月火水木金土'[d.getDay()]+'曜'; }
+/* N21（本人 12/6 採用）：お店の定休日。s の日が休みなら true */
+const plClosed=(id,s)=>{ const p=S.places.find(x=>x.id===id); return !!(p&&s&&(p.off||[]).includes(parseD(s).getDay())); };
+const plOffText=p=>(p.off||[]).length?[1,2,3,4,5,6,0].filter(d=>p.off.includes(d)).map(d=>WD[d]+'曜').join('・'):'';
 function placeOf(e){ if(e.placeId){const p=S.places.find(x=>x.id===e.placeId); if(p) return {name:p.name,q:p.addr||p.name,id:p.id};} return e.place?{name:e.place,q:e.place}:null; }
 
 /* ---- 顔 ---- */

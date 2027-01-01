@@ -26,6 +26,12 @@ function vMyRecipe(){
     ${L.length?`<div class="list">${L.map(x=>`<button class="row" data-go="recipe/${x.id}"><span class="em">🍽️</span><span class="t"><b>${h(x.name)}</b><span>${h(x.cat||'')}${x.from?'・'+h(x.from):''}</span></span><span class="go">›</span></button>`).join('')}</div>`:'<p class="small muted">テレビで見た料理や、自分で考えた料理を書き留められます。</p>'}`,{crumb:'生活管理 › 日常管理',noNext:1});
 }
 const rcFind=id=>(S.recipes||[]).find(x=>x.id===id);
+/* N10（本人 12/6 採用）：料理の間は画面を暗くしない。レシピの画面を離れたら元に戻る */
+const RCW={on:false,lock:null};
+function rcAwakeOff(){ RCW.on=false; try{ RCW.lock&&RCW.lock.release(); }catch(e){} RCW.lock=null; }
+async function rcAwakeLock(){ try{ RCW.lock=await navigator.wakeLock.request('screen'); }catch(e){ RCW.on=false; toast('このスマホでは、画面を消さない設定が使えませんでした'); render(); } }
+document.addEventListener('visibilitychange',()=>{ if(RCW.on&&!document.hidden) rcAwakeLock(); });
+Object.assign(ACTS,{ rcawake:async()=>{ if(RCW.on){ rcAwakeOff(); render(); return; } if(!('wakeLock' in navigator)){ toast('このスマホでは、画面を消さない設定が使えません'); return; } RCW.on=true; render(); await rcAwakeLock(); } });
 function vRecipe(id){
   const x=rcFind(id); if(!x) return vMyRecipe();
   const steps=(x.steps||[]).map((s,i)=>`<div class="sec" style="padding:10px 12px"><b>工程 ${i+1}</b><div style="white-space:pre-wrap">${h(s.text)}</div>${s.pid?`<img data-ph="${s.pid}" alt="工程${i+1}の写真" style="width:100%;border-radius:8px">`:''}
@@ -33,6 +39,7 @@ function vRecipe(id){
     <div class="btns kbe"><button class="mini edit" data-act="rcstep" data-id="${x.id}" data-s="${s.id}">✏️ 直す</button><button class="mini del" data-act="rcstepdel" data-id="${x.id}" data-s="${s.id}">削除</button></div></div>`).join('');
   setTimeout(()=>document.querySelectorAll('img[data-ph]').forEach(async el=>{ const p=await phGet(el.dataset.ph); if(p) el.src=p.img; }),0);
   return sub(h(x.name),`<div class="sec"><div class="small muted">${h(x.cat||'')}${x.from?'・'+h(x.from):''}</div>${x.mat?`<h3>材料</h3><div style="white-space:pre-wrap">${h(x.mat)}</div>`:''}${x.memo?`<h3>メモ</h3><div style="white-space:pre-wrap">${h(x.memo)}</div>`:''}${ryBtns('recipes',x.id)}</div>
+    <button class="btn plain" style="width:100%;margin-bottom:8px" data-act="rcawake">${RCW.on?'💡 画面はつけたまま（押すと元に戻す）':'💡 作る間、画面を消さない'}</button>
     ${steps}<button class="btn" style="width:100%" data-act="rcstep" data-id="${x.id}">＋ 作り方の工程を足す</button>`,{crumb:'生活管理 › マイレシピ',noNext:1});
 }
 function ryForm(k,x){

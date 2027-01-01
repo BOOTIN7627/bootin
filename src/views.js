@@ -148,7 +148,7 @@ function evRow(it,s,compact,tools){
   const e=it.e; const pl=placeOf(e); const ppl=(e.people||[]).map(id=>S.people.find(p=>p.id===id)).filter(Boolean);
   const tm=e.time?(e.time+(e.etime&&!compact?`<br><span class="small muted">〜${e.etime}</span>`:'')):(e.tmode==='unknown'?'<span class="unk">時刻<br>不明</span>':'終日');
   return `<div class="ev" style="border-left-color:${it.color}"><span class="tm">${tm}</span><span class="bd">
-    ${tools?'<div class="evtx">':`<button style="all:unset;cursor:pointer;display:block" data-go="${compact&&s?'day/'+s:'ev/'+e.id+(e.rep&&s?'~'+s:'')}">`}<b>${h(e.title)}</b>
+    ${tools?'<div class="evtx">':`<button style="all:unset;cursor:pointer;display:block" data-go="${compact&&s?'day/'+s:'ev/'+e.id+(e.rep&&s?'~'+s:'')}">`}<b>${h(e.title)}</b>${pl&&pl.id&&plClosed(pl.id,s||e.date)?'<span style="color:#c0392b;font-weight:700">⚠️ この日は定休日です</span>':''}
     <span>${h(evCat(e.cat).name)}${e.rep?'・'+repLabel(e):''}${pl?'・📍'+h(pl.name):''}${ppl.length?'・'+ppl.map(p=>h(p.name)).join('、'):''}</span>
     ${e.memo&&!compact?`<span>${h(e.memo)}</span>`:''}${tools?'</div>':'</button>'}
     ${!compact&&(pl||ppl.some(p=>p.phones&&p.phones[0]&&p.phones[0].num))?`<span class="minis">${pl?mapBtns(pl.q):''}${ppl.filter(p=>p.phones&&p.phones[0]&&p.phones[0].num).map(p=>`<a class="mini tel" href="${telHref(p.phones[0].num)}">📞 ${h(p.name)}</a>`).join('')}</span>`:''}
@@ -555,8 +555,8 @@ function vPlace(id){
   <div class="mxrow">${Object.values(MAPX).map(([em,n,u])=>`<a class="btn plain" href="${u(q)}" target="_blank" rel="noopener">${em} ${n}</a>`).join('')}</div>
   ${(()=>{ const ha=(S.set.home&&S.set.home.addr)||(S.set.me&&S.set.me.addr)||''; const pc=matchMedia('(pointer:fine)').matches;
     return `<p class="small muted naviwhere">🧭 NAVIは「今いる場所」から道案内します。${pc?'パソコンでは今いる場所がずれることがあります（スマホのほうが正確です）。':''}${ha?` <a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(ha)}&destination=${encodeURIComponent(q)}" target="_blank" rel="noopener">🏠 自宅からの道順を見る</a>`:''}</p>`; })()}
-  <div class="sec"><dl class="kv">${p.addr?`<dt>住所</dt><dd>${h(p.addr)}</dd>`:''}${p.tel?`<dt>電話</dt><dd><a href="${telHref(p.tel)}">${h(p.tel)}</a></dd>`:''}${p.hours?`<dt>営業時間</dt><dd>${h(p.hours)}</dd>`:''}${p.hp?`<dt>HP</dt><dd><a href="${h(p.hp)}" target="_blank" rel="noopener">${h(p.hp)}</a></dd>`:''}</dl>
-  ${!p.addr&&!p.tel&&!p.hours&&!p.hp?'<p class="small muted" style="margin:0">住所や電話はまだ入っていません。</p>':''}</div>
+  <div class="sec"><dl class="kv">${p.addr?`<dt>住所</dt><dd>${h(p.addr)}</dd>`:''}${p.tel?`<dt>電話</dt><dd><a href="${telHref(p.tel)}">${h(p.tel)}</a></dd>`:''}${p.hours?`<dt>営業時間</dt><dd>${h(p.hours)}</dd>`:''}${plOffText(p)?`<dt>定休日</dt><dd>${h(plOffText(p))}${plClosed(p.id,today())?' <b style="color:#c0392b">今日はお休みです</b>':''}</dd>`:''}${p.hp?`<dt>HP</dt><dd><a href="${h(p.hp)}" target="_blank" rel="noopener">${h(p.hp)}</a></dd>`:''}</dl>
+  ${!p.addr&&!p.tel&&!p.hours&&!p.hp&&!plOffText(p)?'<p class="small muted" style="margin:0">住所や電話はまだ入っていません。</p>':''}</div>
   ${evs.length?`<div class="sec"><h3>ここでの予定</h3><div class="list">${evs.map(e=>`<button class="row" data-go="ev/${e.id}"><span class="t"><b>${h(e.title)}</b><span>${jpDate(e.date)}${e.time?' '+e.time:''}${e.rep?'・'+repLabel(e):''}</span></span><span class="go">›</span></button>`).join('')}</div></div>`:''}
   ${tkPlaceBox(p)}
   ${(p.big||[]).some(b=>/買い物|美容/.test(b))?'<div class="btns"><button class="btn plain" data-go="chou/size">👕 服と靴のサイズを見る</button></div>':''}
@@ -591,6 +591,7 @@ function vPlEdit(id){
   <p class="small muted" style="margin:-4px 0 8px"><span id="pl-pos">${p.lat!=null?'📍 位置は登録済みです':'住所を入れると、登録するときに位置を自動で調べます'}</span>　<button type="button" class="linkb" data-act="plhere">今いる場所をこの店の位置にする</button></p>
   <div class="two"><div class="f"><label for="pl-tel">電話</label><input id="pl-tel" type="tel" name="tel" value="${h(p.tel||'')}"></div><div class="f"><label for="pl-score">点数（10点満点）</label><select id="pl-score" name="score">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${+p.score===n?'selected':''}>${n?n+'点':'なし'}</option>`).join('')}</select></div></div>
   <div class="f"><label for="pl-hours">営業時間・休み</label><input id="pl-hours" name="hours" value="${h(p.hours||'')}" placeholder="例：9:00〜18:00　木曜休み"></div>
+  <div class="f"><span class="lb">定休日（決まっている曜日があれば）</span><div class="choose">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="off" value="${d}" ${(p.off||[]).includes(d)?'checked':''}>${WD[d]}</label>`).join('')}</div></div>
   <div class="f"><label for="pl-hp">ホームページ</label><input id="pl-hp" type="url" name="hp" value="${h(p.hp||'')}" placeholder="https://"></div>
   <label class="ck"><input type="checkbox" name="often" ${p.often?'checked':''}> よく行く</label>
   <label class="ck"><input type="checkbox" name="want" ${p.want?'checked':''}> 行ってみたい</label>

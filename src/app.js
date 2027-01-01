@@ -190,6 +190,7 @@ function render(){
   const r=cur();
   if(typeof leaveStop==='function') leaveStop(r);
   if(r!=='shibai'&&typeof sbStop==='function') sbStop();
+  if(!r.startsWith('recipe/')&&typeof rcAwakeOff==='function') rcAwakeOff();
   if(r!=='tools/light'&&typeof ltStop==='function') ltStop(); /* 12/13 ライトの画面を離れたら消す */
   if(typeof mergeBooks==='function') mergeBooks();
   if(typeof famPeopleSync==='function'&&famPeopleSync()) save();
@@ -449,7 +450,7 @@ const FORMS={
   },
   place:(f,fd)=>{
     const id=f.dataset.id; const p=id?S.places.find(x=>x.id===id):{id:uid(),log:[]};
-    const oldAddr=p.addr; Object.assign(p,{name:fd.get('name').trim(),big:fd.getAll('big'),genre:[...new Set(fd.getAll('genre'))],addr:fd.get('addr').trim(),pref:fd.get('pref')||prefOf(fd.get('addr')),city:(fd.get('city')||'').trim()||cityOf(fd.get('addr')),tel:fd.get('tel').trim(),hp:fd.get('hp').trim(),hours:fd.get('hours').trim(),score:+fd.get('score')||0,often:!!fd.get('often'),want:!!fd.get('want'),silver:!!fd.get('silver')});
+    const oldAddr=p.addr; Object.assign(p,{name:fd.get('name').trim(),big:fd.getAll('big'),genre:[...new Set(fd.getAll('genre'))],addr:fd.get('addr').trim(),pref:fd.get('pref')||prefOf(fd.get('addr')),city:(fd.get('city')||'').trim()||cityOf(fd.get('addr')),tel:fd.get('tel').trim(),off:fd.getAll('off').map(Number),hp:fd.get('hp').trim(),hours:fd.get('hours').trim(),score:+fd.get('score')||0,often:!!fd.get('often'),want:!!fd.get('want'),silver:!!fd.get('silver')});
     const la=fd.get('lat'), lo=fd.get('lon');
     if(la&&lo){ p.lat=+la; p.lon=+lo; } else if(p.addr!==oldAddr){ delete p.lat; delete p.lon; }
     if(!p.big.length) p.big=['その他'];
