@@ -393,7 +393,7 @@ function bookItemsOn(s,catFilter,where){
   for(const x of S.licenses||[]) if(x.kousyu===s) add('home','🪪',(x.who||'自分')+'の免許の更新講習','','menkyo');
   for(const x of S.b_gyoji||[]) if(x.date===s&&!inCal(x.evId)) add('work','🎌',x.name,'',page('gyoji'));
   for(const x of S.todos||[]) if(x.due===s&&!x.done) add('other','✅',x.t,'','todo');
-  for(const [k,f,cat,em,nm] of [['shodan','nextd','work','🤝',x=>x.to+'との約束'],['meishi','next','work','📇',x=>x.to+'と会う'],['kenshin','next','health','🦷',x=>x.kind+'の点検の目安'],['kenketsu','next','health','🩸',x=>x.kind+'の予定'],['petlog','next','home','🐶',x=>x.name+'の'+x.kind]])
+  for(const [k,f,cat,em,nm] of [['eigyo','nextd','work','📒',x=>(x.co||x.name)+'：'+(x.next||'次の予定')],['shodan','nextd','work','🤝',x=>x.to+'との約束'],['meishi','next','work','📇',x=>x.to+'と会う'],['kenshin','next','health','🦷',x=>x.kind+'の点検の目安'],['kenketsu','next','health','🩸',x=>x.kind+'の予定'],['petlog','next','home','🐶',x=>x.name+'の'+x.kind]])
     for(const x of S['b_'+k]||[]) if(x[f]===s) add(cat,em,nm(x),'',page(k),1);
   return out;
 }

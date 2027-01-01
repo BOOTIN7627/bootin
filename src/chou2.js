@@ -30,6 +30,14 @@ chb('tango',{t:'🔤 単語帳',add:'言葉を足す',find:1,hide:['ans'],f:[chT
 /* 仕事 */
 chb('proj',{t:'📊 プロジェクト帳',add:'プロジェクトを足す',ph:1,f:[chT('name','名前',{req:1}),chD('end','期限'),chT('who','関わる人'),chA('todo','やること'),chA('meet','会議・決まったこと'),chT('docs','書類のある場所'),chT('memo','メモ')],due:[['end',x=>x.name+'の期限']]});
 chb('shodan',{t:'🤝 商談・面談の記録',add:'記録を足す',rec:1,find:1,ph:1,f:[chT('to','相手（会社・人）',{req:1,list:()=>allNames()}),chD('date','日にち'),chA('text','内容'),chT('next','次の約束'),chD('nextd','次に会う日')],due:[['nextd',x=>x.to+'との約束']]});
+/* 営業台帳（本人 12/3「大変重要」、1月の約束）：相手の会社と人・案件・段階・見積・受注・経緯を1か所で。次の日はカレンダーにも出る */
+const EG_ST=['引き合い','提案中','見積提出','交渉中','受注','失注','保留'];
+const egNum=v=>+String(v||'').normalize('NFKC').replace(/[^\d]/g,'')||0;
+const egCos=()=>[...new Set([...(S.b_eigyo||[]).map(x=>x.co),...S.people.map(p=>p.co)].filter(Boolean))];
+chb('eigyo',{t:'📒 営業台帳',add:'案件を足す',find:1,ph:1,sum:L=>{ const open=L.filter(x=>!['受注','失注'].includes(x.stage)), won=L.filter(x=>x.stage==='受注'), yen=(a,k)=>a.reduce((n,x)=>n+egNum(x[k]),0).toLocaleString();
+    return `進めている案件 ${open.length}件（見積の合計 ${yen(open,'est')}円）／受注 ${won.length}件（${yen(won,'won')}円）`; },
+  f:[chT('name','案件の名前',{req:1}),chT('co','相手の会社',{list:()=>egCos()}),chT('who','担当の方（人物帳から選べます）',{list:()=>S.people.map(p=>p.name)}),{k:'key',label:'この方が決める人（決定権者）',type:'check'},chS('stage','いまの段階',EG_ST),chT('est','見積の金額（円）',{type:'text'}),chT('estn','見積を出した回数'),chT('won','受注の金額（円）'),chT('cond','受注の条件'),chT('next','次にすること'),chD('nextd','次に動く日'),chA('log','これまでの経緯（日付を付けて書き足す）')],
+  due:[['nextd',x=>(x.co||x.name)+'：'+(x.next||'次の予定')]]});
 chb('keihi',{t:'🧾 旅費・経費メモ',add:'足す',rec:1,ph:1,sum:L=>'まだ精算していない分 '+L.filter(x=>!x.done).reduce((a,x)=>a+(Number(x.price)||0),0).toLocaleString()+'円',f:[chT('name','内容',{req:1}),chD('date','日にち'),chN('price','金額'),chS('kind','種類',['交通','宿泊','会食','消耗品','その他']),chC('done','精算した')]});
 chb('kintai',{t:'⏰ 勤怠メモ',add:'足す',rec:1,f:[chD('date','日にち'),chT('in','出社',{type:'time'}),chT('out','退社',{type:'time'}),chT('memo','ひとこと（休み・直行など）',{req:1})]});
 chb('meishi',{t:'📇 名刺交換の記録',add:'記録を足す',rec:1,find:1,ph:1,f:[chT('to','相手の名前（人物帳から選べます）',{req:1,list:()=>S.people.map(p=>p.name)}),chT('co','会社・役職'),chD('date','交換した日'),chT('place','場所'),chD('next','次に会う日'),chT('memo','話したこと')],due:[['next',x=>x.to+'と会う']]});
@@ -60,7 +68,8 @@ Object.assign(CHP,{
   shinko:['📋 会の進行と係','交友・アドレス › 幹事帳','送別会などの進行と係を決めます。係の人に頼む文はコピーしてLINEやメールに貼れます。',['shinko','kakari']],
   manabi:['📖 勉強帳・単語帳','NEWS・知識 › 教養・知識','勉強の記録と、自分で作る単語帳です。',['shikakuS','tango']],
   proj:['📊 プロジェクト帳','ビジネス','仕事のまとまりごとに、人・やること・決まったこと・期限を残します。写真は1枚付けられます。',['proj']],
-  shodan:['🤝 商談・面談','ビジネス','いつ誰と何を話し、次はいつかを残します。相手の名前でさがせます。',['shodan'],[['chou/mitsu','🧾 見積・請求のメモ']]],
+  eigyo:['📒 営業台帳','ビジネス','相手の会社と人、案件の段階、見積と受注、これまでの経緯を案件ごとにまとめます。次に動く日はカレンダーにも出ます。<b>会社の決まりで持ち出せない情報は入れないでください。</b>記録はこのスマホの中だけです。',['eigyo'],[['chou/shodan','🤝 商談・面談の記録'],['chou/mitsu','🧾 見積・請求のメモ']]],
+  shodan:['🤝 商談・面談','ビジネス','いつ誰と何を話し、次はいつかを残します。相手の名前でさがせます。',['shodan'],[['chou/mitsu','🧾 見積・請求のメモ'],['chou/eigyo','📒 営業台帳']]],
   keihi:['🧳 出張の経費と報告','ビジネス › 出張計画','旅費と経費を控え、出張報告の雛形を書きます。レシートは写真で残せます。',['keihi','shuccho']],
   kaigi:['🗒️ 会議の議事録','ビジネス › 会議','議事録の雛形です。書いてから文をコピーできます。録音は下のボタンからできます（文字に起こす機能は、まだありません）。',['gijiroku'],[['voice/会議','🎙️ 会議を録音する']]],
   teikei:['✉️ あいさつ・お礼の定型文','ビジネス › 仕事の道具','よく使う文を残して、コピーしてメールやLINEに貼れます。見本を足してから、自分の言葉に直して使えます。',['teikei']],
