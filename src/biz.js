@@ -31,6 +31,7 @@ function vBizHome(){
   ${td.length?`<div class="bzsec"><h2>やること <button class="bzmore" data-go="todo">一覧 ›</button></h2>${td.map(x=>todoRow(x)).join('')}</div>`:''}
   <div class="bzsec"><h2>仕事の道具</h2><div class="bzgrid">${typeof fbOn==='function'&&fbOn()?`<button class="bztile" data-go="fb"><span class="em">🏢</span><b>富士防専用</b></button>`:''}${BIZ_TILES.map(tile).join('')}</div>
 </div>
+  <div class="bzsec"><h2>経済のニュースと、気分転換</h2><div class="nwbtns">${newsLink('📈 日経電子版を開く','https://www.nikkei.com/','btn plain w')}${newsLink('💹 NHKの経済ニュースを開く','https://www3.nhk.or.jp/news/cat05.html','btn plain w')}${newsLink('📰 Yahoo!の経済ニュースを開く',NEWS_Y+'categories/business','btn plain w')}${newsLink('🌍 面白い・不思議なニュースを開く',NEWS_FUSHIGI,'btn plain w')}</div><p class="bzempty">見出しは取り込まず、押すとニュースのサイトが開きます。</p></div>
   <details class="bzsec bzlook" ${UI.bizLook?'open':''}><summary data-act="bizlook">🎨 色と並びを変える</summary><p class="bzempty">色</p>${bizPick('bizColor',BIZ_COL,bizCol())}<p class="bzempty">道具の並び</p>${bizPick('bizLay',BIZ_LAY,bizLay())}</details>
   ${featBig()}${TAIKEN_NOTE}<div class="bzfoot"><button class="bzbtn ghost" data-act="bizoff">🏠 ノーマルへ戻す</button></div>
   </div>`;

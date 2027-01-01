@@ -98,7 +98,9 @@ function vMedEdit(id){
   <div class="two"><div class="f"><label for="md-st">飲み始め</label><input id="md-st" type="date" name="start" value="${h(m.start||'')}"></div><div class="f"><label for="md-en">飲み終わり（決まっていれば）</label><input id="md-en" type="date" name="end" value="${h(m.end||'')}"></div></div>
   </div>
   <div class="two"><div class="f"><label for="md-left">いま残っている数</label><input id="md-left" name="left" type="number" min="0" step="0.5" value="${h(m.left??'')}" placeholder="例：28"></div><div class="f"><label for="md-low">この数以下で知らせる</label><input id="md-low" name="low" type="number" min="0" value="${h(m.low??'')}" placeholder="例：7"></div></div>
-  <div class="f"><label for="md-pl">もらっている病院・薬局（施設帳から）</label><select id="md-pl" name="placeId"><option value="">― 選ばない ―</option>${pls.map(p=>`<option value="${p.id}" ${m.placeId===p.id?'selected':''}>${h(p.name)}</option>`).join('')}</select></div>
+  <div class="f"><label for="md-pl">処方した病院（施設帳から）</label><select id="md-pl" name="placeId"><option value="">― 選ばない ―</option>${pls.map(p=>`<option value="${p.id}" ${m.placeId===p.id?'selected':''}>${h(p.name)}</option>`).join('')}</select></div>
+  <div class="f"><label for="md-ph">もらった薬局（施設帳から）</label><select id="md-ph" name="pharmId"><option value="">― 選ばない ―</option>${pls.map(p=>`<option value="${p.id}" ${m.pharmId===p.id?'selected':''}>${h(p.name)}</option>`).join('')}</select></div>
+  <div class="f"><label for="md-disp">お薬をもらった日（調剤日）</label><input id="md-disp" type="date" name="disp" value="${h(m.disp||'')}"></div>
   <div class="f"><span class="lb">お薬手帳・袋の写真</span><div class="photo-pick"><label class="phslot" for="md-file"><span id="md-prev">${m.photo?`<img src="${m.photo}" alt="" style="height:70px;border-radius:8px">`:''}</span><span class="phtap">📷 枠を押して写真を入れる</span></label><input type="file" id="md-file" accept="image/*" hidden><input type="hidden" name="photo" id="md-photo" value="${h(m.photo||'')}"></div></div>
   <div class="f"><label for="md-memo">ひとこと</label><textarea id="md-memo" name="memo" placeholder="飲み合わせの注意など">${h(m.memo||'')}</textarea></div>
   <div class="btns"><button class="btn" type="submit">登録する</button>${isNew?'':`<button class="btn danger" type="button" data-act="delmed" data-id="${m.id}">${UI.confirm==='md'+m.id?'本当に削除する':'このお薬を削除'}</button>`}</div></form>`,{crumb:'健康 › 健康管理 › お薬'});
@@ -125,7 +127,7 @@ const MED_FORMS={
     const id=f.dataset.id; S.meds=S.meds||[]; const m=id?S.meds.find(x=>x.id===id):{id:uid()};
     const tm=k=>fd.get(k+'_h')?fd.get(k+'_h')+':'+fd.get(k+'_m'):'';
     Object.assign(m,{who:fd.get('who')||'',name:fd.get('name').trim(),purpose:fd.get('purpose').trim(),dose:fd.get('dose').trim(),unit:fd.get('unit'),freq:fd.get('freq')||'daily',days:fd.getAll('days').map(Number),every:+fd.get('every')||2,
-      slots:fd.getAll('slots'),timing:fd.get('timing')||'after',times:[tm('t0'),tm('t1')].filter(Boolean),start:fd.get('start')||'',end:fd.get('end')||'',left:fd.get('left')===''?'':+fd.get('left'),low:fd.get('low')===''?'':+fd.get('low'),placeId:fd.get('placeId')||'',photo:fd.get('photo')||'',memo:fd.get('memo').trim()});
+      slots:fd.getAll('slots'),timing:fd.get('timing')||'after',times:[tm('t0'),tm('t1')].filter(Boolean),start:fd.get('start')||'',end:fd.get('end')||'',left:fd.get('left')===''?'':+fd.get('left'),low:fd.get('low')===''?'':+fd.get('low'),placeId:fd.get('placeId')||'',pharmId:fd.get('pharmId')||'',disp:fd.get('disp')||'',photo:fd.get('photo')||'',memo:fd.get('memo').trim()});
     if(m.freq==='weekly'&&!m.days.length){ toast('曜日を選んでください'); return; }
     if(m.freq!=='prn'&&!m.slots.length&&!m.times.length){ toast('飲む時（朝・昼など）か時刻を選んでください'); return; }
     if(!id) S.meds.push(m); save(); toast('お薬を登録しました'); UI.medWho=''; if(m.who) go('kids/'+m.who,true); else go('meds',true);
@@ -146,9 +148,10 @@ function medCheck(){
 }
 
 /* 12/6 本人：「お薬手帳はどこ？」病院・薬局で聞かれたら、この1画面を見せればすぐ答えられる */
+const mbPl=(id,l)=>{ const p=id&&S.places.find(y=>y.id===id); return p?l+'：'+h(p.name):''; };
 function vMedBook(){ const L=(S.meds||[]); const me=S.set.me||{};
   const who=x=>x.who?(((S.kids||[]).find(k=>k.id===x.who)||{}).name||''):'';
   return sub('お薬手帳',`<div class="sec medbook"><p class="small muted" style="margin:0 0 6px">病院や薬局で聞かれたら、この画面を見せてください。</p>
   ${me.name?`<p style="margin:0 0 6px"><b>${h(me.name)}</b>${me.blood?`　血液型 ${h(me.blood)}`:''}${me.allergy?`<br>アレルギー：${h(me.allergy)}`:''}</p>`:''}
-  ${L.length?L.map(x=>`<div class="mbrow">${x.photo?`<img src="${x.photo}" alt="">`:''}<div><b>💊 ${h(x.name)}</b>${who(x)?`<small>（${h(who(x))}）</small>`:''}<br><span class="small">${[x.dose?h(x.dose)+(h(x.unit||'')):'',x.timing?h(x.timing):'',x.purpose?'用途：'+h(x.purpose):'',x.start?'飲み始め '+jpDate(x.start,false):''].filter(Boolean).join('　')}</span></div></div>`).join(''):'<p class="muted">まだお薬が登録されていません。</p>'}</div>
+  ${L.length?L.map(x=>`<div class="mbrow">${x.photo?`<img src="${x.photo}" alt="">`:''}<div><b>💊 ${h(x.name)}</b>${who(x)?`<small>（${h(who(x))}）</small>`:''}<br><span class="small">${[x.dose?h(x.dose)+(h(x.unit||'')):'',(x.slots||[]).length?x.slots.map(k=>SLOTNAME[k]).join('・')+' '+((TIMING[x.timing]||[])[1]||''):'',x.purpose?'用途：'+h(x.purpose):'',x.start?'飲み始め '+jpDate(x.start,false):'',x.disp?'調剤日 '+jpDate(x.disp,false):'',mbPl(x.placeId,'病院'),mbPl(x.pharmId,'薬局')].filter(Boolean).join('　')}</span></div></div>`).join(''):'<p class="muted">まだお薬が登録されていません。</p>'}</div>
   <div class="btns"><button class="btn plain" data-go="meds">お薬の一覧にもどる</button></div>`,{crumb:'健康 › お薬'}); }
