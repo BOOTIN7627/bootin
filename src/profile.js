@@ -5,7 +5,9 @@
    S.annivs=[{id,date:'YYYY-MM-DD',name,memo}] → カレンダーと1日のカードに毎年出る */
 const PF_NONE='<span class="small muted">未登録</span>';
 const pfList=a=>(a||[]).length?a.map(h).join('<br>'):PF_NONE;
-const pfMulti=(name,list,label,ex)=>{ const a=(list||[]).concat(['','']).slice(0,Math.max(2,(list||[]).length+1)); return `<div class="f"><span class="lb">${label}（いくつでも）</span>${a.map((t,i)=>`<input name="${name}" value="${h(t)}" placeholder="${i?(i+1)+'つ目':ex}" aria-label="${label}${i+1}" style="margin-bottom:4px">`).join('')}</div>`; };
+/* 「いくつでも」の欄は、その場で足せる（本人 1/2「2つしか入らないよ」） */
+const pfMore=n=>`<button type="button" class="mini pfmore" data-act="pfmore" data-n="${n}">＋ もう1つ足す</button>`;
+const pfMulti=(name,list,label,ex)=>{ const a=(list||[]).concat(['','']).slice(0,Math.max(2,(list||[]).length+1)); return `<div class="f"><span class="lb">${label}（いくつでも）</span>${a.map((t,i)=>`<input name="${name}" value="${h(t)}" placeholder="${i?(i+1)+'つ目':ex}" aria-label="${label}${i+1}" style="margin-bottom:4px">`).join('')}${pfMore(name)}</div>`; };
 /* 記念日の日付：年は昔まで選べて、分からなければ空（0000として持つ） */
 function annYmd(date){ const [y,m,d]=(date||'').split('-'), now=+today().slice(0,4);
   const num=(n,v,l)=>`<option value="">${l}</option>`+[...Array(n)].map((_,i)=>`<option value="${pad(i+1)}" ${+v===i+1?'selected':''}>${i+1}${l}</option>`).join('');
@@ -60,8 +62,8 @@ function vProfile(){
     ${pfMulti('hobbies',m.hobbies,'趣味・特技','例：釣り')}
     <div class="f"><label for="pf-zip">郵便番号</label><input id="pf-zip" name="zip" inputmode="numeric" placeholder="例：420-0000" value="${h(m.zip||'')}" style="max-width:10em"></div>
     <div class="f"><label for="pf-addr">住所</label><input id="pf-addr" name="addr" value="${h(m.addr||'')}"></div>
-    <div class="f"><span class="lb">電話（いくつでも）</span>${ts.map((t,i)=>`<input name="tels" type="tel" value="${h(t)}" placeholder="${i?(i+1)+'つ目の番号':'例：090-0000-0000'}" aria-label="電話${i+1}" style="margin-bottom:4px">`).join('')}</div>
-    <div class="f"><span class="lb">メール（いくつでも）</span>${ms.map((t,i)=>`<input name="mails" type="email" value="${h(t)}" placeholder="${i?(i+1)+'つ目のアドレス':'例：name@example.com'}" aria-label="メール${i+1}" style="margin-bottom:4px">`).join('')}</div>
+    <div class="f"><span class="lb">電話（いくつでも）</span>${ts.map((t,i)=>`<input name="tels" type="tel" value="${h(t)}" placeholder="${i?(i+1)+'つ目の番号':'例：090-0000-0000'}" aria-label="電話${i+1}" style="margin-bottom:4px">`).join('')}${pfMore('tels')}</div>
+    <div class="f"><span class="lb">メール（いくつでも）</span>${ms.map((t,i)=>`<input name="mails" type="email" value="${h(t)}" placeholder="${i?(i+1)+'つ目のアドレス':'例：name@example.com'}" aria-label="メール${i+1}" style="margin-bottom:4px">`).join('')}${pfMore('mails')}</div>
     <div class="f"><label for="pf-hon">本籍地</label><input id="pf-hon" name="honseki" value="${h(m.honseki||'')}"></div>
     <p class="small muted">暗証番号・カード番号・マイナンバーは書かないでください。</p>
     <div class="btns"><button class="btn" type="submit">${has?'マイプロフィールを保存する':'登録する'}</button>${has?'<button class="btn plain" type="button" data-act="pfedit" data-c="">やめる</button>':''}<button class="btn plain" type="button" data-go="me">緊急時カードを見る</button></div>
@@ -91,6 +93,10 @@ FORMS.profile=(f,fd)=>{
   m.mails=fd.getAll('mails').map(x=>String(x).trim()).filter(Boolean);
   UI.pfEdit=false; save(); toast('保存しました'); render(); window.scrollTo(0,0);
 };
+ACTS.pfmore=(el,d)=>{ const ins=el.parentNode.querySelectorAll(`input[name="${d.n}"]`), last=ins[ins.length-1]; if(!last) return;
+  const c=last.cloneNode(); c.value=''; c.removeAttribute('data-mic'); c.removeAttribute('value'); c.style.marginBottom='4px';
+  c.placeholder=(ins.length+1)+'つ目'; c.setAttribute('aria-label',(last.getAttribute('aria-label')||'').replace(/\d+$/,'')+(ins.length+1));
+  el.parentNode.insertBefore(c,el); c.focus(); };
 ACTS.pfedit=(el,d)=>{ UI.pfEdit=!!d.c; render(); };
 ACTS.meedit=(el,d)=>{ UI.meEdit=!!d.c; render(); };
 FORMS.anniv=(f,fd)=>{

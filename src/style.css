@@ -2707,3 +2707,4 @@ button.more,.linkb{padding:8px 4px}
 @media (prefers-reduced-motion:reduce){.sbhand{animation:none}}
 .annymd select:first-child{flex:2 1 9em}
 @media (min-width:900px){ .sbshot{max-width:min(340px,48vh)} }
+.pfmore{align-self:flex-start;justify-self:start;margin-top:4px;min-height:40px}
