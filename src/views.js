@@ -856,6 +856,7 @@ function searchRes(q){
       +sec('メモ',mms,m=>`<button class="row" ${m.go?`data-go="${m.go}"`:'data-go="memo"'}><span class="t"><b>${h(m.text.slice(0,40))}</b><span>${h(m.src)} ${h(m.sub)}</span></span></button>`);
     if(/モード|デザイン|ユーザー|見た目|着せ|スタイル|配置/.test(q)) res=`<div class="sec"><h3>設定</h3><div class="list"><button class="row" data-go="modeset"><span class="em">🎨</span><span class="t"><b>モード設定（ユーザーモード・デザインモード）</b><span>設定・機能</span></span></button></div></div>`+res; /* 12/23 呼び名の変更 */
     if(typeof fbSearchHit==='function') res=fbSearchHit(q)+res;
+    if(typeof tameshiHit==='function') res=tameshiHit(q)+res;
     if(!res) res='<div class="empty">見つかりませんでした。ほかの言葉でも探してみてください。</div>';
   }
   return res;
