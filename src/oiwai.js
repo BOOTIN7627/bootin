@@ -1,7 +1,9 @@
 /* ===== 🎂 ご本人への誕生日のお祝い（本人 1/2、台帳194）。当日にその方の画面だけに出す。
    受付へ送るのは、同意した方の「月日」と「年代」だけ（生まれ年は送らない）。お名前は受付の名簿の側で照らし合わせる。
    足した一言は、その日に自分の分だけを受け取る。受け取れない時は型どおりの文を出す。名前・日付・文は公開の置き場に入れない。 */
-const OW_TEXT='お誕生日おめでとうございます。\nこの1年が、健やかで楽しい年になりますように。';
+/* 本人 1/2「1年1年変えましょう」。2027年から順に、5年でひと回り。受付の台本（知らせのGmail）の BD_LINES と同じ文にする */
+const OW_LINES=['この1年が、健やかで楽しい年になりますように。','うれしいことが、ひとつでも多い1年になりますように。','笑顔の多い、穏やかな1年になりますように。','今日がすてきな一日になって、よい1年の始まりになりますように。','あなたらしい毎日が、これからも続きますように。'];
+const owText=y=>'お誕生日おめでとうございます。\n'+OW_LINES[((y-2027)%OW_LINES.length+OW_LINES.length)%OW_LINES.length];
 /* 登録済みの方は全員（個人コードができる前に登録した方には coded の印がない） */
 const owReg=()=>!IN_FRAME&&!!S.set.reg;
 const owName=()=>(S.set.reg&&S.set.reg.name)||(S.set.me||{}).name||'';
@@ -37,7 +39,7 @@ async function owShow(tries){ const md=owMd(), y=today().slice(0,4); if(!owReg()
   if(S.set.bdShown===y||document.querySelector('.sheet-bg')) return; S.set.bdShown=y; save();
   const nm=owName();
   sheet('🎂 ハッピーバースデー',`<div style="text-align:center"><img src="${CHARA_PNG.boo}" alt="" style="height:120px"></div>
-  ${nm?`<p style="font-size:1.25rem;font-weight:900;text-align:center;margin:6px 0">${h(nm)} 様</p>`:''}<p style="font-size:1.1rem;line-height:1.9;white-space:pre-line">${h(OW_TEXT)}</p>
+  ${nm?`<p style="font-size:1.25rem;font-weight:900;text-align:center;margin:6px 0">${h(nm)} 様</p>`:''}<p style="font-size:1.1rem;line-height:1.9;white-space:pre-line">${h(owText(+y))}</p>
   ${msg?`<p style="font-size:1.1rem;line-height:1.9;white-space:pre-line;border-top:2px dashed var(--line);padding-top:10px">${h(msg)}<br><span class="small muted">管理者（藤原）より</span></p>`:''}
   <div class="btns"><button class="btn" data-act="closesheet">ありがとう</button></div>`); }
 setTimeout(()=>{ owSend(); owShow(); },3500);
