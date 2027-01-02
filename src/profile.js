@@ -32,6 +32,7 @@ function vProfile(){
   const pad=a=>a.concat(['','']).slice(0,Math.max(2,a.length+1)); const ts=pad(tels), ms=pad(mails);
   const an=(S.annivs||[]).slice().sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5)));
   return sub('マイプロフィール',`
+  ${typeof owProfile==='function'?owProfile():''}
   ${has?`<div class="sec prof"><h3>${h(m.name||'（名前なし）')}${m.kana?`<span class="small muted">　${h(m.kana)}</span>`:''}</h3><dl class="kv">
     <dt>生年月日</dt><dd>${m.bday?bdayText(m.bday):PF_NONE}</dd>
     <dt>星座</dt><dd>${sz||PF_NONE}</dd>
@@ -75,7 +76,6 @@ function vProfile(){
       <input name="memo" placeholder="ひとこと（なくてもよい）" aria-label="メモ"><button class="btn" type="submit">登録する</button></form>
     <p class="small muted" style="margin:6px 0 0">記念日は毎年くり返し出ます。いくつでも登録できます。</p>
     ${m.bday?`<label class="ck" style="display:block;margin:10px 0"><input type="checkbox" data-anncard="me" ${m.bdayOff?'':'checked'}> 自分の誕生日を1日のカードに出す</label>`:''}</div>
-  ${typeof owProfile==='function'?owProfile():''}
 `,{crumb:'私と家族 › 自分のこと'});
 }
 function nextAnniv(a){ const t=today(); let y=+t.slice(0,4); let s=`${y}-${a.date.slice(5)}`; if(s<t){ y++; s=`${y}-${a.date.slice(5)}`; }
