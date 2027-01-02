@@ -1,4 +1,4 @@
-const C='bootin-1798883882',IC='bootin-img';
+const C='bootin-1798886302',IC='bootin-img';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon4-192.png','icon4-512.png'].map(x=>new Request(x,{cache:'reload'})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==IC).map(k=>caches.delete(k)))));self.clients.claim();imgFill();});
 /* 絵は起動を待たせず、裏で少しずつスマホにしまう（電波のない所でも絵が出るように）。使わなくなった絵は消す */
@@ -7,7 +7,7 @@ function imgFill(){caches.open(IC).then(async c=>{const ks=await c.keys();const 
  for(const n of IMGS){if(have.has(n))continue;try{const r=await fetch('img/'+n);if(r.ok)await c.put('img/'+n,r);}catch(x){return;}}}).catch(()=>{});}
 /* 12/20 起動を速く：アイコンから開いたときは、スマホにしまってある版をすぐ出し、新しい版は裏で受け取って次に開いたときに使う。
    絵（img/）は名前が中身で決まるので、一度受け取ったらスマホから出す */
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.includes('/icontest/')||u.pathname.includes('/xmas'))return;
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.includes('/icontest/')||u.pathname.includes('/xmas')||u.pathname.includes('/sbvoice/'))return;
 if(u.pathname.includes('/img/')){e.respondWith(caches.open(IC).then(c=>c.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(n=>{if(n.ok)c.put(e.request,n.clone());return n;}))));return;}
 if(e.request.mode==='navigate'){
  const net=fetch(u.pathname+'?v='+Date.now(),{cache:'no-store',credentials:'same-origin'}).then(r=>{if(!r.ok)throw 0;return r.blob().then(b=>{const ok=new Response(b,{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}});caches.open(C).then(c=>c.put('index.html',ok.clone()));return ok;});});
