@@ -2697,3 +2697,11 @@ button.more,.linkb{padding:8px 4px}
   html.f3 .hd>.ib[data-act="back"],html.f4 .hd>.ib[data-act="back"]{font-size:.7rem;padding:6px 6px}
   html.f3 .hd>.topbtn,html.f4 .hd>.topbtn{font-size:.72rem;padding:6px 7px}
 }
+.sbshot{position:relative;width:100%;max-width:min(285px,38vh);margin:0 auto;aspect-ratio:360/400;overflow:hidden;border:3px solid var(--ink);border-radius:18px;background:#FBF9EC}
+.sbshot img{display:block;width:100%;height:auto}
+.sbring{position:absolute;border:4px solid #E0241B;border-radius:12px;box-shadow:0 0 0 3px #fff,0 0 0 999px rgba(0,0,0,.18)}
+.sbhand{position:absolute;font-size:2.4rem;line-height:1;transform:translate(-50%,-105%);animation:sbbob .8s ease-in-out infinite alternate;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.sbhand.up{transform:translate(-50%,5%);animation-name:sbbobu}
+@keyframes sbbob{to{transform:translate(-50%,-125%)}}
+@keyframes sbbobu{to{transform:translate(-50%,25%)}}
+@media (prefers-reduced-motion:reduce){.sbhand{animation:none}}
