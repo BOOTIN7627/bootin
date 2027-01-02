@@ -23,11 +23,16 @@ function bdMark(){ const to=UI.bdTo; if(!to) return; const d=today(); bdStore({s
   S.msgLog=S.msgLog||[]; if(!S.msgLog.some(x=>x.d===d&&x.k===to.k)) S.msgLog.unshift({id:uid(),d,k:to.k,name:to.name}); save(); }
 const bdRow=(x,s,when)=>{ const r=bdRec(x.k), now=s===today();
   const note=bdSent(r,s)?'✅ 送った日：'+bdDate(r.sent):r.t?(now?'用意した文があります。押すと送れます':'✏️ 文は用意してあります'):(now?'押すと、文が出ます':'押すと、前もって文を用意できます');
-  return `<button class="ev cdrow" data-act="bdopen" data-s="${s}" data-k="${h(x.k)}"><span class="tm">${x.kind==='bd'?'🎂':x.kind==='an'?'🎉':'✉️'}</span><span class="bd"><b>${h(when)}　${h(x.name)}</b><span>${note}</span></span></button>`; };
+  const plan=r.at&&r.occ===s&&!bdSent(r,s)?'⏰ 送る予定 '+bdAt(r.at):'';
+  return `<button class="ev cdrow" data-act="bdopen" data-s="${s}" data-k="${h(x.k)}"><span class="tm">${x.kind==='bd'?'🎂':x.kind==='an'?'🎉':'✉️'}</span><span class="bd"><b>${h(when)}　${h(x.name)}</b><span>${plan||note}</span></span></button>`; };
+const bdAt=v=>bdDate(v.slice(0,10))+' '+(+v.slice(11,13))+':'+v.slice(14,16);
 function bdEve(s){ if(s!==today()||!dueOn('bdeve')) return '';
   /* 記念日は予定にも出るので、文を用意した物だけ */
   const rows=[[s,'今日'],[addDays(s,1),'明日']].map(([d,w])=>bdOn(d).filter(x=>x.kind!=='an'||bdRec(x.k).t).map(x=>bdRow(x,d,w)).join('')).join('');
-  return rows?`<div class="sec daydue bdeve"><h3>✉️ お祝い・メッセージ</h3><div class="evs cdrows">${rows}</div></div>`:''; }
+  /* 送る日を別の日にした物は、その日にも出す */
+  const due=Object.entries(S.bdMsgs||{}).filter(([k,r])=>r.at&&r.at.slice(0,10)===s&&r.occ!==s&&r.occ!==addDays(s,1)).map(([k,r])=>{ const x=bdOn(r.occ).find(y=>y.k===k); return x?bdRow(x,r.occ,'今日送る'):''; }).join('');
+  const all=rows+due;
+  return all?`<div class="sec daydue bdeve"><h3>✉️ お祝い・メッセージ</h3><div class="evs cdrows">${all}</div></div>`:''; }
 /* 画像カード */
 const bdImg=src=>new Promise(ok=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); i.src=src; });
 const bdLines=(g,t,w)=>String(t).split('\n').flatMap(p=>{ const out=[]; let l=''; for(const c of p){ if(l&&g.measureText(l+c).width>w){ out.push(l); l=c; } else l+=c; } out.push(l); return out; });
@@ -51,19 +56,24 @@ document.addEventListener('input',e=>{ if(e.target.id==='bdtext') bdPreview(); }
 function bdSheet(x){
   document.querySelector('.sheet-bg')?.remove();
   const p=S.people.find(q=>q.id===x.k), tel=p&&((p.phones||[]).find(t=>t.num)||{}).num, mail=p&&(p.emails||[]).find(Boolean), r=bdRec(x.k);
-  UI.bdTo={...x,tel:tel||'',mail:mail||'',stamp:r.stamp!=null?r.stamp:'boo_joy'};
+  const occ=x.occ||today(), at=r.at&&r.at.slice(0,10)>=today()&&r.occ===occ?r.at:occ+'T09:00';
+  UI.bdTo={...x,occ,tel:tel||'',mail:mail||'',stamp:r.stamp!=null?r.stamp:'boo_joy'};
   const share=bdCanShare();
   sheet('✉️ '+h(x.name),`<p class="small muted" style="margin-top:0">直して「登録する」と、当日の「1日のカード」に出ます。送るボタンを押すまで、何も送られません。</p><textarea id="bdtext" rows="4" style="width:100%">${h(r.t||x.text)}</textarea>
     <p class="small" style="margin:8px 0 4px"><b>絵をえらぶ</b></p><div class="bdstamps">${BD_STAMPS.map(([k,n])=>`<button type="button" data-act="bdstamp" data-v="${k}" aria-pressed="${UI.bdTo.stamp===k}" aria-label="${h(n)}">${k?CHARA_SVG[k]:'絵なし'}</button>`).join('')}</div>
     <img id="bdprev" class="bdprev" alt="送る画像の見本">
     <p class="small" id="bdsentnote">${r.sent?'✅ 送った日：'+bdDate(r.sent):''}</p>
+    <div class="f"><label for="bdd">送る日と時間</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="date" id="bdd" value="${at.slice(0,10)}" style="flex:3;min-width:0">${timeSel('bdt',at.slice(11,16),'bdh')}</div></div>
     <div class="btns"><button class="btn w" data-act="bdsave">登録する</button></div>
+    <div class="btns"><button class="btn plain w" data-act="bdcal">⏰ この時刻をGoogleカレンダーに入れる</button></div><p class="small muted" style="margin:0 0 8px">カレンダーの知らせで思い出せます。送るのはご自分で押します。</p>
     <div class="btns"><button class="btn w" data-act="bdsend" data-w="${share?'share':'down'}">${share?'🖼️ 絵つきで送る（LINEなど）':'🖼️ 絵を保存する'}</button></div>
     <div class="btns"><button class="btn plain" data-act="bdsend" data-w="line">文だけLINEで送る</button>${mail?'<button class="btn plain" data-act="bdsend" data-w="mail">メール</button>':''}${tel?'<button class="btn plain" data-act="bdsend" data-w="sms">ショートメール</button>':''}<button class="btn plain" data-act="bdsend" data-w="copy">📋 コピー</button></div>
+    <details class="small" style="margin:8px 0"><summary><b>LINEの予約送信を使う（LINEの有料会員向け）</b></summary><p style="margin:6px 0">LINEの「予約メッセージ」は、LYPプレミアム（スタンダードかwith Netflix）の会員だけが使えます。文字だけで、絵は送れません。</p><ol style="margin:0 0 8px;padding-left:1.3em;line-height:1.8"><li>下のボタンで文をコピー</li><li>LINEで相手のトークを開き、文を貼る</li><li>送信ボタンを長押し →「予約メッセージ」</li><li>日と時間を選んで予約</li></ol><button class="btn plain" data-act="bdsend" data-w="copy">📋 文をコピー</button></details>
     <div class="btns">${x.kind==='day'?`<button class="btn plain" data-act="bddayedit" data-id="${x.id}">✏️ 日を直す</button><button class="btn plain delsoft" data-act="bddaydel" data-id="${x.id}">削除</button>`:r.t?'<button class="btn plain delsoft" data-act="bddel">削除</button>':''}<button class="btn plain" data-act="closesheet">閉じる</button></div>`);
   bdPreview();
 }
-function bdStore(extra){ const to=UI.bdTo; if(!to) return; const t=(document.getElementById('bdtext')||{}).value||''; S.bdMsgs=S.bdMsgs||{}; S.bdMsgs[to.k]={...bdRec(to.k),t,stamp:to.stamp,...extra}; save(); }
+const bdTime=()=>{ const h=(document.getElementById('bdh')||{}).value, m=(document.querySelector('[name=bdt_m]')||{}).value; return h?h+':'+(m||'00'):'09:00'; };
+function bdStore(extra){ const to=UI.bdTo; if(!to) return; const t=(document.getElementById('bdtext')||{}).value||''; S.bdMsgs=S.bdMsgs||{}; const d=(document.getElementById('bdd')||{}).value, m=bdTime(); S.bdMsgs[to.k]={...bdRec(to.k),t,stamp:to.stamp,...(d?{at:d+'T'+m,occ:to.occ}:{}),...extra}; save(); }
 /* 今日から2カ月先まで */
 function vBdmsg(){
   const t=today(), rows=[];
@@ -88,8 +98,9 @@ FORMS.msgday=(f,fd)=>{
   if(old) Object.assign(old,v); else S.msgDays.push(v); delete UI.msgEdit; save(); toast('✅ 登録しました'); render();
 };
 Object.assign(ACTS,{
-  bdopen:(el,d)=>{ const x=bdOn(d.s).find(y=>y.k===d.k); if(x) bdSheet(x); },
-  bdperson:(el,d)=>{ const p=S.people.find(x=>x.id===d.id); if(p) bdSheet({k:p.id,name:p.name+'さん',head:'お誕生日おめでとう',text:p.name+'さん、お誕生日おめでとうございます。\n健やかで楽しい一年になりますように。',kind:'bd'}); },
+  bdopen:(el,d)=>{ const x=bdOn(d.s).find(y=>y.k===d.k); if(x) bdSheet({...x,occ:d.s}); },
+  bdperson:(el,d)=>{ const p=S.people.find(x=>x.id===d.id); if(!p) return; const md=(p.bday||'').slice(4), y=+today().slice(0,4); let occ=y+md; if(occ<today()) occ=(y+1)+md; bdSheet({occ,k:p.id,name:p.name+'さん',head:'お誕生日おめでとう',text:p.name+'さん、お誕生日おめでとうございます。\n健やかで楽しい一年になりますように。',kind:'bd'}); },
+  bdcal:()=>{ const to=UI.bdTo, d=(document.getElementById('bdd')||{}).value, m=bdTime(); if(!to||!d){ toast('送る日を選んでください'); return; } bdStore(); window.open(gcalUrl({date:d,time:m,title:'✉️ '+to.name+'にメッセージを送る',memo:'BOOTINの「メッセージの事前準備」から送ります'}),'_blank','noopener'); },
   bdstamp:(el,d)=>{ if(!UI.bdTo) return; UI.bdTo.stamp=d.v; el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el)); bdPreview(); },
   bdsave:()=>{ bdStore(); document.querySelector('.sheet-bg')?.remove(); toast('✅ 登録しました'); render(); },
   bddel:()=>{ const to=UI.bdTo; if(!to) return; document.querySelector('.sheet-bg')?.remove(); askDel(h(to.name)+'に用意した文を<br>削除しますか？',()=>{ delete S.bdMsgs[to.k]; save(); render(); }); },
