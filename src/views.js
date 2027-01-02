@@ -342,7 +342,7 @@ function vPeople(){
   const chips=[{id:'',name:'すべて'}].concat(S.set.pcats).map(c=>`<button class="chip" aria-pressed="${UI.pCat===c.id}" data-act="pcat" data-c="${c.id}">${c.color!=null?`<span class="dot" style="background:${COLORS10[c.color]}"></span>`:''}${h(c.name)}</button>`).join('');
   return sub('人物帳',`${searchBox('pq','名前・ふりがな・メモで探す',UI.pQ)}
   <details class="sec plfilter" ${UI.pCat||UI.pRow?'open':''}><summary><b>細かい条件（カテゴリー・五十音）</b></summary><div class="chips">${chips}</div><div class="gojuon">${GOJU.map(([k])=>`<button aria-pressed="${UI.pRow===k}" data-act="prow" data-c="${k}">${k}</button>`).join('')}</div></details><div id="plist">${peopleList()}</div>
-  ${msPeopleBox()}<div class="btns"><button class="btn" data-go="pedit/new">＋ 人を登録</button><button class="btn plain" data-go="pcats">🎨 カテゴリーと色</button><button class="btn plain" data-go="ikkatsu">✉️ まとめてメール</button><button class="btn plain" data-go="addrimp">📥 住所録を取り込む</button></div>`,{crumb:'交友・アドレス'});
+  ${msPeopleBox()}<div class="btns"><button class="btn" data-go="pedit/new">＋ 人を登録</button><button class="btn plain" data-go="pcats">🎨 カテゴリーと色</button><button class="btn plain" data-go="bdmsg">🎂 お誕生日メッセージ</button><button class="btn plain" data-go="ikkatsu">✉️ まとめてメール</button><button class="btn plain" data-go="addrimp">📥 住所録を取り込む</button></div>`,{crumb:'交友・アドレス'});
 }
 function peopleList(){
   const q=UI.pQ.trim(), qh=toHira(q);
@@ -374,7 +374,7 @@ function vPerson(id){
     ${p.addr?`<dt>🏠 住所</dt><dd>${p.zip?'〒'+h(p.zip)+'<br>':''}${h(p.addr)}<div class="minis">${mapBtns(p.addr)}</div></dd>`:''}
     ${p.ren&&p.ren.length?`<dt>👫 連名</dt><dd>${p.ren.map(x=>h(x.n+' '+x.k)).join('<br>')}</dd>`:''}
     ${p.co||p.coaddr?`<dt>🏢 会社</dt><dd>${h(p.co||'')}${p.coaddr?`<br>${p.cozip?'〒'+h(p.cozip)+'<br>':''}${h(p.coaddr)}<div class="minis">${mapBtns(p.coaddr)}</div>`:''}</dd>`:''}
-    ${p.bday?`<dt>🎂 誕生日</dt><dd>${p.bday.startsWith('0000')?`${+md.slice(0,2)}月${+md.slice(3)}日`:`${jpDate(p.bday,false)}（${wareki(p.bday)}）`}${a!=null?`　${a}歳`:''}<br><span class="small muted">${seiza(md)}</span></dd>`:''}
+    ${p.bday?`<dt>🎂 誕生日</dt><dd>${p.bday.startsWith('0000')?`${+md.slice(0,2)}月${+md.slice(3)}日`:`${jpDate(p.bday,false)}（${wareki(p.bday)}）`}${a!=null?`　${a}歳`:''}<br><span class="small muted">${seiza(md)}</span><div class="minis"><button class="mini edit" data-act="bdperson" data-id="${p.id}">🎂 お祝いの文を用意する</button></div></dd>`:''}
     ${p.blood?`<dt>🩸 血液型</dt><dd>${h(p.blood)}型</dd>`:''}
     <dt>⭕ 輪</dt><dd class="small muted">輪（グループで共有）は準備中です</dd>
   </dl></div>

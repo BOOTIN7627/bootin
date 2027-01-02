@@ -82,7 +82,7 @@ const dueDone=(k,x)=>x.done===DUE[k].key(x);
 /* 12/30 本人「1日のカードに出すかは、すべて利用者が選べる。割引券などは初めはオフ」。前からある知らせは初めはオンのまま */
 const DUE_OFF0={toku:true};
 const dueOn=k=>{ const o=S.set.dueOff||{}; return k in o?!o[k]:!DUE_OFF0[k]; };
-const DUE_NAMES=[['bdeve','🎂 明日が誕生日の人（お祝いの下書き）'],['kigen','📇 カード・書類と期限（免許証・保険証・車検など）'],['toku','🏷️ 割引券・ポイントカード・シルバー割引の期限'],['fridge','🧊 冷蔵庫の期限・開けた日'],['stock','🧺 買い置きの賞味期限・そろそろ'],['clean','🧹 掃除の時期'],['meds','💊 この日のお薬'],['gomi','🗑️ ゴミ出し'],['book','📒 帳面の予約・次に会う日（飲み会・体育館・家族の予定など）']];
+const DUE_NAMES=[['bdeve','🎂 今日と明日が誕生日の人（お祝いメッセージ）'],['kigen','📇 カード・書類と期限（免許証・保険証・車検など）'],['toku','🏷️ 割引券・ポイントカード・シルバー割引の期限'],['fridge','🧊 冷蔵庫の期限・開けた日'],['stock','🧺 買い置きの賞味期限・そろそろ'],['clean','🧹 掃除の時期'],['meds','💊 この日のお薬'],['gomi','🗑️ ゴミ出し'],['book','📒 帳面の予約・次に会う日（飲み会・体育館・家族の予定など）']];
 const dueCk=(k,label)=>`<label class="ck" style="display:block;margin:12px 0"><input type="checkbox" data-duetg="${k}" ${dueOn(k)?'checked':''}> ${label}</label>`;
 function dueDay(s){
   const t=today(); if(s<t) return '';
@@ -90,25 +90,11 @@ function dueDay(s){
     .map(x=>`<button class="ev cdrow" data-act="dueopen" data-k="${k}" data-id="${x.id}"><span class="tm">${d.em}</span><span class="bd"><b>${h(d.word(x))}</b><span>${s===t?d.sub(x):'この日まで'}</span></span></button>`).join('')).join('');
   return bdEve(s)+(rows?`<div class="sec daydue"><h3>⏰ 期限と、そろそろの物</h3><div class="evs cdrows">${rows}</div></div>`:'');
 }
-/* N18（本人 12/6 採用）：誕生日の前の日に、お祝いの下書き。送るのは本人が押した時だけ */
-const bdTomorrow=s=>itemsOn(addDays(s,1),'home','day').flatMap(it=>it.k==='bd'&&!it.nocard?[{name:it.p.name,p:it.p}]:it.k==='an'&&it.a.go==='family'&&!it.a.nocard?[{name:it.a.name.replace(/さんの誕生日$/,''),p:null}]:[]);
-function bdEve(s){ if(s!==today()||!dueOn('bdeve')) return ''; const L=bdTomorrow(s); if(!L.length) return '';
-  return `<div class="sec daydue bdeve"><h3>🎂 明日は誕生日</h3><div class="evs cdrows">${L.map((x,i)=>`<button class="ev cdrow" data-act="bddraft" data-i="${i}"><span class="tm">🎂</span><span class="bd"><b>${h(x.name)}さん</b><span>押すと、お祝いの下書きが出ます</span></span></button>`).join('')}</div></div>`; }
 /* 12/29 本人：出すかどうかは各自で選ぶ */
 const dueToggle=k=>dueCk(k,'「1日のカード」に知らせを出す');
 document.addEventListener('change',e=>{ const k=e.target.dataset&&e.target.dataset.duetg; if(!k) return; S.set.dueOff=S.set.dueOff||{}; S.set.dueOff[k]=!e.target.checked; save(); toast('✅ 登録しました'); if(!e.target.closest('.sheet-bg')) return; render(); });
 const dueFind=d=>(DUE[d.k]?DUE[d.k].L():[]).find(x=>x.id===d.id);
 Object.assign(ACTS,{
-  bddraft:(el,d)=>{ const x=bdTomorrow(today())[+d.i]; if(!x) return; const tel=x.p&&((x.p.phones||[]).find(t=>t.num)||{}).num, mail=x.p&&(x.p.emails||[]).find(Boolean);
-    UI.bdTo={tel:tel||'',mail:mail||''};
-    sheet('🎂 '+h(x.name)+'さんへのお祝い',`<p class="small muted" style="margin-top:0">直してから使ってください。送るボタンを押すまで、何も送られません。</p><textarea id="bdtext" rows="5" style="width:100%">${h(x.name)}さん、お誕生日おめでとうございます。
-健やかで楽しい一年になりますように。</textarea>
-    <div class="btns"><button class="btn" data-act="bdsend" data-w="copy">📋 コピー</button><button class="btn plain" data-act="bdsend" data-w="line">LINEで送る</button>${tel?'<button class="btn plain" data-act="bdsend" data-w="sms">ショートメール</button>':''}${mail?'<button class="btn plain" data-act="bdsend" data-w="mail">メール</button>':''}<button class="btn plain" data-act="closesheet">閉じる</button></div>`); },
-  bdsend:async(el,d)=>{ const t=(document.getElementById('bdtext')||{}).value||'', q=encodeURIComponent(t), to=UI.bdTo||{};
-    if(d.w==='copy'){ try{ await navigator.clipboard.writeText(t); toast('コピーしました。LINEやメールに貼れます。'); }catch(e){ const a=document.getElementById('bdtext'); a.select(); toast('コピーできませんでした。文を長押しして、コピーしてください。'); } return; }
-    if(d.w==='line') window.open('https://line.me/R/msg/text/?'+q,'_blank','noopener');
-    else if(d.w==='sms') location.href='sms:'+to.tel.replace(/[^0-9+]/g,'')+'?body='+q;
-    else location.href='mailto:'+encodeURIComponent(to.mail)+'?subject='+encodeURIComponent('お誕生日おめでとうございます')+'&body='+q; },
   duepick:()=>sheet('⚙️ 1日のカードに出すもの',`<p class="small muted" style="margin-top:0">チェックを入れた物だけ出ます。予定とメモはいつも出ます。</p>${DUE_NAMES.map(([k,n])=>dueCk(k,n)).join('')}<div class="btns"><button class="btn w" data-act="closesheet">閉じる</button></div>`),
   dueopen:(el,d)=>{ const x=dueFind(d); if(!x) return; const u=DUE[d.k];
     sheet(u.em+' '+h(u.word(x)),`<p style="margin-top:0">${h(u.sub(x))}</p><button class="btn big" style="width:100%" data-act="duedone" data-k="${d.k}" data-id="${x.id}">✅ 完了（もう表示しない）</button>
