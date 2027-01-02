@@ -342,7 +342,7 @@ function vPeople(){
   const chips=[{id:'',name:'すべて'}].concat(S.set.pcats).map(c=>`<button class="chip" aria-pressed="${UI.pCat===c.id}" data-act="pcat" data-c="${c.id}">${c.color!=null?`<span class="dot" style="background:${COLORS10[c.color]}"></span>`:''}${h(c.name)}</button>`).join('');
   return sub('人物帳',`${searchBox('pq','名前・ふりがな・メモで探す',UI.pQ)}
   <details class="sec plfilter" ${UI.pCat||UI.pRow?'open':''}><summary><b>細かい条件（カテゴリー・五十音）</b></summary><div class="chips">${chips}</div><div class="gojuon">${GOJU.map(([k])=>`<button aria-pressed="${UI.pRow===k}" data-act="prow" data-c="${k}">${k}</button>`).join('')}</div></details><div id="plist">${peopleList()}</div>
-  ${msPeopleBox()}<div class="btns"><button class="btn" data-go="pedit/new">＋ 人を登録</button><button class="btn plain" data-go="pcats">🎨 カテゴリーと色</button><button class="btn plain" data-go="bdmsg">🎂 お誕生日メッセージ</button><button class="btn plain" data-go="ikkatsu">✉️ まとめてメール</button><button class="btn plain" data-go="addrimp">📥 住所録を取り込む</button></div>`,{crumb:'交友・アドレス'});
+  ${msPeopleBox()}<div class="btns"><button class="btn" data-go="pedit/new">＋ 人を登録</button><button class="btn plain" data-go="pcats">🎨 カテゴリーと色</button><button class="btn plain" data-go="bdmsg">✉️ メッセージの事前準備</button><button class="btn plain" data-go="ikkatsu">✉️ まとめてメール</button><button class="btn plain" data-go="addrimp">📥 住所録を取り込む</button></div>`,{crumb:'交友・アドレス'});
 }
 function peopleList(){
   const q=UI.pQ.trim(), qh=toHira(q);

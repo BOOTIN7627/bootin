@@ -82,7 +82,7 @@ const dueDone=(k,x)=>x.done===DUE[k].key(x);
 /* 12/30 本人「1日のカードに出すかは、すべて利用者が選べる。割引券などは初めはオフ」。前からある知らせは初めはオンのまま */
 const DUE_OFF0={toku:true};
 const dueOn=k=>{ const o=S.set.dueOff||{}; return k in o?!o[k]:!DUE_OFF0[k]; };
-const DUE_NAMES=[['bdeve','🎂 今日と明日が誕生日の人（お祝いメッセージ）'],['kigen','📇 カード・書類と期限（免許証・保険証・車検など）'],['toku','🏷️ 割引券・ポイントカード・シルバー割引の期限'],['fridge','🧊 冷蔵庫の期限・開けた日'],['stock','🧺 買い置きの賞味期限・そろそろ'],['clean','🧹 掃除の時期'],['meds','💊 この日のお薬'],['gomi','🗑️ ゴミ出し'],['book','📒 帳面の予約・次に会う日（飲み会・体育館・家族の予定など）']];
+const DUE_NAMES=[['bdeve','✉️ 今日と明日のお祝い・メッセージ'],['kigen','📇 カード・書類と期限（免許証・保険証・車検など）'],['toku','🏷️ 割引券・ポイントカード・シルバー割引の期限'],['fridge','🧊 冷蔵庫の期限・開けた日'],['stock','🧺 買い置きの賞味期限・そろそろ'],['clean','🧹 掃除の時期'],['meds','💊 この日のお薬'],['gomi','🗑️ ゴミ出し'],['book','📒 帳面の予約・次に会う日（飲み会・体育館・家族の予定など）']];
 const dueCk=(k,label)=>`<label class="ck" style="display:block;margin:12px 0"><input type="checkbox" data-duetg="${k}" ${dueOn(k)?'checked':''}> ${label}</label>`;
 function dueDay(s){
   const t=today(); if(s<t) return '';
