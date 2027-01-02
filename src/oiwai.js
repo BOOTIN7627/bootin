@@ -1,9 +1,14 @@
 /* ===== 🎂 ご本人への誕生日のお祝い（本人 1/2、台帳194）。当日にその方の画面だけに出す。
    受付へ送るのは、同意した方の「月日」と「年代」だけ（生まれ年は送らない）。お名前は受付の名簿の側で照らし合わせる。
    足した一言は、その日に自分の分だけを受け取る。受け取れない時は型どおりの文を出す。名前・日付・文は公開の置き場に入れない。 */
-/* 本人 1/2「1年1年変えましょう」。2027年から順に、5年でひと回り。受付の台本（知らせのGmail）の BD_LINES と同じ文にする */
-const OW_LINES=['この1年が、健やかで楽しい年になりますように。','うれしいことが、ひとつでも多い1年になりますように。','笑顔の多い、穏やかな1年になりますように。','今日がすてきな一日になって、よい1年の始まりになりますように。','あなたらしい毎日が、これからも続きますように。'];
-const owText=y=>'お誕生日おめでとうございます。\n'+OW_LINES[((y-2027)%OW_LINES.length+OW_LINES.length)%OW_LINES.length];
+/* 本人 1/2 の文（一字も変えない）。暦の年ではなく、その方への何回目のお祝いかで変わる（回数は S.set.bdCount）。6回目からは次の文が来るまで3〜5年目をくり返す */
+const OW_LINES=[
+ 'お誕生日、おめでとう。ぶーちんは、あなたの年齢は尋ねないことにしているのだけれど、何歳になってもお誕生日はあなたにとって特別なものです。あなたが生きてきた足跡を振り返り、新しい気持ちでまたこの1年を素敵な年にしてね。',
+ 'お誕生日、おめでとう。ぶーちんとのお付き合いも長くなりました。色々と使い方に慣れていただけたかな？また、あなたの新たなる1年にぶーちんも寄り添っていきますね。これからもよろしくお願いします。',
+ 'お誕生日、おめでとう。1年間どうでしたか？　楽しいことばかりじゃなく、辛い時、苦しい時もあったでしょうね。前を向いて一歩一歩、歩いて行こうね。ぶーちんも陰ながら応援しているからね。',
+ 'お誕生日、おめでとう。年を重ねることを嫌がる人もいるけれど、何歳になってもチャレンジ精神を忘れないで頑張っていこうね。あなたのことを見守ってくれている人って、想像するよりも多いものです。もちろん、ぶーちんも見守っています。',
+ 'お誕生日、おめでとう。長い付き合いになりました。ぶーちんはお役に立てているでしょうか？　なんでもわがまま言ってみて。できることは頑張って協力しますから。また、新たな1年を一緒に頑張りましょう。'];
+const owText=n=>OW_LINES[n<=5?Math.max(1,n)-1:2+(n-6)%3];
 /* 登録済みの方は全員（個人コードができる前に登録した方には coded の印がない） */
 const owReg=()=>!IN_FRAME&&!!S.set.reg;
 const owName=()=>(S.set.reg&&S.set.reg.name)||(S.set.me||{}).name||'';
@@ -36,10 +41,10 @@ function owProfile(){ if(!owReg()) return ''; if(!S.set.bd) return owAsk();
 async function owShow(tries){ const md=owMd(), y=today().slice(0,4); if(!owReg()||!owIsToday(md)||S.set.bdShown===y) return;
   if(document.querySelector('.sheet-bg,.nyc,.op-bg,#splash')){ if((tries||0)<30) setTimeout(()=>owShow((tries||0)+1),2000); return; }
   let msg=''; if(S.set.bd&&S.set.bd.ok){ try{ const r=await Promise.race([fbCall({a:'bdGet',uid:fbId()}),new Promise((_,no)=>setTimeout(no,6000))]); msg=String((r&&r.msg)||''); }catch(e){} }
-  if(S.set.bdShown===y||document.querySelector('.sheet-bg')) return; S.set.bdShown=y; save();
+  if(S.set.bdShown===y||document.querySelector('.sheet-bg')) return; S.set.bdShown=y; const nth=S.set.bdCount=(+S.set.bdCount||0)+1; save();
   const nm=owName();
   sheet('🎂 ハッピーバースデー',`<div style="text-align:center"><img src="${CHARA_PNG.boo}" alt="" style="height:120px"></div>
-  ${nm?`<p style="font-size:1.25rem;font-weight:900;text-align:center;margin:6px 0">${h(nm)} 様</p>`:''}<p style="font-size:1.1rem;line-height:1.9;white-space:pre-line">${h(owText(+y))}</p>
+  ${nm?`<p style="font-size:1.25rem;font-weight:900;text-align:center;margin:6px 0">${h(nm)} 様</p>`:''}<p style="font-size:1.1rem;line-height:1.9;white-space:pre-line">${h(owText(nth))}</p>
   ${msg?`<p style="font-size:1.1rem;line-height:1.9;white-space:pre-line;border-top:2px dashed var(--line);padding-top:10px">${h(msg)}<br><span class="small muted">管理者（藤原）より</span></p>`:''}
   <div class="btns"><button class="btn" data-act="closesheet">ありがとう</button></div>`); }
 setTimeout(()=>{ owSend(); owShow(); },3500);
