@@ -56,9 +56,13 @@ function vNikki(){ return sub('📓 日記',`${more('<p>文と写真1枚の、�
 const nkForm=x=>krForm('日記','diary',x,{date:today()},[{k:'date',label:'日にち',type:'date',req:1},{k:'text',label:'今日のこと',type:'area',req:1}]);
 function mlRows(){ const q=(UI.mlq||'').trim(), f=UI.mlc||''; const L=krList('meals').filter(x=>(!f||x.cat===f)&&(!q||[x.name,x.shop,x.memo].join(' ').includes(q)));
   return L.slice(0,60).map(x=>`<div class="sec"><h3 style="margin:0 0 4px">${h(x.name)}</h3><div>${krStars(Number(x.score)||0)}</div>${lkSmall([jpDate(x.date),x.cat,x.shop,x.kcal&&x.kcal+' kcal',x.memo])}${krImg(x)}<div class="btns">${krPhBtn('meals',x)}</div>${lkBtns('ml',x.id)}</div>`).join('')||`<p class="small muted">${q||f?'見つかりませんでした。':'まだありません。'}</p>`; }
+/* 摂取カロリー：kcalを入れた分の、今日と直近7日の合計 */
+function mlKcal(){ const t=today(), from=addDays(t,-6); const L=(S.meals||[]).filter(x=>+x.kcal>0&&x.date>=from&&x.date<=t); if(!L.length) return '';
+  const day=L.filter(x=>x.date===t).reduce((a,x)=>a+ +x.kcal,0), days=new Set(L.map(x=>x.date)).size, avg=Math.round(L.reduce((a,x)=>a+ +x.kcal,0)/days);
+  return `<div class="sec"><b>🔥 今日の合計 ${day} kcal</b><br><span class="small muted">直近7日で入れた日の平均 ${avg} kcal（kcalを入れた分だけ）</span></div>`; }
 function vShoku(){ const cats=[...new Set((S.meals||[]).map(x=>x.cat))];
   return sub('🍱 食の記録',`${more('<p>食べた物を、写真・分類・星で残します。「あの店のあれ」を後でさがせます。記録はこのスマホの中だけです。</p>')}
-  <button class="btn big" style="width:100%" data-act="mlnew">＋ 食べた物を足す</button><div class="btns"><button class="btn plain" data-go="chou/biyou">💇 美容室・服の買い物の記録</button><button class="btn plain" data-go="chou/size">👕 服と靴のサイズ</button></div>${(S.meals||[]).length>5?searchBox('ml-q','料理やお店でさがす',UI.mlq):''}
+  ${mlKcal()}<button class="btn big" style="width:100%" data-act="mlnew">＋ 食べた物を足す</button><div class="btns"><button class="btn plain" data-go="chou/biyou">💇 美容室・服の買い物の記録</button><button class="btn plain" data-go="chou/size">👕 服と靴のサイズ</button></div>${(S.meals||[]).length>5?searchBox('ml-q','料理やお店でさがす',UI.mlq):''}
   ${cats.length>1?`<div class="btns">${['',...cats].map(c=>`<button class="mini" data-act="mlcat" data-c="${h(c)}">${(UI.mlc||'')===c?'✓ ':''}${c?h(c):'全部'}</button>`).join('')}</div>`:''}<div id="ml-list">${mlRows()}</div>`,{crumb:'店・利用施設',noNext:1}); }
 const mlForm=x=>krForm('食べた物','meals',x,{date:today(),cat:MEAL_CATS[0],score:'3'},[{k:'name',label:'料理の名前',req:1},{k:'date',label:'日にち',type:'date',req:1},{k:'cat',label:'分類',type:'select',opts:MEAL_CATS.map(v=>[v,v])},{k:'score',label:'星',type:'select',opts:[5,4,3,2,1].map(n=>[n,krStars(n)])},{k:'shop',label:'お店（家なら空で）',pl:'外食'},{k:'kcal',label:'カロリー（分かれば、kcal）',type:'num'},{k:'memo',label:'ひとこと'}]);
 function krPhoto(l,x){
