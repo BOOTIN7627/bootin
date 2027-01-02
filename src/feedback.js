@@ -34,11 +34,25 @@ function fmtTs(t){ const d=new Date(t); if(isNaN(d)) return ''; return `${d.getM
 function vRoom(){
   const body=!FB_URL?'<p>受け渡し場所の設定がまだです。</p>'
    :FB.room===null?`<form class="sec" data-form="room" action="#room" method="post"><h3>🔑 合言葉</h3><input name="username" type="text" autocomplete="username" value="bootin-admin" readonly tabindex="-1" aria-hidden="true" style="position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0"><div class="f"><input id="rm-p" name="pass" type="password" autocomplete="current-password" aria-label="合言葉" required></div><div class="btns"><button class="btn" type="submit">入る</button></div>${FB.err?`<p class="small" style="color:var(--warn)">${h(FB.err)}</p>`:''}</form>`
-   :`<div class="roomtab">${[['iken','📮 ご意見'],['meibo','📋 名簿・コード']].map(([k,t])=>`<button class="btn ${(UI.roomTab||'iken')===k?'':'plain'}" data-act="roomtab" data-k="${k}">${t}</button>`).join('')}</div>`+((UI.roomTab||'iken')==='meibo'?roomMeibo():`<p class="small muted">届いたご意見 ${FB.room.length}件（新しい順）</p>${FB.room.slice().reverse().map(m=>`<div class="sec ikrow"><div class="small muted">${h(fmtTs(m.time))}　<b>${h(m.name||'名前なし')}</b></div><div style="white-space:pre-wrap">${h(m.text)}</div>
+   :`<div class="roomtab">${[['iken','📮 ご意見'],['meibo','📋 名簿・コード'],['bd','🎂 お誕生日メッセージ']].map(([k,t])=>`<button class="btn ${(UI.roomTab||'iken')===k?'':'plain'}" data-act="roomtab" data-k="${k}">${t}</button>`).join('')}</div>`+(UI.roomTab==='bd'?roomBd():(UI.roomTab||'iken')==='meibo'?roomMeibo():`<p class="small muted">届いたご意見 ${FB.room.length}件（新しい順）</p>${FB.room.slice().reverse().map(m=>`<div class="sec ikrow"><div class="small muted">${h(fmtTs(m.time))}　<b>${h(m.name||'名前なし')}</b></div><div style="white-space:pre-wrap">${h(m.text)}</div>
      <form data-form="rreply" data-id="${h(m.id)}"><textarea name="text" rows="2" placeholder="返事を書く" aria-label="返事">${h(m.reply||'')}</textarea><div class="btns"><button class="btn plain" type="submit">${m.reply?'返事を直す':'返事を送る'}</button></div></form></div>`).join('')}
      <div class="btns"><button class="btn plain" data-act="roomreload">新しく読み直す 🔄</button><button class="btn plain" data-act="roomout">部屋を出る</button></div>`)+(UI.roomTab==='meibo'?`<div class="btns"><button class="btn plain" data-act="roomout">部屋を出る</button></div>`:'');
   return sub('管理者専用室',`<p class="small muted" style="margin:0 0 8px">（管理者以外はご遠慮ください）</p>${body}`,{crumb:'設定・機能'});
 }
+/* 1/2 本人：2カ月分のお誕生日の一覧と、一言の書き込み欄。書いた文は、その方の当日の画面に足して出る */
+function roomBd(){
+  const foot='<div class="btns"><button class="btn plain" data-act="bdreload">読み直す 🔄</button><button class="btn plain" data-act="roomout">部屋を出る</button></div>';
+  if(FB.bd===undefined){ if(!FB.bdLoading) bdLoad(); return '<p class="small muted">読み込んでいます…</p>'; }
+  if(FB.bd===null) return `<p class="small" style="color:var(--warn)">${h(FB.bdErr)}</p>${foot}`;
+  return `<p class="small muted">今日から2カ月先までの、お祝いメッセージに同意した方（${FB.bd.length}人）。書いた一言は、当日のお祝いメッセージの下に出ます。書かない方は、そのままで大丈夫です。</p>
+  ${FB.bd.map(r=>{ const [m,d]=r.md.split('/'); return `<form class="sec" data-form="bdmsg" data-n="${h(r.name)}"><b>${h(m)}月${h(d)}日　${h(r.name)} 様</b> <span class="small muted">${r.days?'あと'+r.days+'日':'今日'}</span>
+    <textarea name="msg" rows="3" maxlength="500" placeholder="この方への一言" aria-label="${h(r.name)}様への一言">${h(r.msg)}</textarea><div class="btns"><button class="btn${r.msg?' plain':''}" type="submit">${r.msg?'一言を直して保存':'保存する'}</button></div></form>`; }).join('')||'<p class="muted">2カ月先まで、お誕生日の方はいません。</p>'}${foot}`;
+}
+function bdLoad(){ FB.bdLoading=1; fbCall({a:'bdList',pass:FB.pass}).then(d=>{ FB.bd=d.rows||[]; }).catch(e=>{ FB.bd=null; FB.bdErr=e.message==='a'?'受付の台本を貼り替えると使えるようになります。':'読み込めませんでした。電波の良い所で「読み直す」を押してください。'; }).finally(()=>{ FB.bdLoading=0; render(); }); }
+FORMS.bdmsg=(f,fd)=>{ const name=f.dataset.n, msg=String(fd.get('msg')||'').trim(), bt=f.querySelector('button[type=submit]'); bt.disabled=true; bt.textContent='保存しています…';
+  fbCall({a:'bdMsg',pass:FB.pass,name,msg}).then(d=>{ const got=(d.rows||[]).find(r=>r.name===name); if(!got) throw new Error('none'); const r=(FB.bd||[]).find(x=>x.name===name); if(r) r.msg=got.msg; bt.disabled=false; bt.textContent='✅ 保存しました'; toast('✅ 保存しました'); })
+  .catch(()=>{ bt.disabled=false; bt.textContent='保存する'; toast('保存できませんでした。もう一度押してください'); }); };
+ACTS.bdreload=()=>{ FB.bd=undefined; render(); };
 /* 12/24朝 本人「スマホでは文のボタンが出ない・いちいちコピーは無理」→ パソコンの「☁️ スマホへ送る」で、印・あいさつ・ひとことを受付（本人のGoogleの表）に預け、
    スマホは管理者専用室に入るだけで自動で受け取る。ご意見の一覧には出さない（1件2000字までなので分けて送る） */
 const MB_TAG='BOOTIN控え|';
@@ -60,7 +74,7 @@ function roomLoad(){ return fbCall({a:'list',pass:FB.pass}).then(d=>{const all=d
 Object.assign(ACTS,{
   ikreload:()=>{ FB.mine=null; FB.err=''; render(); },
   roomreload:()=>{ roomLoad(); },
-  roomout:()=>{ FB.room=null; FB.pass=''; FB.meibo=null; UI.roomTab=''; render(); }
+  roomout:()=>{ FB.room=null; FB.pass=''; FB.meibo=null; FB.bd=undefined; UI.roomTab=''; render(); }
 });
 FORMS.iken=(f,fd)=>{ const text=String(fd.get('text')||'').trim(); if(!text) return; UI.ikName=String(fd.get('name')||'').trim(); UI.ikSending=true; render();
   fbCall({a:'send',uid:fbId(),name:UI.ikName,text}).then(()=>{toast('送りました。ありがとう！'); FB.mine=null;}).catch(()=>toast('送れませんでした。電波のよいところでもう一度')).finally(()=>{UI.ikSending=false; render();}); };
