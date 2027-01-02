@@ -1,4 +1,4 @@
-/* 説明の紙芝居（本人 12/6 決定・約束は1月）：5分ほど。ぶーちんとエンちんが吹き出しで話し、画面の見本を指さす。声はスマホの読み上げ。章に分ける。
+/* 使い方説明の動画（本人 1/2 に「紙芝居」から改名。本人 12/6 決定・約束は1月）：5分ほど。ぶーちんとエンちんが吹き出しで話し、画面の見本を指さす。声はスマホの読み上げ。章に分ける。
    最初の1回だけ自動で流すかは本人に確かめてから（今は「使い方の説明」から開く）。内容は説明書に書いてある事だけ。 */
 const SB_TOP=['🐷 BOOTIN','🐈‍⬛ クロにゃんに聞く','≡ メニュー'], SB_BAND=['🔍 検索','🗓️ 1日カード','📅 カレンダー','🧭 ナビ','✏️ メモ','⚙️ 設定'];
 const SB_HOME=['🕘 時計・天気','🔲 ボタン','🔎 近くを探す','📅 小さいカレンダー','💾 バックアップ','✉️ お便り'];
@@ -51,16 +51,25 @@ const sbList=()=>sbBook().flatMap(([ch,l],n)=>l.map(x=>({ch,n,who:x[0],say:x[1],
 const sbS=()=>UI.sb||(UI.sb={i:0,play:false,run:0});
 const sbCanSay=()=>'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 function sbStop(){ const s=UI.sb; if(!s||!s.play) return; s.play=false; s.run++; clearTimeout(s.t); try{ speechSynthesis.cancel(); }catch(e){} }
+/* 声と読み方（本人 1/2「中国の人が読んでいるよう」）。日本語の声を必ず指定し、自然な声を先に選ぶ。読み違えやすい言葉は、話す時だけかなにする */
+const SB_YOMI=[[/BOOTIN/g,'ブーチン'],[/クロにゃん/g,'くろにゃん'],[/ぶーちん/g,'ぶーちん'],[/9つ/g,'ここのつ'],[/6つ/g,'むっつ'],[/1つ/g,'ひとつ'],[/人物帳/g,'じんぶつちょう'],[/施設帳/g,'しせつちょう'],[/帳面/g,'ちょうめん'],[/控え/g,'ひかえ'],[/出先/g,'でさき'],[/下の帯/g,'したのおび'],[/字を打つ/g,'じをうつ'],[/字の大きい/g,'じのおおきい'],[/欄/g,'らん'],[/雰囲気/g,'ふんいき'],[/押/g,'お'],[/…/g,'。']];
+const sbYomi=t=>SB_YOMI.reduce((s,[a,b])=>s.replace(a,b),t);
+function sbVoices(who){ let v=[]; try{ v=speechSynthesis.getVoices().filter(x=>/^ja/i.test(x.lang)); }catch(e){}
+  const pt=x=>(/natural|neural|enhanced|premium|拡張|プレミアム/i.test(x.name)?4:0)+(/google|nanami|kyoko|o-ren|haruka|ayumi|sayaka/i.test(x.name)?2:0);
+  const list=v.sort((a,b)=>pt(b)-pt(a)), en=list[0]||null, boo=list.find(x=>x!==en&&pt(x)>=4)||en; /* ぶーちんは、自然な声が2つある時だけ別の声 */
+  const voice=who==='boo'?boo:en, natural=voice&&pt(voice)>=4;
+  return {voice,pitch:who==='boo'?(voice!==en?1.1:natural?1.12:1.25):1}; }
+try{ speechSynthesis.getVoices(); }catch(e){}
 /* いまの1枚を話して（声なしのときは読める時間だけ待って）次へ */
 function sbRun(){ const s=sbS(), run=++s.run, list=sbList(), x=list[s.i]; clearTimeout(s.t); if(!s.play||!x) return;
   const next=()=>{ if(run!==s.run||!s.play||cur()!=='shibai') return; if(s.i>=list.length-1){ s.play=false; render(); return; } s.i++; render(); sbRun(); };
   const wait=2500+x.say.length*170;
-  if(sbCanSay()&&!S.set.sbMute){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(x.say); u.lang='ja-JP'; u.pitch=x.who==='boo'?1.5:1.05; u.rate=1;
+  if(sbCanSay()&&!S.set.sbMute){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(sbYomi(x.say)), v=sbVoices(x.who); u.lang='ja-JP'; if(v.voice) u.voice=v.voice; u.pitch=v.pitch; u.rate=1;
       u.onend=()=>{ if(run!==s.run) return; clearTimeout(s.t); s.t=setTimeout(next,500); }; s.u=u; speechSynthesis.speak(u); s.t=setTimeout(next,wait+5000); return; }catch(e){} }
   s.t=setTimeout(next,wait); }
 function vShibai(){ const s=sbS(), list=sbList(), x=list[s.i]||list[0], chs=sbBook().map(c=>c[0]);
   const face=w=>`<figure class="sbc ${w} ${x.who===w?'on':''}"><img src="${CHARA_PNG[w]}" alt="${SB_NAME[w]}"><figcaption>${SB_NAME[w]}</figcaption></figure>`;
-  return sub('紙芝居で使い方',`<div class="sbchs">${chs.map((t,n)=>x.n===n&&list.findIndex(y=>y.n===n)===s.i?`<span class="chip on">${n+1}. ${h(t)}</span>`:`<button class="chip ${x.n===n?'on':''}" data-act="sbch" data-n="${n}">${n+1}. ${h(t)}</button>`).join('')}</div>
+  return sub('使い方説明の動画',`<div class="sbchs">${chs.map((t,n)=>x.n===n&&list.findIndex(y=>y.n===n)===s.i?`<span class="chip on">${n+1}. ${h(t)}</span>`:`<button class="chip ${x.n===n?'on':''}" data-act="sbch" data-n="${n}">${n+1}. ${h(t)}</button>`).join('')}</div>
   <div class="sbstage"><div class="sbscr ${x.cells.length>4?'many':''}">${x.cells.map((t,i)=>`<div class="sbcell ${i===x.hi?'hi':''}">${x.cells.length>4?`<em>${h(t.split(' ')[0])}</em>${h(t.split(' ').slice(1).join(' ')||'')}`:h(t)}${i===x.hi?'<i>👆</i>':''}</div>`).join('')}</div>
   <p class="sbsay ${x.who}" aria-live="polite"><b>${SB_NAME[x.who]}</b>${h(x.say)}</p><div class="sbcast">${face('boo')}${face('en')}</div></div>
   <div class="sbctl"><button class="btn plain" data-act="sbprev" ${s.i?'':'disabled'}>◀ 前</button><button class="btn" data-act="sbplay">${s.play?'⏸ 止める':'▶ 見る'}</button><button class="btn plain" data-act="sbnext" ${s.i<list.length-1?'':'disabled'}>次 ▶</button></div>
