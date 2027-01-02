@@ -2706,3 +2706,4 @@ button.more,.linkb{padding:8px 4px}
 @keyframes sbbobu{to{transform:translate(-50%,25%)}}
 @media (prefers-reduced-motion:reduce){.sbhand{animation:none}}
 .annymd select:first-child{flex:2 1 9em}
+@media (min-width:900px){ .sbshot{max-width:min(340px,48vh)} }

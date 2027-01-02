@@ -12,14 +12,14 @@ function sbBook(){ const c=sbCats(); return [
   ['en','全部使わなくていいの。自分に要るものだけ、ホームに置けばいいのよ。',['📅 予定','✏️ メモ','🌤️ 天気'],-1],
   ['en','入れた予定やメモは、あなたのスマホの中にしまわれます。ほかの人には見えません。',['📱 あなたのスマホ','🔒 中にしまう'],1]]],
  ['ホームの見方',[
-  ['en','いちばん上の右に「クロにゃんに聞く」。使い方が分からない時は、ここで聞いてね。',SB_TOP,1,'kuro',['home',127,21,136,40]],
-  ['en','となりの「メニュー」を押すと、全部の機能がカテゴリーで並びます。',SB_TOP,2,'',['home',271,14,73,53]],
-  ['boo','真ん中には、自分で選んだボタンが並ぶんだよ。',SB_HOME,1,'',['home',16,266,328,190]],
-  ['en','日付と時計の近くの天気を押すと、くわしい天気が開きます。',SB_HOME,0,'weather',['home',16,205,151,53]],
-  ['en','下の帯の6つは、どの画面でもすぐ使えます。',SB_BAND,-1,'',['home',3,659,354,58]],
-  ['boo','迷ったら、「ホーム」のおうちの印を押せば戻れるよ。',['← もどる','🏠 ホーム'],1,'',['day',267,14,77,40]],
-  ['en','ホームの形は、ノーマル、字の大きいシルバー、ジュニア、ビジネスから選べます。',['ノーマル','シルバー','ジュニア','ビジネス'],1,'node/設定・機能',['modeset',16,160,328,328]],
-  ['en','見た目の色や雰囲気は「デザインモード」で変えられます。',['🎨 デザインモード'],0,'',['home',227,205,117,53]]]],
+  ['en','いちばん上の右に「クロにゃんに聞く」。使い方が分からない時は、ここで聞いてね。',SB_TOP,1,'kuro'],
+  ['en','となりの「メニュー」を押すと、全部の機能がカテゴリーで並びます。',SB_TOP,2],
+  ['boo','真ん中には、自分で選んだボタンが並ぶんだよ。',SB_HOME,1],
+  ['en','日付と時計の近くの天気を押すと、くわしい天気が開きます。',SB_HOME,0,'weather'],
+  ['en','下の帯の6つは、どの画面でもすぐ使えます。',SB_BAND,-1],
+  ['boo','迷ったら、「ホーム」のおうちの印を押せば戻れるよ。',['← もどる','🏠 ホーム'],1],
+  ['en','ホームの形は、ノーマル、字の大きいシルバー、ジュニア、ビジネスから選べます。',['ノーマル','シルバー','ジュニア','ビジネス'],1,'node/設定・機能'],
+  ['en','見た目の色や雰囲気は「デザインモード」で変えられます。',['🎨 デザインモード'],0]]],
  ['9つのカテゴリー',[
   ['en','機能は9つのカテゴリーに分かれています。順に紹介するわね。',c,-1],
   ['en','まず、私と家族。自分のことや家族のこと、大切な控えをしまいます。',c,0],
@@ -47,7 +47,7 @@ function sbBook(){ const c=sbCats(); return [
   ['en','新しいスマホでは、そのファイルを読み込めば元に戻せます。',['💾 ファイル','📱 新しいスマホ'],1],
   ['boo','これでおしまい！ゆっくり、少しずつ使ってね。',['🐷 BOOTIN'],-1]]]]; }
 const SB_NAME={boo:'ぶーちん',en:'エンちん'};
-const sbList=()=>sbBook().flatMap(([ch,l],n)=>l.map(x=>({ch,n,who:x[0],say:x[1],cells:x[2],hi:x[3],go:x[4],shot:x[5]})));
+const sbList=()=>sbBook().flatMap(([ch,l],n)=>l.map(x=>({ch,n,who:x[0],say:x[1],cells:x[2],hi:x[3],go:x[4]})));
 const sbS=()=>UI.sb||(UI.sb={i:0,play:false,run:0});
 const sbCanSay=()=>'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 /* 作り置きの声（本人 1/2「Bでいいよ」）：VOICEVOX（ぶーちん＝ずんだもん、エンちん＝春日部つむぎ）。src/proto/sbkoe.py で作る。
@@ -80,11 +80,11 @@ function sbRun(){ const s=sbS(), run=++s.run, list=sbList(), x=list[s.i]; clearT
     const p=sbAu.play(); if(p&&p.catch) p.catch(fall); }catch(e){ tts(); } }
 /* 画面の絵：指す所が真ん中に来るように 360×400 の窓で切り出し、赤い囲みと指で示す */
 function sbShot(m){ const [k,x,y,w,ht]=m, H=400, top=Math.max(0,Math.min(720-H,y+ht/2-H/2)), ry=y-top, up=ry<70, pc=(v,b)=>(v/b*100).toFixed(2)+'%';
-  return `<div class="sbshot"><img src="${SB_IMG[k]}" alt="" style="transform:translateY(-${pc(top,720)})"><span class="sbring" style="left:${pc(x,360)};top:${pc(ry,H)};width:${pc(w,360)};height:${pc(ht,H)}"></span><span class="sbhand ${up?'up':''}" style="left:${pc(Math.max(24,Math.min(336,x+w/2)),360)};top:${pc(up?ry+ht:ry,H)}">${up?'👆':'👇'}</span></div>`; }
+  return `<div class="sbshot"><img src="sbimg/${k}.webp" alt="" style="transform:translateY(-${pc(top,720)})"><span class="sbring" style="left:${pc(x,360)};top:${pc(ry,H)};width:${pc(w,360)};height:${pc(ht,H)}"></span><span class="sbhand ${up?'up':''}" style="left:${pc(Math.max(24,Math.min(336,x+w/2)),360)};top:${pc(up?ry+ht:ry,H)}">${up?'👆':'👇'}</span></div>`; }
 function vShibai(){ const s=sbS(), list=sbList(), x=list[s.i]||list[0], chs=sbBook().map(c=>c[0]);
   const face=w=>`<figure class="sbc ${w} ${x.who===w?'on':''}"><img src="${CHARA_PNG[w]}" alt="${SB_NAME[w]}"><figcaption>${SB_NAME[w]}</figcaption></figure>`;
   return sub('使い方説明の動画',`<div class="sbchs">${chs.map((t,n)=>x.n===n&&list.findIndex(y=>y.n===n)===s.i?`<span class="chip on">${n+1}. ${h(t)}</span>`:`<button class="chip ${x.n===n?'on':''}" data-act="sbch" data-n="${n}">${n+1}. ${h(t)}</button>`).join('')}</div>
-  <div class="sbstage">${x.shot?sbShot(x.shot):`<div class="sbscr ${x.cells.length>4?'many':''}">${x.cells.map((t,i)=>`<div class="sbcell ${i===x.hi?'hi':''}">${x.cells.length>4?`<em>${h(t.split(' ')[0])}</em>${h(t.split(' ').slice(1).join(' ')||'')}`:h(t)}${i===x.hi?'<i>👆</i>':''}</div>`).join('')}</div>`}
+  <div class="sbstage">${SB_MARKS[sbKey(x)]?sbShot(SB_MARKS[sbKey(x)]):`<div class="sbscr ${x.cells.length>4?'many':''}">${x.cells.map((t,i)=>`<div class="sbcell ${i===x.hi?'hi':''}">${x.cells.length>4?`<em>${h(t.split(' ')[0])}</em>${h(t.split(' ').slice(1).join(' ')||'')}`:h(t)}${i===x.hi?'<i>👆</i>':''}</div>`).join('')}</div>`}
   <p class="sbsay ${x.who}" aria-live="polite"><b>${SB_NAME[x.who]}</b>${h(x.say)}</p><div class="sbcast">${face('boo')}${face('en')}</div></div>
   <div class="sbctl"><button class="btn plain" data-act="sbprev" ${s.i?'':'disabled'}>◀ 前</button><button class="btn" data-act="sbplay">${s.play?'⏸ 止める':'▶ 見る'}</button><button class="btn plain" data-act="sbnext" ${s.i<list.length-1?'':'disabled'}>次 ▶</button></div>
   <div class="sbsub"><span class="small muted">${s.i+1} / ${list.length}</span><button class="mini" data-act="sbvoice">${S.set.sbMute?'🔇 声なし':'🔊 声あり'}</button>${x.go?`<button class="mini" data-go="${h(x.go)}">この画面を開いてみる ›</button>`:''}</div>
