@@ -17,10 +17,11 @@ function owSend(){ const b=S.set.bd, md=owMd(); if(owBusy||!owReg()||!b||!b.ok||
     .catch(e=>{ const m=String(e&&e.message||''); b.err=m==='noname'||m==='used'?m:'net'; save(); }).finally(()=>{ owBusy=false; draw(); }); }
 /* 聞くカード：1日のカードと、マイプロフィールに出す（答えたら消える） */
 function owAsk(){ if(!owReg()||S.set.bd) return ''; const b=owIso((S.set.me||{}).bday);
-  return `<form class="sec owask" data-form="owbd"><h3>🎂 お誕生日にお祝いを届けます</h3>
-  <p class="small">「同意して送る」を押すと、<b>お名前と月日だけ</b>を管理者（藤原）の受付の表に送ります。<b>生まれ年は送らない</b>ので、年齢は知られません。年代（例：60代）の人数だけを、開発の参考に集めます。</p>
+  return `<form class="sec owask" data-form="owbd"><h3>🎂 お誕生日のお祝い</h3>
+  <p style="font-size:1.15rem;font-weight:900;line-height:1.7;margin:4px 0 8px">お誕生日の当日にBOOTINを開くと、ぶーちんからお祝いのメッセージが届きます。</p>
+  <p class="small">下のボタンを押すと、<b>お名前と月日だけ</b>を管理者（藤原）の受付の表に送ります。<b>生まれ年は送らない</b>ので、年齢は知られません。年代（例：60代）の人数だけを、開発の参考に集めます。</p>
   <div class="f"><span class="lb">生年月日</span>${annYmd(b)}</div>
-  <div class="btns"><button class="btn" type="submit">同意して送る</button><button class="btn plain" type="button" data-act="owno">送らない</button></div></form>`; }
+  <div class="btns"><button class="btn" type="submit">同意してお祝いを受け取る</button><button class="btn plain" type="button" data-act="owno">送らない</button></div></form>`; }
 FORMS.owbd=(f,fd)=>{ const d=annDate(fd); if(!d){ toast('月と日を選んでください'); return; }
   S.set.bd={ok:1,md:d.slice(5)}; S.set.me=S.set.me||{}; if(d.slice(0,4)!=='0000') S.set.me.bday=d; save(); toast('🎂 ありがとうございます。当日をお楽しみに'); render(); owSend(); };
 Object.assign(ACTS,{ owno:()=>{ S.set.bd={ok:0}; save(); toast('送りません。マイプロフィールからいつでも変えられます'); render(); },
