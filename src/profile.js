@@ -73,6 +73,7 @@ function vProfile(){
       <input name="memo" placeholder="ひとこと（なくてもよい）" aria-label="メモ"><button class="btn" type="submit">登録する</button></form>
     <p class="small muted" style="margin:6px 0 0">記念日は毎年くり返し出ます。いくつでも登録できます。</p>
     ${m.bday?`<label class="ck" style="display:block;margin:10px 0"><input type="checkbox" data-anncard="me" ${m.bdayOff?'':'checked'}> 自分の誕生日を1日のカードに出す</label>`:''}</div>
+  ${typeof owProfile==='function'?owProfile():''}
 `,{crumb:'私と家族 › 自分のこと'});
 }
 function nextAnniv(a){ const t=today(); let y=+t.slice(0,4); let s=`${y}-${a.date.slice(5)}`; if(s<t){ y++; s=`${y}-${a.date.slice(5)}`; }

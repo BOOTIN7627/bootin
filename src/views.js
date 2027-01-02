@@ -198,6 +198,7 @@ function vDay(s){
   ${medDay(s)}
   <div class="sec"><div class="sh"><h3>📝 この日のメモ</h3><span class="mbtns">${speechOK()?'<button class="btn plain" data-act="qmemomic" style="flex:none">🎤 話して書く</button>':''}<button class="btn plain" data-act="memopick" style="flex:none">✏️ メモを書く</button></span></div>${dayMemos(s)}</div>
   ${typeof dueDay==='function'?dueDay(s):''}
+  ${s===today()&&typeof owAsk==='function'?owAsk():''}
   <div class="btns"><button class="btn plain" data-act="duepick">⚙️ このカードに出すものを選ぶ</button></div>
   ${nextNav([['❤️ 健康の記録','健康/健康管理/健康管理']])}`);
 }
